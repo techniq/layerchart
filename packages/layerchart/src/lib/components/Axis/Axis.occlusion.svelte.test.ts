@@ -176,6 +176,30 @@ describe('Axis tickOcclusion', () => {
     }
   });
 
+  it('measures labels sized through `.lc-text`, the class `Text` draws them with', async () => {
+    // How a chart container can size all chart text (ex. shadcn-svelte's `[&_.lc-text]:text-xs`)
+    const sheet = document.createElement('style');
+    sheet.textContent = '.lc-text { font-size: 18px; }';
+    document.head.append(sheet);
+    try {
+      render(TestHarness, {
+        chartProps,
+        component: Axis,
+        componentProps: { placement: 'bottom', tickOcclusion: true },
+      });
+      await expect.poll(() => labels().length).toBeGreaterThan(0);
+
+      const rects = Array.from(document.querySelectorAll('.lc-axis-tick-label'))
+        .map((el) => el.getBoundingClientRect())
+        .sort((a, b) => a.left - b.left);
+      for (let i = 1; i < rects.length; i++) {
+        expect(rects[i].left).toBeGreaterThanOrEqual(rects[i - 1].right);
+      }
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it('reads the label font once, not on every tick change', async () => {
     const spy = vi.spyOn(window, 'getComputedStyle');
     try {

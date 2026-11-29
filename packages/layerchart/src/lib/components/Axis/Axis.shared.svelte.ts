@@ -373,12 +373,22 @@ export class AxisState {
   #tickLabelStyle = $derived.by(() => {
     fontsLoaded();
     this.ctx.containerWidth;
-    return getTextStyle(this.ctx.containerRef, this.#tickLabelClass, this.#tickLabelFontSize);
+    // `<Text>` adds `lc-text` to what it draws, so CSS sizing chart text by it (ex. `.lc-text {
+    // font-size: 12px }`) reaches the labels — the probe needs it too
+    return getTextStyle(
+      this.ctx.containerRef,
+      clsx('lc-text', this.#tickLabelClass),
+      this.#tickLabelFontSize
+    );
   });
   #titleStyle = $derived.by(() => {
     fontsLoaded();
     this.ctx.containerWidth;
-    return getTextStyle(this.ctx.containerRef, this.#titleClass, this.#titleFontSize);
+    return getTextStyle(
+      this.ctx.containerRef,
+      clsx('lc-text', this.#titleClass),
+      this.#titleFontSize
+    );
   });
 
   // --- Derived from placement ---

@@ -221,6 +221,7 @@ describe("padding 'auto' measures the font labels render in", () => {
       `<style>
         .auto-padding-text-sm { font-size: 14px; }
         .auto-padding-wide-font { font-family: monospace; letter-spacing: 1px; }
+        .auto-padding-lc-text .lc-text { font-size: 14px; }
       </style>`
     );
   });
@@ -249,6 +250,32 @@ describe("padding 'auto' measures the font labels render in", () => {
     await expect.poll(() => context()?.padding.left).toBeGreaterThan(150);
     expect(textOverflow(container).left).toBeLessThanOrEqual(1);
     expect(labelInset(container)).toBeLessThan(4);
+  });
+
+  it('fits labels sized through `.lc-text`, the class `Text` draws them with', async () => {
+    // How a chart container can size all chart text (ex. shadcn-svelte's `[&_.lc-text]:text-xs`)
+    const { container, context } = setup(BarChart, { ...props, class: 'auto-padding-lc-text' });
+    await expect.poll(() => context()?.padding.left).toBeGreaterThan(150);
+    expect(textOverflow(container).left).toBeLessThanOrEqual(1);
+    expect(labelInset(container)).toBeLessThan(4);
+  });
+
+  it('leaves room for a title sized through `.lc-text`', async () => {
+    const { container, context } = setup(BarChart, {
+      data: values(12_000),
+      x: 'x',
+      y: 'y',
+      padding: { left: 'auto' },
+      class: 'auto-padding-lc-text',
+      props: { yAxis: { label: 'Revenue' } },
+    });
+    await expect.poll(() => context()?.padding.left).toBeGreaterThan(20);
+    await expect.poll(() => container.querySelector('.lc-axis-label')).toBeTruthy();
+
+    const title = container.querySelector('.lc-axis-label')!.getBoundingClientRect();
+    expect(textOverflow(container, '.lc-axis-tick-label').left).toBeLessThanOrEqual(1);
+    // As much room between the title and the tick labels as the gap allows, not squeezed out
+    expect(leftmostText(container) - title.right).toBeGreaterThanOrEqual(3);
   });
 
   it('measures canvas labels the same as svg ones', async () => {
