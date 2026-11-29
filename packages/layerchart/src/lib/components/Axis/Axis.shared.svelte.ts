@@ -289,13 +289,15 @@ export class AxisState {
     this.#getProps = getProps;
     this.ctx.registerComponent({ name: 'Axis', kind: 'composite-mark' });
 
-    // Tell the chart how much room an `'auto'` padding needs for this axis.  Reported rather than
-    // read: the labels depend on the plot size the padding decides, so as a derived it'd be a cycle
+    // Reserve the room this axis needs in the chart's `'auto'` padding.  Pushed rather than read:
+    // the labels depend on the plot size the padding decides, so as a derived it'd be a cycle
     const key = Symbol('Axis');
     $effect.pre(() => {
-      this.ctx._reportAutoPadding(key, this.autoPaddingOverflow);
+      const room = this.autoPaddingOverflow;
+      if (room) this.ctx.paddingState.reserve(key, room);
+      else this.ctx.paddingState.release(key);
     });
-    $effect.pre(() => () => this.ctx._reportAutoPadding(key, null));
+    $effect.pre(() => () => this.ctx.paddingState.release(key));
 
     // Styles a component injects itself (`css: 'injected'`, as Vite's dev server pre-bundles
     // layerchart) land in an effect, after the labels first measure — measure again once they have
@@ -314,7 +316,7 @@ export class AxisState {
    */
   autoPaddingOverflow = $derived.by(() => {
     const placement = this.#props.placement;
-    if (this.ctx.autoPaddingSides.length === 0) return null;
+    if (this.ctx.paddingState.autoSides.length === 0) return null;
     if (!['top', 'right', 'bottom', 'left'].includes(placement)) return null;
     if (this.ctx.view || this.ctx.props.radial || !this.visible) return null;
 
