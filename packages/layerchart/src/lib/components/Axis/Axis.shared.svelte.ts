@@ -296,7 +296,16 @@ export class AxisState {
       this.ctx._reportAutoPadding(key, this.autoPaddingOverflow);
     });
     $effect.pre(() => () => this.ctx._reportAutoPadding(key, null));
+
+    // Styles a component injects itself (`css: 'injected'`, as Vite's dev server pre-bundles
+    // layerchart) land in an effect, after the labels first measure — measure again once they have
+    $effect(() => {
+      this.#mounted = true;
+    });
   }
+
+  /** Whether this axis has mounted, and with it any styles its components inject */
+  #mounted = $state(false);
 
   /**
    * How far this axis draws past each edge of the plot — its tick labels, and a title pinned to
@@ -368,11 +377,12 @@ export class AxisState {
    * from the chart — for measuring them.  Asked of the page once, not on every tick change (ex.
    * each frame of a zoom): they read only what decides the font — the class and size (as strings,
    * which stop at an unchanged value where `props` would not), the chart's width (a responsive
-   * class), and web fonts loading.
+   * class), web fonts loading, and styles injected on mount.
    */
   #tickLabelStyle = $derived.by(() => {
     fontsLoaded();
     this.ctx.containerWidth;
+    this.#mounted;
     // `<Text>` adds `lc-text` to what it draws, so CSS sizing chart text by it (ex. `.lc-text {
     // font-size: 12px }`) reaches the labels — the probe needs it too
     return getTextStyle(
@@ -384,6 +394,7 @@ export class AxisState {
   #titleStyle = $derived.by(() => {
     fontsLoaded();
     this.ctx.containerWidth;
+    this.#mounted;
     return getTextStyle(
       this.ctx.containerRef,
       clsx('lc-text', this.#titleClass),

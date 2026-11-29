@@ -1153,6 +1153,11 @@ export class ChartState<
    */
   #autoPadding = $state<Padding | null>(null);
   #autoPaddingShrink: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Whether a frame has drawn with the applied padding.  Until one has, nothing on screen could
+   * nudge, so a smaller report (ex. an axis measuring again once its styles land) applies at once.
+   */
+  #autoPaddingPainted = false;
 
   /**
    * Internal, for `Axis`.  Report how far `key`'s axis draws past each edge of the plot, or `null`
@@ -1172,6 +1177,10 @@ export class ChartState<
     const applied = untrack(() => this.#autoPadding);
     if (!reported || !applied) {
       this.#autoPadding = reported;
+      if (reported && typeof requestAnimationFrame !== 'undefined') {
+        this.#autoPaddingPainted = false;
+        requestAnimationFrame(() => (this.#autoPaddingPainted = true));
+      }
       return;
     }
 
@@ -1181,6 +1190,10 @@ export class ChartState<
       ) as Padding;
     }
     if (SIDES.some((side) => reported[side] < applied[side])) {
+      if (!this.#autoPaddingPainted) {
+        this.#autoPadding = reported;
+        return;
+      }
       this.#autoPaddingShrink = setTimeout(() => {
         this.#autoPadding = this.#reportedAutoPadding();
       }, AUTO_PADDING_SHRINK_DELAY);

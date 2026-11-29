@@ -1,7 +1,9 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { scaleBand } from 'd3-scale';
 
 import ChartBindings from './__fixtures__/ChartBindings.svelte';
+import InjectedStylesAxis from './__fixtures__/InjectedStylesAxis.svelte';
 import BarChart from './BarChart/BarChart.svelte';
 import BarChartCanvas from './BarChart/BarChart.canvas.svelte';
 import LineChart from './LineChart/LineChart.svelte';
@@ -287,6 +289,53 @@ describe("padding 'auto' measures the font labels render in", () => {
 
     const canvas = setup(BarChartCanvas, { ...props, props: { yAxis: { tickLabelProps } } });
     await expect.poll(() => canvas.context()?.padding.left).toBe(left);
+  });
+
+  describe('with styles injected as the axis mounts', () => {
+    // Svelte never removes a style it injected — left in place, the next test (or a retry) would
+    // find it already there
+    afterEach(() => {
+      for (const style of document.querySelectorAll('head > style')) {
+        if (style.textContent?.includes('--injected-font-size')) style.remove();
+      }
+    });
+
+    /** A left axis that `InjectedStylesAxis` sizes to `fontSize` once it has first measured */
+    function setupInjected(fontSize: string) {
+      let context: any;
+      const result = render(InjectedStylesAxis, {
+        props: {
+          data,
+          x: 'count',
+          y: 'name',
+          yScale: scaleBand(),
+          padding: { left: 'auto' },
+          fontSize,
+          axis: { placement: 'left' },
+          onbind: (c: any) => (context = c),
+        },
+      });
+      return { ...result, context: () => context };
+    }
+
+    it('measures again once they land', async () => {
+      const { container, context } = setupInjected('14px');
+      await expect.poll(() => context()?.padding.left).toBeGreaterThan(150);
+      expect(textOverflow(container).left).toBeLessThanOrEqual(1);
+      expect(labelInset(container)).toBeLessThan(4);
+    });
+
+    it('draws the first frame at the size they call for, not one it shrinks from', async () => {
+      const { container, context } = setupInjected('7px');
+      await expect.poll(() => context()?.padding.left).toBeGreaterThan(0);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const painted = context().padding.left;
+      expect(labelInset(container)).toBeLessThan(4);
+
+      // Past the shrink delay: nothing left to settle
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(context().padding.left).toBe(painted);
+    });
   });
 
   it('measures again once a web font loads', async () => {
