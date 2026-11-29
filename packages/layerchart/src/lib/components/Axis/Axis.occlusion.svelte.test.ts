@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { scaleBand } from 'd3-scale';
 
 import TestHarness from '$lib/tests/TestHarness.svelte';
 import Axis from './Axis.svelte';
+import InjectedStylesAxis from '../charts/__fixtures__/InjectedStylesAxis.svelte';
 
 /** Long category names, so the labels collide well before the ticks do */
 const data = [
@@ -174,6 +175,58 @@ describe('Axis tickOcclusion', () => {
     } finally {
       sheet.remove();
     }
+  });
+
+  it('measures labels sized through `.lc-text`, the class `Text` draws them with', async () => {
+    // How a chart container can size all chart text (ex. shadcn-svelte's `[&_.lc-text]:text-xs`)
+    const sheet = document.createElement('style');
+    sheet.textContent = '.lc-text { font-size: 18px; }';
+    document.head.append(sheet);
+    try {
+      render(TestHarness, {
+        chartProps,
+        component: Axis,
+        componentProps: { placement: 'bottom', tickOcclusion: true },
+      });
+      await expect.poll(() => labels().length).toBeGreaterThan(0);
+
+      const rects = Array.from(document.querySelectorAll('.lc-axis-tick-label'))
+        .map((el) => el.getBoundingClientRect())
+        .sort((a, b) => a.left - b.left);
+      for (let i = 1; i < rects.length; i++) {
+        expect(rects[i].left).toBeGreaterThanOrEqual(rects[i - 1].right);
+      }
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  describe('with styles injected as the axis mounts', () => {
+    // Svelte never removes a style it injected — left in place, a retry would find it there
+    afterEach(() => {
+      for (const style of document.querySelectorAll('head > style')) {
+        if (style.textContent?.includes('--injected-font-size')) style.remove();
+      }
+    });
+
+    it('measures labels again once they land', async () => {
+      const { width, height, ...props } = chartProps;
+      render(InjectedStylesAxis, {
+        props: {
+          ...props,
+          fontSize: '18px',
+          axis: { placement: 'bottom', tickOcclusion: true },
+        },
+      });
+      await expect.poll(() => labels().length).toBeGreaterThan(0);
+
+      const rects = Array.from(document.querySelectorAll('.lc-axis-tick-label'))
+        .map((el) => el.getBoundingClientRect())
+        .sort((a, b) => a.left - b.left);
+      for (let i = 1; i < rects.length; i++) {
+        expect(rects[i].left).toBeGreaterThanOrEqual(rects[i - 1].right);
+      }
+    });
   });
 
   it('reads the label font once, not on every tick change', async () => {

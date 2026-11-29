@@ -43,6 +43,8 @@ export type {
   PointerMatch,
 } from './group.svelte.js';
 
+export { PaddingState } from './padding.svelte.js';
+
 export { SeriesState } from './series.svelte.js';
 export type { StackConfig, StackLayout } from './series.svelte.js';
 
