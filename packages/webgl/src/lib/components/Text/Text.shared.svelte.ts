@@ -124,12 +124,16 @@ export type TextProps = {
    * (ex. `{ y: 'spring' }`).  A numeric `value` tweens too (pixel mode, with a `{ type }`).
    */
   motion?: MotionProp<'x' | 'y'>;
-  /** Shorten each label with an ellipsis to fit `width` (or as the options say) */
+  /**
+   * Shorten each label with an ellipsis to fit `width`, or `path`'s length (or as the options
+   * say).  Unset, a label of its own (not rows) is, when it has a `width` or `path`, as the core
+   * `Text`'s; `false` wraps it onto more lines within `width` instead.
+   */
   truncate?: boolean | TruncateTextOptions;
   /**
-   * SVG path data to place it along, as the core `Text` sets it on a path (ex. from `Arc`'s
-   * `getArcTextProps('outer')`): at `startOffset`, turned the way the path runs there (straight,
-   * rather than bent along it)
+   * SVG path data to lay it along, as the core `Text` sets it on a path (ex. from `Arc`'s
+   * `getArcTextProps('outer')`): from `startOffset`, each letter turned the way the path runs
+   * beneath it, lying on the surface (a `viewport` label straight, at `startOffset`)
    */
   path?: string;
   /** How far along `path`: pixels, or a percentage of its length (ex. `'50%'`). @default 0 */

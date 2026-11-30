@@ -259,6 +259,10 @@ export { buildPatternShapes } from './components/Pattern/Pattern.shared.svelte.j
 // panel it's drawn in
 export { getFacetPanel, getMarkData } from './contexts/facet.js';
 
+// The `isometric` matrix a layer draws through, for marks laying out on screen (ex. `ArcLabel`'s
+// callouts), from a layer of one's own
+export { getLayerIsometric, setLayerIsometric } from './contexts/isometric.js';
+
 // What a data-mode mark tells the chart (its data and channels), so the chart's domains include it
 export { circleMarkInfo } from './components/Circle/Circle.shared.svelte.js';
 export { lineMarkInfo } from './components/Line/Line.shared.svelte.js';

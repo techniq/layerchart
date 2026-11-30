@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import type { autoTickFormat, DataProp, TicksConfig } from 'layerchart';
+import type { autoTickFormat, DataProp, TicksConfig, TruncateTextOptions } from 'layerchart';
 import type { MotionProp } from 'layerchart/utils/motion.svelte';
 import type { MarkerOptions } from '../Line/markers.js';
 
@@ -15,6 +15,14 @@ export type AxisLabelProps = {
   viewport?: boolean;
   /** Class added to each `viewport` label, and the fill (and opacity) it sets, for the others */
   class?: string;
+  /**
+   * Its halo's color, behind the letters, as the core \`Axis\`' labels have one.
+   *
+   * @default 'var(--color-surface-100)'
+   */
+  stroke?: string;
+  /** Its halo's width in pixels @default 2 */
+  strokeWidth?: number;
   /**
    * Font size in pixels of the plot, for labels on the plot box.  Defaults to read about as
    * large as `viewport` labels as the view is fitted.
@@ -40,6 +48,10 @@ export type AxisLabelProps = {
    * default offset from its tick, as there)
    */
   dy?: number;
+  /** Wrap each label onto more lines within this many pixels (with `truncate: false`), as a `Text` */
+  width?: number;
+  /** Shorten each label with an ellipsis to fit `width`, as a `Text` (unset: when it has one) */
+  truncate?: boolean | TruncateTextOptions;
 };
 
 /** How an axis' rule or grid lines are drawn */
@@ -85,6 +97,9 @@ export type AxisTextProps = {
   fill: string;
   class?: string;
   viewport?: boolean;
+  width?: number;
+  truncate?: boolean | TruncateTextOptions;
+  opacity?: number;
 };
 
 /**

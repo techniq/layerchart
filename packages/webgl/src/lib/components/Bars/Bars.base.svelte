@@ -186,13 +186,19 @@
   }
 
   function colorOf_(d: any) {
+    // Its `fill`, else its series' color, else its row's through `c`, over its class's (ex.
+    // `fill-surface-content/10`), as the core `Bars` hands each `Bar` one and the `Canvas` layer
+    // paints a mark's `fill` over its class
+    const own =
+      fill ??
+      series?.color ??
+      (d !== undefined && ctx.config.c != null && ctx.cScale ? ctx.cGet(d) : undefined);
     return rowColor(
       ctx,
-      fill ?? series?.color,
+      own ?? undefined,
       d,
       'var(--color-surface-content, currentColor)',
-      look?.fill,
-      look?.fillSet
+      look?.fill
     );
   }
 

@@ -1167,7 +1167,8 @@ describe('placed as LayerChart places its namesakes', () => {
     scene = await renderMarks({
       mark: 'text',
       chart: chartProps,
-      text: { x: 10, y: 10, value: long, width: 60 },
+      // Wrapped with `truncate: false`, as the core `Text` (which otherwise shortens it)
+      text: { x: 10, y: 10, value: long, width: 60, truncate: false },
     });
     await expect.poll(() => planes(scene).length).toBe(1);
     const wrapped = size(planes(scene)[0]);

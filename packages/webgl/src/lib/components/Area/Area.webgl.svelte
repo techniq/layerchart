@@ -230,7 +230,7 @@
     });
   }
 
-  /** How far a floor area's line stands above its fill, well under the next mark's layer */
+  /** How far a floor area's line stands off its fill, well within its own mark's layer */
   const LINE_LIFT = 0.3;
 
   /** The line's color: its own `stroke` (or its class's), else the area's */
@@ -356,6 +356,16 @@
     return [x, curtain ? up : up + LINE_LIFT, y];
   }
 
+  /**
+   * A point of its line: on a flat chart just under its fill, which covers the line's inner half
+   * (tinting it where translucent), as the core `Area` draws its line and then its fill over it;
+   * otherwise lifted over its fill, as its outline is
+   */
+  function linePoint(point: number[]) {
+    if (ctx.view || curtain) return lifted(point);
+    return [point[0], point[1] - LINE_LIFT, point[2]];
+  }
+
   /** A run's outline: along its top, back along its base, and closed, as an SVG path's stroke */
   function outlineOf(columns: Column[]) {
     return [
@@ -444,9 +454,9 @@
           d: columns[0].d,
           geometry,
           fill: groupFill(run.color, columns[0].d),
-          // On the floor, a little above the fill, so all its width draws over it (a depth
-          // offset alone isn't enough on every GPU for lines in the fill's own plane)
-          lines: line ? [columns.flatMap((c) => lifted(edges(c)[1]))] : [],
+          // Off the floor's plane, as a depth offset alone isn't enough on every GPU for lines in
+          // the fill's own plane (see `linePoint`)
+          lines: line ? [columns.flatMap((c) => linePoint(edges(c)[1]))] : [],
           stroke: run.stroke,
         };
       }),

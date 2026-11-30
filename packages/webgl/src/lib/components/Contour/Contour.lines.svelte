@@ -4,7 +4,12 @@
 
 <!-- Contour lines in a WebGL scene, flat or raised to their heights (`z="value"`) -->
 <script lang="ts">
-  import { blurGridIgnoringNaN, getChartContext, resolveDataProp } from 'layerchart';
+  import {
+    blurGridIgnoringNaN,
+    getChartContext,
+    resolveDataProp,
+    resolveRasterBounds,
+  } from 'layerchart';
 
   import { getSceneContext } from '../../contexts/scene.svelte.js';
   import { contourLevels } from '../../utils/contours.js';
@@ -63,7 +68,25 @@
   ctx.registerComponent({
     name: 'Contour',
     kind: 'mark',
-    markInfo: () => ({ zExtent: typeof z !== 'number' && extent ? zExtent(extent) : [0, 0] }),
+    markInfo: () => {
+      const zInfo = {
+        zExtent: typeof z !== 'number' && extent ? zExtent(extent) : ([0, 0] as [number, number]),
+      };
+      const { data, width, height, x1, y1, x2, y2 } = gridProps;
+      if (!(data && width && height)) return zInfo;
+      // A grid's bounds, for the chart's domains (and an `isometric` floor's aspect), as the core
+      // `Contour` gives them
+      const bounds = resolveRasterBounds(width, height, x1, y1, x2, y2);
+      return {
+        ...zInfo,
+        data: [
+          { x: bounds.x1, y: bounds.y1 },
+          { x: bounds.x2, y: bounds.y2 },
+        ],
+        x: 'x',
+        y: 'y',
+      };
+    },
   });
 
   /**

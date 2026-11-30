@@ -13,6 +13,7 @@
     getChartContext,
     getStringWidth,
     isDataProp,
+    isScaleBand,
     truncateText,
   } from 'layerchart';
   import { format as formatValue } from '@layerstack/utils';
@@ -35,7 +36,7 @@
   } from '../../utils/labels.js';
   import { markRows, placeOf, rowColor } from '../../utils/marks.js';
   import { valueOf } from '../../utils/values.js';
-  import { pointAlong } from '../../utils/path.js';
+  import { flattenPath, pointAlong } from '../../utils/path.js';
   import { createRowMotion } from '../../utils/rowMotion.svelte.js';
 
   let {
@@ -55,7 +56,7 @@
     format,
     width,
     lineHeight,
-    truncate = false,
+    truncate,
     scaleToFit = false,
     fontSize: fontSizeProp,
     capHeight,
@@ -95,6 +96,16 @@
   const x = $derived(along ? along.x : xGiven);
   const y = $derived(along ? along.y : yGiven);
   const rotate = $derived(along ? along.angle : rotateProp);
+  /** `path`'s length in pixels, which a label along it is shortened to fit, as an SVG label's */
+  const pathLength = $derived.by(() => {
+    if (!path) return 0;
+    const points = flattenPath(path);
+    let length = 0;
+    for (let i = 1; i < points.length; i++) {
+      length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    }
+    return length;
+  });
   /** Its baseline on the path, as `dominantBaseline` says, else as `verticalAnchor` does */
   const verticalAnchor = $derived(
     along && dominantBaseline
@@ -148,6 +159,14 @@
   const zProp = $derived(z ?? (dataMode ? (ctx.config.z as DataProp) : undefined));
 
   /**
+   * Whether labels are shortened with an ellipsis: as `truncate` says, else (as the core `Text`)
+   * to fit `width`, or `path`'s length, when one's given a label of its own
+   */
+  const truncating = $derived(
+    truncate === undefined ? !dataMode && (path ? true : width != null) : !!truncate
+  );
+
+  /**
    * A numeric `value` tweened to each new one, as the core `Text` (in pixel mode, with a motion
    * `{ type }`); otherwise passed through as it is
    */
@@ -183,19 +202,29 @@
               : value;
       if (text == null || text === '') return [];
       const [px, height, py] = placeOf(ctx, sphere, xProp, yProp, zProp, d);
+      // At the start of a band, as the core `Text` puts a row (ex. moved to its middle by `dx`)
+      const xBand = !sphere && isDataProp(xProp) && bandOf(ctx.xScale);
+      const yBand = !sphere && isDataProp(yProp) && bandOf(ctx.yScale);
       return [
         {
           d,
           key: key(d, i),
           // Segments as they are, as the core `Text` (neither formatted nor shortened)
           text: pieces ? String(text) : shorten(formatted(text), d),
-          x: px,
-          y: py,
+          x: px - (xBand || 0),
+          y: py - (yBand || 0),
           z: height,
         },
       ];
     })
   );
+
+  /** Half a band scale's bandwidth (where `placeOf` puts a row), else `0` */
+  function bandOf(scale: any) {
+    return !ctx.geo.projection && isScaleBand(scale) && scale.domain().length
+      ? scale.bandwidth() / 2
+      : 0;
+  }
 
   // Easing to where they're asked to be, as the core `Text`, each by its `key`: a new one from
   // `initialX` / `initialY` (pixel mode, as core's)
@@ -240,14 +269,41 @@
 
   /** Shortened with an ellipsis to fit, as `truncate` says */
   function shorten(text: string, d: any) {
-    if (!truncate) return text;
+    if (!truncating) return text;
     const options = typeof truncate === 'object' ? truncate : {};
     const size = viewport ? 10 : valueOf(fontSize, d);
     return truncateText(text, {
-      maxWidth: width,
+      maxWidth: path ? pathLength : width,
       ...options,
       style: { fontSize: `${size}px`, fontWeight: String(fontWeight) } as CSSStyleDeclaration,
     });
+  }
+
+  /**
+   * `text`'s words on lines within `width`, where the core `Text` breaks them (at spaces, not
+   * non-breaking ones): measured as it measures them (in the page's own font, not the label's)
+   */
+  function wrapLines(text: string, width: number) {
+    const space = getStringWidth(' ', undefined as any) || 0;
+    return text
+      .split('\n')
+      .flatMap((line) =>
+        line
+          .split(/(?:(?!\u00a0+)\s+)/)
+          .reduce((lines: { words: string[]; width: number }[], word) => {
+            const current = lines[lines.length - 1];
+            const wide = getStringWidth(word, undefined as any) || 0;
+            if (current && current.width + wide + space < width) {
+              current.words.push(word);
+              current.width += wide + space;
+            } else {
+              lines.push({ words: [word], width: wide });
+            }
+            return lines;
+          }, [])
+      )
+      .map((line) => line.words.join(' '))
+      .join('\n');
   }
 
   /** `lineHeight` in multiples of the font size */
@@ -312,6 +368,36 @@
     return unit === 'em' || unit === 'rem' ? n * 16 : n;
   }
 
+  /**
+   * `text`'s letters along `path`, as an SVG `textPath` lays them: from `startOffset` (by
+   * `textAnchor`), each at the middle of its advance and turned the way the path runs there, and
+   * none past its ends
+   */
+  function glyphsAlong(text: string, d: any) {
+    if (!path) return [];
+    const size = valueOf(fontSize, d);
+    const total = pathLength;
+    const offset =
+      typeof startOffset === 'string' && startOffset.trim().endsWith('%')
+        ? (parseFloat(startOffset) / 100) * total
+        : Number(startOffset) || 0;
+    const full = measure(text, size, fontWeight);
+    const start = offset - full * (textAnchor === 'start' ? 0 : textAnchor === 'end' ? 1 : 0.5);
+    const glyphs: { text: string; x: number; y: number; anchor: 'middle'; angle: number }[] = [];
+    let before = '';
+    for (const letter of text) {
+      const from = measure(before, size, fontWeight);
+      before += letter;
+      if (!letter.trim()) continue;
+      const at = (from + measure(before, size, fontWeight)) / 2 + start;
+      if (at < 0 || at > total) continue;
+      const point = pointAlong(path, at);
+      if (point)
+        glyphs.push({ text: letter, x: point.x, y: point.y, anchor: 'middle', angle: point.angle });
+    }
+    return glyphs;
+  }
+
   // Facing the viewer: drawn over the scene, so text stays crisp and upright however it turns
   const labels = $derived(
     viewport
@@ -347,7 +433,7 @@
                 class: className,
                 dx,
                 textAnchor,
-                width: truncate || scaleToFit ? undefined : width,
+                width: truncating || scaleToFit ? undefined : width,
               },
             ];
           }
@@ -405,145 +491,162 @@
     turns.clear();
     if (!viewport) {
       const family = fontFamily();
-      for (const { d, text, x: px, y: py, z: up } of rows) {
-        // Its text, else its segments, each a plane of its own laid along its baseline
-        const parts = pieces ?? [{ text, classes: null }];
-        const single = !pieces;
-        const drawn = parts.map((part) => {
-          const { size, weight, look: partLook } = partStyle(part.classes, d);
-          let scaled = size;
-          if (single && scaleToFit && width) {
-            const natural = getStringWidth(part.text, {
-              fontSize: `${size}px`,
-              fontWeight: String(weight),
-            } as CSSStyleDeclaration);
-            if (natural && natural > width) scaled *= width / natural;
-          }
-          return { text: part.text, size: scaled, weight, look: partLook };
-        });
-        /** How far along its baseline each part starts, and their length, for segments */
-        const advances = single
-          ? []
-          : drawn.map((part) => measure(part.text, part.size, part.weight));
-        const total = advances.reduce((sum, advance) => sum + advance, 0);
-        let start = -total * (textAnchor === 'start' ? 0 : textAnchor === 'end' ? 1 : 0.5);
-        drawn.forEach((part, k) => {
-          const advance = advances[k] ?? 0;
-          const from = start;
-          start += advance;
-          if (!part.text.trim()) return;
-          const wrapAt = single && width && !truncate && !scaleToFit ? width : undefined;
-          const align = single ? textAnchor : 'start';
-          // Its class's fill (ex. `fill-black`), else its text color (ex. `text-primary`, which an
-          // SVG label's `currentColor` fill follows), else a `--fill-color`, as an SVG label's
-          const classFill = part.look?.fillSet
-            ? part.look.fill
-            : (part.look?.color ?? part.look?.fill);
-          const color = faded(
-            scene.color(
-              rowColor(
-                ctx,
-                fillProp,
-                d,
-                'var(--color-surface-content, currentColor)',
-                classFill,
-                part.look?.fillSet
-              )
-            ),
-            opacityOf(fillOpacity, d)
-          );
-          const halo =
-            stroke == null
-              ? null
-              : faded(
-                  scene.color(rowColor(ctx, stroke, d, 'currentColor')),
-                  opacityOf(strokeOpacity, d)
-                );
-          const labelOpacity = opacityOf(opacity, d) ?? 1;
-          // Painted at a size a little over its own, one of a few steps apart (about a fifth),
-          // and shrunk to its own: a size that keeps changing a little (ex. fitted to a box on a
-          // floor refitted as the view turns) keeps its painting rather than painting each anew.
-          // Wrapped text keeps its own size, as where its lines break depends on it.
-          const paintSize = wrapAt ? part.size : 2 ** (Math.ceil(Math.log2(part.size) * 4) / 4);
-          const shrink = part.size / paintSize;
-          // Its halo as wide as asked once shrunk, to the half pixel
-          const paintStroke = halo ? Math.round((strokeWidth / shrink) * 2) / 2 : 0;
-          const cacheKey = [
-            part.text,
-            family,
-            labelOpacity,
-            paintSize,
-            part.weight,
-            color?.color.getHexString(),
-            color?.opacity,
-            halo?.color.getHexString(),
-            halo?.opacity,
-            paintStroke,
-            wrapAt,
-            lineSpacing,
-            align,
-          ].join('\u0000');
-          // Its own plane from before, else one showing a painting another label already has
-          // (ex. a row passed to it from another `Text`), else painted anew
-          let label = previous.get(cacheKey)?.shift();
-          if (!label) {
-            const acquired = acquireLabel(cacheKey, () => {
-              const made = labelPlane(part.text, {
-                fontSize: paintSize,
-                fontWeight: part.weight,
-                color,
-                stroke: halo,
-                strokeWidth: paintStroke,
-                family,
-                maxWidth: wrapAt,
-                lineHeight: lineSpacing,
-                align,
+      for (const row of rows) {
+        const { d, z: up } = row;
+        // Along a `path`, each letter a plane of its own, turned the way the path runs beneath it
+        // (as an SVG `textPath` bends text along it), else the label as it is
+        const runs =
+          path && !pieces
+            ? glyphsAlong(row.text, d)
+            : [{ text: row.text, x: row.x, y: row.y, anchor: textAnchor, angle: null }];
+        for (const { text, x: px, y: py, anchor, angle } of runs) {
+          // Its text, else its segments, each a plane of its own laid along its baseline
+          const parts = pieces ?? [{ text, classes: null }];
+          const single = !pieces;
+          const drawn = parts.map((part) => {
+            const { size, weight, look: partLook } = partStyle(part.classes, d);
+            let scaled = size;
+            if (single && scaleToFit && width) {
+              const natural = getStringWidth(part.text, {
+                fontSize: `${size}px`,
+                fontWeight: String(weight),
+              } as CSSStyleDeclaration);
+              if (natural && natural > width) scaled *= width / natural;
+            }
+            return { text: part.text, size: scaled, weight, look: partLook };
+          });
+          /** How far along its baseline each part starts, and their length, for segments */
+          const advances = single
+            ? []
+            : drawn.map((part) => measure(part.text, part.size, part.weight));
+          const total = advances.reduce((sum, advance) => sum + advance, 0);
+          let start = -total * (textAnchor === 'start' ? 0 : textAnchor === 'end' ? 1 : 0.5);
+          drawn.forEach((part, k) => {
+            const advance = advances[k] ?? 0;
+            const from = start;
+            start += advance;
+            if (!part.text.trim()) return;
+            const wrapAt = single && width && !truncating && !scaleToFit ? width : undefined;
+            // Broken onto lines where the core `Text` breaks them
+            const shown = wrapAt ? wrapLines(part.text, wrapAt) : part.text;
+            const align = single ? anchor : 'start';
+            // Its class's fill (ex. `fill-black`), else its text color (ex. `text-primary`, which an
+            // SVG label's `currentColor` fill follows), else a `--fill-color`, as an SVG label's.
+            // `fill-current` without a text color of its own is a label's own text color, its
+            // `--fill-color`, as a core label's (not the chart's text color)
+            const classFill = part.look?.fillSet
+              ? part.look.fill === 'currentColor'
+                ? 'var(--color-surface-content, currentColor)'
+                : part.look.fill
+              : (part.look?.color ?? part.look?.fill);
+            const color = faded(
+              scene.color(
+                rowColor(
+                  ctx,
+                  fillProp,
+                  d,
+                  'var(--color-surface-content, currentColor)',
+                  classFill,
+                  part.look?.fillSet
+                )
+              ),
+              opacityOf(fillOpacity, d)
+            );
+            const halo =
+              stroke == null
+                ? null
+                : faded(
+                    scene.color(rowColor(ctx, stroke, d, 'currentColor')),
+                    opacityOf(strokeOpacity, d)
+                  );
+            // Its `opacity`, else its class's (ex. `opacity-70`), as a Canvas label's
+            const labelOpacity = opacityOf(opacity, d) ?? part.look?.opacity ?? 1;
+            // Painted at a size a little over its own, one of a few steps apart (about a fifth),
+            // and shrunk to its own: a size that keeps changing a little (ex. fitted to a box on a
+            // floor refitted as the view turns) keeps its painting rather than painting each anew.
+            // Wrapped text keeps its own size, as where its lines break depends on it.
+            const paintSize = wrapAt ? part.size : 2 ** (Math.ceil(Math.log2(part.size) * 4) / 4);
+            const shrink = part.size / paintSize;
+            // Its halo as wide as asked once shrunk, to the half pixel
+            const paintStroke = halo ? Math.round((strokeWidth / shrink) * 2) / 2 : 0;
+            const cacheKey = [
+              shown,
+              family,
+              labelOpacity,
+              paintSize,
+              part.weight,
+              color?.color.getHexString(),
+              color?.opacity,
+              halo?.color.getHexString(),
+              halo?.opacity,
+              paintStroke,
+              wrapAt,
+              lineSpacing,
+              align,
+            ].join('\u0000');
+            // Its own plane from before, else one showing a painting another label already has
+            // (ex. a row passed to it from another `Text`), else painted anew
+            let label = previous.get(cacheKey)?.shift();
+            if (!label) {
+              const acquired = acquireLabel(cacheKey, () => {
+                const made = labelPlane(shown, {
+                  fontSize: paintSize,
+                  fontWeight: part.weight,
+                  color,
+                  stroke: halo,
+                  strokeWidth: paintStroke,
+                  family,
+                  lineHeight: lineSpacing,
+                  align,
+                });
+                if (!made) return null;
+                // Lying face up, reading along `x` with its top towards the plot's far side
+                made.mesh.geometry.rotateX(-Math.PI / 2);
+                // The whole label faded, its halo and letters together (as an SVG label's
+                // `opacity`): part of how it's painted, as its planes share their material
+                (made.mesh.material as MeshLambertMaterial).opacity = labelOpacity;
+                return made;
               });
-              if (!made) return null;
-              // Lying face up, reading along `x` with its top towards the plot's far side
-              made.mesh.geometry.rotateX(-Math.PI / 2);
-              // The whole label faded, its halo and letters together (as an SVG label's
-              // `opacity`): part of how it's painted, as its planes share their material
-              (made.mesh.material as MeshLambertMaterial).opacity = labelOpacity;
-              return made;
-            });
-            if (!acquired) return;
-            group.add(acquired.mesh);
-            label = acquired;
-          }
-          const { mesh: plane, lines } = label;
-          plane.scale.setScalar(shrink);
-          const across = label.width * shrink;
-          const tall = label.height * shrink;
-          const baseline = label.baseline * shrink;
-          // Lifted a little off what it lies on, and by its anchors along its baseline and its up
-          // (towards the plot's far side, unturned): kept on the same side of its point when it
-          // turns half round to read the right way.  A segment's plane is centered on its run of
-          // text (its margins are even), from where the run starts.
-          const turn = (-valueOf(rotate, d) * Math.PI) / 180;
-          const along = single
-            ? ((textAnchor === 'start' ? 1 : textAnchor === 'end' ? -1 : 0) * across) / 2
-            : from + advance / 2;
-          // Its first baseline below its point, as the core `Text` places it: its cap height's
-          // top (`start`), middle (`middle`, across all its lines), or its last baseline (`end`)
-          const cap = capOf(d);
-          const leading = part.size * lineSpacing;
-          const firstBaseline =
-            verticalAnchor === 'start'
-              ? cap
-              : verticalAnchor === 'middle'
-                ? (-(lines - 1) / 2) * leading + cap / 2
-                : -(lines - 1) * leading;
-          // How far its plane's middle stands up from its point (negative: below it)
-          const rise = -(firstBaseline - baseline + tall / 2);
-          plane.position.set(
-            px + dx + Math.cos(turn) * along - Math.sin(turn) * rise,
-            up + 0.3,
-            py + dy - Math.sin(turn) * along - Math.cos(turn) * rise
-          );
-          turns.set(plane, turn);
-          next.set(cacheKey, [...(next.get(cacheKey) ?? []), label]);
-        });
+              if (!acquired) return;
+              group.add(acquired.mesh);
+              label = acquired;
+            }
+            const { mesh: plane, lines } = label;
+            plane.scale.setScalar(shrink);
+            const across = label.width * shrink;
+            const tall = label.height * shrink;
+            const baseline = label.baseline * shrink;
+            // Lifted a little off what it lies on, and by its anchors along its baseline and its up
+            // (towards the plot's far side, unturned): kept on the same side of its point when it
+            // turns half round to read the right way.  A segment's plane is centered on its run of
+            // text (its margins are even), from where the run starts.
+            const turn = (-(angle ?? valueOf(rotate, d)) * Math.PI) / 180;
+            const along = single
+              ? ((anchor === 'start' ? 1 : anchor === 'end' ? -1 : 0) * across) / 2
+              : from + advance / 2;
+            // Its first baseline below its point, as the core `Text` places it: its cap height's
+            // top (`start`), middle (`middle`, across all its lines), or its last baseline (`end`)
+            const cap = capOf(d);
+            const leading = part.size * lineSpacing;
+            const firstBaseline =
+              verticalAnchor === 'start'
+                ? cap
+                : verticalAnchor === 'middle'
+                  ? (-(lines - 1) / 2) * leading + cap / 2
+                  : -(lines - 1) * leading;
+            // How far its plane's middle stands up from its point (negative: below it)
+            const rise = -(firstBaseline - baseline + tall / 2);
+            plane.position.set(
+              px + dx + Math.cos(turn) * along - Math.sin(turn) * rise,
+              up + 0.3,
+              py + dy - Math.sin(turn) * along - Math.cos(turn) * rise
+            );
+            // A letter along a path keeps the way the path runs, which decides how it reads
+            if (angle == null) turns.set(plane, turn);
+            else plane.rotation.y = turn;
+            next.set(cacheKey, [...(next.get(cacheKey) ?? []), label]);
+          });
+        }
       }
     }
     // Labels no longer drawn

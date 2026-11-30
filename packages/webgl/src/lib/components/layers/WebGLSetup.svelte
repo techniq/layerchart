@@ -27,7 +27,10 @@
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
 
-  let { children }: { children?: Snippet } = $props();
+  let {
+    children,
+    ignoreTransform = false,
+  }: { children?: Snippet; ignoreTransform?: boolean } = $props();
 
   const ctx = getChartContext();
   const sceneState = getSceneContext();
@@ -181,8 +184,9 @@
   /** The transform last folded into `pan` */
   let applied = { scale: 1, x: 0, y: 0 };
 
-  /** The chart's `canvas` pan and zoom, or none */
+  /** The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`) */
   function panZoomState() {
+    if (ignoreTransform) return { scale: 1, x: 0, y: 0 };
     const transform = ctx.transform;
     return transform.mode === 'canvas'
       ? { scale: transform.scale, x: transform.translate.x, y: transform.translate.y }
@@ -285,8 +289,15 @@
     }
     // No room inside the padding leaves nothing to fit
     if (!(area.width > 0 && area.height > 0)) return;
-    // What's drawn: a map's own bounds on the floor (it rarely fills the plot), else the plot box
-    const floor = floorBounds();
+    // What's drawn: a map's own bounds on the floor (it rarely fills the plot), else the plot box.
+    // An `isometric` view centers its whole floor, as the core layers' matrix does
+    const floor: [[number, number], [number, number]] =
+      view?.type === 'isometric'
+        ? [
+            [0, 0],
+            [ctx.width, ctx.height],
+          ]
+        : floorBounds();
     const min = new Vector3(floor[0][0] - ctx.width / 2, 0, floor[0][1] - ctx.height / 2);
     const max = new Vector3(floor[1][0] - ctx.width / 2, box.depth, floor[1][1] - ctx.height / 2);
     if (radius == null) fitCenter.copy(min).add(max).multiplyScalar(0.5);
@@ -320,6 +331,12 @@
         const framed = frameOrthographic(min, max, framedDirection, aspect);
         fitTarget.copy(framed.target);
         ({ halfWidth, halfHeight } = framed);
+        // An `isometric` view draws its floor at its own size (a chart pixel on a pixel of the
+        // layer), never grown past the plot area: `fitIsometricFloor` already sized it to fit
+        if (view?.type === 'isometric') {
+          halfWidth = area.width / 2;
+          halfHeight = area.height / 2;
+        }
       }
       if (!(halfWidth > 0 && halfHeight > 0)) return;
       fitDistance = Math.hypot(box.width, box.height, box.depth) * 2;

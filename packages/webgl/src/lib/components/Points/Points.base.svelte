@@ -73,8 +73,10 @@
    * Otherwise (a 3D view, or `viewport`) lit spheres, round from any side.
    */
   const flat = $derived(!ctx.view || (ctx.view.type === 'isometric' && !viewport));
-  /** Ringed only when asked, and flat */
-  const ringed = $derived(flat && (stroke != null || !!look?.stroke) && strokeWidth > 0);
+  /** Ringed only when asked (not `stroke="none"`, ex. a series' props), and flat */
+  const ringed = $derived(
+    flat && stroke !== 'none' && (stroke != null || !!look?.stroke) && strokeWidth > 0
+  );
 
   ctx.registerComponent({
     name: 'Points',

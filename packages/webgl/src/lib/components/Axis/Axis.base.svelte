@@ -573,8 +573,27 @@
       (isTitle(l) ? labelProps : tickLabelProps)?.fill ??
       (look?.fillSet ? look.fill : null) ??
       fill ??
+      // Its class's text color (ex. `text-current`), which an SVG label's fill follows
+      look?.color ??
       defaultFill;
     return faded(color, (look?.opacity ?? 1) * inGroup());
+  };
+
+  /**
+   * Its halo, as the core `Axis`' labels have one (2px of the surface's color, behind the
+   * letters): its own `stroke`, else its class's, none with `stroke-none`
+   */
+  const haloOf = (l: SceneLabel) => {
+    const look = isTitle(l) ? titleLook : tickLabelLook;
+    const own = isTitle(l) ? labelProps : tickLabelProps;
+    if (look?.strokeNone) return {};
+    return {
+      stroke:
+        own?.stroke ??
+        (look?.strokeSet ? look.stroke : null) ??
+        'var(--color-surface-100, light-dark(white, black))',
+      strokeWidth: own?.strokeWidth ?? look?.strokeWidth ?? 2,
+    };
   };
 
   // Over the scene, moved with the `Group` it's in, as the floor's are
@@ -584,6 +603,7 @@
         ...l,
         x: l.x + (parent?.x ?? 0),
         y: l.y + (parent?.y ?? 0),
+        ...haloOf(l),
         ...((fill != null || inGroup() < 1) && { color: fillOf(l) }),
       }))
     )
@@ -604,6 +624,7 @@
   /** A label's props for a `Text`, as drawn on the floor (or given a snippet) */
   function textProps(l: AxisLabel): AxisTextProps {
     const title = isTitle(l);
+    const own = title ? labelProps : tickLabelProps;
     const viewport = title ? labelViewport : tickViewport;
     return {
       x: l.x,
@@ -621,8 +642,14 @@
       capHeight: 7 * unit,
       lineHeight: 11 / (title ? titleFontSize : tickFontSize),
       fill: fillOf(l),
+      ...haloOf(l),
       class: title ? joined(classes.root, classes.label, labelProps?.class) : tickLabelClass,
       ...((viewport || placement === 'back') && { viewport: true }),
+      // Its width to wrap or shorten to, and how it's shortened, as a core `Text`'s
+      ...(own?.width != null && { width: own.width }),
+      ...(own?.truncate != null && { truncate: own.truncate }),
+      // Its fill already faded by its classes' opacity (see `fillOf`), not again by the `Text`
+      opacity: 1,
     };
   }
   const snippetLabels = $derived(labels.filter(snipped));

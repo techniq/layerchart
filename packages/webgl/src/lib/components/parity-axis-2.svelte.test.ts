@@ -87,6 +87,34 @@ describe('Axis tick labels, as the core `Axis` places them', () => {
     expect(five.dy).toBeCloseTo(6);
   });
 
+  it('draws its labels with a halo, as the core `Axis`’ (2px, or its own `stroke`)', async () => {
+    /** Whether a tick label's painting has a pixel `test` likes */
+    const painted = (
+      scene: SceneState,
+      test: (r: number, g: number, b: number, a: number) => boolean
+    ) =>
+      all(scene, (o) => o.isMesh && o.material?.map?.image).some((plane) => {
+        const image = plane.material.map.image as HTMLCanvasElement;
+        const pixels = image.getContext('2d')!.getImageData(0, 0, image.width, image.height).data;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (test(pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3])) return true;
+        return false;
+      });
+    const white = (r: number, g: number, b: number, a: number) =>
+      r > 240 && g > 240 && b > 240 && a > 200;
+    const red = (r: number, g: number, b: number, a: number) =>
+      r > 200 && g < 60 && b < 60 && a > 200;
+
+    const haloed = await renderAxes({ chart: flat, axes: [{ placement: 'bottom', ticks: [5] }] });
+    await expect.poll(() => painted(haloed, white)).toBe(true);
+
+    const own = await renderAxes({
+      chart: flat,
+      axes: [{ placement: 'bottom', ticks: [5], tickLabelProps: { stroke: 'red' } }],
+    });
+    await expect.poll(() => painted(own, red)).toBe(true);
+  });
+
   it('takes `dx` / `dy` from `tickLabelProps` in place of its own offset', async () => {
     await renderAxes({
       chart: flat,

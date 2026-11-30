@@ -2,6 +2,11 @@ import { Color, SRGBColorSpace } from 'three';
 
 export type ResolvedColor = { color: Color; opacity: number };
 
+/** The class probe's text color, which a shape there inherits (see `ColorResolver.style`) */
+const INHERITED = 'rgb(1, 2, 4)';
+/** A probed shape's own text color, which any class's wins over */
+const OWN_COLOR = 'rgb(1, 2, 5)';
+
 /**
  * What a mark's CSS classes (ex. `fill-red-500 opacity-50`) set, as the core `Canvas` layer
  * reads them: `null` for what they leave alone
@@ -102,10 +107,17 @@ export class ColorResolver {
       svg.style.strokeWidth = '1.0625px';
       // A text color of its own, not the probe's (which `resolve` sets), so a class's (ex.
       // `text-primary`) is told from none
-      svg.style.color = 'rgb(1, 2, 4)';
+      svg.style.color = INHERITED;
       this.#classed = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       this.#plain = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      svg.append(this.#classed, this.#plain);
+      // Between two others, as the `Canvas` layer's probe sits between its canvases: a structural
+      // variant (ex. `first:fill-primary`) sets nothing, as it sets nothing there, rather than
+      // applying to every shape the class is read for
+      svg.append(
+        this.#plain,
+        this.#classed,
+        document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      );
       this.#probe.append(svg);
     }
     this.#classed.setAttribute('class', classes);
@@ -115,14 +127,26 @@ export class ColorResolver {
     for (const [name, value] of Object.entries(attributes ?? {})) {
       this.#classed.setAttribute(name, value);
     }
+    // A text color of their own, under any class's, as LayerChart's styles give a label in the
+    // `Canvas` layer's probe (`var(--fill-color)`): so a class making it inherit (`text-current`)
+    // is told from none
+    if (!attributes?.color) this.#classed.setAttribute('color', OWN_COLOR);
+    this.#plain.setAttribute('color', OWN_COLOR);
     const style = getComputedStyle(this.#classed);
     const plain = getComputedStyle(this.#plain);
-    /** The text color its classes set, else `null` (the probe's own, see above) */
-    const color = style.color !== plain.color ? style.color : null;
+    /**
+     * The text color its classes set, else `null`: `currentColor` where they make it inherit (ex.
+     * `text-current`), the color where it's drawn
+     */
+    const color =
+      style.color === plain.color ? null : style.color === INHERITED ? 'currentColor' : style.color;
     const set = (key: 'fill' | 'stroke' | 'strokeWidth') => {
       if (style[key] === plain[key]) return null;
-      // `fill-current` with no text color of its own: the color it inherits where it's drawn
-      return key !== 'strokeWidth' && color == null && style[key] === style.color
+      // `fill-current` with no text color of its own (or one it inherits): the color it inherits
+      // where it's drawn
+      return key !== 'strokeWidth' &&
+        (color == null || color === 'currentColor') &&
+        style[key] === style.color
         ? 'currentColor'
         : style[key];
     };

@@ -33,6 +33,12 @@
      */
     clip?: boolean;
 
+    /**
+     * Draw unmoved by the chart's `canvas` pan and zoom, as the core layers' `ignoreTransform`
+     * (ex. marks laid out by a `GeoProjection` of their own, already scaled by the transform)
+     */
+    ignoreTransform?: boolean;
+
     children?: Snippet;
   };
 
@@ -68,6 +74,7 @@
     zIndex = 0,
     pointerEvents = true,
     clip,
+    ignoreTransform = false,
     class: className,
     children,
     ...restProps
@@ -185,7 +192,7 @@
       {dpr}
       {createRenderer}
     >
-      <WebGLSetup>
+      <WebGLSetup {ignoreTransform}>
         {@render children?.()}
       </WebGLSetup>
     </Canvas>
