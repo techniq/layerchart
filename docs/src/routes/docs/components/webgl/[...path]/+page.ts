@@ -12,9 +12,7 @@ const renamed: Record<string, string> = {
 	'Bin/walmart': 'Bin/walmart-3d',
 	'GeoRaster/globe': 'GeoRaster/globe-3d',
 	'GeoRaster/planets': 'GeoRaster/planets-3d',
-	'GeoRaster/projections': 'GeoRaster/projections-3d',
-	'GeoTile/zoomable': 'GeoTile/zoomable-webgl',
-	'Rule/lollipop': 'Rule/lollipop-webgl'
+	'GeoRaster/projections': 'GeoRaster/projections-3d'
 };
 
 /** Pages of `@layerchart/webgl`'s alone, rather than a section of LayerChart's */

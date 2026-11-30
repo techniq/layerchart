@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 /**
  * LayerChart's examples drawn with WebGL, for the layer toggle's `WebGL`.
  *
- * An example in `include` can be when it draws in a `<Layer>` with no `type` (so in the chart's
+ * An example can be when it draws in a `<Layer>` with no `type` (so in the chart's
  * `settings.layer`) and every component it imports from `layerchart` (or `layerchart/geo`, `layerchart/graph`) is
  * one `@layerchart/webgl` exports too.  Its WebGL version (`<example>.svelte?webgl`) imports those
  * from `@layerchart/webgl` instead, whose `Layer` draws a `<WebGL>` scene for `settings.layer`
@@ -17,18 +17,11 @@ import type { Plugin } from 'vite';
  */
 export function webglExamples({
 	examplesDir = 'src/examples/components',
-	webglIndex = '../packages/webgl/src/lib/index.ts',
-	include
+	webglIndex = '../packages/webgl/src/lib/index.ts'
 }: {
 	examplesDir?: string;
 	webglIndex?: string;
-	/**
-	 * The examples checked to draw the same with WebGL (`<component>/<name>`).  Many that qualify
-	 * by their imports don't yet: `@layerchart/webgl`'s marks lack some of core's options.  Every
-	 * one that qualifies without it (to check them).
-	 */
-	include?: string[];
-}): Plugin {
+} = {}): Plugin {
 	const VIRTUAL = 'virtual:webgl-examples';
 	const RESOLVED = '\0' + VIRTUAL;
 	let root = process.cwd();
@@ -60,7 +53,6 @@ export function webglExamples({
 							native.push(key);
 							continue;
 						}
-						if (include && !include.includes(key)) continue;
 						if (!toWebGL(source, webglNames)) continue;
 						const url = `/${examplesDir}/${component}/${file}`;
 						entries.push(
