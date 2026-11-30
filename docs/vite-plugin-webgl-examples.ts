@@ -88,7 +88,11 @@ export function webglExamples({
 	};
 }
 
-/** The values `@layerchart/webgl` exports (its own, and those it re-exports from `layerchart`) */
+/**
+ * The names `@layerchart/webgl` exports by name: its own marks, and LayerChart's components that draw
+ * in a WebGL scene as they are (its `export *` of LayerChart covers the rest, which draw in
+ * LayerChart's own layers only)
+ */
 function webglExports(index: string) {
 	const names = new Set<string>();
 	for (const [, list] of index.matchAll(/^export \{([^}]*)\}/gm)) {
@@ -147,19 +151,16 @@ export function toWebGL(source: string, webglNames: Set<string>): string | null 
 			if (!specifier) continue;
 			const name = specifier.replace(/^type\s+/, '').split(/\s+as\s+/)[0];
 			const isType = specifier.startsWith('type ');
-			if (!isType && webglNames.has(name)) {
+			const alias = specifier.split(/\s+as\s+/).pop()!;
+			const component =
+				!isType && /^[A-Z]/.test(name) && new RegExp(`<${alias}[\\s.>/]`).test(source);
+			if (!component || webglNames.has(name)) {
+				// `@layerchart/webgl` exports all of LayerChart, its own marks in place of LayerChart's
 				moved.push(specifier);
 			} else {
-				// A component `@layerchart/webgl` doesn't have would draw nothing in its scene (other
-				// names, ex. `ChartState` as a type, are fine)
-				const alias = specifier.split(/\s+as\s+/).pop()!;
-				if (
-					!isType &&
-					!LAYERS.has(name) &&
-					/^[A-Z]/.test(name) &&
-					new RegExp(`<${alias}[\\s.>/]`).test(source)
-				)
-					qualifies = false;
+				// A component `@layerchart/webgl` doesn't draw in its scene would draw nothing there
+				// (LayerChart's own layers draw as they do whatever the toggle)
+				if (!LAYERS.has(name)) qualifies = false;
 				kept.push(specifier);
 			}
 		}

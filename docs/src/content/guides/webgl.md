@@ -45,7 +45,7 @@ category: state
 
 ## Quick start
 
-Everything comes from `@layerchart/webgl`. `Chart`, `Tooltip`, and `Legend` are core's own, re-exported. The chart's `view` says how it's seen (`perspective`, as `isometric` does for flat layers), and the marks inside a [`WebGL`](/docs/components/WebGL) layer are drawn through it. A `transform` turns, pans, and zooms it.
+Everything comes from `@layerchart/webgl`: it re-exports all of `layerchart` (and its `geo`, `graph`, `hierarchy`, and `force` entries), with its own marks in place of core's, so helpers such as `defaultChartPadding` come from it too. Core's marks that don't draw in WebGL yet (ex. `Threshold`) draw in `Svg`, `Canvas`, and `Html` layers only. The chart's `view` says how it's seen (`perspective`, as `isometric` does for flat layers), and the marks inside a [`WebGL`](/docs/components/WebGL) layer are drawn through it. A `transform` turns, pans, and zooms it.
 
 ```svelte
 <script>

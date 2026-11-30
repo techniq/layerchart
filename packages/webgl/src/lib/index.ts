@@ -1,10 +1,19 @@
-// Everything a 3D chart needs from one import: the chart itself and the pieces that draw outside
-// the scene come from `layerchart`, and the marks drawn in it from here.
+// Everything from one import: all of LayerChart (`layerchart`, and its `geo`, `graph`,
+// `hierarchy`, and `force` entries), with the marks drawn in a WebGL scene overriding its own
+// (an export here wins over the same name from `export *`).
 //
 // Layer-agnostic, as `layerchart` is: `Layer` draws a `<WebGL>` scene with `type="webgl"` (or
 // `settings.layer`), and LayerChart's `Svg`, `Canvas`, or `Html` layer otherwise, and each mark
-// draws its WebGL version in a scene and LayerChart's elsewhere.  For WebGL only, without bundling
-// LayerChart's versions of the marks, import from `@layerchart/webgl/webgl`.
+// draws its WebGL version in a scene and LayerChart's elsewhere.  LayerChart's marks with no
+// WebGL version yet (ex. `Threshold`) draw in its own layers only.  For WebGL only, without
+// bundling LayerChart's versions of the marks, import from `@layerchart/webgl/webgl`.
+export * from 'layerchart';
+export * from 'layerchart/geo';
+export * from 'layerchart/graph';
+export * from 'layerchart/hierarchy';
+export * from 'layerchart/force';
+
+// LayerChart's that draw in a WebGL scene as they are (named here as well, for what they are)
 export { Legend, Tooltip, orthographic, perspective } from 'layerchart';
 // LayerChart's contexts and layouts, which draw nothing themselves but hand their children data
 // (for the marks here to draw), and its legends drawn beside the layer
