@@ -173,6 +173,10 @@ function render(
   render: {
     stroke: (ctx: CanvasRenderingContext2D) => void;
     fill: (ctx: CanvasRenderingContext2D) => void;
+    /** The shape's bounding box, as a matrix from the unit square to it (for box paints) */
+    box?: () => DOMMatrix | null;
+    /** Fill the shape with the context transformed by `box`'s matrix, the shape kept in place */
+    fillBox?: (ctx: CanvasRenderingContext2D, box: DOMMatrix) => void;
   },
   styleOptions: ComputedStylesOptions = {},
   {
@@ -291,8 +295,16 @@ function render(
         const fillOpacity = Number(resolvedStyles?.fillOpacity);
         ctx.globalAlpha *= isNaN(fillOpacity) ? 1 : fillOpacity;
 
-        ctx.fillStyle = fill;
-        render.fill(ctx);
+        // A gradient laid out in the shape's bounding box (see `setBoxPaint`)
+        const paint = boxPaints.get(fill as unknown as object);
+        const box = paint ? (render.box?.() ?? canvasBox(ctx)) : null;
+        if (paint && box && render.fillBox) {
+          ctx.fillStyle = fill;
+          render.fillBox(ctx, box);
+        } else {
+          ctx.fillStyle = paint && box ? boxGradient(ctx, paint, box) : fill;
+          render.fill(ctx);
+        }
 
         // Restore in case it was modified by `fillOpacity`
         ctx.globalAlpha = currentGlobalAlpha;
@@ -320,7 +332,10 @@ function render(
             ? Number(resolvedStyles?.strokeWidth?.replace('px', ''))
             : (resolvedStyles?.strokeWidth ?? 1);
 
-        ctx.strokeStyle = stroke;
+        // A box paint along the shape's bounding box, its ends placed there (exact for its fill)
+        const paint = boxPaints.get(stroke as unknown as object);
+        const box = paint ? (render.box?.() ?? canvasBox(ctx)) : null;
+        ctx.strokeStyle = paint && box ? boxGradient(ctx, paint, box) : stroke;
         render.stroke(ctx);
 
         // Restore in case it was modified by `strokeOpacity`
@@ -343,6 +358,16 @@ export function renderPathData(
     {
       fill: (ctx) => ctx.fill(path),
       stroke: (ctx) => ctx.stroke(path),
+      box: () => pathBox(pathData),
+      fillBox: (ctx, box) => {
+        // The path drawn back where it was through the box's matrix
+        const inBox = new Path2D();
+        inBox.addPath(path, box.inverse());
+        ctx.save();
+        ctx.transform(box.a, box.b, box.c, box.d, box.e, box.f);
+        ctx.fill(inBox);
+        ctx.restore();
+      },
     },
     styleOptions
   );
@@ -360,6 +385,15 @@ export function renderText(
       {
         fill: (ctx) => ctx.fillText(text.toString(), coords.x, coords.y),
         stroke: (ctx) => ctx.strokeText(text.toString(), coords.x, coords.y),
+        box: () => {
+          const m = ctx.measureText(text.toString());
+          return boxMatrix(
+            coords.x - m.actualBoundingBoxLeft,
+            coords.y - m.actualBoundingBoxAscent,
+            m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
+            m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+          );
+        },
       },
       styleOptions,
       { applyText: true }
@@ -393,6 +427,12 @@ export function renderRect(
       {
         fill: (ctx) => ctx.fillRect(x, y, width, height),
         stroke: (ctx) => ctx.strokeRect(x, y, width, height),
+        box: () => boxMatrix(x, y, width, height),
+        fillBox: (ctx, box) => {
+          ctx.beginPath();
+          ctx.rect(x, y, width, height);
+          fillIn(ctx, box);
+        },
       },
       styleOptions
     );
@@ -408,6 +448,8 @@ export function renderRect(
       {
         fill: (ctx) => ctx.fill(),
         stroke: (ctx) => ctx.stroke(),
+        box: () => boxMatrix(x, y, width, height),
+        fillBox: fillIn,
       },
       styleOptions
     );
@@ -459,6 +501,8 @@ export function renderCircle(
       stroke: (ctx) => {
         ctx.stroke();
       },
+      box: () => boxMatrix(coords.cx - coords.r, coords.cy - coords.r, 2 * coords.r, 2 * coords.r),
+      fillBox: fillIn,
     },
     styleOptions
   );
@@ -482,6 +526,13 @@ export function renderEllipse(
       stroke: (ctx) => {
         ctx.stroke();
       },
+      // Its own box, turned with it (as an SVG `<ellipse>`'s with a `rotate` transform)
+      box: () =>
+        new DOMMatrix()
+          .translate(coords.cx, coords.cy)
+          .rotate(coords.rotate ?? 0)
+          .multiply(boxMatrix(-coords.rx, -coords.ry, 2 * coords.rx, 2 * coords.ry)),
+      fillBox: fillIn,
     },
     styleOptions
   );
@@ -587,7 +638,14 @@ export function _createPattern(
 
   if (background) {
     patternCtx.fillStyle = background;
-    patternCtx.fillRect(0, 0, width, height);
+    if (boxPaints.has(background as unknown as object)) {
+      // A box paint across the tile, as SVG lays out a pattern's background gradient
+      patternCtx.beginPath();
+      patternCtx.rect(0, 0, width, height);
+      fillIn(patternCtx, boxMatrix(0, 0, width, height));
+    } else {
+      patternCtx.fillRect(0, 0, width, height);
+    }
   }
 
   for (const shape of shapes) {
@@ -635,7 +693,13 @@ export function _createPattern(
 
 /** Create pattern and memoize result to fix reactivity */
 export const createPattern = memoize(_createPattern, {
-  cacheKey: (args) => JSON.stringify(args.slice(1)), // Ignore `ctx` argument
+  // Ignore `ctx` argument, and tell gradient backgrounds apart (each stringifies as `{}`)
+  cacheKey: (args) =>
+    JSON.stringify(args.slice(1), (_key, value) =>
+      value && typeof value === 'object' && !Array.isArray(value) && !isPlainObject(value)
+        ? `paint:${paintId(value)}`
+        : value
+    ),
 });
 
 function toRectCornerPx(value: string, max: number): number {
@@ -661,4 +725,92 @@ export function renderExtrudedShades(
     ctx.fill(new Path2D(side.d));
   }
   ctx.restore();
+}
+
+/** A gradient laid out in a shape's bounding box: its ends 0 to 1 across and down it */
+export type BoxPaint = {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  stops: { offset: number; color: string }[];
+};
+
+const boxPaints = new WeakMap<object, BoxPaint>();
+
+/**
+ * Mark `gradient` (made in the unit square, from `paint`'s ends) as laid out in the bounding box
+ * of each shape it paints, as SVG's `objectBoundingBox` gradients are: shapes fill with the context
+ * transformed to their box, so its stripes stretch with it as SVG's do
+ */
+export function setBoxPaint(gradient: CanvasGradient, paint: BoxPaint) {
+  boxPaints.set(gradient, paint);
+}
+
+/** The matrix taking the unit square to a box (drawn either way round, an empty side a pixel wide) */
+function boxMatrix(x: number, y: number, width: number, height: number) {
+  if (width < 0) [x, width] = [x + width, -width];
+  if (height < 0) [y, height] = [y + height, -height];
+  return new DOMMatrix([width || 1, 0, 0, height || 1, x, y]);
+}
+
+/** The canvas' own box, for a box paint on a shape whose box isn't known */
+function canvasBox(ctx: CanvasRenderingContext2D) {
+  return boxMatrix(0, 0, ctx.canvas.clientWidth, ctx.canvas.clientHeight);
+}
+
+/** Fill the current path with the context transformed by `box` (the path stays where it is) */
+function fillIn(ctx: CanvasRenderingContext2D, box: DOMMatrix) {
+  ctx.save();
+  ctx.transform(box.a, box.b, box.c, box.d, box.e, box.f);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** A box paint with its ends placed in `box` (for strokes and text, which can't be transformed) */
+function boxGradient(ctx: CanvasRenderingContext2D, paint: BoxPaint, box: DOMMatrix) {
+  const start = box.transformPoint({ x: paint.x1, y: paint.y1 });
+  const end = box.transformPoint({ x: paint.x2, y: paint.y2 });
+  return createLinearGradient(ctx, start.x, start.y, end.x, end.y, paint.stops);
+}
+
+let measurePath: SVGPathElement | null = null;
+const pathBoxes = new Map<string, DOMMatrix | null>();
+
+/** Path data's bounding box (measured by an SVG `<path>`, once per path) */
+function pathBox(pathData: string | null | undefined) {
+  if (!pathData || typeof document === 'undefined') return null;
+  let box = pathBoxes.get(pathData);
+  if (box === undefined) {
+    if (!measurePath?.isConnected) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.cssText =
+        'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+      measurePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      svg.append(measurePath);
+      document.body.append(svg);
+    }
+    measurePath!.setAttribute('d', pathData);
+    const { x, y, width, height } = measurePath!.getBBox();
+    box = boxMatrix(x, y, width, height);
+    if (pathBoxes.size > 500) pathBoxes.clear();
+    pathBoxes.set(pathData, box);
+  }
+  return box;
+}
+
+const paintIds = new WeakMap<object, number>();
+let nextPaintId = 0;
+
+/** An id for a paint object (ex. a `CanvasGradient`), to tell them apart in a cache key */
+function paintId(paint: object) {
+  let id = paintIds.get(paint);
+  if (id === undefined) paintIds.set(paint, (id = nextPaintId++));
+  return id;
+}
+
+function isPlainObject(value: object) {
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }

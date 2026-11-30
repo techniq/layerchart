@@ -10,6 +10,8 @@ import {
   renderEllipse,
   _createLinearGradient,
   createLinearGradient,
+  createPattern,
+  setBoxPaint,
   _getComputedStyles,
   DEFAULT_FILL,
 } from './canvas.js';
@@ -1111,5 +1113,58 @@ describe('parseStyleString (via renderPathData style option)', () => {
         style: 'invalid-declaration',
       })
     ).not.toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Box paints (gradients laid out in each shape's bounding box)
+// ---------------------------------------------------------------------------
+
+describe('box paints', () => {
+  /** A black to white gradient from the top left corner of a box to its bottom right */
+  function diagonal(ctx: CanvasRenderingContext2D) {
+    const stops = [
+      { offset: 0, color: 'rgb(0, 0, 0)' },
+      { offset: 1, color: 'rgb(255, 255, 255)' },
+    ];
+    const gradient = _createLinearGradient(ctx, 0, 0, 1, 1, stops);
+    setBoxPaint(gradient, { x1: 0, y1: 0, x2: 1, y2: 1, stops });
+    return gradient;
+  }
+
+  const red = (ctx: CanvasRenderingContext2D, x: number, y: number) =>
+    ctx.getImageData(x, y, 1, 1).data[0];
+
+  /** Its other two corners alike (half way), as SVG's stretched with a box twice as wide */
+  function expectStretched(ctx: CanvasRenderingContext2D, x: number, y: number) {
+    const [topLeft, topRight, bottomLeft, bottomRight] = [
+      red(ctx, x + 2, y + 2),
+      red(ctx, x + 197, y + 2),
+      red(ctx, x + 2, y + 97),
+      red(ctx, x + 197, y + 97),
+    ];
+    expect(topLeft).toBeLessThan(20);
+    expect(bottomRight).toBeGreaterThan(235);
+    expect(Math.abs(topRight - 128)).toBeLessThan(12);
+    expect(Math.abs(bottomLeft - 128)).toBeLessThan(12);
+  }
+
+  it('fills a rect across its own box, stretched with it', () => {
+    const { ctx } = createCanvas(300, 200);
+    renderRect(ctx, { x: 50, y: 50, width: 200, height: 100 }, plainFill(diagonal(ctx) as any));
+    expectStretched(ctx, 50, 50);
+  });
+
+  it('fills a path across its own box', () => {
+    const { ctx } = createCanvas(300, 200);
+    renderPathData(ctx, 'M50,50H250V150H50Z', plainFill(diagonal(ctx) as any));
+    expectStretched(ctx, 50, 50);
+  });
+
+  it('fills a pattern tile from its background gradient, each gradient its own', () => {
+    const { ctx } = createCanvas(300, 200);
+    const a = diagonal(ctx);
+    const b = diagonal(ctx);
+    expect(createPattern(ctx, 8, 8, [], a as any)).not.toBe(createPattern(ctx, 8, 8, [], b as any));
   });
 });
