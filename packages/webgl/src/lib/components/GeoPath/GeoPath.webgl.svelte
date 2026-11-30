@@ -71,7 +71,7 @@
   import { geoPath, geoTransform as d3GeoTransform } from 'd3-geo';
   import { curveLinearClosed } from 'd3-shape';
   import { BufferGeometry, Float32BufferAttribute, SphereGeometry } from 'three';
-  import { geoCurvePath, getChartContext, resolveColorProp } from 'layerchart';
+  import { geoCurvePath, getChartContext, getGeoContext, resolveColorProp } from 'layerchart';
   import { createControlledMotion } from 'layerchart/utils/motion.svelte';
 
   import { getSceneContext } from '../../contexts/scene.svelte.js';
@@ -125,14 +125,14 @@
         : (look?.stroke ?? 'var(--color-surface-content, currentColor)')
   );
   const strokeWidth = $derived(strokeWidthProp ?? look?.strokeWidth ?? 1);
-  /** On a `globe`, features draw over it as lines */
-  const sphere = $derived(getSphere(ctx));
+  /** The projection it's drawn through: a `GeoProjection`'s around it, else the chart's */
+  const geo = getGeoContext();
+  /** On a `globe` (the chart's, not a `GeoProjection`'s own), features draw over it as lines */
+  const sphere = $derived(geo === ctx.geo ? getSphere(ctx) : null);
 
-  /** The chart's projection, through `geoTransform` when given one (as the core `GeoPath`) */
+  /** Its projection, through `geoTransform` when given one (as the core `GeoPath`) */
   const projection = $derived(
-    geoTransform && ctx.geo.projection
-      ? d3GeoTransform(geoTransform(ctx.geo.projection))
-      : ctx.geo.projection
+    geoTransform && geo.projection ? d3GeoTransform(geoTransform(geo.projection)) : geo.projection
   );
   /** Its path generator, through `curve` (as the core `GeoPath`'s, for `onclick` and `children`) */
   const pathGenerator = $derived.by(() => {
@@ -168,7 +168,8 @@
       let positions: ArrayLike<number> | null = null;
       let normals: ArrayLike<number> | null = null;
       if (filled(feature)) {
-        const unit = extrude(context, 0, z == null ? 0 : 1);
+        // Cleared of the slivers the projection's clipping leaves (ex. along a pole drawn as a line)
+        const unit = extrude(context, 0, z == null ? 0 : 1, 8, true);
         const flat = unit?.index ? unit.toNonIndexed() : unit;
         positions = flat?.getAttribute('position').array ?? null;
         normals = flat?.getAttribute('normal').array ?? null;

@@ -1,4 +1,12 @@
-import { BufferGeometry, ExtrudeGeometry, ShapeGeometry, ShapePath, type Path } from 'three';
+import {
+  BufferGeometry,
+  ExtrudeGeometry,
+  LineCurve,
+  ShapeGeometry,
+  ShapePath,
+  Vector2,
+  type Path,
+} from 'three';
 
 /**
  * A canvas-like drawing context (as `d3-geo`'s `geoPath` and `d3-shape`'s generators draw to)
@@ -92,9 +100,11 @@ export function extrude(
   context: ShapeContext,
   z0: number,
   z1: number,
-  curveSegments = 8
+  curveSegments = 8,
+  /** Without the slivers a geo projection's clipping leaves (see `fillable`) */
+  clipped = false
 ): BufferGeometry | null {
-  const shapes = context.path.toShapes();
+  const shapes = (clipped ? fillable(context.path) : context.path).toShapes();
   if (!shapes.length) return null;
   const depth = Math.abs(z1 - z0);
   const geometry =
@@ -105,4 +115,88 @@ export function extrude(
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, Math.min(z0, z1), 0);
   return geometry;
+}
+
+/** How far (in pixels) a point can stray from a line and still count as on it */
+const ON_LINE = 0.05;
+
+/**
+ * `path` as triangulating fills it as a canvas does (`nonzero`): without the slivers a geo
+ * projection's clipping leaves, which earcut fills well past their outline.  An outline drawn out
+ * along a line and back (ex. a time zone's to a pole, where the projection makes the pole a line)
+ * loses that spike, and an outline enclosing nothing (ex. one left at a single point) is dropped.
+ * Outlines with curves are kept as they are.
+ */
+function fillable(path: ShapePath): ShapePath {
+  for (let i = path.subPaths.length - 1; i >= 0; i--) {
+    const sub = path.subPaths[i];
+    const curves = sub.curves as LineCurve[];
+    if (!curves.length || !curves.every((curve) => curve instanceof LineCurve)) continue;
+    // Its points, as they are (not copied)
+    const original = [curves[0].v1];
+    for (const curve of curves) original.push(curve.v2);
+    const { ring: points, spiked } = clean(original);
+    if (points.length < 3 || Math.abs(signedArea(points)) < 1e-3) {
+      path.subPaths.splice(i, 1);
+    } else if (spiked) {
+      // Redrawn only when it had a spike: repeated points (common) earcut takes as they are
+      sub.curves.length = 0;
+      sub.setFromPoints(points);
+    }
+  }
+  return path;
+}
+
+/** An outline's points without repeats, and without any point it reaches only to turn back */
+export function withoutSpikes(points: Vector2[]): Vector2[] {
+  return clean(points).ring;
+}
+
+/** `withoutSpikes`, and whether it had any spikes (more than repeats) */
+function clean(points: Vector2[]) {
+  let spiked = false;
+  const ring = points.filter((p, i) => i === 0 || p.distanceToSquared(points[i - 1]) > 1e-6);
+  if (ring.length > 1 && ring[0].distanceToSquared(ring[ring.length - 1]) <= 1e-6) ring.pop();
+  // Round the outline (it's closed), until a lap removes nothing
+  let removed = true;
+  while (removed && ring.length >= 3) {
+    removed = false;
+    for (let i = 0; i < ring.length && ring.length >= 3; ) {
+      const a = ring[(i + ring.length - 1) % ring.length];
+      const b = ring[i];
+      const c = ring[(i + 1) % ring.length];
+      // A repeat, the tip of an outline back over itself, or a spike's
+      if (a.distanceToSquared(b) <= 1e-6 || a.distanceToSquared(c) <= 1e-6 || turnsBack(a, b, c)) {
+        ring.splice(i, 1);
+        removed = spiked = true;
+      } else {
+        i++;
+      }
+    }
+  }
+  return { ring, spiked };
+}
+
+/** Whether going `a` → `b` → `c` goes out along a line and back */
+function turnsBack(a: Vector2, b: Vector2, c: Vector2) {
+  const abx = b.x - a.x;
+  const aby = b.y - a.y;
+  const bcx = c.x - b.x;
+  const bcy = c.y - b.y;
+  if (abx * bcx + aby * bcy >= 0) return false;
+  // `c` on the line through `a` and `b`, or `a` on the one through `b` and `c` (the longer leg)
+  const ab = Math.hypot(abx, aby);
+  const bc = Math.hypot(bcx, bcy);
+  const cross = Math.abs(abx * bcy - aby * bcx);
+  return cross / Math.max(ab, bc) <= ON_LINE;
+}
+
+function signedArea(points: Vector2[]) {
+  let area = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    const q = points[(i + 1) % points.length];
+    area += p.x * q.y - q.x * p.y;
+  }
+  return area / 2;
 }

@@ -8,18 +8,20 @@ feat: `BarChart`, `LineChart`, `AreaChart`, `ScatterChart`, `PieChart`, and `Arc
 feat: `AnnotationRange`, `ArcLabel`, `Brush`, `Ellipse`, `FacetAxis`, `GeoBin`, `GeoCircle`, `GeoEdgeFade`, `GeoSpline`, `Image`, `Voronoi`, and `Waffle`
 feat: Re-export LayerChart's layouts, contexts, and legends (`ChartGroup`, `Dodge`, `Point`, `Bounds`, `ForceSimulation`, `Chord`, `Sankey`, `Dagre`, `Treemap`, `Partition`, `Tree`, `Pack`, `GeoProjection`, `GeoVisible`, `CircleLegend`, `GeoLegend`)
 feat: `LinearGradient` and `Pattern` paint WebGL marks' fills and strokes, blended as SVG blends them
+feat: `Blur` blurs the marks inside it
 feat: `ClipPath`, `RectClipPath`, `CircleClipPath`, `GeoClipPath`, and `ChartClipPath` clip marks in a WebGL scene (to any path, a `clip` snippet's shapes, or their inverse)
 feat: Faceted charts (`fx` / `fy`), each panel's marks drawing its own rows, axes on the grid's outer edge (`facetAll` for every panel)
 feat: Marks take core's `motion`, `key`, and `initial*` props, easing in as core's do
 feat: Lines and paths take core's `draw`, `marker*`, `startContent` / `endContent`, and `dashArray`
 feat: Marks take core's `fillOpacity`, `strokeOpacity`, `seriesKey`, pointer handlers, and the `--fill-color` / `--stroke-color` their classes or `style` set
 feat(Area): Stack as core's, and take `line`, `stroke`, and `pathData`
-feat(Axis): `top` / `right` / `angle` / `radius` placements, `grid`, rule markers, `tickOcclusion`, `tickMultiline`, `labelPlacement`, `label` / `tickLabel` snippets, tick label `rotate` / anchors / `dx` / `dy`, and `padding="auto"`
+feat(Axis): `top` / `right` / `angle` / `radius` placements, `grid`, rule markers, `tickOcclusion`, `tickMultiline`, `labelPlacement`, `label` / `tickLabel` snippets, tick label `rotate` / anchors / `dx` / `dy`, and `padding="auto"`, tick label `width` / `truncate`, and label halos (`stroke`, `strokeWidth`)
 feat(Bars): Radial bars, and flat 2D bars without a `z`, with core's `insets`, `radius` / `rounded`, `stackPadding`, `x1` / `y1` sub-bands, fixed `width` / `height`, and `children`
 feat(Bin): `r`, `grid`, `class`, and `children`
 feat(Arc): Track `fillOpacity` and `strokeOpacity`
 feat(Contour): Flat filled bands as core's, raised bands as terraces or colored outlines, and `blur`, `smooth`, and a `z` function
-feat(GeoPath): `curve`, `geoTransform`, and `children`
+feat(GeoPath): `curve`, `geoTransform`, `children`, and an enclosing `GeoProjection`'s projection
+feat(WebGL): `ignoreTransform`
 feat(Grid): Radial spokes and circles (`radialY`), per-axis line props, `bandAlign`, and `classes`
 feat(Highlight): `area`, `bar`, and point, area, and bar click handlers
 feat(Link): Core's paths (`type`, `curve`, `orientation`, `sweep`, `radius`, `bend`, `sankey`, `radial`), one link as `data`, and `pathData`
@@ -29,8 +31,9 @@ feat(GeoRaster): `resolution`
 feat(GeoTile): `group` and `children`
 feat(Rect): `insets`, `rx` / `corners`, and `shade`
 feat(Spline): `fill`, `pathData`, and `class` / `opacity` functions styling each run of rows (ex. dashed across missing data)
-feat(Text): Font from its `class`, `segments`, `path` / `startOffset` / `dominantBaseline`, and `capHeight`
+feat(Text): Font from its `class`, `segments`, `capHeight`, and `path` / `startOffset` / `dominantBaseline` (bent along the path, and shortened to it or its `width` unless `truncate: false`)
 feat: `Spline`, `Area`, `Points`, `Axis`, and `Grid` draw `radial` charts
+fix(GeoPath): Fill shapes a projection clips along a pole or the sphere's edge as core does, rather than past their outline (ex. time zones)
 fix(GeoPath): Default to no fill and a `var(--color-surface-content)` outline, as core's
 fix(Grid): Draw only the lines turned on (ex. `<Grid x />`), as core's
 fix(Text): Default `textAnchor` to `start`, as core's
@@ -48,6 +51,12 @@ fix(Spline): Follow a stack's top, break at a map's edge, and default to 1px
 fix(Area): Fill both sides of the baseline where its line crosses it
 fix(Link): Draw a wide link as an even ribbon rather than overlapping round-capped segments
 fix(Points): Lie flat on an isometric chart unless `viewport`, as core's
+fix: Draw an `isometric` chart's floor at its own size, as the other layers do (with `ArcLabel` callouts and raised `Contour` lines fitted to it)
+fix: Ignore class variants that depend on siblings (ex. `first:`), and follow a label's inherited text color and class opacity, as the Canvas layer does
+fix(Bars): Fill with `fill`, series, or `c` color over a class's fill, as the Canvas layer does
+fix(Points): Draw no ring with `stroke="none"`
+fix(Area): Draw its line under its fill on a flat chart, as core does
+fix(Text): Place rows at a band's start, as core's
 fix: Data-mode `Circle`, `Rect`, `Text`, `Line`, and `Polygon` add their data to the chart's domains, as core's
 fix(Spline): Call a `stroke` function with the row's index and the line's rows, as core's
 fix(Arc): Outline rounded corners the short way round (ex. a `fill-none` track)

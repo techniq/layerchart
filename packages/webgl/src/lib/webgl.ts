@@ -115,6 +115,10 @@ export type { DensityProps } from './components/Density/Density.svelte';
 export { default as Ribbon } from './components/Ribbon/Ribbon.webgl.svelte';
 export type { RibbonProps } from './components/Ribbon/Ribbon.svelte';
 
+// Effects on the marks inside
+export { default as Blur } from './components/Blur/Blur.webgl.svelte';
+export type { BlurProps } from './components/Blur/Blur.svelte';
+
 // Clips for the marks inside
 export { default as ClipPath } from './components/ClipPath/ClipPath.webgl.svelte';
 export type { ClipPathProps } from './components/ClipPath/ClipPath.svelte';

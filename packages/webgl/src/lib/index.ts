@@ -144,6 +144,8 @@ export { default as Hull } from './components/Hull/Hull.svelte';
 export type { HullProps } from './components/Hull/Hull.svelte';
 export { default as Labels } from './components/Labels/Labels.svelte';
 export type { LabelsProps } from './components/Labels/Labels.svelte';
+export { default as Blur } from './components/Blur/Blur.svelte';
+export type { BlurProps } from './components/Blur/Blur.svelte';
 export { default as LinearGradient } from './components/LinearGradient/LinearGradient.svelte';
 export type { LinearGradientProps } from './components/LinearGradient/LinearGradient.svelte';
 export { default as Pattern } from './components/Pattern/Pattern.svelte';
