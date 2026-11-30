@@ -56,8 +56,7 @@ export const graphics = [
 			support: true
 		},
 		webgl: {
-			support: false,
-			note: 'No Ellipse mark yet'
+			support: true
 		}
 	},
 	{
@@ -104,7 +103,26 @@ export const graphics = [
 		},
 		webgl: {
 			support: true,
-			note: 'As Points image (no Image mark yet)'
+			note: 'Only from servers sending CORS headers (drawn from a texture)',
+			link: 'https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/CORS_enabled_image'
+		}
+	},
+	{
+		feature: 'blur',
+		html: {
+			support: false
+		},
+		svg: {
+			support: true,
+			note: '<feGaussianBlur>'
+		},
+		canvas: {
+			support: true,
+			note: 'ctx.filter'
+		},
+		webgl: {
+			support: true,
+			note: 'Drawn offscreen and blurred'
 		}
 	}
 ];
@@ -177,7 +195,7 @@ export const styles = [
 		},
 		webgl: {
 			support: true,
-			note: 'To the plot box (clip); not to ClipPath shapes'
+			note: 'Planes for rectangles, a mask for other shapes'
 		}
 	},
 	{
@@ -283,8 +301,7 @@ export const text = [
 			support: false
 		},
 		webgl: {
-			support: false,
-			note: 'Placed at its offset along the path and turned its way, not bent along it'
+			support: true
 		}
 	},
 	{
@@ -334,9 +351,7 @@ export const gradient = [
 			support: true
 		},
 		webgl: {
-			support: false,
-			note: 'Requires custom shader implementation',
-			link: 'https://stackoverflow.com/questions/47376499/creating-a-gradient-color-in-fragment-shader/47379071#47379071'
+			support: true
 		}
 	},
 	{

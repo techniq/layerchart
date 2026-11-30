@@ -54,9 +54,10 @@
 		<Layer>
 			<ForceSimulation
 				forces={{
-					x: xForce.x((d) =>
+					// `groupBy` is read here rather than inside the accessor, so toggling it rebuilds the force
+					x: xForce.x(
 						groupBy
-							? context.xGet(asAny(d)) + (context.xScale.bandwidth?.() ?? 0) / 2
+							? (d) => context.xGet(asAny(d)) + (context.xScale.bandwidth?.() ?? 0) / 2
 							: context.width / 2
 					),
 					charge: chargeForce,
