@@ -1,5 +1,26 @@
 # @layerchart/webgl
 
+## 2.15.0
+
+### Minor Changes
+
+- feat: Support nearly all of LayerChart's components, including the simplified charts (`BarChart`, `LineChart`, ...), facets, radial charts, clip paths, gradients, patterns, and `Blur` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- feat: Marks take core's props, including `motion`, `draw`, markers, dashes, classes, series `props`, and pointer events ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- feat: Layer-agnostic marks and `Layer` (`type="webgl"`), drawing core's versions in `Svg`, `Canvas`, and `Html` layers so one chart can switch between all four; import WebGL-only marks from `@layerchart/webgl/webgl` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- feat: Re-export all of `layerchart`, so a chart needs only `@layerchart/webgl` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+### Patch Changes
+
+- fix: Marks look as they do in a `Canvas` layer, including default colors, class styles, axes, text, isometric charts, and geo fills ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- perf(Text): Reuse label paintings, so charts with many labels drag faster ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- Updated dependencies [[`e87111f`](https://github.com/techniq/layerchart/commit/e87111fb6edc82ae6ac3f2f2d9f360a7102b09be), [`e87111f`](https://github.com/techniq/layerchart/commit/e87111fb6edc82ae6ac3f2f2d9f360a7102b09be), [`e87111f`](https://github.com/techniq/layerchart/commit/e87111fb6edc82ae6ac3f2f2d9f360a7102b09be), [`e87111f`](https://github.com/techniq/layerchart/commit/e87111fb6edc82ae6ac3f2f2d9f360a7102b09be), [`e87111f`](https://github.com/techniq/layerchart/commit/e87111fb6edc82ae6ac3f2f2d9f360a7102b09be)]:
+  - layerchart@2.15.0
+
 ## 2.14.0
 
 ### Patch Changes

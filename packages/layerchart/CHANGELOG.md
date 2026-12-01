@@ -1,5 +1,21 @@
 # LayerChart
 
+## 2.15.0
+
+### Minor Changes
+
+- feat: `layerchart/base` exports the layer-agnostic bases of LayerChart's marks and charts, and `settings.layer` accepts `webgl`, for `@layerchart/webgl` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+### Patch Changes
+
+- fix: Restore `LinearGradient` and `Pattern` fills and strokes in `Canvas` layers ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- fix(Canvas): Paints marks mounted after their siblings (ex. inside an `{#if}`) where they're declared (like `Svg`), rather than on top ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- fix(LinearGradient): Lay out across each shape it paints in `Canvas` and `Html` layers (with `x1` / `y1` / `x2` / `y2` and `rotate`), as in `Svg` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- fix: Marks draw nothing outside an `Svg`, `Canvas`, or `Html` layer rather than throw, and `GeoPoint` draws in an `Html` layer ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
 ## 2.14.0
 
 ### Minor Changes
