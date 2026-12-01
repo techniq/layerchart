@@ -27,10 +27,8 @@
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
 
-  let {
-    children,
-    ignoreTransform = false,
-  }: { children?: Snippet; ignoreTransform?: boolean } = $props();
+  let { children, ignoreTransform = false }: { children?: Snippet; ignoreTransform?: boolean } =
+    $props();
 
   const ctx = getChartContext();
   const sceneState = getSceneContext();

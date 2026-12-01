@@ -65,16 +65,12 @@
    * refitted as the view turns, and the cells turn with it, holding the same rows
    */
   const cells = $derived(
-    binCells(
-      markData(dataProp) as any[],
-      (d) => position(ctx, xAccessor(d), yAccessor(d)),
-      {
-        shape,
-        size,
-        scale: ctx.floorScale,
-        weight: weightAccessor as ((d: any) => number) | undefined,
-      }
-    )
+    binCells(markData(dataProp) as any[], (d) => position(ctx, xAccessor(d), yAccessor(d)), {
+      shape,
+      size,
+      scale: ctx.floorScale,
+      weight: weightAccessor as ((d: any) => number) | undefined,
+    })
   );
 
   /** A cell's value of a cell property or function, for its height or color */

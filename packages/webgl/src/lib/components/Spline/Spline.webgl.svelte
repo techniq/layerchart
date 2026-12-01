@@ -279,7 +279,9 @@
             const color = rowColor(
               ctx,
               // A function of the row, its index, and the line's rows, as the core \`Spline\` calls it
-              typeof stroke === 'function' ? (row: any) => (stroke as any)(row, i, lineRows) : stroke,
+              typeof stroke === 'function'
+                ? (row: any) => (stroke as any)(row, i, lineRows)
+                : stroke,
               d,
               series?.color ?? 'var(--color-primary, currentColor)',
               run.look?.stroke,
@@ -639,7 +641,8 @@
       const all = untrack(() => objects);
       all.forEach(({ line }, i) => {
         const material = line.material;
-        material.opacity = line.userData.opacity * fade * groupFade(untrack(() => lines)[i]?.data[0]);
+        material.opacity =
+          line.userData.opacity * fade * groupFade(untrack(() => lines)[i]?.data[0]);
         if (material.transparent !== material.opacity < 1) {
           material.transparent = material.opacity < 1;
           material.needsUpdate = true;

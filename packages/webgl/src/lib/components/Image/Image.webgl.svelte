@@ -102,7 +102,11 @@
     const key = `${crossOrigin} ${href}`;
     let entry = textures.get(key);
     if (!entry) {
-      const created: Loaded = { texture: null as unknown as Texture, ready: false, listeners: new Set() };
+      const created: Loaded = {
+        texture: null as unknown as Texture,
+        ready: false,
+        listeners: new Set(),
+      };
       created.texture = loadTexture(
         href,
         () => {
@@ -189,14 +193,22 @@
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       scene.cameraVersion;
       const turn = scene.camera.getWorldQuaternion(new Quaternion());
-      billboard = [new Vector3(1, 0, 0).applyQuaternion(turn), new Vector3(0, 1, 0).applyQuaternion(turn)];
+      billboard = [
+        new Vector3(1, 0, 0).applyQuaternion(turn),
+        new Vector3(0, 1, 0).applyQuaternion(turn),
+      ];
     }
 
     list.forEach((item, i) => {
       if (!item.href || !(item.width > 0) || !(item.height > 0)) return;
       const entry = textureOf(item.href);
       if (!entry.ready) return;
-      const image = entry.texture.image as { naturalWidth?: number; width: number; naturalHeight?: number; height: number };
+      const image = entry.texture.image as {
+        naturalWidth?: number;
+        width: number;
+        naturalHeight?: number;
+        height: number;
+      };
       const natural = {
         width: image.naturalWidth || image.width,
         height: image.naturalHeight || image.height,

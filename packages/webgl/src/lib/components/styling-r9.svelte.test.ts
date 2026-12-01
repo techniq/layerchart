@@ -31,7 +31,15 @@ function pixels(threlte: Threlte) {
   threlte.render();
   const gl = threlte.renderer.getContext();
   const data = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
-  gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.readPixels(
+    0,
+    0,
+    gl.drawingBufferWidth,
+    gl.drawingBufferHeight,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    data
+  );
   return { data, k: gl.drawingBufferWidth / 400, width: gl.drawingBufferWidth };
 }
 

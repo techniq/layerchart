@@ -221,11 +221,13 @@
           geometry: null,
           fill: null,
           stroke: strokeColor,
-          lines: [closed(outlinePoints(item.pathData)).flatMap(([px, py]) => [
-            item.tx + px,
-            0.6,
-            item.ty + py,
-          ])],
+          lines: [
+            closed(outlinePoints(item.pathData)).flatMap(([px, py]) => [
+              item.tx + px,
+              0.6,
+              item.ty + py,
+            ]),
+          ],
         })),
       opacity: () => fillAlpha,
       lineOpacity: () => (opacity ?? 1) * c.seriesOpacity,

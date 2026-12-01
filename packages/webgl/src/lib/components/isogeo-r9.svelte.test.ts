@@ -96,7 +96,9 @@ describe('ignoreTransform', () => {
     await expect.poll(() => chart!.transform.scale).toBe(3);
     await expect
       .poll(() =>
-        Math.abs(onScreen(scene, chart!.width, chart!.height).x - (chart!.padding.left + chart!.width))
+        Math.abs(
+          onScreen(scene, chart!.width, chart!.height).x - (chart!.padding.left + chart!.width)
+        )
       )
       .toBeGreaterThan(50);
   });

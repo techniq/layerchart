@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { Box3, Matrix4, type BufferGeometry, type InstancedMesh, type Mesh, type Object3D } from 'three';
+import {
+  Box3,
+  Matrix4,
+  type BufferGeometry,
+  type InstancedMesh,
+  type Mesh,
+  type Object3D,
+} from 'three';
 import * as core from 'layerchart';
 import type { BrushState, ChartState } from 'layerchart';
 
@@ -10,7 +17,9 @@ import Components8 from './__fixtures__/Components8.svelte';
 
 let chart: ChartState<any> | undefined;
 
-async function renderMark(props: Omit<Parameters<typeof render<typeof Components8>>[1], 'onScene'>) {
+async function renderMark(
+  props: Omit<Parameters<typeof render<typeof Components8>>[1], 'onScene'>
+) {
   let scene: SceneState | undefined;
   const result = render(Components8, {
     ...(props as any),
@@ -165,7 +174,13 @@ describe('Image', () => {
   it('fills its circle `r`, as `preserveAspectRatio="xMidYMid slice"`', async () => {
     const { scene } = await renderMark({
       mark: 'image',
-      markProps: { href: wideImage(), x: 100, y: 100, r: 15, preserveAspectRatio: 'xMidYMid slice' },
+      markProps: {
+        href: wideImage(),
+        x: 100,
+        y: 100,
+        r: 15,
+        preserveAspectRatio: 'xMidYMid slice',
+      },
     });
     await expect.poll(() => drawnBounds(scene).isEmpty()).toBe(false);
     const box = drawnBounds(scene);
@@ -177,7 +192,10 @@ describe('Image', () => {
 describe('Brush', () => {
   it('brushes a selection by dragging over the scene', async () => {
     let brush: BrushState | undefined;
-    const { result } = await renderMark({ mark: 'brush', onBrush: (b: BrushState | undefined) => (brush = b) });
+    const { result } = await renderMark({
+      mark: 'brush',
+      onBrush: (b: BrushState | undefined) => (brush = b),
+    });
     await expect.poll(() => brush).toBeDefined();
     const container = result.container.querySelector('.lc-root-container') as HTMLElement | null;
     const target = (container ?? chart!.containerRef)!;

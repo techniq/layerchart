@@ -60,16 +60,17 @@
           // Turned clockwise on the screen (`y` down), about its center, as SVG's `rotate`
           return new Vector2(e.cx + dx * cos - dy * sin, e.cy + dx * sin + dy * cos);
         });
-        const fill = props.fill === 'none' || (props.fill == null && look?.fill === 'none')
-          ? null
-          : rowColor(
-              c.chartCtx,
-              props.fill ?? undefined,
-              d,
-              'var(--color-surface-content, currentColor)',
-              look?.fill,
-              look?.fillSet
-            );
+        const fill =
+          props.fill === 'none' || (props.fill == null && look?.fill === 'none')
+            ? null
+            : rowColor(
+                c.chartCtx,
+                props.fill ?? undefined,
+                d,
+                'var(--color-surface-content, currentColor)',
+                look?.fill,
+                look?.fillSet
+              );
         const stroke =
           props.stroke === 'none' || (props.stroke == null && !look?.stroke)
             ? null

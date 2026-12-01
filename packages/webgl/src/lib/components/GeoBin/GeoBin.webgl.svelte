@@ -62,7 +62,8 @@
         const look = lookOf(path.class);
         // A class's own fill and stroke win over the props, as CSS does in core's layers
         const fill = (look?.fillSet ? look.fill : null) ?? path.fill ?? look?.fill ?? null;
-        const stroke = (look?.strokeSet ? look.stroke : null) ?? path.stroke ?? look?.stroke ?? null;
+        const stroke =
+          (look?.strokeSet ? look.stroke : null) ?? path.stroke ?? look?.stroke ?? null;
         const resolved = fill && fill !== 'none' ? scene.color(fill) : null;
         const alpha = path.opacity * path.fillOpacity * (look?.opacity ?? 1);
         let geometry: ShapeGeometry | null = null;
