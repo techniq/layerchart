@@ -119,8 +119,18 @@ export class SceneState {
   /** Ask for a frame (the scene only renders on demand) */
   invalidate: () => void = () => {};
 
-  /** Each mark's own group, in the order marks set up (the order they're declared) */
+  /** Each mark's own group, in the order they're declared */
   readonly #layers: Group[] = [];
+  /**
+   * Where each layer is declared, for a mark set up after the others (ex. inside an `{#if}` that
+   * turned on) to stack where it's declared rather than on top.  Each layer reads `#orderVersion`
+   * in an effect, which Svelte runs in declaration order, so bumping it renumbers them all.
+   */
+  #orderVersion = $state(0);
+  #orderPass = -1;
+  #nextOrder = 0;
+  #settled = false;
+  #reorderRequested = false;
   /** Whether marks stack in the order they're declared (the flat mode) */
   #stacked = false;
 
@@ -136,6 +146,13 @@ export class SceneState {
     // Past the plot box's sides where asked (ex. a line's markers at its edge, as SVG's overflow)
     if (isUnclipped()) group.userData.unclipped = true;
     this.#layers.push(group);
+    $effect.pre(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      this.#orderVersion;
+      group.userData.order = untrack(() => this.#position());
+    });
+    if (this.#settled) this.#reorder();
+    else queueMicrotask(() => (this.#settled = true));
     // Inside a `Group`, under its own (moved by it, as an SVG `<g>` moves what's in it)
     const parent = getParent()?.object ?? this.root;
     parent.add(group);
@@ -146,6 +163,30 @@ export class SceneState {
       this.#place();
     });
     return group;
+  }
+
+  /** The next layer's position in this pass (see `#orderVersion`) */
+  #position() {
+    if (this.#orderPass !== this.#orderVersion) {
+      this.#orderPass = this.#orderVersion;
+      this.#nextOrder = 0;
+    }
+    return this.#nextOrder++;
+  }
+
+  /** Renumber the layers (once, after this tick's marks set up), and stack them in that order */
+  #reorder() {
+    if (this.#reorderRequested) return;
+    this.#reorderRequested = true;
+    queueMicrotask(() => {
+      this.#reorderRequested = false;
+      this.#orderVersion++;
+      // Once the layers' effects have renumbered them
+      queueMicrotask(() => {
+        this.#layers.sort((a, b) => a.userData.order - b.userData.order);
+        this.#place();
+      });
+    });
   }
 
   /** Stack the marks' groups in the order they're declared (the flat mode), or not */
