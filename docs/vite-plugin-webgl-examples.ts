@@ -56,11 +56,13 @@ export function webglExamples({
 						if (!toWebGL(source, webglNames)) continue;
 						const url = `/${examplesDir}/${component}/${file}`;
 						entries.push(
-							`${JSON.stringify(key)}: () => Promise.all([import(${JSON.stringify(`${url}?webgl`)}), import(${JSON.stringify(`${url}?webgl&raw`)})]).then(([module, raw]) => ({ component: module.default, source: raw.default }))`
+							`${JSON.stringify(key)}: () => Promise.all([import(${JSON.stringify(`${url}?webgl`)}), import(${JSON.stringify(`${url}?webgl&raw`)})]).then(([module, raw]) => ({ component: module.default, source: cleanExampleSource(raw.default) }))`
 						);
 					}
 				}
 				return (
+					// Its source cleaned as the core examples' are (ex. without `export { data }`)
+					`import { cleanExampleSource } from '@layerstack/docs/examples';\n` +
 					`export const webglExamples = {\n${entries.join(',\n')}\n};\n` +
 					`export const nativeWebGLExamples = new Set(${JSON.stringify(native)});\n`
 				);
@@ -164,9 +166,15 @@ export function toWebGL(source: string, webglNames: Set<string>): string | null 
 				kept.push(specifier);
 			}
 		}
+		// One name per line where the example lists them so
+		const multiline = list.includes('\n');
+		const names = (list: string[]) =>
+			multiline
+				? `{\n${list.map((name) => `${indent}\t${name}`).join(',\n')}\n${indent}}`
+				: `{ ${list.join(', ')} }`;
 		return [
-			moved.length ? `${indent}import { ${moved.join(', ')} } from '@layerchart/webgl';` : null,
-			kept.length ? `${indent}import { ${kept.join(', ')} } from '${from}';` : null
+			moved.length ? `${indent}import ${names(moved)} from '@layerchart/webgl';` : null,
+			kept.length ? `${indent}import ${names(kept)} from '${from}';` : null
 		]
 			.filter(Boolean)
 			.join('\n');
