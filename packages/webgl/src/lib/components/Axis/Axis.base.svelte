@@ -476,9 +476,10 @@
   // Reported rather than read: the labels depend on the plot size the padding decides
   const paddingKey = Symbol('Axis');
   $effect.pre(() => {
-    ctx._reportAutoPadding(paddingKey, autoPadding);
+    if (autoPadding) ctx.paddingState.reserve(paddingKey, autoPadding);
+    else ctx.paddingState.release(paddingKey);
   });
-  $effect.pre(() => () => ctx._reportAutoPadding(paddingKey, null));
+  $effect.pre(() => () => ctx.paddingState.release(paddingKey));
 
   type AxisLabel = SceneLabel & { rotate?: number };
 
