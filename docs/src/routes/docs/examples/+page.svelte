@@ -1,8 +1,7 @@
 <script lang="ts">
 	import {
-		Button,
-		MenuField,
 		ScrollingValue,
+		SelectField,
 		TextField,
 		ToggleGroup,
 		ToggleOption,
@@ -24,7 +23,6 @@
 	import { cls } from '@layerstack/tailwind';
 
 	import { browser } from '$app/environment';
-	import { webglCategories } from '$lib/webglCategories.js';
 
 	let { data } = $props();
 
@@ -35,15 +33,43 @@
 	const schema = z.object({
 		filter: stringParam,
 		category: stringParam,
+		/** A layer the examples draw in (ex. `webgl`) */
+		layer: stringParam,
 		/** `null` groups by component; `newest` groups by the month each example was added */
 		sort: stringParam
 	});
 	let params = useSearchParams(schema);
 
 	let columnCount = $state(typeof window !== 'undefined' && window.innerWidth > 800 ? 3 : 2);
+	/** Zooming in shows fewer, larger examples a row; out, more */
+	const zoomButtons = $derived([
+		{
+			label: 'Zoom in',
+			icon: LucideZoomIn,
+			disabled: columnCount <= 1,
+			onclick: () => (columnCount = Math.max(1, columnCount - 1))
+		},
+		{
+			label: 'Zoom out',
+			icon: LucideZoomOut,
+			disabled: columnCount >= 5,
+			onclick: () => (columnCount = Math.min(5, columnCount + 1))
+		}
+	]);
 
 	let visibleExamples = $derived.by(() => {
 		let filtered = data.components;
+
+		// Filter by the layer they draw in (ex. those drawn with WebGL)
+		if (params.layer) {
+			const layer = params.layer;
+			filtered = filtered
+				.map((component) => ({
+					...component,
+					examples: component.examples.filter((example) => example.layers.includes(layer))
+				}))
+				.filter(({ examples }) => examples.length > 0);
+		}
 
 		// Filter by selected category (component or category)
 		if (params.category) {
@@ -177,15 +203,27 @@
 					'fill',
 					'clipping',
 					'layers',
-					'other',
-					...Object.keys(webglCategories)
+					'other'
 				].indexOf(value)
 			)
 		);
 	});
 
+	const layerOptions = [
+		{ label: 'Svg', value: 'svg' },
+		{ label: 'Canvas', value: 'canvas' },
+		{ label: 'Html', value: 'html' },
+		{ label: 'WebGL', value: 'webgl' }
+	];
+	/** A layer's value in the menu, apart from the categories' and components' (ex. `Svg`'s) */
+	const LAYER = 'layer:';
+
 	let categoryOptions = $derived.by(() => [
-		{ label: 'All', value: null },
+		...layerOptions.map(({ label, value }) => ({
+			label,
+			value: `${LAYER}${value}`,
+			group: 'Layers'
+		})),
 		...componentCategories.map(({ value, label }) => ({
 			label: label.charAt(0).toUpperCase() + label.slice(1),
 			value,
@@ -231,7 +269,22 @@
 	</TextField>
 
 	<div class="flex gap-3 sm:contents">
-		<MenuField options={categoryOptions} bind:value={params.category} class="flex-1" />
+		<!-- One-way, as the sort toggle: a layer and a category are each their own param -->
+		<SelectField
+			options={categoryOptions}
+			value={params.layer ? `${LAYER}${params.layer}` : params.category}
+			on:change={(e) => {
+				const value = e.detail.value ?? null;
+				params.update(
+					value?.startsWith(LAYER)
+						? { layer: value.slice(LAYER.length), category: null }
+						: { layer: null, category: value }
+				);
+			}}
+			placeholder="All"
+			clearable
+			class="flex-1"
+		/>
 		<!-- One-way: ToggleGroup writes `value` back on every update, and each write to `params` navigates -->
 		<ToggleGroup
 			value={params.sort}
@@ -253,21 +306,21 @@
 			{/each}
 		</ToggleGroup>
 
-		<div class="flex gap-2">
-			<Button
-				icon={LucideZoomIn}
-				on:click={() => (columnCount = Math.max(1, columnCount - 1))}
-				variant="fill-outline"
-				class="size-9 border-surface-content/30 pt-1"
-				disabled={columnCount <= 1}
-			/>
-			<Button
-				icon={LucideZoomOut}
-				on:click={() => (columnCount = Math.min(5, columnCount + 1))}
-				variant="fill-outline"
-				class="size-9 border-surface-content/30 pt-1"
-				disabled={columnCount >= 5}
-			/>
+		<!-- A button group, matching the sort toggle beside it -->
+		<div class="grid grid-flow-col h-9 p-[2px] border border-surface-content/30 rounded-sm">
+			{#each zoomButtons as button (button.label)}
+				<Tooltip title={button.label} offset={6}>
+					<button
+						type="button"
+						class="grid place-items-center h-full w-8 rounded-sm text-surface-content/60 hover:text-primary hover:bg-primary/10 disabled:opacity-40 disabled:pointer-events-none"
+						disabled={button.disabled}
+						onclick={button.onclick}
+					>
+						<button.icon class="size-4" />
+						<span class="sr-only">{button.label}</span>
+					</button>
+				</Tooltip>
+			{/each}
 		</div>
 	</div>
 </div>
@@ -291,6 +344,9 @@
 							component={example.component}
 							example={example.name}
 							title={example.label}
+							href={params.layer
+								? `/docs/components/${example.component}/${example.name}?layer=${params.layer}`
+								: undefined}
 						/>
 					{/each}
 				</div>

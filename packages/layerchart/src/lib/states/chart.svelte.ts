@@ -98,7 +98,49 @@ export interface ComponentNode {
   insideCompositeMark: boolean;
   /** Paint children on canvas back to front by their `depth`, rather than in mount order */
   paintByDepth?: boolean;
+  /** Where it's declared among its siblings (see `SiblingOrder`) */
+  order?: number;
+  /** Its `children` are out of declaration order: one mounted after the others (see `paintOrder`) */
+  reordered?: boolean;
 }
+
+/**
+ * Where a parent's children are declared, for a canvas to paint them in that order as the DOM
+ * would, rather than in the order they mounted: a child mounted later (ex. inside an `{#if}` that
+ * turned on) belongs where it's declared, not on top.  Each child reads `version` in an effect,
+ * which Svelte runs in declaration order, so bumping it renumbers them all.  Only a child mounting
+ * after its siblings bumps it.
+ */
+class SiblingOrder {
+  version = $state(0);
+  /** Whether the first children have mounted, so any after them mounted late */
+  settled = false;
+  #pass = -1;
+  #next = 0;
+  #requested = false;
+
+  /** The next child's position in this pass */
+  position() {
+    if (this.#pass !== this.version) {
+      this.#pass = this.version;
+      this.#next = 0;
+    }
+    return this.#next++;
+  }
+
+  /** Renumber the children (once, after this tick's mounts), then have `onOrder` sort them */
+  request(onOrder: () => void) {
+    if (this.#requested) return;
+    this.#requested = true;
+    queueMicrotask(() => {
+      this.#requested = false;
+      this.version++;
+      onOrder();
+    });
+  }
+}
+
+const siblingOrders = new WeakMap<ComponentNode, SiblingOrder>();
 
 export interface RegisterComponentOptions<T extends Element = Element> {
   /** Display name for the node (used for debugging) */
@@ -362,6 +404,29 @@ export class ChartState<
     _setParentNode(node);
 
     const canvasCtx = canvasRender ? getCanvasContext() : null;
+
+    if (parent) {
+      let order = siblingOrders.get(parent);
+      if (!order) {
+        const created = (order = new SiblingOrder());
+        siblingOrders.set(parent, created);
+        queueMicrotask(() => (created.settled = true));
+      }
+      const siblings = order;
+      $effect.pre(() => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        siblings.version;
+        node.order = untrack(() => siblings.position());
+      });
+      if (siblings.settled) {
+        // Mounted after its siblings: paint it where it's declared, not on top
+        const canvas = canvasCtx ?? getCanvasContext();
+        siblings.request(() => {
+          parent.reordered = true;
+          canvas.invalidate();
+        });
+      }
+    }
 
     if (canvasRender) {
       if (canvasRender.deps) {

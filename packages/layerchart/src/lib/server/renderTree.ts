@@ -29,11 +29,16 @@ export function renderTree(ctx: CanvasRenderingContext2D, node: ComponentNode): 
 }
 
 /**
- * A node's children in the order to paint them: mount order, or for a node registered with
+ * A node's children in the order to paint them: declaration order, or for a node registered with
  * `paintByDepth`, each run of children reporting a `depth` back to front.  Canvas can't follow a
  * keyed `{#each}` that reorders, as the DOM does.
  */
 export function paintOrder(node: ComponentNode): ComponentNode[] {
+  if (node.reordered) {
+    // A child mounted after its siblings, painted where it's declared (as the DOM places it)
+    node.children.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    node.reordered = false;
+  }
   const nodes = node.children;
   if (!node.paintByDepth) return nodes;
   let result = nodes;

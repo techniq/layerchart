@@ -55,6 +55,13 @@
 	const xForce = forceX<Node>();
 	const yForce = forceY<Node>();
 	const collideForce = forceCollide<Node>();
+
+	// Force targets, built from the layout's current values (passed in rather than read inside the
+	// accessor) so the forces rebuild whenever the layout or chart size changes.  They use the
+	// chart's scales directly so axis labels and bubbles stay in lockstep.
+	const bandCenter = (get: (d: Node) => any, bandwidth: number) => (d: Node) =>
+		Number(get(d)) + bandwidth / 2;
+	const middle = (height: number) => () => height / 2;
 </script>
 
 <div class="flex justify-end mb-4 screenshot-hidden">
@@ -92,6 +99,7 @@
 	{#snippet children({ context })}
 		{@const xBandwidth = context.xScale.bandwidth?.() ?? 0}
 		{@const yBandwidth = context.yScale.bandwidth?.() ?? 0}
+		{@const yTarget = splitByYear ? bandCenter(context.yGet, yBandwidth) : middle(context.height)}
 
 		<Layer>
 			<Axis placement="top" />
@@ -101,12 +109,8 @@
 
 			<ForceSimulation
 				forces={{
-					x: xForce.x((d) => context.xGet(asAny(d)) + xBandwidth / 2),
-					// Use the chart's yScale directly so axis labels and bubble
-					// positions stay in lockstep regardless of band domain order.
-					y: yForce.y((d) =>
-						splitByYear ? Number(context.yGet(asAny(d))) + yBandwidth / 2 : context.height / 2
-					),
+					x: xForce.x(bandCenter(context.xGet, xBandwidth)),
+					y: yForce.y(yTarget),
 					collide: collideForce.radius((d) => Number(context.rGet(asAny(d))) + 1)
 				}}
 				data={{ nodes: data as Node[] }}
