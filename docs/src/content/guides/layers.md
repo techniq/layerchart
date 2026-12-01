@@ -58,8 +58,6 @@ WebGL layers are drawn by the separate `@layerchart/webgl` package, whose `WebGL
 
 Its marks share their core namesakes' props, and its `Layer` adds `type="webgl"`, so a chart imported from `@layerchart/webgl` moves between all four layers (see [Switching layers](/docs/guides/webgl#switching-layers)). Compound marks (`Pie`, `Labels`, `Calendar`, `BoxPlot`, ...) are LayerChart's own, drawn with its WebGL marks. Examples on these pages draw with WebGL from the layer toggle; the few that don't use something WebGL doesn't draw yet (`Threshold`, `RadialGradient`, `MotionPath`).
 
-> An `Image` (or a WebGL `Points`' `image`) in a `WebGL` layer is drawn from a texture, which a browser only makes from an image another site serves with [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) headers (`Access-Control-Allow-Origin`). Images from a server that doesn't send them draw in `Svg`, `Canvas`, and `Html` layers, but not in `WebGL`: serve them from your own site, or through a proxy that adds the headers.
-
 > Most browsers limit the number of concurrent WebGL contexts by page/domain (references: [Chromium](https://issues.chromium.org/issues/40543269), [Rive](https://rive.app/docs/runtimes/web/canvas-vs-webgl)) and is why some libraries such as [μPlot](https://github.com/leeoniya/uPlot) do not leverage it. A `WebGL` layer gives up its context when it's scrolled well off screen, so a page can have more of them than the limit, just not all on screen at once.
 
 - **Stengths:** performance (hundreds of thousands of marks), true 3D, lighting and shadows
@@ -68,6 +66,7 @@ Its marks share their core namesakes' props, and its `Layer` adds `type="webgl"`
   - not accessible to screen readers, and text can't be selected
   - increased bundle size
   - concurrency limits
+  - images from other sites need [CORS](https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/CORS_enabled_image) headers
   - text (labels are drawn as HTML over the layer)
   - styling (no CSS on marks), interactivity, introspection
 
