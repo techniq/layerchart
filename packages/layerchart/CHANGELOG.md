@@ -1,5 +1,107 @@
 # LayerChart
 
+## 2.15.0
+
+### Minor Changes
+
+- feat: `layerchart/base` exports the layer-agnostic bases of LayerChart's marks and charts, and `settings.layer` accepts `webgl`, for `@layerchart/webgl` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+### Patch Changes
+
+- fix: Restore `LinearGradient` and `Pattern` fills and strokes in `Canvas` layers ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- fix(Canvas): Paints marks mounted after their siblings (ex. inside an `{#if}`) where they're declared (like `Svg`), rather than on top ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- fix(LinearGradient): Lay out across each shape it paints in `Canvas` and `Html` layers (with `x1` / `y1` / `x2` / `y2` and `rotate`), as in `Svg` ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+- fix: Marks draw nothing outside an `Svg`, `Canvas`, or `Html` layer rather than throw, and `GeoPoint` draws in an `Html` layer ([#1036](https://github.com/techniq/layerchart/pull/1036))
+
+## 2.14.0
+
+### Minor Changes
+
+- feat(Chart): Add `paddingState` to the chart context, so a custom axis (or any mark drawing outside the plot) can `reserve()` room in `padding="auto"` and `release()` it, and read which sides are `'auto'` from `autoSides` (`autoPaddingSides` is deprecated in its favor) ([#1039](https://github.com/techniq/layerchart/pull/1039))
+
+- feat: Add `width` and `height` to `shapeLabel()`'s result, the size of the room it found (ex. for an image placed there) ([#1032](https://github.com/techniq/layerchart/pull/1032))
+
+### Patch Changes
+
+- fix(Axis): Measure labels again once styles injected on mount land (ex. Vite's dev server pre-bundling layerchart), so `padding="auto"` and `tickOcclusion` no longer fit them at the browser's default font size until a resize ([#1039](https://github.com/techniq/layerchart/pull/1039))
+
+- fix(Axis): Measure tick labels and titles with the `lc-text` class they're drawn with, so `padding="auto"` and `tickOcclusion` fit labels sized through `.lc-text` (ex. shadcn-svelte's chart container) (#1038) ([#1039](https://github.com/techniq/layerchart/pull/1039))
+
+- fix(Labels): Fade the other series' `layout="shape"` labels while one is highlighted (ex. by hovering the legend), as their areas do ([#1032](https://github.com/techniq/layerchart/pull/1032))
+
+## 2.13.0
+
+### Minor Changes
+
+- feat(Labels): Add `layout="shape"` to label each GeoJSON feature or series area where it has the most room ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+- feat: Add `shapeLabel()` util to find where to label a shape (the point inside it farthest from its edges), with `aspect`, `fit` (the largest circle, or square or rectangle), `centroidWeight`, `minDistance` and `prefer` options ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+- feat(Voronoi): Add `clip` to cut cells to a shape (ex. a GeoJSON feature) ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+### Patch Changes
+
+- fix(Area): Fade the other areas while a legend item for a `c` category is hovered, as lines, points and bars do ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+- fix(GeoTile): Draw part of a loaded ancestor's image in a tile's place while its own loads, rather than leaving it empty. ([#1024](https://github.com/techniq/layerchart/pull/1024))
+
+- fix(Labels): Type `data` as an array of the items its `value` and `fill` accessors receive ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+- fix: Top each `stackExpand` stack at exactly 100%, so the axis no longer rounds up to 110% ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+- fix(TransformContext): `zoomTo(center, rect)` fits the whole rect in view, rather than only its height in a wide chart (or width in a tall one) ([#1023](https://github.com/techniq/layerchart/pull/1023))
+
+## 2.12.0
+
+### Minor Changes
+
+- feat(Chart): Support `padding="auto"` (or per side, ex. `padding={{ left: 'auto' }}`) to fit the axis tick labels and title ([#1011](https://github.com/techniq/layerchart/pull/1011))
+
+- feat(Treemap): Add `selected` prop to zoom into a node without distorting tiles or padding ([#1017](https://github.com/techniq/layerchart/pull/1017))
+
+### Patch Changes
+
+- fix(Chart): Allow `padding` derived from the bound `xDomain` / `yDomain` without a `derived_references_self` error (#1009) ([#1011](https://github.com/techniq/layerchart/pull/1011))
+
+- fix(Axis): Measure `tickOcclusion` labels in the font they render in, so labels enlarged by a class (ex. `text-lg`) don't overlap ([#1011](https://github.com/techniq/layerchart/pull/1011))
+
+- chore: Remove `d3-dsv`, `d3-geo-polygon` and `d3-sankey` dependencies, dropping 12 packages (~2.9 MB) from installs, including the command-line-only `commander`, `iconv-lite` and `rw`, and older duplicate versions of `d3-array`, `d3-shape` and `d3-path` (`sankeyGraphFromCsv()` no longer handles quoted fields) ([#1010](https://github.com/techniq/layerchart/pull/1010))
+
+## 2.11.0
+
+### Minor Changes
+
+- feat(Chart): Add `perspective` and `orthographic` views for 3D layers (ex. `@layerchart/webgl`) ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- feat(Chart): Add `MarkInfo.zExtent`, so a mark's own heights widen an automatic `zDomain` ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- feat: Export `binCells`, `binGrid`, and `isScaleLinear` for drawing marks in other layers (ex. `@layerchart/webgl`) ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- feat(TransformContext): Add `rotationExtent` (or `rotateExtent` / `tiltExtent`) to limit how far a drag turns a `view` or globe, and pass the turned `rotation` to `constrain` ([#985](https://github.com/techniq/layerchart/pull/985))
+
+### Patch Changes
+
+- fix(TransformContext): Don't zoom in on the double click two quick drags make ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(Highlight): Follow a `domain` pan or zoom at once rather than springing after it ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(Axis): Space ticks evenly along every axis of an `isometric` chart, rather than wider along `x` ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(Chart): Turn a panned `isometric` view about what's in the middle rather than the floor's center ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- refactor(isometric): Rename the view's `impl` to `isometric`, and `IsometricImpl` to `Isometric` (the old type name kept, deprecated) ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(Spline, Area): Color by a numeric data key (`stroke="value"`) without splitting into a line per value ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(TooltipContext): Rebuild a `quadtree` tooltip once a `domain` pan or zoom settles, rather than at every step ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(TransformContext): Zoom on a slightly diagonal `shift` scroll (ex. a trackpad swipe) rather than panning a `domain` sideways ([#985](https://github.com/techniq/layerchart/pull/985))
+
+- fix(Tooltip): Appear at the pointer when shown again (ex. after a drag), rather than gliding from where it was last ([#985](https://github.com/techniq/layerchart/pull/985))
+
 ## 2.10.1
 
 ### Patch Changes

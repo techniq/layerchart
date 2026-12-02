@@ -16,7 +16,7 @@ import {
 } from '$lib/utils/scales.svelte.js';
 import type { ChartPropsWithoutHTML } from '$lib/components/Chart/Chart.svelte';
 import type { Extents, PaddingArray } from '$lib/utils/types.js';
-import { accessor, chartDataArray, defaultChartPadding, type Accessor } from '$lib/utils/common.js';
+import { accessor, chartDataArray, type Accessor } from '$lib/utils/common.js';
 import { colorPropDataKey, resolveDataProp, type DataProp } from '$lib/utils/dataProp.js';
 import { filterObject } from '$lib/utils/filterObject.js';
 import { calcDomain, calcScaleExtents, createGetter, createChartScale } from '$lib/utils/chart.js';
@@ -28,6 +28,7 @@ import {
   type IsometricOptions,
 } from '$lib/utils/isometric.js';
 import { resolveView } from '$lib/views/view.js';
+import { CAMERA_ANGLES } from '$lib/views/camera.js';
 
 import { getFacetPanel } from '$lib/contexts/facet.js';
 import { defaultSettings, type Settings } from './settings.svelte.js';
@@ -37,10 +38,9 @@ import type { TransformState } from './transform.svelte.js';
 import type { TooltipState } from './tooltip.svelte.js';
 import type { BrushDomainType, BrushState } from './brush.svelte.js';
 import { SeriesState, type SeriesLayout, type StackLayout } from './series.svelte.js';
+import { PaddingState } from './padding.svelte.js';
 import type { SeriesData } from '$lib/components/charts/types.js';
 import { createControlledMotion, parseMotionProp } from '$lib/utils/motion.svelte.js';
-
-const defaultPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** Stable empty array to avoid creating new [] references on each reactive update */
 const EMPTY_SERIES: any[] = [];
@@ -65,6 +65,11 @@ export interface MarkInfo {
   /** Label for legend/tooltip */
   label?: string;
   /**
+   * The `[min, max]` of the heights this mark draws from values of its own (ex. a surface's grid),
+   * folded into an automatic `zDomain`.
+   */
+  zExtent?: [number, number];
+  /**
    * Whether this mark reads `SeriesState.getStackAccessors()` rather than the raw accessor — a
    * stack-aware mark type with no explicit value accessor overriding it.  A `Points` placing
    * labels at its own `y` says `false`.
@@ -78,8 +83,8 @@ export interface MarkInfo {
 
 export type NodeKind = 'group' | 'mark' | 'composite-mark';
 
-/** An `isometric` view's turn and tip */
-type IsometricAngles = { rotate: number; tilt: number };
+/** A view's turn and tip (`isometric`, `perspective`, `orthographic`) */
+type ViewAngles = { rotate: number; tilt: number };
 
 export interface ComponentNode {
   id: symbol;
@@ -93,7 +98,49 @@ export interface ComponentNode {
   insideCompositeMark: boolean;
   /** Paint children on canvas back to front by their `depth`, rather than in mount order */
   paintByDepth?: boolean;
+  /** Where it's declared among its siblings (see `SiblingOrder`) */
+  order?: number;
+  /** Its `children` are out of declaration order: one mounted after the others (see `paintOrder`) */
+  reordered?: boolean;
 }
+
+/**
+ * Where a parent's children are declared, for a canvas to paint them in that order as the DOM
+ * would, rather than in the order they mounted: a child mounted later (ex. inside an `{#if}` that
+ * turned on) belongs where it's declared, not on top.  Each child reads `version` in an effect,
+ * which Svelte runs in declaration order, so bumping it renumbers them all.  Only a child mounting
+ * after its siblings bumps it.
+ */
+class SiblingOrder {
+  version = $state(0);
+  /** Whether the first children have mounted, so any after them mounted late */
+  settled = false;
+  #pass = -1;
+  #next = 0;
+  #requested = false;
+
+  /** The next child's position in this pass */
+  position() {
+    if (this.#pass !== this.version) {
+      this.#pass = this.version;
+      this.#next = 0;
+    }
+    return this.#next++;
+  }
+
+  /** Renumber the children (once, after this tick's mounts), then have `onOrder` sort them */
+  request(onOrder: () => void) {
+    if (this.#requested) return;
+    this.#requested = true;
+    queueMicrotask(() => {
+      this.#requested = false;
+      this.version++;
+      onOrder();
+    });
+  }
+}
+
+const siblingOrders = new WeakMap<ComponentNode, SiblingOrder>();
 
 export interface RegisterComponentOptions<T extends Element = Element> {
   /** Display name for the node (used for debugging) */
@@ -291,6 +338,8 @@ export class ChartState<
           seriesKey: info.seriesKey,
           color: info.color,
           label: info.label,
+          // Heights aren't projected, so a map's marks still widen the `z` domain
+          zExtent: info.zExtent,
         } as MarkInfo,
       }));
     }
@@ -355,6 +404,29 @@ export class ChartState<
     _setParentNode(node);
 
     const canvasCtx = canvasRender ? getCanvasContext() : null;
+
+    if (parent) {
+      let order = siblingOrders.get(parent);
+      if (!order) {
+        const created = (order = new SiblingOrder());
+        siblingOrders.set(parent, created);
+        queueMicrotask(() => (created.settled = true));
+      }
+      const siblings = order;
+      $effect.pre(() => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        siblings.version;
+        node.order = untrack(() => siblings.position());
+      });
+      if (siblings.settled) {
+        // Mounted after its siblings: paint it where it's declared, not on top
+        const canvas = canvasCtx ?? getCanvasContext();
+        siblings.request(() => {
+          parent.reordered = true;
+          canvas.invalidate();
+        });
+      }
+    }
 
     if (canvasRender) {
       if (canvasRender.deps) {
@@ -871,6 +943,37 @@ export class ChartState<
   }
 
   /**
+   * An area's bottom (`y0`) and top (`y1`), from the first of:
+   * - the stack it's in (areas stack by nature, see `stackAccessorsFor()`)
+   * - its series' value: a `[y0, y1]` pair, or its top over the baseline
+   * - the chart's `y={[0, 1]}` pair (ex. rows from d3's `stack()`)
+   * - the chart's `y` over the baseline (`yBaseline`, or the bottom of the y domain)
+   *
+   * So everything measuring an area (ex. `Labels`' `layout="shape"`) measures the one `Area` draws.
+   */
+  areaAccessorsFor(options: { seriesKey?: string; ownData?: boolean }): {
+    y0: (d: any) => any;
+    y1: (d: any) => any;
+  } {
+    const { seriesKey, ownData } = options;
+    const stack = this.stackAccessorsFor({ seriesKey, ownData, stacksImplicitly: true });
+    if (stack) return { y0: stack.y0, y1: stack.y1 };
+
+    const value = this.series.valueAccessor(seriesKey);
+    if (Array.isArray(value)) return { y0: accessor(value[0]), y1: accessor(value[1]) };
+
+    // `y={[0, 1]}`: each row's bottom and top by index
+    const [bottom, top] = Array.isArray(this.config.y) ? this.config.y : [];
+    return {
+      y0:
+        bottom === 0
+          ? (d: any) => this.y(d)[0]
+          : () => this.props.yBaseline ?? min(this.yScale.domain() as number[]),
+      y1: value ? accessor(value) : top === 1 ? (d: any) => this.y(d)[1] : this.y,
+    };
+  }
+
+  /**
    * A value re-read against the stack — the top of `seriesKey`'s segment at `keyValue`.
    *
    * An annotation naming a series carries that series' own value, which is only where it's drawn
@@ -1076,32 +1179,18 @@ export class ChartState<
     r: this.r,
   });
 
-  padding = $derived.by(() => {
-    let paddingProp = this.props.padding;
-    // When no explicit padding, compute default from axis/legend (unless radial).
-    // When `children` is not set, ChartChildren renders with axis=true by default,
-    // so apply matching padding. When `children` IS set (Treemap, Pack, etc.),
-    // the user controls layout — only apply padding if axis is explicitly set.
-    const hasChartChildrenLayout = !this.props.children;
-    const effectiveAxis = this.props.axis ?? (hasChartChildrenLayout ? true : false);
-    if (paddingProp == null && !this.props.radial && effectiveAxis) {
-      paddingProp = defaultChartPadding({
-        axis: effectiveAxis as any,
-        legend: this.props.legend as any,
-      });
-    }
-    paddingProp = paddingProp ?? {};
-    if (typeof paddingProp === 'number') {
-      return {
-        ...defaultPadding,
-        top: paddingProp,
-        right: paddingProp,
-        bottom: paddingProp,
-        left: paddingProp,
-      };
-    }
-    return { ...defaultPadding, ...paddingProp };
-  });
+  /** The chart's padding, with the room its axes reserve for the `'auto'` sides */
+  paddingState = new PaddingState(() => this.props);
+
+  /** The padding, in pixels per side (`paddingState.current`) */
+  get padding() {
+    return this.paddingState.current;
+  }
+
+  /** @deprecated Use `paddingState.autoSides` */
+  get autoPaddingSides() {
+    return this.paddingState.autoSides;
+  }
 
   box = $derived.by(() => {
     const top = this.padding.top;
@@ -1177,37 +1266,58 @@ export class ChartState<
    * What an `isometric` view draws with (see `isometric`), or `null`.  Marks reach the geometry and
    * components of height through this, so a chart that never uses `isometric` doesn't bundle them.
    */
-  isometric = $derived(this.view?.type === 'isometric' ? this.view.impl : null);
+  isometric = $derived(this.view?.type === 'isometric' ? this.view.isometric : null);
 
-  /** The `isometric` view's options as given, or `null` */
-  #viewOptions = $derived(this.view?.type === 'isometric' ? this.view.options : null);
+  /** The view's options as given (its angles and `motion` among them), or `null` */
+  #viewOptions = $derived(this.view?.options ?? null);
 
   /**
-   * Whether the transform can rotate the isometric view as well as pan and zoom it.  With a geo
-   * projection, only in `'canvas'` mode, as the others drive the projection.
+   * Whether the transform can rotate the view as well as pan and zoom it.  With a geo projection,
+   * only in `'canvas'` mode, as the others drive the projection.
    */
-  isometricTransform = $derived(
-    !!this.isometric &&
+  viewTransform = $derived(
+    !!this.view &&
       !!this.props.transform?.mode &&
       this.props.transform.mode !== 'none' &&
       (!this.props.geo?.projection || this.props.transform.mode === 'canvas')
   );
 
-  /** The `isometric` options' `rotate` / `tilt`, with their defaults */
-  #propAngles = $derived.by((): IsometricAngles => {
+  /** Whether the transform can rotate the `isometric` view (see `viewTransform`) */
+  get isometricTransform() {
+    return this.viewTransform && !!this.isometric;
+  }
+
+  /** The view's `rotate` / `tilt`, with its defaults */
+  #propAngles = $derived.by((): ViewAngles => {
     const options = this.#viewOptions ?? {};
-    return { rotate: options.rotate ?? -45, tilt: options.tilt ?? ISOMETRIC_TILT };
+    const defaults =
+      this.view?.type === 'isometric' ? { rotate: -45, tilt: ISOMETRIC_TILT } : CAMERA_ANGLES;
+    return { rotate: options.rotate ?? defaults.rotate, tilt: options.tilt ?? defaults.tilt };
   });
 
   /**
    * The angles eased by the view's `motion`, read once from the first view that has one (a chart
    * may start without a view).  `null` until then, following the angles as given.
    */
-  #angles = $state.raw<ReturnType<typeof createControlledMotion<IsometricAngles>> | null>(null);
+  #angles = $state.raw<ReturnType<typeof createControlledMotion<ViewAngles>> | null>(null);
 
-  /** The `isometric` angles, eased by their `motion`; a transform rotates the view from these */
-  get isometricAngles(): IsometricAngles {
+  /** The view's angles, eased by their `motion`; a transform rotates the view from these */
+  get viewAngles(): ViewAngles {
     return this.#angles?.current ?? this.#propAngles;
+  }
+
+  /** The `isometric` angles (see `viewAngles`) */
+  get isometricAngles(): ViewAngles {
+    return this.viewAngles;
+  }
+
+  /**
+   * Where the view is turned to: the transform's rotation while it drives the view, else the
+   * view's angles.  What a 3D layer points its camera along.
+   */
+  get viewRotation(): ViewAngles {
+    const rotation = this.viewTransform ? this.transformState?.rotation : null;
+    return rotation ? { rotate: rotation.x, tilt: rotation.y } : this.viewAngles;
   }
 
   /**
@@ -1216,14 +1326,11 @@ export class ChartState<
    */
   #isometricOptions = $derived.by((): IsometricOptions | null => {
     const isometric = this.isometric;
-    let options = this.#viewOptions;
+    let options = this.view?.type === 'isometric' ? this.view.options : null;
     if (!isometric || !options) return null;
 
     // `TransformContext` loads lazily; until then the props stand
-    const rotation = this.isometricTransform ? this.transformState?.rotation : null;
-    options = rotation
-      ? { ...options, rotate: rotation.x, tilt: rotation.y }
-      : { ...options, ...this.isometricAngles };
+    options = { ...options, ...this.viewRotation };
 
     if (typeof options.aspect === 'number') return options;
     // From the scale types and domains, not the scales, whose ranges depend on the floor
@@ -1235,6 +1342,36 @@ export class ChartState<
       ),
     };
   });
+
+  /**
+   * The translate keeping what's at the middle of the plot there as the `isometric` view turns
+   * `from` one rotation `to` another (`x` the turn, `y` the tilt) under a pan and zoom, so a drag
+   * turns the view about what's been panned to rather than the floor's centre.  The point it turns
+   * about is halfway up the box, as the view is centred on the box (the floor and what rises off
+   * it): unpanned, the box's middle, so the view turns in place however tall it is.
+   */
+  isometricPivot(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    translate: { x: number; y: number },
+    scale: number
+  ) {
+    const isometric = this.isometric;
+    const options = this.#isometricOptions;
+    if (!isometric || !options) return translate;
+    return isometric.isometricPivot(
+      {
+        options,
+        box: this.box,
+        footprint: this.#isometricFootprint,
+        depthAt: (floor) => this.#zDepthFor(floor),
+      },
+      from,
+      to,
+      translate,
+      scale
+    );
+  }
 
   /** A radial chart draws a circle, which turns without growing — fit it as one */
   #isometricFootprint = $derived<'rect' | 'disc'>(this.props.radial ? 'disc' : 'rect');
@@ -1253,7 +1390,39 @@ export class ChartState<
   });
 
   /** The area the scales lay out across: the isometric floor, or the plot area when flat */
-  plot = $derived(this.isometricFloor ?? { width: this.box.width, height: this.box.height });
+  /**
+   * The floor a 3D view (`perspective`, `orthographic`) lays out on: as large as fits the plot area
+   * at the view's `aspect`, so resizing scales it rather than stretching it.  `null` otherwise.
+   */
+  #cameraFloor = $derived.by(() => {
+    const view = this.view;
+    if (!view || view.type === 'isometric') return null;
+    return view.camera.floor(view.options, {
+      box: this.box,
+      radial: !!this.props.radial,
+      projected: !!this.props.geo?.projection,
+      x: () => ({ scale: this._xScaleProp, domain: this._baseXDomain }),
+      y: () => ({ scale: this._yScaleProp, domain: this._baseYDomain }),
+    });
+  });
+
+  plot = $derived(
+    this.isometricFloor ?? this.#cameraFloor ?? { width: this.box.width, height: this.box.height }
+  );
+
+  /**
+   * Internal, for `@layerchart/webgl`.  How a 3D layer lays the floor on screen about the plot's middle, from
+   * plot pixels to pixels from the plot's corner as `isometricMatrix` maps them.  The layer sets it,
+   * so a `domain` transform pans and zooms where the pointer is on the floor.  `null` without one.
+   */
+  _viewFloorMatrix = $state<AffineMatrix | null>(null);
+
+  /**
+   * Internal, for `@layerchart/webgl`.  The degrees a drag of one pixel turns a 3D view, set by a
+   * 3D layer that knows better: ex. on a globe, so what's in the middle of it keeps pace with the pointer at any
+   * zoom.  `null` turns it a full circle across the chart's height.
+   */
+  _viewTurnRate = $state<number | null>(null);
 
   /** The matrix every layer draws the floor through, or `null` when the chart is flat */
   isometricMatrix = $derived.by((): AffineMatrix | null => {
@@ -1642,11 +1811,14 @@ export class ChartState<
    */
   #transformDomain(axis: 'x' | 'y', at: 'current' | 'target') {
     const base = axis === 'x' ? this._baseXDomain : this._baseYDomain;
-    const size = axis === 'x' ? this.width : this.height;
 
     const transform = this.#transform;
     if (transform?.mode !== 'domain') return base;
     if (transform.axis !== axis && transform.axis !== 'both') return base;
+
+    // Read the plot size only once a domain transform applies — it depends on `padding`, which may
+    // itself be derived from this domain (e.g. sized to fit the axis labels)
+    const size = axis === 'x' ? this.width : this.height;
     if (!(size > 0)) return base;
 
     // `targetScale` / `targetTranslate` live on `TransformState`; the fallback has neither, and
@@ -1700,12 +1872,27 @@ export class ChartState<
       }
     }
     const domain = calcDomain('z', this.extents, this.props.zDomain);
-    if (this.props.zDomain !== undefined || !Array.isArray(domain) || domain.length !== 2) {
-      return domain;
+    if (this.props.zDomain !== undefined) return domain;
+    const marks = this.#markZExtent;
+    if (!Array.isArray(domain) || domain.length !== 2) {
+      return marks ? [Math.min(0, marks[0]), Math.max(0, marks[1])] : domain;
     }
     const [min, max] = domain;
     if (typeof min !== 'number' || typeof max !== 'number') return domain;
-    return [Math.min(0, min), Math.max(0, max)];
+    return [Math.min(0, min, marks?.[0] ?? min), Math.max(0, max, marks?.[1] ?? max)];
+  });
+
+  /** The heights marks draw from values of their own (`MarkInfo.zExtent`), or `null` for none */
+  #markZExtent = $derived.by((): [number, number] | null => {
+    let result: [number, number] | null = null;
+    for (const { info } of this._markInfos) {
+      const range = info.zExtent;
+      if (!range) continue;
+      result = result
+        ? [Math.min(result[0], range[0]), Math.max(result[1], range[1])]
+        : [range[0], range[1]];
+    }
+    return result;
   });
   rDomain = $derived(calcDomain('r', this.extents, this.props.rDomain));
 

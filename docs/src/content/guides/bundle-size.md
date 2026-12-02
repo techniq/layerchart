@@ -36,12 +36,12 @@ These additions to your chart cause an extra HTTP fetch the first time the corre
 
 Components that bring in large d3 modules or framework-specific libraries are not re-exported from the root `'layerchart'` entry. They live behind opt-in sub-paths so the default barrel doesn't drag those deps into bundlers that don't tree-shake aggressively.
 
-| Sub-path               | Components                             | Heavy dep saved                                    |
-| ---------------------- | -------------------------------------- | -------------------------------------------------- |
-| `layerchart/geo`       | `Geo*` (12), `Graticule`, `TileImage`  | `d3-geo` (~15 KB), `d3-tile`                       |
-| `layerchart/hierarchy` | `Tree`, `Treemap`, `Pack`, `Partition` | `d3-hierarchy` (~6 KB)                             |
-| `layerchart/force`     | `ForceSimulation`                      | `d3-force` (~7 KB)                                 |
-| `layerchart/graph`     | `Dagre`, `Sankey`, `Chord`, `Ribbon`   | `@dagrejs/dagre` (~22 KB), `d3-sankey`, `d3-chord` |
+| Sub-path               | Components                             | Heavy dep saved                                      |
+| ---------------------- | -------------------------------------- | ---------------------------------------------------- |
+| `layerchart/geo`       | `Geo*` (12), `Graticule`, `TileImage`  | `d3-geo` (~15 KB), `d3-tile`                         |
+| `layerchart/hierarchy` | `Tree`, `Treemap`, `Pack`, `Partition` | `d3-hierarchy` (~6 KB)                               |
+| `layerchart/force`     | `ForceSimulation`                      | `d3-force` (~7 KB)                                   |
+| `layerchart/graph`     | `Dagre`, `Sankey`, `Chord`, `Ribbon`   | `@dagrejs/dagre` (~22 KB), Sankey layout, `d3-chord` |
 
 If you use these components, just import from the sub-path:
 
@@ -128,6 +128,8 @@ Those are totals for 100 instances, so the wrapper works out to roughly **0.02 m
 Note that it's a flat cost per instance rather than a fixed percentage. The same ~2 ms is ~33% of `<Rect>`'s total but only ~18% of `<Text>`'s, because `<Text>` does considerably more work of its own.
 
 So the saving matters when you render **many instances** — a scatter plot of thousands of `<Circle>`s, a heatmap of `<Rect>`s. For a chart with a handful of marks it won't be measurable.
+
+`@layerchart/webgl` follows the same pattern: its marks are layer-agnostic, drawing core's versions outside a `WebGL` layer, and `@layerchart/webgl/webgl` is WebGL only. See [Switching layers](/docs/guides/webgl#switching-layers).
 
 The `layerchart/svg`, `layerchart/canvas`, and `layerchart/html` sub-paths re-export every layer-agnostic helper too (layouts, scales, tooltip primitives, etc.), so a single per-layer import path can cover a typical chart end-to-end.
 

@@ -3,6 +3,9 @@ description: Commonly used component displays the scale and reference lines on a
 category: common
 layers: [svg, canvas, html]
 related: [Grid, Rule]
+components:
+  - { name: Axis }
+  - { name: webgl/Axis, label: Axis (WebGL) }
 ---
 
 ## Usage
@@ -98,6 +101,14 @@ Labels are tested against each other, not against the plot bounds. A kept label 
 axis is drawn wherever its tick sits, so reserve horizontal `padding` for it — especially with
 `priority: 'start-end'`, which anchors both ends by design.
 ::
+
+### Auto padding
+
+The labels an axis draws sit outside the plot, in the chart's `padding`. Set `padding="auto"` on the chart (or a single side, ex. `padding={{ bottom: 'auto' }}`) and each axis measures its labels — formatted, after `tickOcclusion` drops any, and after rotation — plus its `label`, and the padding fits them. Rotated labels no longer need a hand-tuned `bottom`:
+
+:example{ name="auto-padding" }
+
+See [Chart padding](/docs/components/Chart#padding) for adding room beyond what fits.
 
 ### time scales
 
@@ -320,3 +331,29 @@ Specify explicit time intervals such as every day, every 6 months, etc with comp
 ### Time scale (brush) with multiline ticks
 
 :example{ name="time-scale-brush-multiline" } -->
+
+## WebGL
+
+In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), it runs along the plot box's edges: bottom for x, left for y, and back for z. See the [WebGL guide](/docs/guides/webgl) to get started.
+
+Tick labels along an edge: `bottom` for `x`, `left` for `y`, and `back` for `z` (up the corner behind the plot). They keep to the edges in front as the view turns.
+
+Labels are drawn on the plot box, turning with it: the floor's (`bottom`, `left`) lie on it, as on an [isometric](/docs/guides/isometric#text) chart, and the height axis' (`back`) stand on the back wall beside its edge. `tickLabelProps={{ viewport: true }}` and `labelProps={{ viewport: true }}` draw them facing the viewer instead, over the scene, upright and crisp however the view turns.
+
+```svelte
+<WebGL>
+	<Axis placement="bottom" label="x" />
+	<Axis
+		placement="left"
+		label="y"
+		tickLabelProps={{ viewport: true }}
+		labelProps={{ viewport: true }}
+	/>
+	<Axis placement="back" label="z" />
+	<Points />
+</WebGL>
+```
+
+:example{ component="Points" name="scatter-3d" }
+
+:example{ component="Spline" name="temperatures" }

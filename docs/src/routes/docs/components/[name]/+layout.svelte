@@ -3,7 +3,10 @@
 	import { examples } from '@layerstack/docs/context';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { intersectExampleLayers } from '$lib/utils/layers.js';
+	import { nativeWebGLExamples, webglExamples } from 'virtual:webgl-examples';
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
+	import { getSettings, type SettingsOptions } from 'layerchart';
 
 	import LucideBlocks from '~icons/lucide/blocks';
 
@@ -16,8 +19,8 @@
 		const base = data.examples ?? {};
 
 		// If there's an example from page data (for individual example pages), merge it in
-		if (page.data.example && page.params.name && page.params.example) {
-			const componentName = page.params.name;
+		if (page.data.example && page.params.example) {
+			const componentName = data.componentName;
 			const exampleName = page.params.example;
 			return {
 				...base,
@@ -53,8 +56,8 @@
 
 	// Determine available layers from per-example (<script module>) or component metadata (markdown frontmatter)
 	const pageExample = $derived.by(() => {
-		const { name, example } = page.params;
-		return name && example ? currentExamples[name]?.[example] : null;
+		const { example } = page.params;
+		return example ? currentExamples[data.componentName]?.[example] : null;
 	});
 	// For example pages, intersect the supported layers of every component used.
 	// A Spline in an otherwise Html-capable example narrows the toggle to [svg, canvas].
@@ -66,9 +69,41 @@
 			? intersectExampleLayers(exampleInfo.components, metadata.layers ?? [])
 			: null;
 	});
-	let layers = $derived(
-		pageExample?.module?.layers ?? computedExampleLayers ?? metadata.layers ?? []
+	// Whether this page has examples drawn with WebGL (see `vite-plugin-webgl-examples.ts`): the
+	// example's own, or any of the component's, either a WebGL version of one of LayerChart's or one
+	// written with `@layerchart/webgl`
+	const withWebGL = (key: string) => key in webglExamples || nativeWebGLExamples.has(key);
+	const hasWebGLExamples = $derived(
+		page.params.example
+			? withWebGL(`${data.componentName}/${page.params.example}`)
+			: [...Object.keys(webglExamples), ...nativeWebGLExamples].some((key) =>
+					key.startsWith(`${data.componentName}/`)
+				)
 	);
+	// An example written with `@layerchart/webgl` draws in a `WebGL` layer only, shown (selected) on
+	// its own
+	let layers = $derived(
+		page.params.example && nativeWebGLExamples.has(`${data.componentName}/${page.params.example}`)
+			? ['webgl']
+			: [
+					...new Set([
+						...(pageExample?.module?.layers ?? computedExampleLayers ?? metadata.layers ?? []),
+						...(hasWebGLExamples ? ['webgl'] : [])
+					])
+				]
+	);
+
+	// A link's `?layer=` (ex. from the examples page filtered to WebGL) opens the page in that layer,
+	// when it has it.  Once per visit, so the layer toggle changes it from there.
+	const settings = getSettings();
+	$effect(() => {
+		const requested = page.url.searchParams.get('layer');
+		untrack(() => {
+			if (requested && layers.includes(requested)) {
+				settings.layer = requested as NonNullable<SettingsOptions['layer']>;
+			}
+		});
+	});
 
 	// Component names as-is (ex. `ArcChart`), example names in sentence case (ex. `Axis labels inside`)
 	const exampleTitle = $derived(page.params.example?.replaceAll('-', ' '));
@@ -80,7 +115,7 @@
 	const breadcrumbs = $derived([
 		{ label: metadata.category },
 		...(page.params.example
-			? [{ label: metadata.name, href: `/docs/components/${page.params.name}` }]
+			? [{ label: metadata.name, href: `/docs/components/${data.componentName}` }]
 			: [])
 	]);
 </script>

@@ -313,7 +313,7 @@
       "example": "isometric-treemap",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 103,
+      "lineNumber": 104,
       "line": "<Rect"
     },
     {
@@ -992,14 +992,14 @@
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 93,
+      "lineNumber": 92,
       "line": "<Rect"
     },
     {
       "example": "hierarchy",
       "component": "Sankey",
       "path": "/docs/components/Sankey/hierarchy",
-      "lineNumber": 94,
+      "lineNumber": 93,
       "line": "<Rect"
     },
     {
@@ -1087,5 +1087,5 @@
       "line": "<Rect"
     }
   ],
-  "updatedAt": "2026-10-19T19:57:17.791Z"
+  "updatedAt": "2026-11-22T06:51:03.240Z"
 }

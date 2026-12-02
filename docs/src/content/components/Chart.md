@@ -29,6 +29,29 @@ Most of what a chart can do is configured on `Chart`, and each part has its own 
 | [Geo](/docs/guides/geo)                         | `geo`                                        |
 | [Isometric](/docs/guides/isometric)             | `view`                                       |
 
+## Padding
+
+`padding` is the space between the chart's container and its plot, where the axes, their titles and the legend draw. Pass a number for every side, or an object for each (`{ left: 40, bottom: 24 }`).
+
+Set a side — or `padding` itself — to `'auto'` to size it to fit what the axes draw there instead of tuning it by hand: tick labels (as formatted, rotated, or wrapped), and the axis title. Every axis is measured against every edge, so the first and last labels of a bottom axis get room on the left and right too.
+
+To fit and then adjust, pass a function. It is given the size that fits:
+
+```svelte
+<!-- Fit the axes on every side -->
+<Chart padding="auto" />
+
+<!-- Fit the left, plus 16px of breathing room -->
+<Chart padding={{ left: (auto) => auto + 16, bottom: 24 }} />
+
+<!-- Fit, but never less than 40px (ex. to line up with another chart) -->
+<Chart padding={(auto) => Math.max(auto, 40)} />
+```
+
+:example{ name="padding-auto" }
+
+The padding grows as soon as a label needs more room, but only shrinks once the labels have settled, so a domain animating or zooming through shorter labels doesn't nudge the plot on every frame. Until the axes have measured — including while server rendering — an `'auto'` side uses the default padding. A legend below the chart keeps its room under a fitted bottom axis.
+
 ## Lazy rendering
 
 A page of many charts pays to build all of them up front, including the ones far below the fold. Set `lazy` to build a chart only once its container comes near the viewport:

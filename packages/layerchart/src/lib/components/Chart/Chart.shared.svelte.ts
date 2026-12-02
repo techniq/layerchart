@@ -2,7 +2,7 @@ import type { ComponentProps, Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import type { TimeInterval } from 'd3-time';
 import type { HierarchyNode } from 'd3-hierarchy';
-import type { SankeyGraph } from 'd3-sankey';
+import type { SankeyGraph } from '$lib/utils/graph/sankeyLayout.js';
 
 import type { Accessor } from '$lib/utils/common.js';
 import type { MotionProp } from '$lib/utils/motion.svelte.js';
@@ -28,6 +28,9 @@ import type TransformContext from '../TransformContext.svelte';
 import type BrushContext from '../BrushContext.svelte';
 import type { ChartChildrenProps } from '../ChartChildren/ChartChildren.shared.svelte.js';
 import type { SeriesData } from '../charts/types.js';
+
+/** One side of `padding`: pixels, `'auto'` to fit the axes, or a function of what fits */
+export type PaddingSide = number | 'auto' | ((auto: number) => number);
 
 export type ChartLazyProp = boolean | { rootMargin?: string; threshold?: number | number[] };
 
@@ -225,7 +228,21 @@ export type ChartPropsWithoutHTML<
   zDomainSort?: boolean;
   rDomainSort?: boolean;
 
-  padding?: { top?: number; right?: number; bottom?: number; left?: number } | number;
+  /**
+   * Space between the container and the plot, in pixels — for all sides, or each.
+   *
+   * `'auto'` sizes it to fit what the axes draw there (tick labels, title).  A function is given
+   * that size to adjust, ex. `(auto) => auto + 8` for room beyond it or `(auto) => Math.max(auto, 40)`
+   * for a minimum.
+   */
+  padding?:
+    | {
+        top?: PaddingSide;
+        right?: PaddingSide;
+        bottom?: PaddingSide;
+        left?: PaddingSide;
+      }
+    | PaddingSide;
 
   extents?: {
     x?: [min: number, max: number];

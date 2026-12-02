@@ -110,6 +110,11 @@ describe('resolveDataProp', () => {
 });
 
 describe('resolveColorProp', () => {
+  it('passes a paint a Canvas layer resolved (a CanvasGradient or CanvasPattern) through', () => {
+    const gradient = { addColorStop() {} };
+    expect(resolveColorProp(gradient as any, { value: 1 }, null)).toBe(gradient);
+  });
+
   const data = { category: 'A', value: 42, color: '#ff0000' };
   const mockCScale = vi.fn((v: any) => (v === 'A' ? 'steelblue' : v === 'B' ? 'coral' : 'gray'));
 
@@ -173,5 +178,18 @@ describe('resolveColorProp', () => {
 
   it('returns stringified function result when no cScale', () => {
     expect(resolveColorProp((d: any) => d.value, data, null)).toBe('42');
+  });
+});
+
+describe('keys containing a period', () => {
+  const d = { 'temp.max': 5, 'group.name': 'a' };
+
+  it('resolveDataProp reads the flat key', () => {
+    expect(resolveDataProp('temp.max', d, null)).toBe(5);
+  });
+
+  it('resolveColorProp reads the flat key through the scale', () => {
+    const cScale = vi.fn((v: string) => `color-${v}`);
+    expect(resolveColorProp('group.name', d, cScale as any)).toBe('color-a');
   });
 });

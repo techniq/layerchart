@@ -26,6 +26,35 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
+      "name": "auto-padding",
+      "title": "auto padding",
+      "path": "/docs/components/Axis/auto-padding",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 33,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 43,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 44,
+          "line": "<Axis placement=\"left\" grid rule label=\"Visitors\" format=\"integer\" />"
+        },
+        {
+          "component": "Bars",
+          "lineNumber": 46,
+          "line": "<Bars />"
+        }
+      ],
+      "createdAt": "2026-11-24T00:32:44.000Z",
+      "updatedAt": "2026-11-24T00:32:44.000Z"
+    },
+    {
       "name": "axis-label-placement-left-right",
       "title": "axis label placement left right",
       "path": "/docs/components/Axis/axis-label-placement-left-right",
@@ -1490,6 +1519,20 @@
       "path": "/docs/components/Axis/arrow-markers",
       "lineNumber": 18,
       "line": "<Axis placement=\"bottom\" grid rule={{ markerEnd: { type: 'arrow' } }} />"
+    },
+    {
+      "example": "auto-padding",
+      "component": "Axis",
+      "path": "/docs/components/Axis/auto-padding",
+      "lineNumber": 44,
+      "line": "<Axis placement=\"left\" grid rule label=\"Visitors\" format=\"integer\" />"
+    },
+    {
+      "example": "auto-padding",
+      "component": "Axis",
+      "path": "/docs/components/Axis/auto-padding",
+      "lineNumber": 45,
+      "line": "<Axis placement=\"bottom\" rule tickLabelProps={{ rotate: -45, textAnchor: 'end' }} />"
     },
     {
       "example": "axis-label-placement-left-right",
@@ -3735,14 +3778,14 @@
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
-      "lineNumber": 46,
+      "lineNumber": 45,
       "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
     },
     {
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
-      "lineNumber": 47,
+      "lineNumber": 46,
       "line": "<Axis placement=\"left\" tickLabelProps={{ viewport: true }} />"
     },
     {
@@ -3763,21 +3806,21 @@
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 61,
+      "lineNumber": 60,
       "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
     },
     {
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 62,
+      "lineNumber": 61,
       "line": "<Axis placement=\"left\" tickLabelProps={{ viewport: true }} />"
     },
     {
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 63,
+      "lineNumber": 62,
       "line": "<Axis placement=\"back\" />"
     },
     {
@@ -4409,6 +4452,20 @@
       "path": "/docs/components/Image/us-presidents",
       "lineNumber": 22,
       "line": "<Axis placement=\"left\" label=\"Very favorable %\" rule />"
+    },
+    {
+      "example": "shape-area",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-area",
+      "lineNumber": 39,
+      "line": "<Axis placement=\"left\" format=\"percentRound\" grid rule />"
+    },
+    {
+      "example": "shape-area",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-area",
+      "lineNumber": 40,
+      "line": "<Axis placement=\"bottom\" rule />"
     },
     {
       "example": "color-via-ordinal-scale",
@@ -6063,5 +6120,5 @@
       "line": "<Axis"
     }
   ],
-  "updatedAt": "2026-10-26T02:35:35.342Z"
+  "updatedAt": "2026-11-25T16:05:15.678Z"
 }

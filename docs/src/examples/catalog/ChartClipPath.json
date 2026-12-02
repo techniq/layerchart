@@ -83,7 +83,7 @@
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
-      "lineNumber": 49,
+      "lineNumber": 48,
       "line": "<ChartClipPath>"
     },
     {
@@ -146,7 +146,7 @@
       "example": "nested-zoom",
       "component": "Treemap",
       "path": "/docs/components/Treemap/nested-zoom",
-      "lineNumber": 92,
+      "lineNumber": 90,
       "line": "<ChartClipPath>"
     },
     {
@@ -164,5 +164,5 @@
       "line": "<ChartClipPath>"
     }
   ],
-  "updatedAt": "2026-10-08T16:54:43.194Z"
+  "updatedAt": "2026-11-22T06:51:02.429Z"
 }

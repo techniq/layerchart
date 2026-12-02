@@ -10,6 +10,7 @@ import type { USStateCapitalsData } from '$static/data/examples/geo/us-state-cap
 import type { WorldLinksData } from '$static/data/examples/geo/world-links.js';
 import type { Admin0Topology, Admin1Topology } from '$static/data/examples/geo/admin.js';
 import admin1Countries from '$static/data/examples/geo/admin1/countries.json';
+import populationStates from '$static/data/examples/geo/kontur-population/states.json';
 
 export const getUsStatesTopology = prerender(async () => {
 	const { fetch } = getRequestEvent();
@@ -299,6 +300,61 @@ export const getD1FootballTeams = prerender(async () => {
 	return data;
 });
 
+/** `cfb` is Division I college football (FBS and FCS), `cfb2` and `cfb3` Divisions II and III */
+export type SportsLeague =
+	| 'mlb'
+	| 'nfl'
+	| 'nba'
+	| 'nhl'
+	| 'wnba'
+	| 'cfb'
+	| 'cfb2'
+	| 'cfb3'
+	| 'cbb'
+	| 'wcbb';
+
+export type SportsTeam = {
+	league: SportsLeague;
+	/** ESPN team id (a college's is the same in every sport) */
+	id: number;
+	name: string;
+	short_name: string;
+	abbreviation: string;
+	/** College football only (`FBS` or `FCS`) */
+	subdivision: string | null;
+	conference: string;
+	/** Pro leagues only */
+	division: string | null;
+	/** College's name (ex. "University of Florida") */
+	campus: string | null;
+	venue: string | null;
+	city: string | null;
+	/** State or province code (ex. `TX`, `ON`) */
+	state: string;
+	/** Campus (college) or venue (pro) location */
+	latitude: number;
+	longitude: number;
+	/** Primary brand color */
+	color: string;
+	alt_color: string;
+	/** ESPN logo ids, for `sportsLogo()` (`$lib/utils/sports`), empty for teams without a logo */
+	logo_key: string | number;
+	logo_guid: string | null;
+};
+
+/**
+ * MLB, NFL, NBA, NHL and WNBA teams, Division I, II and III college football teams, and Division I
+ * men's and women's college basketball teams, built by `scripts/sports-teams.mjs` from ESPN (teams),
+ * NCES IPEDS (campus locations) and Wikidata (venue locations).
+ */
+export const getSportsTeams = prerender(async () => {
+	const { fetch } = getRequestEvent();
+	const data = (await fetch('/data/examples/geo/sports-teams.csv').then(async (r) =>
+		csvParse(await r.text(), autoType)
+	)) as SportsTeam[];
+	return data;
+});
+
 export const getBeagleVoyage = prerender(async () => {
 	const { fetch } = getRequestEvent();
 	const data = (await fetch('/data/examples/geo/beagle-voyage.csv').then(async (r) =>
@@ -342,3 +398,55 @@ export const getAdmin1Topology = prerender(
 	},
 	{ inputs: () => admin1Countries }
 );
+
+/**
+ * The people living in one US state (by its file, ex. `west-virginia`, as `getPopulationStates`
+ * lists them), as `[longitude, latitude, people]` in cells of about 160 across the state, and its
+ * largest places to label as `[name, longitude, latitude]`.
+ *
+ * From Kontur Population (November 2023, CC BY 4.0, https://data.humdata.org/dataset/kontur-population-united-states-of-america),
+ * its 400m H3 hexagons summed into the cells and clipped to us-atlas' 1:10m state outlines, and
+ * Natural Earth's populated places (public domain).  Built by `scripts/kontur-population.mjs`.
+ */
+export const getStatePopulation = prerender(
+	z.string().regex(/^[a-z-]+$/),
+	async (state) => {
+		const { fetch } = getRequestEvent();
+		// Stored as whole steps from the state's southwest corner, `[i, j, people]` flattened
+		const { origin, step, cells, cities } = (await fetch(
+			`/data/examples/geo/kontur-population/${state}.json`
+		).then((r) => r.json())) as {
+			origin: [number, number];
+			step: [number, number];
+			cells: number[];
+			cities: [name: string, longitude: number, latitude: number][];
+		};
+		const data: [longitude: number, latitude: number, people: number][] = [];
+		for (let k = 0; k < cells.length; k += 3) {
+			data.push([origin[0] + cells[k] * step[0], origin[1] + cells[k + 1] * step[1], cells[k + 2]]);
+		}
+		return { cells: data, cities };
+	},
+	{ inputs: () => populationStates.map((s) => s.value) }
+);
+
+/** The states `getStatePopulation` has, alphabetically: their files (`value`) and names */
+export const getPopulationStates = prerender(async () => populationStates);
+
+/**
+ * Lower Manhattan's buildings: footprints, with heights in meters where they're tagged (or 3.5m a
+ * floor where only floors are), and names.
+ *
+ * From OpenStreetMap (© OpenStreetMap contributors, ODbL), fetched through the Overpass API in
+ * October 2026.
+ */
+export const getLowerManhattanBuildings = prerender(async () => {
+	const { fetch } = getRequestEvent();
+	const data = (await fetch('/data/examples/geo/lower-manhattan-buildings.json').then((r) =>
+		r.json()
+	)) as import('geojson').FeatureCollection<
+		import('geojson').Polygon,
+		{ height: number | null; name: string | null }
+	>;
+	return data;
+});

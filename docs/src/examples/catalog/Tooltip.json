@@ -4161,35 +4161,35 @@
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 83,
+      "lineNumber": 82,
       "line": "<Tooltip.Root>"
     },
     {
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 85,
+      "lineNumber": 84,
       "line": "<Tooltip.List>"
     },
     {
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 86,
+      "lineNumber": 85,
       "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
     },
     {
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 87,
+      "lineNumber": 86,
       "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
     },
     {
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 88,
+      "lineNumber": 87,
       "line": "<Tooltip.Item label=\"z\" value={data.z} format=\"decimal\" />"
     },
     {
@@ -4224,28 +4224,28 @@
       "example": "isometric-treemap",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 138,
+      "lineNumber": 139,
       "line": "<Tooltip.Root>"
     },
     {
       "example": "isometric-treemap",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 140,
+      "lineNumber": 141,
       "line": "<Tooltip.Header>"
     },
     {
       "example": "isometric-treemap",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 148,
+      "lineNumber": 149,
       "line": "<Tooltip.List>"
     },
     {
       "example": "isometric-treemap",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 149,
+      "lineNumber": 150,
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
@@ -5288,42 +5288,42 @@
       "example": "choropleth",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/choropleth",
-      "lineNumber": 109,
+      "lineNumber": 110,
       "line": "<Tooltip.Root>"
     },
     {
       "example": "choropleth",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/choropleth",
-      "lineNumber": 112,
+      "lineNumber": 113,
       "line": "<Tooltip.Header>"
     },
     {
       "example": "choropleth",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/choropleth",
-      "lineNumber": 115,
+      "lineNumber": 116,
       "line": "<Tooltip.List>"
     },
     {
       "example": "choropleth",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/choropleth",
-      "lineNumber": 116,
+      "lineNumber": 117,
       "line": "<Tooltip.Item"
     },
     {
       "example": "choropleth",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/choropleth",
-      "lineNumber": 122,
+      "lineNumber": 123,
       "line": "<Tooltip.Item"
     },
     {
       "example": "choropleth",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/choropleth",
-      "lineNumber": 128,
+      "lineNumber": 129,
       "line": "<Tooltip.Item"
     },
     {
@@ -5953,35 +5953,35 @@
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 95,
+      "lineNumber": 98,
       "line": "<Tooltip.Root {context}>"
     },
     {
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 97,
+      "lineNumber": 100,
       "line": "<Tooltip.Header>{data.team}</Tooltip.Header>"
     },
     {
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 98,
+      "lineNumber": 101,
       "line": "<Tooltip.List>"
     },
     {
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 99,
+      "lineNumber": 102,
       "line": "<Tooltip.Item label=\"Location\" value=\"{data.city}, {data.state}\" />"
     },
     {
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 100,
+      "lineNumber": 103,
       "line": "<Tooltip.Item label=\"Conference\" value={data.conference} />"
     },
     {
@@ -6004,6 +6004,62 @@
       "path": "/docs/components/Image/college-football-upsets",
       "lineNumber": 207,
       "line": "<Tooltip.List>"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 433,
+      "line": "<Tooltip.Root {context}>"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 435,
+      "line": "<Tooltip.Header>"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 447,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 449,
+      "line": "<Tooltip.Item label=\"Campus\" value={data.campus} />"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 452,
+      "line": "<Tooltip.Item label=\"Venue\" value={data.venue} />"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 455,
+      "line": "<Tooltip.Item label=\"Location\" value=\"{data.city}, {data.state}\" />"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 457,
+      "line": "<Tooltip.Item"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 462,
+      "line": "<Tooltip.Item label=\"Division\" value={data.division} />"
     },
     {
       "example": "bump-sports-rankings",
@@ -6828,63 +6884,63 @@
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 125,
+      "lineNumber": 124,
       "line": "<Tooltip.Root>"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 127,
+      "lineNumber": 126,
       "line": "<Tooltip.Header>"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 137,
+      "lineNumber": 136,
       "line": "<Tooltip.List>"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 139,
+      "lineNumber": 138,
       "line": "<Tooltip.Item label=\"Total\" value={data.node.value} format=\"decimal\" />"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 142,
+      "lineNumber": 141,
       "line": "<Tooltip.Separator />"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 145,
+      "lineNumber": 144,
       "line": "<Tooltip.Item label={link.source.name} value={link.value} format=\"decimal\" />"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 150,
+      "lineNumber": 149,
       "line": "<Tooltip.Separator />"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 153,
+      "lineNumber": 152,
       "line": "<Tooltip.Item label={link.target.name} value={link.value} format=\"decimal\" />"
     },
     {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
-      "lineNumber": 157,
+      "lineNumber": 156,
       "line": "<Tooltip.Item label=\"Value\" value={data.link.value} format=\"decimal\" />"
     },
     {
@@ -7969,28 +8025,28 @@
       "example": "nested-zoom",
       "component": "Treemap",
       "path": "/docs/components/Treemap/nested-zoom",
-      "lineNumber": 184,
+      "lineNumber": 181,
       "line": "<Tooltip.Root>"
     },
     {
       "example": "nested-zoom",
       "component": "Treemap",
       "path": "/docs/components/Treemap/nested-zoom",
-      "lineNumber": 186,
+      "lineNumber": 183,
       "line": "<Tooltip.Header>{data.data.name}</Tooltip.Header>"
     },
     {
       "example": "nested-zoom",
       "component": "Treemap",
       "path": "/docs/components/Treemap/nested-zoom",
-      "lineNumber": 187,
+      "lineNumber": 184,
       "line": "<Tooltip.List>"
     },
     {
       "example": "nested-zoom",
       "component": "Treemap",
       "path": "/docs/components/Treemap/nested-zoom",
-      "lineNumber": 188,
+      "lineNumber": 185,
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
@@ -8491,5 +8547,5 @@
       "line": "<Tooltip.Item label=\"Count\" value={data.count} format=\"integer\" />"
     }
   ],
-  "updatedAt": "2026-10-26T02:35:37.082Z"
+  "updatedAt": "2026-11-29T22:41:49.935Z"
 }

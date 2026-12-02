@@ -9,6 +9,7 @@
 	import { toTitleCase } from '@layerstack/utils';
 	import OpenWithButton from '$lib/components/OpenWithButton.svelte';
 
+	import LucideCheck from '~icons/lucide/check';
 	import LucideChevronDown from '~icons/lucide/chevron-down';
 	import LucideChevronRight from '~icons/lucide/chevron-right';
 	import LucideSettings from '~icons/lucide/settings';
@@ -29,7 +30,7 @@
 		title: string;
 		breadcrumbs?: Crumb[];
 		description?: string;
-		/** Layers offered by the page-wide Svg/Canvas/Html toggle (hidden when empty) */
+		/** Layers offered by the page-wide Svg/Canvas/Html/WebGL toggle (hidden when empty; a single layer is shown selected) */
 		layers?: string[];
 		/** Passed to `OpenWithButton` */
 		metadata?: Record<string, any>;
@@ -40,6 +41,22 @@
 
 	// TODO: `setSettings({...})` or just use default?
 	const settings = getSettings();
+	const layerOrder = ['svg', 'canvas', 'html', 'webgl'];
+	const layerLabels: Record<string, string> = { webgl: 'WebGL' };
+	const layerLabel = (layer: string) => layerLabels[layer] ?? toTitleCase(layer);
+	// This page's layers, in a fixed order
+	const toggleLayers = $derived(
+		[...layers].sort((a, b) => layerOrder.indexOf(a) - layerOrder.indexOf(b))
+	);
+	// A single layer of this page's has nothing to toggle: show it selected
+	const selectedLayer = {
+		get current() {
+			return layers.length === 1 ? layers[0] : settings.layer;
+		},
+		set current(value) {
+			settings.layer = value as typeof settings.layer;
+		}
+	};
 	const origin = $derived(dev ? 'https://layerchart.com' : page.url.origin);
 	const url = $derived(`${origin}${page.url.pathname}`);
 	const toc = $derived<TocItem[]>(page.data.metadata?.toc ?? []);
@@ -192,23 +209,79 @@
 					<OpenWithButton {metadata} />
 				</div>
 			{/if}
-			{#if layers.length}
+			{#if toggleLayers.length}
+				<!-- A dropdown on phones, where the options don't fit -->
 				<ToggleGroup
-					bind:value={settings.layer}
+					bind:value={selectedLayer.current}
 					variant="outline"
 					color="primary"
 					inset
 					rounded="full"
 					size="sm"
-					class="bg-surface-100 rounded-full"
+					class="bg-surface-100 rounded-full max-sm:hidden"
 					classes={{
 						options: 'bg-surface-100'
 					}}
 				>
-					{#each layers as layer}
-						<ToggleOption value={layer}>{toTitleCase(layer)}</ToggleOption>
+					{#each toggleLayers as layer, i}
+						<!-- WebGL is a separate package, set apart from the core layers -->
+						{#if layer === 'webgl' && i > 0}
+							<span
+								aria-hidden="true"
+								class="self-center h-3.5 mx-1 border-l border-surface-content/20"
+							></span>
+						{/if}
+						<ToggleOption value={layer}>{layerLabel(layer)}</ToggleOption>
 					{/each}
 				</ToggleGroup>
+
+				<Toggle let:on={open} let:toggle let:toggleOff>
+					<div class="sm:hidden">
+						<Button
+							variant="outline"
+							rounded="full"
+							size="sm"
+							class="bg-surface-100 text-surface-content h-[30px] px-3 gap-1 [--border-color:color-mix(in_oklab,var(--color-surface-content)_20%,transparent)]"
+							aria-haspopup="menu"
+							aria-expanded={open}
+							on:click={toggle}
+						>
+							{toggleLayers.includes(selectedLayer.current)
+								? layerLabel(selectedLayer.current)
+								: 'Layer'}
+							<LucideChevronDown class="size-3.5 text-surface-content/70" />
+						</Button>
+						<Menu
+							{open}
+							on:close={toggleOff}
+							placement="bottom-end"
+							classes={{ menu: 'py-1 min-w-32' }}
+						>
+							{#each toggleLayers as layer, i}
+								{#if layer === 'webgl' && i > 0}
+									<hr class="my-1 border-surface-content/10" />
+								{/if}
+								<button
+									onclick={() => {
+										toggleOff();
+										if (layer !== selectedLayer.current) selectedLayer.current = layer;
+									}}
+									class={cls(
+										'flex items-center justify-between gap-2 w-full px-3 py-1 text-sm text-left cursor-pointer',
+										layer === selectedLayer.current
+											? 'text-primary font-medium'
+											: 'text-surface-content/70 hover:text-surface-content'
+									)}
+								>
+									{layerLabel(layer)}
+									{#if layer === selectedLayer.current}
+										<LucideCheck class="size-3.5" />
+									{/if}
+								</button>
+							{/each}
+						</Menu>
+					</div>
+				</Toggle>
 			{/if}
 			<Toggle let:on={open} let:toggle let:toggleOff>
 				<Tooltip title="Settings">

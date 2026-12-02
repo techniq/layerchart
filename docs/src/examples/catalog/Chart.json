@@ -889,37 +889,37 @@
         },
         {
           "component": "Layer",
-          "lineNumber": 43,
+          "lineNumber": 42,
           "line": "<Layer>"
         },
         {
           "component": "Frame",
-          "lineNumber": 44,
+          "lineNumber": 43,
           "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
         },
         {
           "component": "Grid",
-          "lineNumber": 45,
+          "lineNumber": 44,
           "line": "<Grid x y />"
         },
         {
           "component": "Axis",
-          "lineNumber": 46,
+          "lineNumber": 45,
           "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "ChartClipPath",
-          "lineNumber": 49,
+          "lineNumber": 48,
           "line": "<ChartClipPath>"
         },
         {
           "component": "Circle",
-          "lineNumber": 50,
+          "lineNumber": 49,
           "line": "<Circle cx=\"x\" cy=\"y\" r={4} viewport class=\"fill-primary\" />"
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-11-17T05:51:36.000Z"
     },
     {
       "name": "isometric-pin-map",
@@ -1025,42 +1025,42 @@
         },
         {
           "component": "Layer",
-          "lineNumber": 58,
+          "lineNumber": 57,
           "line": "<Layer>"
         },
         {
           "component": "Frame",
-          "lineNumber": 59,
+          "lineNumber": 58,
           "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
         },
         {
           "component": "Grid",
-          "lineNumber": 60,
+          "lineNumber": 59,
           "line": "<Grid x y z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 61,
+          "lineNumber": 60,
           "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Highlight",
-          "lineNumber": 66,
+          "lineNumber": 65,
           "line": "<Highlight data={hovered} lines={{ strokeWidth: 1 }} shadows axis=\"both\" />"
         },
         {
           "component": "Circle",
-          "lineNumber": 68,
+          "lineNumber": 67,
           "line": "<Circle cx=\"x\" cy=\"y\" r={6} fill=\"z\" viewport class=\"stroke-surface-100\" />"
         },
         {
           "component": "Tooltip",
-          "lineNumber": 83,
+          "lineNumber": 82,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-11-17T05:51:36.000Z"
     },
     {
       "name": "isometric-stacked-columns",
@@ -1128,32 +1128,32 @@
         },
         {
           "component": "Layer",
-          "lineNumber": 94,
+          "lineNumber": 95,
           "line": "<Layer>"
         },
         {
           "component": "Treemap",
-          "lineNumber": 95,
+          "lineNumber": 96,
           "line": "<Treemap hierarchy={root} paddingOuter={4}>"
         },
         {
           "component": "Rect",
-          "lineNumber": 103,
+          "lineNumber": 104,
           "line": "<Rect"
         },
         {
           "component": "Text",
-          "lineNumber": 119,
+          "lineNumber": 120,
           "line": "<Text"
         },
         {
           "component": "Tooltip",
-          "lineNumber": 138,
+          "lineNumber": 139,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-11-17T05:51:36.000Z"
     },
     {
       "name": "mixed-marks-with-stack",
@@ -1252,6 +1252,20 @@
       ],
       "createdAt": "2026-08-20T03:04:59.000Z",
       "updatedAt": "2026-08-20T03:04:59.000Z"
+    },
+    {
+      "name": "padding-auto",
+      "title": "padding auto",
+      "path": "/docs/components/Chart/padding-auto",
+      "components": [
+        {
+          "component": "BarChart",
+          "lineNumber": 50,
+          "line": "<BarChart"
+        }
+      ],
+      "createdAt": "2026-11-24T00:32:44.000Z",
+      "updatedAt": "2026-11-24T00:32:44.000Z"
     }
   ],
   "usage": [
@@ -1561,6 +1575,13 @@
       "component": "Axis",
       "path": "/docs/components/Axis/arrow-markers",
       "lineNumber": 9,
+      "line": "<Chart"
+    },
+    {
+      "example": "auto-padding",
+      "component": "Axis",
+      "path": "/docs/components/Axis/auto-padding",
+      "lineNumber": 33,
       "line": "<Chart"
     },
     {
@@ -4227,7 +4248,7 @@
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 42,
+      "lineNumber": 45,
       "line": "<Chart"
     },
     {
@@ -4266,11 +4287,32 @@
       "line": "<Chart"
     },
     {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 290,
+      "line": "<Chart"
+    },
+    {
       "example": "us-presidents",
       "component": "Image",
       "path": "/docs/components/Image/us-presidents",
       "lineNumber": 12,
       "line": "<Chart"
+    },
+    {
+      "example": "shape-area",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-area",
+      "lineNumber": 26,
+      "line": "<Chart"
+    },
+    {
+      "example": "shape-geo",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-geo",
+      "lineNumber": 40,
+      "line": "<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500}>"
     },
     {
       "example": "voronoi",
@@ -6051,5 +6093,5 @@
       "line": "<Chart"
     }
   ],
-  "updatedAt": "2026-10-26T02:35:35.663Z"
+  "updatedAt": "2026-11-29T22:41:48.491Z"
 }

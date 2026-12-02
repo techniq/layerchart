@@ -120,14 +120,7 @@
 			<LucideBlocks class="size-4 text-surface-content/70" /> Components
 		</h2>
 		{#each componentsByCategory as [category, components]}
-			<div class="ml-2 mb-6 last:mb-0">
-				<h3 class="text-surface-content/80 mb-3 text-sm font-medium capitalize">{category}</h3>
-				<div class="border-l border-surface-content/10">
-					{#each sortCollection(components) as component}
-						{@render navItem({ label: component.name, path: `/docs/components/${component.slug}` })}
-					{/each}
-				</div>
-			</div>
+			{@render componentGroup(category, components)}
 		{/each}
 	</section>
 
@@ -142,6 +135,17 @@
 		</div>
 	</section>
 </nav>
+
+{#snippet componentGroup(category: string, components: typeof allComponents)}
+	<div class="ml-2 mb-6 last:mb-0">
+		<h3 class="text-surface-content/80 mb-3 text-sm font-medium capitalize">{category}</h3>
+		<div class="border-l border-surface-content/10">
+			{#each sortCollection(components) as component}
+				{@render navItem({ label: component.name, path: `/docs/components/${component.slug}` })}
+			{/each}
+		</div>
+	</div>
+{/snippet}
 
 {#snippet navItem({ label, path, icon }: { label: string; path: string; icon?: IconProp })}
 	<NavItem

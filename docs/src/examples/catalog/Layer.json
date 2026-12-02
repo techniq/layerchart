@@ -404,6 +404,13 @@
       "line": "<Layer>"
     },
     {
+      "example": "auto-padding",
+      "component": "Axis",
+      "path": "/docs/components/Axis/auto-padding",
+      "lineNumber": 43,
+      "line": "<Layer>"
+    },
+    {
       "example": "axis-label-placement-left-right",
       "component": "Axis",
       "path": "/docs/components/Axis/axis-label-placement-left-right",
@@ -1744,7 +1751,7 @@
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
-      "lineNumber": 43,
+      "lineNumber": 42,
       "line": "<Layer>"
     },
     {
@@ -1765,7 +1772,7 @@
       "example": "isometric-scatter-3d",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 58,
+      "lineNumber": 57,
       "line": "<Layer>"
     },
     {
@@ -1779,7 +1786,7 @@
       "example": "isometric-treemap",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 94,
+      "lineNumber": 95,
       "line": "<Layer>"
     },
     {
@@ -2976,14 +2983,14 @@
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 62,
+      "lineNumber": 65,
       "line": "<Layer>"
     },
     {
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 76,
+      "lineNumber": 79,
       "line": "<Layer>"
     },
     {
@@ -3022,10 +3029,31 @@
       "line": "<Layer>"
     },
     {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 309,
+      "line": "<Layer>"
+    },
+    {
       "example": "us-presidents",
       "component": "Image",
       "path": "/docs/components/Image/us-presidents",
       "lineNumber": 20,
+      "line": "<Layer>"
+    },
+    {
+      "example": "shape-area",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-area",
+      "lineNumber": 38,
+      "line": "<Layer>"
+    },
+    {
+      "example": "shape-geo",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-geo",
+      "lineNumber": 41,
       "line": "<Layer>"
     },
     {
@@ -4716,5 +4744,5 @@
       "line": "<Layer onpointermove={onPointerMove}>"
     }
   ],
-  "updatedAt": "2026-10-26T02:35:36.449Z"
+  "updatedAt": "2026-11-29T22:41:49.291Z"
 }

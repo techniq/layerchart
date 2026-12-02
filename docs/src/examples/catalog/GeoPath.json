@@ -116,12 +116,12 @@
         },
         {
           "component": "Tooltip",
-          "lineNumber": 109,
+          "lineNumber": 110,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-11-24T00:32:44.000Z"
     },
     {
       "name": "eclipses-globe",
@@ -1805,8 +1805,29 @@
       "example": "college-football-map",
       "component": "Image",
       "path": "/docs/components/Image/college-football-map",
-      "lineNumber": 78,
+      "lineNumber": 81,
       "line": "<GeoPath"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 311,
+      "line": "<GeoPath geojson={region} class=\"fill-surface-content/5 stroke-none\" />"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 358,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "shape-geo",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-geo",
+      "lineNumber": 43,
+      "line": "<GeoPath geojson={feature} class=\"fill-surface-content/10 stroke-surface-100\" />"
     },
     {
       "example": "voronoi-geo",
@@ -1858,5 +1879,5 @@
       "line": "<GeoPath"
     }
   ],
-  "updatedAt": "2026-10-26T02:35:36.178Z"
+  "updatedAt": "2026-11-29T22:41:48.993Z"
 }

@@ -50,6 +50,19 @@ describe('accessor', () => {
     const actual = accessor(null)(testData);
     expect(actual).toEqual(testData);
   });
+
+  it('key containing a period', () => {
+    expect(accessor('temp.max')({ 'temp.max': 5 })).toEqual(5);
+    expect(accessor('temp.max')({ temp: { max: 5 } })).toEqual(5);
+  });
+
+  it('key containing brackets', () => {
+    expect(accessor('a[0]')({ 'a[0]': 5 })).toEqual(5);
+  });
+
+  it('prefers the exact key over the path', () => {
+    expect(accessor('temp.max')({ 'temp.max': 5, temp: { max: 10 } })).toEqual(5);
+  });
 });
 
 describe('getObjectOrNull', () => {

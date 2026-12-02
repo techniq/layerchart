@@ -5,6 +5,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import contentCollections from '@content-collections/vite';
 import Icons from 'unplugin-icons/vite';
 import { sandboxRegistry } from './src/lib/sandbox/registry-plugin';
+import { workerWasm } from './vite-plugin-worker-wasm';
+import { webglExamples } from './vite-plugin-webgl-examples';
 // import devtoolsJson from 'vite-plugin-devtools-json';
 
 const isTest = process.env.VITEST === 'true';
@@ -26,13 +28,26 @@ export default defineConfig({
 			'layerchart > d3-quadtree',
 			'layerchart > d3-chord',
 			'd3-shape',
-			'layerchart > d3-interpolate-path'
-		]
+			'layerchart > d3-interpolate-path',
+			// Its own dependencies, as the package itself isn't pre-bundled (below)
+			'@layerchart/webgl > three',
+			'@layerchart/webgl > @threlte/core',
+			'@layerchart/webgl > d3-contour',
+			'@layerchart/webgl > d3-geo'
+		],
+		// Pre-bundled, it would carry a copy of `layerchart` of its own (linked from the workspace,
+		// `layerchart` itself isn't pre-bundled), and its charts' context wouldn't reach the docs'
+		// own LayerChart components (ex. `TransformContextControls`)
+		exclude: ['@layerchart/webgl']
 	},
 	plugins: [
 		tailwindcss(),
 		sveltekit(),
 		sandboxRegistry(),
+		// LayerChart's examples drawn with WebGL, for the layer toggle
+		webglExamples(),
+		// The share cards' renderers (`routes/og`), which load WebAssembly
+		workerWasm({ packages: ['@cf-wasm/satori', '@cf-wasm/resvg', '@jsquash/webp'] }),
 		!isTest && contentCollections(),
 		Icons({
 			compiler: 'svelte',
@@ -109,14 +124,6 @@ export default defineConfig({
 		noExternal: isTest ? undefined : true,
 		// Externalize packages not needed server-side to stay under
 		// Cloudflare Workers' 25 MiB uncompressed size limit.
-		external: [
-			'satori',
-			'@resvg/resvg-js',
-			'shiki',
-			'@shikijs/langs',
-			'@shikijs/themes',
-			'@napi-rs/canvas',
-			'mathjs'
-		]
+		external: ['shiki', '@shikijs/langs', '@shikijs/themes', '@napi-rs/canvas', 'mathjs']
 	}
 });

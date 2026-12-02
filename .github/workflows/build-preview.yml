@@ -8,6 +8,19 @@ concurrency:
 on:
   pull_request:
     types: [opened, synchronize]
+    # Generated files the bot PR from `update-generated.yml` changes.  Nothing here builds,
+    # tests or packages them, so a PR touching only these has nothing to check — and
+    # skipping it means that PR doesn't wait on approval to run this
+    paths-ignore:
+      - docs/src/examples/catalog/**
+      - docs/static/screenshots/**
+      - docs/snapshots/**
+      - bundle-analyzer/bundle-reports/**
+      # What the Version Packages PR from `release.yml` changes.  A dependency change in
+      # `package.json` comes with `pnpm-lock.yaml`, which still runs this
+      - .changeset/**
+      - packages/*/CHANGELOG.md
+      - packages/*/package.json
 
 jobs:
   build-preview:
