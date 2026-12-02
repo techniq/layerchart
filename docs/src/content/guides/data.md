@@ -82,8 +82,11 @@ The `x` and `y` props on `<Chart>` define how values are extracted from your dat
 | Type     | Example              | Description                             |
 | -------- | -------------------- | --------------------------------------- |
 | String   | `x="date"`           | Property name lookup                    |
+| Path     | `y="stats.max"`      | Nested property (dot or `[0]` notation) |
 | Function | `x={(d) => d.date}`  | Custom accessor function                |
 | Array    | `y={['min', 'max']}` | Multiple properties (domain covers all) |
+
+A key spelled with a period, like `{ "stats.max": 5 }`, is read as that key first, and only followed as a path when the row has no such key.
 
 When omitted, the chart infers accessors from the marks that register inside it.
 

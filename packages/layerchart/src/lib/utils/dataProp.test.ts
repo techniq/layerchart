@@ -180,3 +180,16 @@ describe('resolveColorProp', () => {
     expect(resolveColorProp((d: any) => d.value, data, null)).toBe('42');
   });
 });
+
+describe('keys containing a period', () => {
+  const d = { 'temp.max': 5, 'group.name': 'a' };
+
+  it('resolveDataProp reads the flat key', () => {
+    expect(resolveDataProp('temp.max', d, null)).toBe(5);
+  });
+
+  it('resolveColorProp reads the flat key through the scale', () => {
+    const cScale = vi.fn((v: string) => `color-${v}`);
+    expect(resolveColorProp('group.name', d, cScale as any)).toBe('color-a');
+  });
+});

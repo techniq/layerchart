@@ -69,9 +69,9 @@
   ],
   "dependencies": {
     "@dagrejs/dagre": "^2.0.4",
-    "@layerstack/svelte-actions": "1.0.1-next.20",
-    "@layerstack/svelte-state": "0.1.0-next.25",
-    "@layerstack/utils": "2.0.0-next.19",
+    "@layerstack/svelte-actions": "1.0.1-next.21",
+    "@layerstack/svelte-state": "0.1.0-next.26",
+    "@layerstack/utils": "2.0.0-next.20",
     "clsx": "^2.1.1",
     "d3-array": "^3.2.4",
     "d3-chord": "^3.0.1",

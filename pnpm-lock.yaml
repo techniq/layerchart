@@ -135,23 +135,23 @@ importers:
         specifier: workspace:*
         version: link:../packages/webgl
       '@layerstack/docs':
-        specifier: 1.0.0-next.10
-        version: 1.0.0-next.10(@sveltejs/kit@2.70.4(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.57.1(@typescript-eslint/types@8.60.1))(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(svelte@5.57.1(@typescript-eslint/types@8.60.1))(typescript@6.0.3)(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.15)(tsx@4.22.4)(yaml@2.9.0))(postcss@8.5.15)(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 1.0.0-next.11
+        version: 1.0.0-next.11(@sveltejs/kit@2.70.4(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.57.1(@typescript-eslint/types@8.60.1))(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(svelte@5.57.1(@typescript-eslint/types@8.60.1))(typescript@6.0.3)(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.15)(tsx@4.22.4)(yaml@2.9.0))(postcss@8.5.15)(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/svelte-actions':
-        specifier: 1.0.1-next.20
-        version: 1.0.1-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 1.0.1-next.21
+        version: 1.0.1-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/svelte-state':
-        specifier: 0.1.0-next.25
-        version: 0.1.0-next.25(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 0.1.0-next.26
+        version: 0.1.0-next.26(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/svelte-table':
-        specifier: 1.0.1-next.20
-        version: 1.0.1-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 1.0.1-next.21
+        version: 1.0.1-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/tailwind':
         specifier: 2.0.0-next.21
         version: 2.0.0-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/utils':
-        specifier: 2.0.0-next.19
-        version: 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 2.0.0-next.20
+        version: 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@napi-rs/canvas':
         specifier: ^0.1.97
         version: 0.1.97
@@ -786,14 +786,14 @@ importers:
         specifier: ^2.0.4
         version: 2.0.4
       '@layerstack/svelte-actions':
-        specifier: 1.0.1-next.20
-        version: 1.0.1-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 1.0.1-next.21
+        version: 1.0.1-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/svelte-state':
-        specifier: 0.1.0-next.25
-        version: 0.1.0-next.25(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 0.1.0-next.26
+        version: 0.1.0-next.26(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@layerstack/utils':
-        specifier: 2.0.0-next.19
-        version: 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 2.0.0-next.20
+        version: 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -967,8 +967,8 @@ importers:
   packages/webgl:
     dependencies:
       '@layerstack/utils':
-        specifier: 2.0.0-next.19
-        version: 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+        specifier: 2.0.0-next.20
+        version: 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       d3-array:
         specifier: ^3.2.4
         version: 3.2.4
@@ -2028,8 +2028,8 @@ packages:
   '@jsquash/webp@1.5.0':
     resolution: {integrity: sha512-KggLoj2MnRSfIqTeKe1EmbljTX2vuV7mh79k89PCL1pyqiDULcPM1L47twxXt0hkb68F70bXiL31MxsuoZtKFw==}
 
-  '@layerstack/docs@1.0.0-next.10':
-    resolution: {integrity: sha512-aTlYwGvzedePwetc1oP8OJUSu+mGSzaYS1W1NWWDfssUz+GAnTrDNeVPf2Oq6epRx3HD3LtMFWzBvSgkQ2Bx4g==}
+  '@layerstack/docs@1.0.0-next.11':
+    resolution: {integrity: sha512-j8ddPfB8DsEyzDRAGK5YbpcGHYa/zmHyCYOpOz1/3AC5X1+S+5HPM+97kVCOYsE93p9bcDQgzXMVDIWWUr/AzQ==}
     hasBin: true
     peerDependencies:
       '@sveltejs/kit': ^2.0.0
@@ -2045,13 +2045,13 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  '@layerstack/svelte-actions@1.0.1-next.20':
-    resolution: {integrity: sha512-OtFteDyvTUR6F7dSKPkpD/S77K7vbCHStApSlx8djJBxDKJHU3zxA4gYP6Z71Nc6HB/wLCfjZopkvxnMblbRRw==}
+  '@layerstack/svelte-actions@1.0.1-next.21':
+    resolution: {integrity: sha512-hAGhh7RIkp6rx+ICtMZIkQ8eoJTfGp8R4DoZkVp0Lsb5b20dpx/vorl5W6742s/2jkC9ZiFtUSfDUGMWdJGlUA==}
     peerDependencies:
       svelte: ^5.0.0
 
-  '@layerstack/svelte-state@0.1.0-next.25':
-    resolution: {integrity: sha512-K+SO4dYd2D9OSCnj92Ugo6i5OfVKZoHHA1DA7gs2ynigylRKInicniGI/OmRpp+002n3mhE/i2r3Kfctj8eAdw==}
+  '@layerstack/svelte-state@0.1.0-next.26':
+    resolution: {integrity: sha512-Jy5AHH3E1e6cQ8JoKH+NsVe0A2qbBf6/Mk25TzkYBC1lx4qpJSUruknfg4FZKTIvQotoT9XNxkCi/GNuhGNF9w==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -2067,8 +2067,8 @@ packages:
   '@layerstack/svelte-table@1.0.1-next.18':
     resolution: {integrity: sha512-xfZETwBYMTRo7aNNfxyYHKKkK8Lv8GXYEQTVCywFvmXNI6l+X/SvCU/0IDpDuQyktUKu38/e/EaIwcH2a17Otg==}
 
-  '@layerstack/svelte-table@1.0.1-next.20':
-    resolution: {integrity: sha512-v27DkDbZEzgY8xrObOBtvGTgfLWg7eQ0dMM5WAhhbAkRw68PdHuwDn+pPUI62qY1OBTy3tJyZDwQkLoMoc+0+Q==}
+  '@layerstack/svelte-table@1.0.1-next.21':
+    resolution: {integrity: sha512-LCm72/Yqnw5VWYJy2pk+Q5fSzLu1tBNkHXc8VY8ZnOB7loVJw5Oa8JEeo3xGvA9wd6Ds6D4L28ev4fW23GV2lw==}
 
   '@layerstack/tailwind@2.0.0-next.17':
     resolution: {integrity: sha512-ZSn6ouqpnzB6DKzSKLVwrUBOQsrzpDA/By2/ba9ApxgTGnaD1nyqNwrvmZ+kswdAwB4YnrGEAE4VZkKrB2+DaQ==}
@@ -2079,8 +2079,8 @@ packages:
   '@layerstack/tailwind@2.0.0-next.22':
     resolution: {integrity: sha512-IRp2yvZE7rPPKIt7rWcfm7PtSUAorpqexP73Set39iRS0POOHFqfD6pbV5If1eHMewAdk3xgEQ5QLoz3CPUiHQ==}
 
-  '@layerstack/tailwind@2.0.0-next.23':
-    resolution: {integrity: sha512-D002PeovPVZZu+2q7N+3OJ/yJCAZokTtqDJTxzGv9fzxkIeevoE1Mh3gzekIIoZkpWMPB9UfgPNmZH49PlFojA==}
+  '@layerstack/tailwind@2.0.0-next.24':
+    resolution: {integrity: sha512-vus5jdr1aBm+7DCEgs9RY9Qpxw8LCllx0/xm7l2HQK0DWa0CoRqiNYUUN5oFsxUsWkfHTMFcFxBLUIA93PRBiA==}
 
   '@layerstack/utils@2.0.0-next.14':
     resolution: {integrity: sha512-1I2CS0Cwgs53W35qVg1eBdYhB/CiPvL3s0XE61b8jWkTHxgjBF65yYNgXjW74kv7WI7GsJcWMNBufPd0rnu9kA==}
@@ -2092,8 +2092,8 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  '@layerstack/utils@2.0.0-next.19':
-    resolution: {integrity: sha512-HyXCEz9pge4rFWklrSgFr3YIwdE1gP8WM6GPetmnKPDfYLF1/oetRFKI9FqiE+dw4brnULGPKJsVhjM3vQfD4A==}
+  '@layerstack/utils@2.0.0-next.20':
+    resolution: {integrity: sha512-/r2ufC9yNrUsT9/txwo8pUKnboQT8PiDaERMOhAcFU6GmmpGfd2kYT/s4JLCfbI4DMnoRzEalN6mfSdfvFAu0A==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -7144,14 +7144,14 @@ snapshots:
     dependencies:
       wasm-feature-detect: 1.10.1
 
-  '@layerstack/docs@1.0.0-next.10(@sveltejs/kit@2.70.4(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.57.1(@typescript-eslint/types@8.60.1))(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(svelte@5.57.1(@typescript-eslint/types@8.60.1))(typescript@6.0.3)(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.15)(tsx@4.22.4)(yaml@2.9.0))(postcss@8.5.15)(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
+  '@layerstack/docs@1.0.0-next.11(@sveltejs/kit@2.70.4(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.57.1(@typescript-eslint/types@8.60.1))(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(svelte@5.57.1(@typescript-eslint/types@8.60.1))(typescript@6.0.3)(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.15)(tsx@4.22.4)(yaml@2.9.0))(postcss@8.5.15)(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
       '@content-collections/core': 0.14.3(typescript@5.9.3)
       '@content-collections/markdown': 0.1.4(@content-collections/core@0.14.3(typescript@6.0.3))
       '@iconify-json/lucide': 1.2.111
       '@iconify-json/simple-icons': 1.2.85
-      '@layerstack/tailwind': 2.0.0-next.23(svelte@5.57.1(@typescript-eslint/types@8.60.1))
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/tailwind': 2.0.0-next.24(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       '@shikijs/transformers': 4.3.1
       '@sveltejs/kit': 2.70.4(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.57.1(@typescript-eslint/types@8.60.1))(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(svelte@5.57.1(@typescript-eslint/types@8.60.1))(typescript@6.0.3)(vite@8.0.16(@types/node@25.9.1)(esbuild@0.28.0)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0))
       '@sveltejs/svelte-json-tree': 2.2.1(svelte@5.57.1(@typescript-eslint/types@8.60.1))
@@ -7194,21 +7194,21 @@ snapshots:
 
   '@layerstack/svelte-actions@1.0.1-next.18(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@floating-ui/dom': 1.7.4
+      '@floating-ui/dom': 1.7.6
       '@layerstack/utils': 2.0.0-next.18(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       d3-scale: 4.0.2
       svelte: 5.57.1(@typescript-eslint/types@8.60.1)
 
-  '@layerstack/svelte-actions@1.0.1-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
+  '@layerstack/svelte-actions@1.0.1-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
       '@floating-ui/dom': 1.7.6
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       d3-scale: 4.0.2
       svelte: 5.57.1(@typescript-eslint/types@8.60.1)
 
-  '@layerstack/svelte-state@0.1.0-next.25(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
+  '@layerstack/svelte-state@0.1.0-next.26(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       svelte: 5.57.1(@typescript-eslint/types@8.60.1)
 
   '@layerstack/svelte-stores@1.0.2-next.14(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
@@ -7245,17 +7245,17 @@ snapshots:
     transitivePeerDependencies:
       - svelte
 
-  '@layerstack/svelte-table@1.0.1-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
+  '@layerstack/svelte-table@1.0.1-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@layerstack/svelte-actions': 1.0.1-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/svelte-actions': 1.0.1-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       d3-array: 3.2.4
     transitivePeerDependencies:
       - svelte
 
   '@layerstack/tailwind@2.0.0-next.17(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       clsx: 2.1.1
       d3-array: 3.2.4
       lodash-es: 4.17.23
@@ -7265,7 +7265,7 @@ snapshots:
 
   '@layerstack/tailwind@2.0.0-next.21(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       clsx: 2.1.1
       d3-array: 3.2.4
       tailwind-merge: 3.5.0
@@ -7274,16 +7274,16 @@ snapshots:
 
   '@layerstack/tailwind@2.0.0-next.22(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       clsx: 2.1.1
       d3-array: 3.2.4
       tailwind-merge: 3.6.0
     transitivePeerDependencies:
       - svelte
 
-  '@layerstack/tailwind@2.0.0-next.23(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
+  '@layerstack/tailwind@2.0.0-next.24(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
-      '@layerstack/utils': 2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))
+      '@layerstack/utils': 2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))
       clsx: 2.1.1
       d3-array: 3.2.4
       tailwind-merge: 3.6.0
@@ -7305,7 +7305,7 @@ snapshots:
       d3-time-format: 4.1.0
       svelte: 5.57.1(@typescript-eslint/types@8.60.1)
 
-  '@layerstack/utils@2.0.0-next.19(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
+  '@layerstack/utils@2.0.0-next.20(svelte@5.57.1(@typescript-eslint/types@8.60.1))':
     dependencies:
       d3-array: 3.2.4
       d3-time: 3.1.0

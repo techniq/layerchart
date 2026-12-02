@@ -336,3 +336,46 @@ describe('LineChart seriesLayout', () => {
     expect(ctx.seriesLayout).toBe('stack');
   });
 });
+
+describe('LineChart keys containing a period', () => {
+  const dotted = [
+    { date: 0, 'temp.max': 10, 'temp.min': 1 },
+    { date: 1, 'temp.max': 30, 'temp.min': 5 },
+    { date: 2, 'temp.max': 20, 'temp.min': 3 },
+  ];
+
+  it('should draw a line for a `y` key containing a period', async () => {
+    const { container } = render(LineChart, {
+      data: dotted,
+      x: 'date',
+      y: 'temp.max',
+      height: 300,
+      width: 400,
+    });
+
+    await vi.waitFor(() => {
+      const d = container.querySelector('path.lc-path')?.getAttribute('d');
+      expect(d).toMatch(/^M[\d.]+,[\d.]+L/);
+      expect(d).not.toContain('NaN');
+    });
+  });
+
+  it('should draw a line per series `key` containing a period', async () => {
+    const { container } = render(LineChart, {
+      data: dotted,
+      x: 'date',
+      series: [{ key: 'temp.max' }, { key: 'temp.min' }],
+      height: 300,
+      width: 400,
+    });
+
+    await vi.waitFor(() => {
+      const paths = [...container.querySelectorAll('path.lc-path')].map((p) => p.getAttribute('d'));
+      expect(paths).toHaveLength(2);
+      for (const d of paths) {
+        expect(d).toMatch(/^M[\d.]+,[\d.]+L/);
+        expect(d).not.toContain('NaN');
+      }
+    });
+  });
+});
