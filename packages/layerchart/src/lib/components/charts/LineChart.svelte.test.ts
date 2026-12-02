@@ -370,9 +370,7 @@ describe('LineChart keys containing a period', () => {
     });
 
     await vi.waitFor(() => {
-      const paths = [...container.querySelectorAll('path.lc-path')].map((p) =>
-        p.getAttribute('d')
-      );
+      const paths = [...container.querySelectorAll('path.lc-path')].map((p) => p.getAttribute('d'));
       expect(paths).toHaveLength(2);
       for (const d of paths) {
         expect(d).toMatch(/^M[\d.]+,[\d.]+L/);
