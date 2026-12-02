@@ -313,6 +313,35 @@
       "updatedAt": "2026-04-13T12:19:51.000Z"
     },
     {
+      "name": "line3d",
+      "title": "line3d",
+      "path": "/docs/components/Spline/line3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 16,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 30,
+          "line": "<Grid />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 31,
+          "line": "<Axis placement=\"bottom\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 35,
+          "line": "<Spline strokeWidth={1.5} />"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "markers-arrows",
       "title": "markers arrows",
       "path": "/docs/components/Spline/markers-arrows",
@@ -926,6 +955,35 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
+      "name": "series",
+      "title": "series",
+      "path": "/docs/components/Spline/series",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 19,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 42,
+          "line": "<Grid y={false} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 43,
+          "line": "<Axis placement=\"bottom\" label=\"time\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 46,
+          "line": "<Spline strokeWidth={3} />"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "stroke-grouping",
       "title": "stroke grouping",
       "path": "/docs/components/Spline/stroke-grouping",
@@ -987,6 +1045,35 @@
       ],
       "createdAt": "2026-08-20T07:11:37.000Z",
       "updatedAt": "2026-08-20T07:11:37.000Z"
+    },
+    {
+      "name": "temperatures",
+      "title": "temperatures",
+      "path": "/docs/components/Spline/temperatures",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 48,
+          "line": "<Chart"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 74,
+          "line": "<Axis placement=\"back\" format=\"none\" label=\"Year\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 75,
+          "line": "<Spline strokeWidth={1} opacity={0.8} tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 113,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "tween-on-mount",
@@ -1160,6 +1247,13 @@
     }
   ],
   "usage": [
+    {
+      "example": "ridgeline-3d",
+      "component": "Area",
+      "path": "/docs/components/Area/ridgeline-3d",
+      "lineNumber": 146,
+      "line": "<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />"
+    },
     {
       "example": "radial",
       "component": "AreaChart",
@@ -1525,6 +1619,20 @@
       "line": "<Spline y=\"baseline\" curve={curveMonotoneX} class=\"[stroke-dasharray:4] opacity-20\" />"
     },
     {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 242,
+      "line": "<Spline"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 271,
+      "line": "<Spline"
+    },
+    {
       "example": "basic",
       "component": "Spline",
       "path": "/docs/components/Spline/basic",
@@ -1586,6 +1694,13 @@
       "path": "/docs/components/Spline/label-using-start-end-snippets",
       "lineNumber": 36,
       "line": "<Spline curve={config.curve} class=\"stroke-primary stroke-2\">"
+    },
+    {
+      "example": "line3d",
+      "component": "Spline",
+      "path": "/docs/components/Spline/line3d",
+      "lineNumber": 35,
+      "line": "<Spline strokeWidth={1.5} />"
     },
     {
       "example": "markers-arrows",
@@ -1714,6 +1829,13 @@
       "line": "<Spline {curve} class=\"stroke-primary fill-primary/20\" />"
     },
     {
+      "example": "series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/series",
+      "lineNumber": 46,
+      "line": "<Spline strokeWidth={3} />"
+    },
+    {
       "example": "stroke-grouping",
       "component": "Spline",
       "path": "/docs/components/Spline/stroke-grouping",
@@ -1726,6 +1848,20 @@
       "path": "/docs/components/Spline/stroke-grouping-with-legend",
       "lineNumber": 39,
       "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 75,
+      "line": "<Spline strokeWidth={1} opacity={0.8} tooltip />"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 106,
+      "line": "<Spline strokeWidth={1} opacity={0.8} tooltip />"
     },
     {
       "example": "tween-on-mount",
@@ -1833,5 +1969,5 @@
       "line": "<Spline curve={config.curve} motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-11-25T16:05:17.421Z"
+  "updatedAt": "2026-12-02T05:08:17.089Z"
 }

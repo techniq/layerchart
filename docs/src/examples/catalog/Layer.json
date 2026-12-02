@@ -2171,7 +2171,7 @@
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 96,
+      "lineNumber": 104,
       "line": "<Layer>"
     },
     {
@@ -4348,7 +4348,7 @@
       "example": "playground",
       "component": "Text",
       "path": "/docs/components/Text/playground",
-      "lineNumber": 45,
+      "lineNumber": 46,
       "line": "<Layer {type}>"
     },
     {
@@ -4744,5 +4744,5 @@
       "line": "<Layer onpointermove={onPointerMove}>"
     }
   ],
-  "updatedAt": "2026-11-29T22:41:49.291Z"
+  "updatedAt": "2026-12-02T05:08:16.697Z"
 }

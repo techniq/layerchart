@@ -115,27 +115,27 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 44,
+          "lineNumber": 45,
           "line": "<Chart height={224}>"
         },
         {
           "component": "Layer",
-          "lineNumber": 45,
+          "lineNumber": 46,
           "line": "<Layer {type}>"
         },
         {
           "component": "Text",
-          "lineNumber": 46,
+          "lineNumber": 47,
           "line": "<Text {...config} truncate={config.truncate ? config.truncateOptions : false} />"
         },
         {
           "component": "Circle",
-          "lineNumber": 48,
+          "lineNumber": 49,
           "line": "<Circle cx={config.x} cy={config.y} r={2} fill=\"red\" />"
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "segments",
@@ -311,6 +311,13 @@
       "component": "Arc",
       "path": "/docs/components/Arc/partial-arc",
       "lineNumber": 28,
+      "line": "<Text"
+    },
+    {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 63,
       "line": "<Text"
     },
     {
@@ -535,6 +542,13 @@
       "component": "Bin",
       "path": "/docs/components/Bin/labels",
       "lineNumber": 30,
+      "line": "<Text"
+    },
+    {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 165,
       "line": "<Text"
     },
     {
@@ -797,6 +811,13 @@
       "line": "<Text"
     },
     {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 76,
+      "line": "<Text"
+    },
+    {
       "example": "basic",
       "component": "Pack",
       "path": "/docs/components/Pack/basic",
@@ -916,6 +937,27 @@
       "line": "<Text"
     },
     {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 283,
+      "line": "<Text"
+    },
+    {
+      "example": "tree",
+      "component": "Polygon",
+      "path": "/docs/components/Polygon/tree",
+      "lineNumber": 54,
+      "line": "<Text"
+    },
+    {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 99,
+      "line": "<Text"
+    },
+    {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
@@ -1031,7 +1073,7 @@
       "example": "playground",
       "component": "Text",
       "path": "/docs/components/Text/playground",
-      "lineNumber": 46,
+      "lineNumber": 47,
       "line": "<Text {...config} truncate={config.truncate ? config.truncateOptions : false} />"
     },
     {
@@ -1217,5 +1259,5 @@
       "line": "<Text"
     }
   ],
-  "updatedAt": "2026-11-22T06:51:03.360Z"
+  "updatedAt": "2026-12-02T05:08:17.132Z"
 }

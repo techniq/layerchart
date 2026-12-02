@@ -7,6 +7,45 @@
       "path": "/docs/components/GeoRaster/globe",
       "components": [
         {
+          "component": "Chart",
+          "lineNumber": 22,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 40,
+          "line": "<Layer type=\"canvas\">"
+        },
+        {
+          "component": "GeoRaster",
+          "lineNumber": 41,
+          "line": "<GeoRaster image={imageUrl} interpolate=\"bilinear\" />"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 44,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 45,
+          "line": "<Graticule class=\"stroke-surface-content/15\" />"
+        }
+      ],
+      "createdAt": "2026-04-07T16:43:26.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "globe-3d",
+      "title": "globe 3d",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 18,
+          "line": "<Chart"
+        },
+        {
           "component": "WebGL",
           "lineNumber": 35,
           "line": "<WebGL>"
@@ -23,13 +62,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "globe-textures",
       "title": "globe textures",
       "path": "/docs/components/GeoRaster/globe-textures",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 146,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 162,
@@ -42,13 +86,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "globe-tiles",
       "title": "globe tiles",
       "path": "/docs/components/GeoRaster/globe-tiles",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 84,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 100,
@@ -57,7 +106,7 @@
         {
           "component": "GeoPath",
           "lineNumber": 102,
-          "line": "<GeoPath geojson={{ type: 'Sphere' }} fill=\"var(--color-surface-200)\" />"
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} stroke={null} fill=\"var(--color-surface-200)\" />"
         },
         {
           "component": "GeoRaster",
@@ -66,13 +115,52 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "planets",
       "title": "planets",
       "path": "/docs/components/GeoRaster/planets",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 71,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 91,
+          "line": "<Layer type=\"canvas\">"
+        },
+        {
+          "component": "GeoRaster",
+          "lineNumber": 92,
+          "line": "<GeoRaster image={planet} interpolate=\"bilinear\" />"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 95,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/30\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 96,
+          "line": "<Graticule class=\"stroke-surface-content/10\" />"
+        }
+      ],
+      "createdAt": "2026-04-07T16:43:26.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "planets-3d",
+      "title": "planets 3d",
+      "path": "/docs/components/GeoRaster/planets-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 66,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 89,
@@ -90,13 +178,52 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "projections",
       "title": "projections",
       "path": "/docs/components/GeoRaster/projections",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 49,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 57,
+          "line": "<Layer type=\"canvas\">"
+        },
+        {
+          "component": "GeoRaster",
+          "lineNumber": 58,
+          "line": "<GeoRaster image=\"/images/blue-marble.jpg\" interpolate=\"bilinear\" />"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 61,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 62,
+          "line": "<Graticule class=\"stroke-surface-content/15\" />"
+        }
+      ],
+      "createdAt": "2026-04-07T16:43:26.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "projections-3d",
+      "title": "projections 3d",
+      "path": "/docs/components/GeoRaster/projections-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 50,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 64,
@@ -114,13 +241,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "terrain",
       "title": "terrain",
       "path": "/docs/components/GeoRaster/terrain",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 180,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 200,
@@ -138,7 +270,75 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "textures",
+      "title": "textures",
+      "path": "/docs/components/GeoRaster/textures",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 148,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 166,
+          "line": "<Layer type=\"canvas\">"
+        },
+        {
+          "component": "GeoRaster",
+          "lineNumber": 168,
+          "line": "<GeoRaster image={texture} interpolate=\"bilinear\" />"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 172,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 173,
+          "line": "<Graticule class=\"stroke-surface-content/10\" />"
+        }
+      ],
+      "createdAt": "2026-04-07T16:43:26.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "tiles-globe",
+      "title": "tiles globe",
+      "path": "/docs/components/GeoRaster/tiles-globe",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 88,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 106,
+          "line": "<Layer type=\"canvas\">"
+        },
+        {
+          "component": "GeoRaster",
+          "lineNumber": 108,
+          "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 112,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 113,
+          "line": "<Graticule class=\"stroke-surface-content/15\" />"
+        }
+      ],
+      "createdAt": "2026-04-07T16:43:26.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
     }
   ],
   "usage": [
@@ -146,6 +346,13 @@
       "example": "globe",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/globe",
+      "lineNumber": 41,
+      "line": "<GeoRaster image={imageUrl} interpolate=\"bilinear\" />"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
       "lineNumber": 36,
       "line": "<GeoRaster image=\"/images/blue-marble.jpg\" tooltip />"
     },
@@ -167,6 +374,13 @@
       "example": "planets",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/planets",
+      "lineNumber": 92,
+      "line": "<GeoRaster image={planet} interpolate=\"bilinear\" />"
+    },
+    {
+      "example": "planets-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/planets-3d",
       "lineNumber": 93,
       "line": "<GeoRaster image={planet} />"
     },
@@ -174,6 +388,13 @@
       "example": "projections",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/projections",
+      "lineNumber": 58,
+      "line": "<GeoRaster image=\"/images/blue-marble.jpg\" interpolate=\"bilinear\" />"
+    },
+    {
+      "example": "projections-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections-3d",
       "lineNumber": 65,
       "line": "<GeoRaster image=\"/images/blue-marble.jpg\" pixelSize={3} />"
     },
@@ -183,7 +404,21 @@
       "path": "/docs/components/GeoRaster/terrain",
       "lineNumber": 204,
       "line": "<GeoRaster"
+    },
+    {
+      "example": "textures",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/textures",
+      "lineNumber": 168,
+      "line": "<GeoRaster image={texture} interpolate=\"bilinear\" />"
+    },
+    {
+      "example": "tiles-globe",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/tiles-globe",
+      "lineNumber": 108,
+      "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.314Z"
+  "updatedAt": "2026-12-02T05:08:18.390Z"
 }

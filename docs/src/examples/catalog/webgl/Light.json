@@ -7,6 +7,11 @@
       "path": "/docs/components/Light/buildings",
       "components": [
         {
+          "component": "Chart",
+          "lineNumber": 33,
+          "line": "<Chart"
+        },
+        {
           "component": "WebGL",
           "lineNumber": 46,
           "line": "<WebGL>"
@@ -23,7 +28,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     }
   ],
   "usage": [
@@ -42,16 +47,16 @@
       "line": "<Light type=\"ambient\" intensity={0.65} />"
     },
     {
-      "example": "planets",
+      "example": "planets-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/planets",
+      "path": "/docs/components/GeoRaster/planets-3d",
       "lineNumber": 91,
       "line": "<Light azimuth={250} altitude={20} intensity={1.1} />"
     },
     {
-      "example": "planets",
+      "example": "planets-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/planets",
+      "path": "/docs/components/GeoRaster/planets-3d",
       "lineNumber": 92,
       "line": "<Light type=\"ambient\" intensity={0.25} />"
     },
@@ -182,5 +187,5 @@
       "line": "<Light type=\"ambient\" intensity={0.45} />"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.323Z"
+  "updatedAt": "2026-12-02T05:08:18.539Z"
 }

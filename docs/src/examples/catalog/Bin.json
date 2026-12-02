@@ -65,6 +65,40 @@
       "updatedAt": "2026-10-22T21:39:57.000Z"
     },
     {
+      "name": "hexbin",
+      "title": "hexbin",
+      "path": "/docs/components/Bin/hexbin",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 30,
+          "line": "<Grid z={false} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 31,
+          "line": "<Axis placement=\"bottom\" label=\"weight (kg)\" />"
+        },
+        {
+          "component": "Bin",
+          "lineNumber": 33,
+          "line": "<Bin size={21} z=\"count\" tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 36,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "image-render",
       "title": "image render",
       "path": "/docs/components/Bin/image-render",
@@ -273,6 +307,50 @@
       "updatedAt": "2026-10-22T21:39:57.000Z"
     },
     {
+      "name": "state-population",
+      "title": "state population",
+      "path": "/docs/components/Bin/state-population",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 100,
+          "line": "<Chart"
+        },
+        {
+          "component": "Rect",
+          "lineNumber": 137,
+          "line": "<Rect"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 145,
+          "line": "<GeoPath geojson={outline} stroke={null} fill=\"var(--color-surface-100)\" />"
+        },
+        {
+          "component": "Bin",
+          "lineNumber": 148,
+          "line": "<Bin"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 158,
+          "line": "<Link"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 165,
+          "line": "<Text"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 178,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "tooltip",
       "title": "tooltip",
       "path": "/docs/components/Bin/tooltip",
@@ -341,6 +419,35 @@
       "updatedAt": "2026-10-22T21:39:57.000Z"
     },
     {
+      "name": "walmart-3d",
+      "title": "walmart 3d",
+      "path": "/docs/components/Bin/walmart-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 20,
+          "line": "<Chart"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 33,
+          "line": "<GeoPath"
+        },
+        {
+          "component": "Bin",
+          "lineNumber": 43,
+          "line": "<Bin size={17} z=\"count\" tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 46,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "walmart-isometric",
       "title": "walmart isometric",
       "path": "/docs/components/Bin/walmart-isometric",
@@ -384,6 +491,13 @@
       "path": "/docs/components/Bin/categorical",
       "lineNumber": 34,
       "line": "<Bin r=\"count\" fill={(cell) => mode(cell.data, (d) => d.sex)} />"
+    },
+    {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 33,
+      "line": "<Bin size={21} z=\"count\" tooltip />"
     },
     {
       "example": "image-render",
@@ -442,6 +556,13 @@
       "line": "<Bin r=\"count\" fill=\"currentColor\" grid />"
     },
     {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 148,
+      "line": "<Bin"
+    },
+    {
       "example": "tooltip",
       "component": "Bin",
       "path": "/docs/components/Bin/tooltip",
@@ -456,6 +577,13 @@
       "line": "<Bin"
     },
     {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 43,
+      "line": "<Bin size={17} z=\"count\" tooltip />"
+    },
+    {
       "example": "walmart-isometric",
       "component": "Bin",
       "path": "/docs/components/Bin/walmart-isometric",
@@ -463,5 +591,5 @@
       "line": "<Bin size={8} z=\"count\" />"
     }
   ],
-  "updatedAt": "2026-10-23T06:08:46.520Z"
+  "updatedAt": "2026-12-02T05:08:15.725Z"
 }

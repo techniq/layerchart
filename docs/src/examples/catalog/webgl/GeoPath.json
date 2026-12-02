@@ -2,10 +2,126 @@
   "component": "GeoPath",
   "examples": [
     {
+      "name": "animated-globe",
+      "title": "animated globe",
+      "path": "/docs/components/GeoPath/animated-globe",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 112,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 133,
+          "line": "<Layer {debug}>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 134,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 135,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "bubble-map",
+      "title": "bubble map",
+      "path": "/docs/components/GeoPath/bubble-map",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 73,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 97,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 98,
+          "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" {strokeWidth} />"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 100,
+          "line": "<Circle"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "choropleth",
+      "title": "choropleth",
+      "path": "/docs/components/GeoPath/choropleth",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 56,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 79,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 81,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-11-24T00:32:44.000Z"
+    },
+    {
+      "name": "eclipses-globe",
+      "title": "eclipses globe",
+      "path": "/docs/components/GeoPath/eclipses-globe",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 60,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 74,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 75,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 76,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
       "name": "election",
       "title": "election",
       "path": "/docs/components/GeoPath/election",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 49,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 59,
@@ -18,29 +134,942 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "election-isometric",
+      "title": "election isometric",
+      "path": "/docs/components/GeoPath/election-isometric",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 50,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 59,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 63,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-10-22T21:39:57.000Z"
+    },
+    {
+      "name": "geojson-drilldown",
+      "title": "GeoJSON drilldown",
+      "path": "/docs/components/GeoPath/geojson-drilldown",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 253,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 273,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 275,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" onclick={() => select([])} />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 276,
+          "line": "<Graticule class=\"stroke-surface-content/20 pointer-events-none\" />"
+        }
+      ],
+      "description": "Click to drill down from continents to countries, states, and counties.",
+      "createdAt": "2026-10-26T02:34:19.000Z",
+      "updatedAt": "2026-10-26T02:34:19.000Z"
+    },
+    {
+      "name": "interpolating-projections",
+      "title": "interpolating projections",
+      "path": "/docs/components/GeoPath/interpolating-projections",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 172,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 180,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 181,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content/20 fill-none\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 183,
+          "line": "<Graticule class=\"stroke-surface-content/10\" />"
+        }
+      ],
+      "createdAt": "2026-04-03T05:11:09.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "paint-brush-selection",
+      "title": "paint brush selection",
+      "path": "/docs/components/GeoPath/paint-brush-selection",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 383,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 402,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 404,
+          "line": "<GeoPath"
+        },
+        {
+          "component": "Rect",
+          "lineNumber": 424,
+          "line": "<Rect"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 438,
+          "line": "<Circle"
+        },
+        {
+          "component": "Path",
+          "lineNumber": 451,
+          "line": "<Path"
+        }
+      ],
+      "createdAt": "2026-04-14T03:50:10.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "sketchy-globe",
+      "title": "sketchy globe",
+      "path": "/docs/components/GeoPath/sketchy-globe",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 45,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 56,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 57,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 58,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "spike-map",
+      "title": "spike map",
+      "path": "/docs/components/GeoPath/spike-map",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 60,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 76,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 77,
+          "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" {strokeWidth} />"
+        },
+        {
+          "component": "Vector",
+          "lineNumber": 85,
+          "line": "<Vector"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "submarine-cables-globe",
+      "title": "submarine cables globe",
+      "path": "/docs/components/GeoPath/submarine-cables-globe",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 49,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 61,
+          "line": "<Layer disableHitCanvas={timer.running}>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 62,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 63,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        },
+        {
+          "component": "GeoPoint",
+          "lineNumber": 84,
+          "line": "<GeoPoint"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "timezones",
+      "title": "timezones",
+      "path": "/docs/components/GeoPath/timezones",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 141,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 160,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 161,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content/30\" id=\"globe\" />"
+        },
+        {
+          "component": "GeoClipPath",
+          "lineNumber": 163,
+          "line": "<GeoClipPath geojson={countriesGeojson} disabled={!enableClip}>"
+        },
+        {
+          "component": "ClipPath",
+          "lineNumber": 183,
+          "line": "<ClipPath useId=\"globe\">"
+        },
+        {
+          "component": "Blur",
+          "lineNumber": 184,
+          "line": "<Blur>"
+        },
+        {
+          "component": "GeoCircle",
+          "lineNumber": 185,
+          "line": "<GeoCircle center={antipode(sun)} class=\"stroke-none fill-black/50 pointer-events-none\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-10-23T05:55:47.000Z"
+    },
+    {
+      "name": "tooltip",
+      "title": "tooltip",
+      "path": "/docs/components/GeoPath/tooltip",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 15,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 23,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 25,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "transform-canvas",
+      "title": "transform canvas",
+      "path": "/docs/components/GeoPath/transform-canvas",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 52,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 68,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 70,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "transform-canvas-scale-extent",
+      "title": "transform canvas scale extent",
+      "path": "/docs/components/GeoPath/transform-canvas-scale-extent",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 20,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 36,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 38,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "transform-globe-constrain",
+      "title": "transform globe constrain",
+      "path": "/docs/components/GeoPath/transform-globe-constrain",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 19,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 37,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 38,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/20\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 39,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-08-20T03:04:59.000Z"
+    },
+    {
+      "name": "transform-globe-inertia",
+      "title": "transform globe inertia",
+      "path": "/docs/components/GeoPath/transform-globe-inertia",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 51,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 52,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/20\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 53,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-08-20T03:04:59.000Z"
+    },
+    {
+      "name": "transform-projection",
+      "title": "transform projection",
+      "path": "/docs/components/GeoPath/transform-projection",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 52,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 69,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 71,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "transform-world-canvas",
+      "title": "transform world canvas",
+      "path": "/docs/components/GeoPath/transform-world-canvas",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 49,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 66,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 67,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 68,
+          "line": "<Graticule class=\"stroke-surface-content/20\" strokeWidth={1 / context.transform.scale} />"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "transform-world-projection",
+      "title": "transform world projection",
+      "path": "/docs/components/GeoPath/transform-world-projection",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 56,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 73,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 74,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 75,
+          "line": "<Graticule class=\"stroke-surface-content/20\" />"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "translucent-globe",
+      "title": "translucent globe",
+      "path": "/docs/components/GeoPath/translucent-globe",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 40,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 53,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 54,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/20\" />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 63,
+          "line": "<Graticule class=\"stroke-surface-content/5\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "us-country-map",
+      "title": "us country map",
+      "path": "/docs/components/GeoPath/us-country-map",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 18,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 25,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 28,
+          "line": "<GeoPath"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 40,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-09-03T14:20:08.000Z"
+    },
+    {
+      "name": "us-state",
+      "title": "us state",
+      "path": "/docs/components/GeoPath/us-state",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 40,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 47,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 48,
+          "line": "<GeoPath geojson={selectedStateFeature} class=\"stroke-surface-content\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "us-state-with-counties",
+      "title": "us state with counties",
+      "path": "/docs/components/GeoPath/us-state-with-counties",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 44,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 52,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 54,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "us-state-with-surrounding-states",
+      "title": "us state with surrounding states",
+      "path": "/docs/components/GeoPath/us-state-with-surrounding-states",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 41,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 49,
+          "line": "<Layer>"
+        },
+        {
+          "component": "ChartClipPath",
+          "lineNumber": 50,
+          "line": "<ChartClipPath>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 52,
+          "line": "<GeoPath"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
     }
   ],
   "usage": [
+    {
+      "example": "us-cities",
+      "component": "AnnotationPoint",
+      "path": "/docs/components/AnnotationPoint/us-cities",
+      "lineNumber": 100,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" />"
+    },
+    {
+      "example": "world-landmarks",
+      "component": "AnnotationPoint",
+      "path": "/docs/components/AnnotationPoint/world-landmarks",
+      "lineNumber": 112,
+      "line": "<GeoPath geojson={f} class=\"fill-surface-content/10 stroke-surface-100\" />"
+    },
     {
       "example": "state-population",
       "component": "Bin",
       "path": "/docs/components/Bin/state-population",
       "lineNumber": 145,
-      "line": "<GeoPath geojson={outline} fill=\"var(--color-surface-100)\" />"
+      "line": "<GeoPath geojson={outline} stroke={null} fill=\"var(--color-surface-100)\" />"
     },
     {
       "example": "walmart",
       "component": "Bin",
       "path": "/docs/components/Bin/walmart",
+      "lineNumber": 40,
+      "line": "<GeoPath geojson={nation} class=\"fill-surface-content/5 stroke-none\" />"
+    },
+    {
+      "example": "walmart",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart",
+      "lineNumber": 41,
+      "line": "<GeoPath geojson={statemesh} class=\"fill-none stroke-surface-content/30\" strokeWidth={0.5} />"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
       "lineNumber": 33,
       "line": "<GeoPath"
     },
     {
-      "example": "walmart",
+      "example": "walmart-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/walmart",
+      "path": "/docs/components/Bin/walmart-3d",
       "lineNumber": 38,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "walmart-isometric",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-isometric",
+      "lineNumber": 32,
+      "line": "<GeoPath geojson={nation} class=\"fill-surface-content/5 stroke-surface-content/30\" />"
+    },
+    {
+      "example": "walmart-isometric",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-isometric",
+      "lineNumber": 33,
+      "line": "<GeoPath geojson={statemesh} class=\"fill-none stroke-surface-content/20\" />"
+    },
+    {
+      "example": "isometric-pin-map",
+      "component": "Chart",
+      "path": "/docs/components/Chart/isometric-pin-map",
+      "lineNumber": 52,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-200 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "walmart",
+      "component": "Density",
+      "path": "/docs/components/Density/walmart",
+      "lineNumber": 47,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "walmart",
+      "component": "Density",
+      "path": "/docs/components/Density/walmart",
+      "lineNumber": 52,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "columns",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/columns",
+      "lineNumber": 34,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "columns",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/columns",
+      "lineNumber": 35,
+      "line": "<GeoPath geojson={countries} class=\"fill-surface-content/10 stroke-none\" />"
+    },
+    {
+      "example": "dot-globe",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/dot-globe",
+      "lineNumber": 37,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-100 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "land",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/land",
+      "lineNumber": 44,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "us-population",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/us-population",
+      "lineNumber": 56,
+      "line": "<GeoPath geojson={borders} class=\"fill-none stroke-surface-content/30\" strokeWidth={0.5} />"
+    },
+    {
+      "example": "us-population",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/us-population",
+      "lineNumber": 59,
+      "line": "<GeoPath geojson={states} class=\"fill-none stroke-surface-content/20\" />"
+    },
+    {
+      "example": "world-airports",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/world-airports",
+      "lineNumber": 34,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "world-airports",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/world-airports",
+      "lineNumber": 35,
+      "line": "<GeoPath geojson={countries} class=\"fill-surface-content/10 stroke-none\" />"
+    },
+    {
+      "example": "world-population",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/world-population",
+      "lineNumber": 56,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-100 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "world-population",
+      "component": "GeoBin",
+      "path": "/docs/components/GeoBin/world-population",
+      "lineNumber": 57,
+      "line": "<GeoPath geojson={land} class=\"fill-surface-content/10 stroke-none\" />"
+    },
+    {
+      "example": "earthquake-globe",
+      "component": "GeoCircle",
+      "path": "/docs/components/GeoCircle/earthquake-globe",
+      "lineNumber": 65,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "earthquake-globe",
+      "component": "GeoCircle",
+      "path": "/docs/components/GeoCircle/earthquake-globe",
+      "lineNumber": 69,
+      "line": "<GeoPath geojson={countries} class=\"stroke-surface-100/30 fill-surface-content\" />"
+    },
+    {
+      "example": "earthquake-globe",
+      "component": "GeoCircle",
+      "path": "/docs/components/GeoCircle/earthquake-globe",
+      "lineNumber": 70,
+      "line": "<GeoPath geojson={tectonicPlates} class=\"stroke-danger-100/30\" />"
+    },
+    {
+      "example": "playground",
+      "component": "GeoCircle",
+      "path": "/docs/components/GeoCircle/playground",
+      "lineNumber": 67,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content/30\" id=\"globe\" />"
+    },
+    {
+      "example": "playground",
+      "component": "GeoCircle",
+      "path": "/docs/components/GeoCircle/playground",
+      "lineNumber": 71,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "basic",
+      "component": "GeoClipPath",
+      "path": "/docs/components/GeoClipPath/basic",
+      "lineNumber": 29,
+      "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/20\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoClipPath",
+      "path": "/docs/components/GeoClipPath/basic",
+      "lineNumber": 32,
+      "line": "<GeoPath geojson={nation} class=\"fill-none stroke-surface-content\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoLegend",
+      "path": "/docs/components/GeoLegend/basic",
+      "lineNumber": 31,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-100 stroke-surface-content\" />"
+    },
+    {
+      "example": "canvas-mode",
+      "component": "GeoLegend",
+      "path": "/docs/components/GeoLegend/canvas-mode",
+      "lineNumber": 31,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-100 stroke-surface-content\" />"
+    },
+    {
+      "example": "stacked-units",
+      "component": "GeoLegend",
+      "path": "/docs/components/GeoLegend/stacked-units",
+      "lineNumber": 28,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-100 stroke-surface-content\" />"
+    },
+    {
+      "example": "tick-format",
+      "component": "GeoLegend",
+      "path": "/docs/components/GeoLegend/tick-format",
+      "lineNumber": 28,
+      "line": "<GeoPath geojson={countries} class=\"fill-surface-100 stroke-surface-content\" />"
+    },
+    {
+      "example": "ticks",
+      "component": "GeoLegend",
+      "path": "/docs/components/GeoLegend/ticks",
+      "lineNumber": 28,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-100 stroke-surface-content\" />"
+    },
+    {
+      "example": "variants",
+      "component": "GeoLegend",
+      "path": "/docs/components/GeoLegend/variants",
+      "lineNumber": 27,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-100 stroke-surface-content\" />"
+    },
+    {
+      "example": "animated-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/animated-globe",
+      "lineNumber": 134,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "animated-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/animated-globe",
+      "lineNumber": 138,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "animated-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/animated-globe",
+      "lineNumber": 156,
+      "line": "<GeoPath geojson={context.tooltip.data} class=\"fill-surface-content/20\" />"
+    },
+    {
+      "example": "bubble-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/bubble-map",
+      "lineNumber": 98,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" {strokeWidth} />"
+    },
+    {
+      "example": "bubble-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/bubble-map",
+      "lineNumber": 112,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "bubble-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/bubble-map",
+      "lineNumber": 124,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "choropleth",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/choropleth",
+      "lineNumber": 81,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "choropleth",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/choropleth",
+      "lineNumber": 90,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "choropleth",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/choropleth",
+      "lineNumber": 100,
+      "line": "<GeoPath geojson={context.tooltip.data} class=\"stroke-white\" {strokeWidth} />"
+    },
+    {
+      "example": "eclipses-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/eclipses-globe",
+      "lineNumber": 75,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "eclipses-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/eclipses-globe",
+      "lineNumber": 77,
+      "line": "<GeoPath geojson={countries} class=\"stroke-surface-100/30 fill-surface-content\" />"
+    },
+    {
+      "example": "eclipses-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/eclipses-globe",
+      "lineNumber": 83,
       "line": "<GeoPath"
     },
     {
@@ -51,16 +1080,541 @@
       "line": "<GeoPath"
     },
     {
-      "example": "globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe",
-      "lineNumber": 37,
+      "example": "election-isometric",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election-isometric",
+      "lineNumber": 63,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "geojson-drilldown",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/geojson-drilldown",
+      "lineNumber": 275,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" onclick={() => select([])} />"
+    },
+    {
+      "example": "geojson-drilldown",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/geojson-drilldown",
+      "lineNumber": 282,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "geojson-drilldown",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/geojson-drilldown",
+      "lineNumber": 295,
+      "line": "<GeoPath geojson={selected[depth]} class=\"fill-white stroke-white pointer-events-none\" />"
+    },
+    {
+      "example": "geojson-drilldown",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/geojson-drilldown",
+      "lineNumber": 301,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "interpolating-projections",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/interpolating-projections",
+      "lineNumber": 181,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content/20 fill-none\" />"
+    },
+    {
+      "example": "interpolating-projections",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/interpolating-projections",
+      "lineNumber": 185,
+      "line": "<GeoPath geojson={land} class=\"fill-surface-content/15\" />"
+    },
+    {
+      "example": "paint-brush-selection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/paint-brush-selection",
+      "lineNumber": 404,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "paint-brush-selection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/paint-brush-selection",
+      "lineNumber": 414,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "sketchy-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/sketchy-globe",
+      "lineNumber": 57,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "sketchy-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/sketchy-globe",
+      "lineNumber": 59,
+      "line": "<GeoPath geojson={land} {curve} class=\"stroke-surface-content/50 fill-white\" />"
+    },
+    {
+      "example": "spike-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/spike-map",
+      "lineNumber": 77,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" {strokeWidth} />"
+    },
+    {
+      "example": "spike-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/spike-map",
+      "lineNumber": 80,
+      "line": "<GeoPath geojson={feature} {strokeWidth}>"
+    },
+    {
+      "example": "spike-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/spike-map",
+      "lineNumber": 99,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "spike-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/spike-map",
+      "lineNumber": 111,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "submarine-cables-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/submarine-cables-globe",
+      "lineNumber": 62,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-200 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "submarine-cables-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/submarine-cables-globe",
+      "lineNumber": 64,
+      "line": "<GeoPath geojson={countries} class=\"stroke-surface-100/30 fill-surface-content\" />"
+    },
+    {
+      "example": "submarine-cables-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/submarine-cables-globe",
+      "lineNumber": 69,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "timezones",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/timezones",
+      "lineNumber": 161,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content/30\" id=\"globe\" />"
+    },
+    {
+      "example": "timezones",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/timezones",
+      "lineNumber": 165,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "timezones",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/timezones",
+      "lineNumber": 175,
+      "line": "<GeoPath geojson={feature} class=\"stroke-gray-900/10 fill-gray-900/20 pointer-events-none\" />"
+    },
+    {
+      "example": "timezones",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/timezones",
+      "lineNumber": 179,
+      "line": "<GeoPath geojson={feature} class=\"stroke-gray-900/10 pointer-events-none\" />"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/tooltip",
+      "lineNumber": 25,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/tooltip",
+      "lineNumber": 32,
+      "line": "<GeoPath geojson={counties} class=\"fill-none stroke-surface-content/10 pointer-events-none\" />"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/tooltip",
+      "lineNumber": 40,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-canvas",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-canvas",
+      "lineNumber": 70,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-canvas",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-canvas",
+      "lineNumber": 101,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-canvas",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-canvas",
+      "lineNumber": 118,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-canvas-scale-extent",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-canvas-scale-extent",
+      "lineNumber": 38,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-globe-constrain",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-globe-constrain",
+      "lineNumber": 38,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/20\" />"
+    },
+    {
+      "example": "transform-globe-constrain",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-globe-constrain",
+      "lineNumber": 41,
+      "line": "<GeoPath geojson={feature} class=\"stroke-surface-100/30 fill-surface-content/70\" />"
+    },
+    {
+      "example": "transform-globe-inertia",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-globe-inertia",
+      "lineNumber": 52,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/20\" />"
+    },
+    {
+      "example": "transform-globe-inertia",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-globe-inertia",
+      "lineNumber": 55,
+      "line": "<GeoPath geojson={feature} class=\"stroke-surface-100/30 fill-surface-content/70\" />"
+    },
+    {
+      "example": "transform-projection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-projection",
+      "lineNumber": 71,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-projection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-projection",
+      "lineNumber": 99,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-projection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-projection",
+      "lineNumber": 116,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-world-canvas",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-world-canvas",
+      "lineNumber": 67,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "transform-world-canvas",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-world-canvas",
+      "lineNumber": 71,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-world-canvas",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-world-canvas",
+      "lineNumber": 109,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-world-projection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-world-projection",
+      "lineNumber": 74,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "transform-world-projection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-world-projection",
+      "lineNumber": 78,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "transform-world-projection",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/transform-world-projection",
+      "lineNumber": 120,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "translucent-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/translucent-globe",
+      "lineNumber": 54,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/20\" />"
+    },
+    {
+      "example": "translucent-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/translucent-globe",
+      "lineNumber": 65,
+      "line": "<GeoPath geojson={country} class=\"stroke-surface-content/5 fill-surface-content/10\" />"
+    },
+    {
+      "example": "translucent-globe",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/translucent-globe",
+      "lineNumber": 72,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-country-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-country-map",
+      "lineNumber": 28,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-country-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-country-map",
+      "lineNumber": 36,
+      "line": "<GeoPath geojson={feature}>"
+    },
+    {
+      "example": "us-state",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-state",
+      "lineNumber": 48,
+      "line": "<GeoPath geojson={selectedStateFeature} class=\"stroke-surface-content\" />"
+    },
+    {
+      "example": "us-state-with-counties",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-state-with-counties",
+      "lineNumber": 54,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-state-with-counties",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-state-with-counties",
+      "lineNumber": 60,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-state-with-surrounding-states",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-state-with-surrounding-states",
+      "lineNumber": 52,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-state-with-surrounding-states",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-state-with-surrounding-states",
+      "lineNumber": 59,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-state-with-surrounding-states",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-state-with-surrounding-states",
+      "lineNumber": 64,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "icons",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/icons",
+      "lineNumber": 31,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-airports",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/us-airports",
+      "lineNumber": 41,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "us-state-capitals",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "lineNumber": 28,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "world-airports",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/world-airports",
+      "lineNumber": 41,
+      "line": "<GeoPath geojson={feature} class=\"fill-surface-content/10 stroke-surface-100\" />"
+    },
+    {
+      "example": "world-capitals",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/world-capitals",
+      "lineNumber": 41,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "geojson-preview",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/geojson-preview",
+      "lineNumber": 117,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "projection-playground",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/projection-playground",
+      "lineNumber": 74,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content fill-blue-400/50\" />"
+    },
+    {
+      "example": "projection-playground",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/projection-playground",
+      "lineNumber": 77,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "satellite",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/satellite",
+      "lineNumber": 56,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content/30\" />"
+    },
+    {
+      "example": "satellite",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/satellite",
+      "lineNumber": 58,
+      "line": "<GeoPath geojson={land} class=\"fill-surface-content/10 stroke-surface-content/30\" />"
+    },
+    {
+      "example": "shapefile-preview",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/shapefile-preview",
+      "lineNumber": 125,
+      "line": "<GeoPath {geojson} fill=\"white\" />"
+    },
+    {
+      "example": "topojson-preview",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/topojson-preview",
+      "lineNumber": 124,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "true-size",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size",
+      "lineNumber": 292,
+      "line": "<GeoPath geojson={feature} class=\"stroke-surface-content/20 fill-surface-200\" />"
+    },
+    {
+      "example": "true-size",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size",
+      "lineNumber": 304,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "true-size-globe",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size-globe",
+      "lineNumber": 314,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "true-size-globe",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size-globe",
+      "lineNumber": 320,
+      "line": "<GeoPath geojson={feat} class=\"fill-surface-content/70 stroke-surface-100/30\" />"
+    },
+    {
+      "example": "true-size-globe",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size-globe",
+      "lineNumber": 353,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "true-size-globe",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size-globe",
+      "lineNumber": 359,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "true-size-globe",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size-globe",
+      "lineNumber": 430,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "true-size-globe",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/true-size-globe",
+      "lineNumber": 448,
       "line": "<GeoPath"
     },
     {
       "example": "globe",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/globe",
+      "lineNumber": 44,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "globe",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe",
+      "lineNumber": 47,
+      "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 37,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
       "lineNumber": 41,
       "line": "<GeoPath"
     },
@@ -69,7 +1623,7 @@
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/globe-tiles",
       "lineNumber": 102,
-      "line": "<GeoPath geojson={{ type: 'Sphere' }} fill=\"var(--color-surface-200)\" />"
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} stroke={null} fill=\"var(--color-surface-200)\" />"
     },
     {
       "example": "globe-tiles",
@@ -79,25 +1633,179 @@
       "line": "<GeoPath"
     },
     {
-      "example": "projections",
+      "example": "planets",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/projections",
-      "lineNumber": 66,
-      "line": "<GeoPath"
+      "path": "/docs/components/GeoRaster/planets",
+      "lineNumber": 95,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/30\" />"
     },
     {
       "example": "projections",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/projections",
+      "lineNumber": 61,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "projections",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections",
+      "lineNumber": 64,
+      "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "projections-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections-3d",
+      "lineNumber": 66,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "projections-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections-3d",
       "lineNumber": 71,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "textures",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/textures",
+      "lineNumber": 172,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "tiles-globe",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/tiles-globe",
+      "lineNumber": 112,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "tiles-globe",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/tiles-globe",
+      "lineNumber": 115,
+      "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/30\" />"
+    },
+    {
+      "example": "draggable-globe",
+      "component": "GeoSpline",
+      "path": "/docs/components/GeoSpline/draggable-globe",
+      "lineNumber": 29,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "draggable-globe",
+      "component": "GeoSpline",
+      "path": "/docs/components/GeoSpline/draggable-globe",
+      "lineNumber": 32,
+      "line": "<GeoPath geojson={country} class=\"stroke-surface-content/50 fill-white pointer-events-none\" />"
+    },
+    {
+      "example": "world-map",
+      "component": "GeoSpline",
+      "path": "/docs/components/GeoSpline/world-map",
+      "lineNumber": 40,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-blue-400/50\" />"
+    },
+    {
+      "example": "world-map",
+      "component": "GeoSpline",
+      "path": "/docs/components/GeoSpline/world-map",
+      "lineNumber": 43,
+      "line": "<GeoPath geojson={country} class=\"stroke-surface-content/50 fill-white\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/basic",
+      "lineNumber": 50,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "clipped",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clipped",
+      "lineNumber": 49,
       "line": "<GeoPath"
     },
     {
       "example": "zoomable",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/zoomable",
-      "lineNumber": 43,
+      "lineNumber": 64,
       "line": "<GeoPath"
+    },
+    {
+      "example": "zoomable-seamless-layers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/zoomable-seamless-layers",
+      "lineNumber": 71,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "zoomable-with-padding",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/zoomable-with-padding",
+      "lineNumber": 70,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "basic",
+      "component": "Graticule",
+      "path": "/docs/components/Graticule/basic",
+      "lineNumber": 63,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"stroke-surface-content\" />"
+    },
+    {
+      "example": "geo",
+      "component": "Hull",
+      "path": "/docs/components/Hull/geo",
+      "lineNumber": 33,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" />"
+    },
+    {
+      "example": "college-football-map",
+      "component": "Image",
+      "path": "/docs/components/Image/college-football-map",
+      "lineNumber": 81,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 311,
+      "line": "<GeoPath geojson={region} class=\"fill-surface-content/5 stroke-none\" />"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 358,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "shape-geo",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-geo",
+      "lineNumber": 43,
+      "line": "<GeoPath geojson={feature} class=\"fill-surface-content/10 stroke-surface-100\" />"
+    },
+    {
+      "example": "voronoi-geo",
+      "component": "Labels",
+      "path": "/docs/components/Labels/voronoi-geo",
+      "lineNumber": 95,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-surface-100 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "voronoi-geo",
+      "component": "Labels",
+      "path": "/docs/components/Labels/voronoi-geo",
+      "lineNumber": 97,
+      "line": "<GeoPath geojson={country} class=\"fill-surface-content/10 stroke-surface-100\" />"
     },
     {
       "example": "buildings",
@@ -112,7 +1820,42 @@
       "path": "/docs/components/Link/pin-map",
       "lineNumber": 62,
       "line": "<GeoPath"
+    },
+    {
+      "example": "us-water-vapor",
+      "component": "Raster",
+      "path": "/docs/components/Raster/us-water-vapor",
+      "lineNumber": 66,
+      "line": "<GeoPath geojson={nation} class=\"fill-none stroke-[#2f2f2f]\" strokeWidth={1.25} />"
+    },
+    {
+      "example": "geo-routes",
+      "component": "Spline",
+      "path": "/docs/components/Spline/geo-routes",
+      "lineNumber": 28,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} />"
+    },
+    {
+      "example": "geo-routes",
+      "component": "Spline",
+      "path": "/docs/components/Spline/geo-routes",
+      "lineNumber": 31,
+      "line": "<GeoPath geojson={feature} class=\"fill-surface-content/10 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "election-wind-map",
+      "component": "Vector",
+      "path": "/docs/components/Vector/election-wind-map",
+      "lineNumber": 87,
+      "line": "<GeoPath geojson={states} class=\"fill-surface-content/10 stroke-surface-100\" />"
+    },
+    {
+      "example": "election-wind-map",
+      "component": "Vector",
+      "path": "/docs/components/Vector/election-wind-map",
+      "lineNumber": 105,
+      "line": "<GeoPath"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.311Z"
+  "updatedAt": "2026-12-02T05:08:18.364Z"
 }

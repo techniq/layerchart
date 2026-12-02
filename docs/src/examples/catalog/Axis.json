@@ -1150,6 +1150,27 @@
   ],
   "usage": [
     {
+      "example": "areas",
+      "component": "Area",
+      "path": "/docs/components/Area/areas",
+      "lineNumber": 55,
+      "line": "<Axis placement=\"bottom\" />"
+    },
+    {
+      "example": "areas",
+      "component": "Area",
+      "path": "/docs/components/Area/areas",
+      "lineNumber": 56,
+      "line": "<Axis placement=\"left\" />"
+    },
+    {
+      "example": "areas",
+      "component": "Area",
+      "path": "/docs/components/Area/areas",
+      "lineNumber": 57,
+      "line": "<Axis placement=\"back\" />"
+    },
+    {
       "example": "basic",
       "component": "Area",
       "path": "/docs/components/Area/basic",
@@ -2102,6 +2123,41 @@
       "line": "<Axis placement=\"bottom\" tickLength={0} ticks={[15, 16, 18.5, 25, 30, 35, 40]}>"
     },
     {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 39,
+      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 40,
+      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} />"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 41,
+      "line": "<Axis placement=\"back\" />"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 39,
+      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 40,
+      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} />"
+    },
+    {
       "example": "horizontal-average-annotation-rule",
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-average-annotation-rule",
@@ -2562,6 +2618,27 @@
       "path": "/docs/components/Bars/horizontal-with-grid-on-top-mix-blend",
       "lineNumber": 30,
       "line": "<Axis placement=\"left\" rule />"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 35,
+      "line": "<Axis placement=\"bottom\" format=\"none\" />"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 36,
+      "line": "<Axis placement=\"left\" format={(d) => `Basket ${d}`} />"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 37,
+      "line": "<Axis placement=\"back\" format=\"metric\" />"
     },
     {
       "example": "vertical-average-annotation-rule",
@@ -3108,6 +3185,20 @@
       "path": "/docs/components/Bin/categorical",
       "lineNumber": 36,
       "line": "<Axis placement=\"bottom\" rule />"
+    },
+    {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 31,
+      "line": "<Axis placement=\"bottom\" label=\"weight (kg)\" />"
+    },
+    {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 32,
+      "line": "<Axis placement=\"left\" label=\"height (m)\" />"
     },
     {
       "example": "isometric",
@@ -4226,14 +4317,14 @@
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 97,
+      "lineNumber": 105,
       "line": "<Axis placement=\"top\" />"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 99,
+      "lineNumber": 107,
       "line": "<Axis placement=\"left\" />"
     },
     {
@@ -4748,6 +4839,55 @@
       "line": "<Axis placement=\"bottom\" rule />"
     },
     {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 53,
+      "line": "<Axis placement=\"bottom\" rule />"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 54,
+      "line": "<Axis placement=\"left\" rule />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 76,
+      "line": "<Axis placement=\"bottom\" label=\"x\" tickLabelProps={labelProps} {labelProps} />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 77,
+      "line": "<Axis placement=\"left\" label=\"y\" tickLabelProps={labelProps} {labelProps} />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 78,
+      "line": "<Axis placement=\"back\" label=\"z\" tickLabelProps={labelProps} {labelProps} />"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 53,
+      "line": "<Axis placement=\"bottom\" rule />"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 54,
+      "line": "<Axis placement=\"left\" rule />"
+    },
+    {
       "example": "with-labels",
       "component": "Points",
       "path": "/docs/components/Points/with-labels",
@@ -4816,6 +4956,20 @@
       "path": "/docs/components/Polygon/data-mode",
       "lineNumber": 24,
       "line": "<Axis placement=\"left\" rule />"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 19,
+      "line": "<Axis placement=\"bottom\" label=\"x\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 20,
+      "line": "<Axis placement=\"left\" label=\"y\" />"
     },
     {
       "example": "mandelbrot",
@@ -5308,6 +5462,27 @@
       "line": "<Axis placement=\"bottom\" rule />"
     },
     {
+      "example": "line3d",
+      "component": "Spline",
+      "path": "/docs/components/Spline/line3d",
+      "lineNumber": 31,
+      "line": "<Axis placement=\"bottom\" />"
+    },
+    {
+      "example": "line3d",
+      "component": "Spline",
+      "path": "/docs/components/Spline/line3d",
+      "lineNumber": 32,
+      "line": "<Axis placement=\"left\" />"
+    },
+    {
+      "example": "line3d",
+      "component": "Spline",
+      "path": "/docs/components/Spline/line3d",
+      "lineNumber": 33,
+      "line": "<Axis placement=\"back\" />"
+    },
+    {
       "example": "markers-arrows",
       "component": "Spline",
       "path": "/docs/components/Spline/markers-arrows",
@@ -5518,6 +5693,27 @@
       "line": "<Axis placement=\"angle\" grid={{ class: 'stroke-surface-content/20' }} />"
     },
     {
+      "example": "series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/series",
+      "lineNumber": 43,
+      "line": "<Axis placement=\"bottom\" label=\"time\" />"
+    },
+    {
+      "example": "series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/series",
+      "lineNumber": 44,
+      "line": "<Axis placement=\"left\" />"
+    },
+    {
+      "example": "series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/series",
+      "lineNumber": 45,
+      "line": "<Axis placement=\"back\" />"
+    },
+    {
       "example": "stroke-grouping",
       "component": "Spline",
       "path": "/docs/components/Spline/stroke-grouping",
@@ -5544,6 +5740,34 @@
       "path": "/docs/components/Spline/stroke-grouping-with-legend",
       "lineNumber": 38,
       "line": "<Axis placement=\"bottom\" rule format=\"none\" />"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 74,
+      "line": "<Axis placement=\"back\" format=\"none\" label=\"Year\" />"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 103,
+      "line": "<Axis placement=\"bottom\" format=\"month\" />"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 104,
+      "line": "<Axis placement=\"left\" format=\"none\" label=\"Year\" />"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 105,
+      "line": "<Axis placement=\"back\" format={(v) => v + '° F'} />"
     },
     {
       "example": "tween-on-mount",
@@ -5614,6 +5838,41 @@
       "path": "/docs/components/Spline/with-tooltip-and-highlight",
       "lineNumber": 22,
       "line": "<Axis placement=\"bottom\" rule />"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 21,
+      "line": "<Axis placement=\"bottom\" label=\"x\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 22,
+      "line": "<Axis placement=\"left\" label=\"y\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 23,
+      "line": "<Axis placement=\"back\" label=\"z\" />"
+    },
+    {
+      "example": "math-functions",
+      "component": "Surface",
+      "path": "/docs/components/Surface/math-functions",
+      "lineNumber": 130,
+      "line": "<Axis placement=\"bottom\" label=\"x\" />"
+    },
+    {
+      "example": "math-functions",
+      "component": "Surface",
+      "path": "/docs/components/Surface/math-functions",
+      "lineNumber": 131,
+      "line": "<Axis placement=\"left\" label=\"y\" />"
     },
     {
       "example": "color-via-ordinal-scale",
@@ -6043,6 +6302,27 @@
       "line": "<Axis placement=\"left\" rule />"
     },
     {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 55,
+      "line": "<Axis placement=\"bottom\" label=\"x\" />"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 56,
+      "line": "<Axis placement=\"left\" label=\"y\" />"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 57,
+      "line": "<Axis placement=\"back\" label=\"z\" />"
+    },
+    {
       "example": "wind-map",
       "component": "Vector",
       "path": "/docs/components/Vector/wind-map",
@@ -6118,7 +6398,28 @@
       "path": "/docs/components/Waffle/survey",
       "lineNumber": 31,
       "line": "<Axis"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 120,
+      "line": "<Axis placement=\"bottom\" />"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 121,
+      "line": "<Axis placement=\"left\" />"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 122,
+      "line": "<Axis placement=\"back\" />"
     }
   ],
-  "updatedAt": "2026-11-25T16:05:15.678Z"
+  "updatedAt": "2026-12-02T05:08:15.569Z"
 }

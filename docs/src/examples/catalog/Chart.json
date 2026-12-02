@@ -1305,6 +1305,13 @@
       "line": "<Chart height={200} padding={20}>"
     },
     {
+      "example": "concentric-3d",
+      "component": "Arc",
+      "path": "/docs/components/Arc/concentric-3d",
+      "lineNumber": 16,
+      "line": "<Chart"
+    },
+    {
       "example": "draggable-arc",
       "component": "Arc",
       "path": "/docs/components/Arc/draggable-arc",
@@ -1340,6 +1347,13 @@
       "line": "<Chart height={120} padding={20}>"
     },
     {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 36,
+      "line": "<Chart"
+    },
+    {
       "example": "playground",
       "component": "Arc",
       "path": "/docs/components/Arc/playground",
@@ -1373,6 +1387,13 @@
       "path": "/docs/components/Arc/tween-value-on-mount",
       "lineNumber": 20,
       "line": "<Chart height={200} padding={20}>"
+    },
+    {
+      "example": "areas",
+      "component": "Area",
+      "path": "/docs/components/Area/areas",
+      "lineNumber": 31,
+      "line": "<Chart"
     },
     {
       "example": "basic",
@@ -1498,6 +1519,13 @@
       "component": "Area",
       "path": "/docs/components/Area/ridgeline",
       "lineNumber": 69,
+      "line": "<Chart"
+    },
+    {
+      "example": "ridgeline-3d",
+      "component": "Area",
+      "path": "/docs/components/Area/ridgeline-3d",
+      "lineNumber": 123,
       "line": "<Chart"
     },
     {
@@ -1949,6 +1977,27 @@
       "line": "<Chart"
     },
     {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 23,
+      "line": "<Chart"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 15,
+      "line": "<Chart"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 16,
+      "line": "<Chart"
+    },
+    {
       "example": "horizontal-average-annotation-rule",
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-average-annotation-rule",
@@ -2177,6 +2226,13 @@
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-with-grid-on-top-mix-blend",
       "lineNumber": 17,
+      "line": "<Chart"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 11,
       "line": "<Chart"
     },
     {
@@ -2453,6 +2509,13 @@
       "line": "<Chart"
     },
     {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 14,
+      "line": "<Chart"
+    },
+    {
       "example": "image-render",
       "component": "Bin",
       "path": "/docs/components/Bin/image-render",
@@ -2502,6 +2565,13 @@
       "line": "<Chart"
     },
     {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 100,
+      "line": "<Chart"
+    },
+    {
       "example": "tooltip",
       "component": "Bin",
       "path": "/docs/components/Bin/tooltip",
@@ -2513,6 +2583,13 @@
       "component": "Bin",
       "path": "/docs/components/Bin/walmart",
       "lineNumber": 25,
+      "line": "<Chart"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 20,
       "line": "<Chart"
     },
     {
@@ -3300,6 +3377,13 @@
       "line": "<Chart height={300}>"
     },
     {
+      "example": "basic",
+      "component": "Contour",
+      "path": "/docs/components/Contour/basic",
+      "lineNumber": 14,
+      "line": "<Chart"
+    },
+    {
       "example": "sampled",
       "component": "Contour",
       "path": "/docs/components/Contour/sampled",
@@ -3604,7 +3688,7 @@
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 69,
+      "lineNumber": 76,
       "line": "<Chart"
     },
     {
@@ -3780,6 +3864,13 @@
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/eclipses-globe",
       "lineNumber": 60,
+      "line": "<Chart"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 49,
       "line": "<Chart"
     },
     {
@@ -4035,6 +4126,27 @@
       "line": "<Chart"
     },
     {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 18,
+      "line": "<Chart"
+    },
+    {
+      "example": "globe-textures",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-textures",
+      "lineNumber": 146,
+      "line": "<Chart"
+    },
+    {
+      "example": "globe-tiles",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-tiles",
+      "lineNumber": 84,
+      "line": "<Chart"
+    },
+    {
       "example": "planets",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/planets",
@@ -4042,10 +4154,31 @@
       "line": "<Chart"
     },
     {
+      "example": "planets-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/planets-3d",
+      "lineNumber": 66,
+      "line": "<Chart"
+    },
+    {
       "example": "projections",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/projections",
       "lineNumber": 49,
+      "line": "<Chart"
+    },
+    {
+      "example": "projections-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections-3d",
+      "lineNumber": 50,
+      "line": "<Chart"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain",
+      "lineNumber": 180,
       "line": "<Chart"
     },
     {
@@ -4088,6 +4221,20 @@
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/clipped",
       "lineNumber": 36,
+      "line": "<Chart"
+    },
+    {
+      "example": "globe",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/globe",
+      "lineNumber": 14,
+      "line": "<Chart"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain",
+      "lineNumber": 148,
       "line": "<Chart"
     },
     {
@@ -4350,6 +4497,13 @@
       "line": "<Chart"
     },
     {
+      "example": "buildings",
+      "component": "Light",
+      "path": "/docs/components/Light/buildings",
+      "lineNumber": 33,
+      "line": "<Chart"
+    },
+    {
       "example": "color-via-ordinal-scale",
       "component": "Line",
       "path": "/docs/components/Line/color-via-ordinal-scale",
@@ -4460,6 +4614,13 @@
       "path": "/docs/components/Link/curves",
       "lineNumber": 54,
       "line": "<Chart height={chartHeight} padding={pad} class=\"flex-1\">"
+    },
+    {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 49,
+      "line": "<Chart"
     },
     {
       "example": "playground",
@@ -4924,6 +5085,41 @@
       "line": "<Chart"
     },
     {
+      "example": "galaxy",
+      "component": "Points",
+      "path": "/docs/components/Points/galaxy",
+      "lineNumber": 96,
+      "line": "<Chart"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 37,
+      "line": "<Chart"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 50,
+      "line": "<Chart"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 37,
+      "line": "<Chart"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 170,
+      "line": "<Chart"
+    },
+    {
       "example": "with-labels",
       "component": "Points",
       "path": "/docs/components/Points/with-labels",
@@ -5099,6 +5295,13 @@
       "line": "<Chart height={150}>"
     },
     {
+      "example": "tree",
+      "component": "Polygon",
+      "path": "/docs/components/Polygon/tree",
+      "lineNumber": 34,
+      "line": "<Chart"
+    },
+    {
       "example": "triangle",
       "component": "Polygon",
       "path": "/docs/components/Polygon/triangle",
@@ -5132,6 +5335,13 @@
       "path": "/docs/components/RadialGradient/units",
       "lineNumber": 7,
       "line": "<Chart height={220}>"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 8,
+      "line": "<Chart"
     },
     {
       "example": "mandelbrot",
@@ -5222,6 +5432,13 @@
       "component": "Rect",
       "path": "/docs/components/Rect/styling-using-css-variables",
       "lineNumber": 5,
+      "line": "<Chart"
+    },
+    {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 70,
       "line": "<Chart"
     },
     {
@@ -5428,6 +5645,13 @@
       "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
     },
     {
+      "example": "line3d",
+      "component": "Spline",
+      "path": "/docs/components/Spline/line3d",
+      "lineNumber": 16,
+      "line": "<Chart"
+    },
+    {
       "example": "markers-arrows",
       "component": "Spline",
       "path": "/docs/components/Spline/markers-arrows",
@@ -5540,6 +5764,13 @@
       "line": "<Chart"
     },
     {
+      "example": "series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/series",
+      "lineNumber": 19,
+      "line": "<Chart"
+    },
+    {
       "example": "stroke-grouping",
       "component": "Spline",
       "path": "/docs/components/Spline/stroke-grouping",
@@ -5551,6 +5782,20 @@
       "component": "Spline",
       "path": "/docs/components/Spline/stroke-grouping-with-legend",
       "lineNumber": 26,
+      "line": "<Chart"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 48,
+      "line": "<Chart"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 81,
       "line": "<Chart"
     },
     {
@@ -5589,6 +5834,48 @@
       "line": "<Chart"
     },
     {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 7,
+      "line": "<Chart"
+    },
+    {
+      "example": "math-functions",
+      "component": "Surface",
+      "path": "/docs/components/Surface/math-functions",
+      "lineNumber": 114,
+      "line": "<Chart"
+    },
+    {
+      "example": "terrain",
+      "component": "Surface",
+      "path": "/docs/components/Surface/terrain",
+      "lineNumber": 142,
+      "line": "<Chart"
+    },
+    {
+      "example": "us-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/us-elevation",
+      "lineNumber": 69,
+      "line": "<Chart"
+    },
+    {
+      "example": "volcano",
+      "component": "Surface",
+      "path": "/docs/components/Surface/volcano",
+      "lineNumber": 32,
+      "line": "<Chart"
+    },
+    {
+      "example": "world-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/world-elevation",
+      "lineNumber": 60,
+      "line": "<Chart"
+    },
+    {
       "example": "color-via-ordinal-scale",
       "component": "Text",
       "path": "/docs/components/Text/color-via-ordinal-scale",
@@ -5613,7 +5900,7 @@
       "example": "playground",
       "component": "Text",
       "path": "/docs/components/Text/playground",
-      "lineNumber": 44,
+      "lineNumber": 45,
       "line": "<Chart height={224}>"
     },
     {
@@ -5946,6 +6233,13 @@
       "line": "<Chart"
     },
     {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 34,
+      "line": "<Chart"
+    },
+    {
       "example": "shapes",
       "component": "Vector",
       "path": "/docs/components/Vector/shapes",
@@ -6091,7 +6385,14 @@
       "path": "/docs/components/Waffle/unit-multiple",
       "lineNumber": 44,
       "line": "<Chart"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 84,
+      "line": "<Chart"
     }
   ],
-  "updatedAt": "2026-11-29T22:41:48.491Z"
+  "updatedAt": "2026-12-02T05:08:16.072Z"
 }

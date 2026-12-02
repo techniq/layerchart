@@ -123,6 +123,40 @@
       "updatedAt": "2026-04-27T16:10:53.000Z"
     },
     {
+      "name": "field",
+      "title": "field",
+      "path": "/docs/components/Vector/field",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 34,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 54,
+          "line": "<Grid />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 55,
+          "line": "<Axis placement=\"bottom\" label=\"x\" />"
+        },
+        {
+          "component": "Vector",
+          "lineNumber": 58,
+          "line": "<Vector"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 70,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "shapes",
       "title": "shapes",
       "path": "/docs/components/Vector/shapes",
@@ -259,6 +293,13 @@
       "line": "<Vector"
     },
     {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 58,
+      "line": "<Vector"
+    },
+    {
       "example": "shapes",
       "component": "Vector",
       "path": "/docs/components/Vector/shapes",
@@ -315,5 +356,5 @@
       "line": "<Vector"
     }
   ],
-  "updatedAt": "2026-04-30T15:36:28.992Z"
+  "updatedAt": "2026-12-02T05:08:17.287Z"
 }

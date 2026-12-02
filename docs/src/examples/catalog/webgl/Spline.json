@@ -2,10 +2,321 @@
   "component": "Spline",
   "examples": [
     {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/Spline/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 10,
+          "line": "<Chart {data} x=\"date\" y=\"value\" yDomain={[0, null]} yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 11,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 12,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 14,
+          "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "basic-start-and-end-snippets",
+      "title": "basic start and end snippets",
+      "path": "/docs/components/Spline/basic-start-and-end-snippets",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 33,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 36,
+          "line": "<Spline curve={config.curve} class=\"stroke-primary stroke-2\" motion=\"tween\">"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 38,
+          "line": "<Circle r={5} class=\"fill-primary\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "draw",
+      "title": "draw",
+      "path": "/docs/components/Spline/draw",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 33,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 36,
+          "line": "<Spline curve={config.curve} draw class=\"stroke-primary stroke-2\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "end-slot-with-draw-with-value",
+      "title": "end slot with draw with value",
+      "path": "/docs/components/Spline/end-slot-with-draw-with-value",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 32,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={{ top: 25, left: 25, bottom: 25, right: 35 }} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 33,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 34,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 37,
+          "line": "<Spline"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 44,
+          "line": "<Circle r={5} class=\"fill-primary\" />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 45,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "end-snippet-with-draw",
+      "title": "end snippet with draw",
+      "path": "/docs/components/Spline/end-snippet-with-draw",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 33,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 36,
+          "line": "<Spline curve={config.curve} draw={{ duration: 3000 }} class=\"stroke-primary stroke-2\">"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 38,
+          "line": "<Circle r={5} class=\"fill-primary\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "geo-routes",
+      "title": "geo routes",
+      "path": "/docs/components/Spline/geo-routes",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 19,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 27,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 28,
+          "line": "<GeoPath geojson={{ type: 'Sphere' }} />"
+        },
+        {
+          "component": "Graticule",
+          "lineNumber": 29,
+          "line": "<Graticule class=\"stroke-surface-content/10\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 34,
+          "line": "<Spline"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "gradient-encoding",
+      "title": "gradient encoding",
+      "path": "/docs/components/Spline/gradient-encoding",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 20,
+          "line": "<Chart {data} x=\"date\" y=\"value\" yNice padding={{ top: 25, left: 16, bottom: 25 }} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 21,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 22,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "LinearGradient",
+          "lineNumber": 24,
+          "line": "<LinearGradient stops={ticks(1, 0, 10).map(temperatureColor.interpolator())} vertical>"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 26,
+          "line": "<Spline class=\"stroke-2\" stroke={gradient} />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "gradient-threshold",
+      "title": "gradient threshold",
+      "path": "/docs/components/Spline/gradient-threshold",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 12,
+          "line": "<Chart {data} x=\"date\" y=\"value\" yNice padding={{ top: 25, left: 16, bottom: 25 }} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 15,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 16,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "LinearGradient",
+          "lineNumber": 18,
+          "line": "<LinearGradient"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 27,
+          "line": "<Spline class=\"stroke-2\" stroke={gradient} />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "label-using-start-end-snippets",
+      "title": "label using start end snippets",
+      "path": "/docs/components/Spline/label-using-start-end-snippets",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 33,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 36,
+          "line": "<Spline curve={config.curve} class=\"stroke-primary stroke-2\">"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 38,
+          "line": "<Circle r={5} class=\"fill-primary\" />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 39,
+          "line": "<Text value=\"start\" textAnchor=\"start\" verticalAnchor=\"middle\" dx={8} />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
       "name": "line3d",
       "title": "line3d",
       "path": "/docs/components/Spline/line3d",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 16,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 29,
@@ -28,13 +339,596 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "markers-arrows",
+      "title": "markers arrows",
+      "path": "/docs/components/Spline/markers-arrows",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 33,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 36,
+          "line": "<Spline"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "math-formula",
+      "title": "math formula",
+      "path": "/docs/components/Spline/math-formula",
+      "components": [
+        {
+          "component": "LineChart",
+          "lineNumber": 143,
+          "line": "<LineChart"
+        },
+        {
+          "component": "Raster",
+          "lineNumber": 160,
+          "line": "<Raster value={rasterValue} opacity={0.5} />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 163,
+          "line": "<Spline seriesKey={s.key} />"
+        }
+      ],
+      "createdAt": "2026-04-13T12:45:20.000Z",
+      "updatedAt": "2026-04-13T13:08:22.000Z"
+    },
+    {
+      "name": "missing-data-dashed",
+      "title": "missing data dashed",
+      "path": "/docs/components/Spline/missing-data-dashed",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 56,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 68,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 69,
+          "line": "<Axis placement=\"left\" grid rule format=\"metric\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 71,
+          "line": "<Spline"
+        }
+      ],
+      "createdAt": "2026-09-08T14:15:24.000Z",
+      "updatedAt": "2026-09-08T14:15:24.000Z"
+    },
+    {
+      "name": "missing-data-with-markers",
+      "title": "missing data with markers",
+      "path": "/docs/components/Spline/missing-data-with-markers",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 45,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 55,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 56,
+          "line": "<Axis placement=\"left\" grid rule format=\"metric\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 58,
+          "line": "<Spline"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 64,
+          "line": "<Circle r={4} class=\"fill-primary\" />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 65,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-09-08T14:15:24.000Z",
+      "updatedAt": "2026-09-08T14:15:24.000Z"
+    },
+    {
+      "name": "multiple-series",
+      "title": "multiple series",
+      "path": "/docs/components/Spline/multiple-series",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 36,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 50,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 51,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 55,
+          "line": "<Spline {data} class=\"stroke-2\" stroke={color}>"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 57,
+          "line": "<Circle r={4} fill={color} />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 58,
+          "line": "<Text"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 69,
+          "line": "<Highlight points lines />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "multiple-series-highlight-on-hover",
+      "title": "multiple series highlight on hover",
+      "path": "/docs/components/Spline/multiple-series-highlight-on-hover",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 37,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 51,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 52,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 58,
+          "line": "<Spline {data} class=\"stroke-2\" stroke={color}>"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 60,
+          "line": "<Circle r={4} fill={color} />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 61,
+          "line": "<Text"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 73,
+          "line": "<Highlight points lines />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "multiple-series-tweened",
+      "title": "multiple series tweened",
+      "path": "/docs/components/Spline/multiple-series-tweened",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 36,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 47,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 48,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 51,
+          "line": "<Spline motion=\"tween\" class=\"stroke-2\" />"
+        }
+      ],
+      "createdAt": "2026-09-03T19:08:33.000Z",
+      "updatedAt": "2026-09-03T19:08:33.000Z"
+    },
+    {
+      "name": "multiple-series-using-overrides",
+      "title": "multiple series using overrides",
+      "path": "/docs/components/Spline/multiple-series-using-overrides",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 18,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 28,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 29,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 31,
+          "line": "<Spline y={(d) => d.y} class=\"stroke-2\" stroke={fruitColors.bananas} />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 33,
+          "line": "<Highlight y={(d) => d.y} points={{ fill: fruitColors.bananas }} />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "multiple-series-with-labels",
+      "title": "multiple series with labels",
+      "path": "/docs/components/Spline/multiple-series-with-labels",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 37,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 38,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 40,
+          "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
+        },
+        {
+          "component": "Labels",
+          "lineNumber": 41,
+          "line": "<Labels format=\"integer\" />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 42,
+          "line": "<Highlight points lines />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-08-20T03:04:59.000Z"
+    },
+    {
+      "name": "parallel-coordinates",
+      "title": "parallel coordinates",
+      "path": "/docs/components/Spline/parallel-coordinates",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 44,
+          "line": "<Chart"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 62,
+          "line": "<Group x={context.xScale(key)}>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 63,
+          "line": "<Axis"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 69,
+          "line": "<Text"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 81,
+          "line": "<Spline"
+        }
+      ],
+      "createdAt": "2026-08-14T22:11:51.000Z",
+      "updatedAt": "2026-10-08T16:43:08.000Z"
+    },
+    {
+      "name": "parallel-coordinates-brush",
+      "title": "parallel coordinates brush",
+      "path": "/docs/components/Spline/parallel-coordinates-brush",
+      "components": [
+        {
+          "component": "Brush",
+          "lineNumber": 33,
+          "line": "// One selection per dimension, each owned by its `<Brush>` below and read back here"
+        },
+        {
+          "component": "Chart",
+          "lineNumber": 66,
+          "line": "<Chart"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 79,
+          "line": "<Group x={context.xScale(key)}>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 80,
+          "line": "<Axis"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 86,
+          "line": "<Text"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 106,
+          "line": "<Spline"
+        }
+      ],
+      "createdAt": "2026-08-17T18:59:37.000Z",
+      "updatedAt": "2026-10-08T16:43:08.000Z"
+    },
+    {
+      "name": "parallel-coordinates-faceted",
+      "title": "parallel coordinates faceted",
+      "path": "/docs/components/Spline/parallel-coordinates-faceted",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 47,
+          "line": "<Chart"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 62,
+          "line": "<Axis placement=\"top\" format={(d) => dimensions[d as keyof typeof dimensions]} tickLength={0} />"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 65,
+          "line": "<Group x={context.xScale(key)}>"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 80,
+          "line": "<Spline stroke=\"species\" strokeWidth={1} opacity={0.4} />"
+        }
+      ],
+      "createdAt": "2026-08-15T17:38:38.000Z",
+      "updatedAt": "2026-10-08T16:43:08.000Z"
+    },
+    {
+      "name": "parallel-coordinates-mixed",
+      "title": "parallel coordinates mixed",
+      "path": "/docs/components/Spline/parallel-coordinates-mixed",
+      "components": [
+        {
+          "component": "Brush",
+          "lineNumber": 44,
+          "line": "// One selection per dimension, each owned by its `<Brush>` below and read back here"
+        },
+        {
+          "component": "Chart",
+          "lineNumber": 74,
+          "line": "<Chart"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 90,
+          "line": "<Axis placement=\"top\" format={(d) => dimensions[d as keyof typeof dimensions]} tickLength={0} />"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 93,
+          "line": "<Group x={context.xScale(key)}>"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 114,
+          "line": "<Spline"
+        }
+      ],
+      "createdAt": "2026-08-18T03:33:51.000Z",
+      "updatedAt": "2026-10-08T16:43:08.000Z"
+    },
+    {
+      "name": "playground",
+      "title": "playground",
+      "path": "/docs/components/Spline/playground",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 33,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 34,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 35,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 38,
+          "line": "<Spline"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 46,
+          "line": "<Points"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "radial-line-with-areas",
+      "title": "radial line with areas",
+      "path": "/docs/components/Spline/radial-line-with-areas",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 24,
+          "line": "<Layer center>"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 25,
+          "line": "<Spline y={(d) => d.avg} curve={curveCatmullRom} class=\"stroke-primary\" />"
+        },
+        {
+          "component": "Area",
+          "lineNumber": 26,
+          "line": "<Area"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 38,
+          "line": "<Axis placement=\"angle\" grid tickLength={0} format={'month'} />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "radial-multi-year-lines",
+      "title": "radial multi year lines",
+      "path": "/docs/components/Spline/radial-multi-year-lines",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 17,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 29,
+          "line": "<Layer center>"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 30,
+          "line": "<Spline"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 40,
+          "line": "<Axis placement=\"angle\" tickLength={0} grid format={'month'} />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-10-08T16:43:08.000Z"
+    },
+    {
+      "name": "radial-radar",
+      "title": "radial radar",
+      "path": "/docs/components/Spline/radial-radar",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 21,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 30,
+          "line": "<Layer center>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 31,
+          "line": "<Axis"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 38,
+          "line": "<Spline {curve} class=\"stroke-primary fill-primary/20\" />"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 39,
+          "line": "<Points class=\"fill-primary stroke-surface-200\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
       "name": "series",
       "title": "series",
       "path": "/docs/components/Spline/series",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 19,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 41,
@@ -57,13 +951,76 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "stroke-grouping",
+      "title": "stroke grouping",
+      "path": "/docs/components/Spline/stroke-grouping",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 17,
+          "line": "<Chart {data} x=\"date\" y=\"value\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 18,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 19,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 21,
+          "line": "<Spline stroke={(d) => yearColor(d.date.getFullYear())} class=\"stroke-2\" />"
+        }
+      ],
+      "createdAt": "2026-04-02T19:13:52.000Z",
+      "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "stroke-grouping-with-legend",
+      "title": "stroke grouping with legend",
+      "path": "/docs/components/Spline/stroke-grouping-with-legend",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 26,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 36,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 37,
+          "line": "<Axis placement=\"left\" grid rule format=\"metric\" />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 39,
+          "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
+        }
+      ],
+      "createdAt": "2026-08-20T07:11:37.000Z",
+      "updatedAt": "2026-08-20T07:11:37.000Z"
     },
     {
       "name": "temperatures",
       "title": "temperatures",
       "path": "/docs/components/Spline/temperatures",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 48,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 73,
@@ -81,16 +1038,540 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "tween-on-mount",
+      "title": "tween on mount",
+      "path": "/docs/components/Spline/tween-on-mount",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 13,
+          "line": "<Chart {data} x=\"date\" y=\"value\" yDomain={[0, null]} yNice padding={20} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 14,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 15,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 18,
+          "line": "<Spline motion=\"tween\" class=\"stroke-primary stroke-2\" />"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "tweened",
+      "title": "tweened",
+      "path": "/docs/components/Spline/tweened",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart {data} x=\"x\" y=\"y\" yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 33,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 36,
+          "line": "<Spline curve={config.curve} motion=\"tween\" class=\"stroke-primary stroke-2\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-04-13T12:19:51.000Z"
+    },
+    {
+      "name": "vertical",
+      "title": "vertical",
+      "path": "/docs/components/Spline/vertical",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 11,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 21,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 22,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 24,
+          "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 25,
+          "line": "<Highlight points lines />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "with-labels",
+      "title": "with labels",
+      "path": "/docs/components/Spline/with-labels",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 10,
+          "line": "<Chart {data} x=\"date\" y=\"value\" yDomain={[0, null]} yNice padding={25} height={300}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 11,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 12,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 14,
+          "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+        },
+        {
+          "component": "Labels",
+          "lineNumber": 15,
+          "line": "<Labels format=\"integer\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "with-tooltip-and-highlight",
+      "title": "with tooltip and highlight",
+      "path": "/docs/components/Spline/with-tooltip-and-highlight",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 10,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 20,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 21,
+          "line": "<Axis placement=\"left\" grid rule />"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 23,
+          "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 24,
+          "line": "<Highlight points lines />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
     }
   ],
   "usage": [
     {
-      "example": "ridgeline",
+      "example": "ridgeline-3d",
       "component": "Area",
-      "path": "/docs/components/Area/ridgeline",
+      "path": "/docs/components/Area/ridgeline-3d",
       "lineNumber": 146,
       "line": "<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />"
+    },
+    {
+      "example": "radial",
+      "component": "AreaChart",
+      "path": "/docs/components/AreaChart/radial",
+      "lineNumber": 48,
+      "line": "<Spline y=\"avg\" curve={curveCatmullRom} class=\"stroke-primary\" />"
+    },
+    {
+      "example": "threshold",
+      "component": "AreaChart",
+      "path": "/docs/components/AreaChart/threshold",
+      "lineNumber": 44,
+      "line": "<Spline y=\"baseline\" {curve} class=\"[stroke-dasharray:4]\" />"
+    },
+    {
+      "example": "threshold",
+      "component": "AreaChart",
+      "path": "/docs/components/AreaChart/threshold",
+      "lineNumber": 45,
+      "line": "<Spline y=\"value\" {curve} class=\"stroke-[1.5]\" />"
+    },
+    {
+      "example": "tick-occlusion-explicit-ticks",
+      "component": "Axis",
+      "path": "/docs/components/Axis/tick-occlusion-explicit-ticks",
+      "lineNumber": 23,
+      "line": "<Spline />"
+    },
+    {
+      "example": "tick-occlusion-priority",
+      "component": "Axis",
+      "path": "/docs/components/Axis/tick-occlusion-priority",
+      "lineNumber": 43,
+      "line": "<Spline />"
+    },
+    {
+      "example": "compound-dual-axis-with-single-chart-using-remapped-scale",
+      "component": "Chart",
+      "path": "/docs/components/Chart/compound-dual-axis-with-single-chart-using-remapped-scale",
+      "lineNumber": 45,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "compound-dual-axis-with-single-chart-using-remapped-scale",
+      "component": "Chart",
+      "path": "/docs/components/Chart/compound-dual-axis-with-single-chart-using-remapped-scale",
+      "lineNumber": 46,
+      "line": "<Spline y={(d) => context.y1Scale?.(d.efficiency)} class=\"stroke-2 stroke-secondary\" />"
+    },
+    {
+      "example": "compound-dual-axis-with-stacked-charts",
+      "component": "Chart",
+      "path": "/docs/components/Chart/compound-dual-axis-with-stacked-charts",
+      "lineNumber": 35,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "compound-dual-axis-with-stacked-charts",
+      "component": "Chart",
+      "path": "/docs/components/Chart/compound-dual-axis-with-stacked-charts",
+      "lineNumber": 56,
+      "line": "<Spline class=\"stroke-2 stroke-secondary\" />"
+    },
+    {
+      "example": "compound-separate-scales-with-stacked-charts-and-overridden-marks",
+      "component": "Chart",
+      "path": "/docs/components/Chart/compound-separate-scales-with-stacked-charts-and-overridden-marks",
+      "lineNumber": 54,
+      "line": "<Spline x={midday} y=\"open\" class=\"stroke-primary\" />"
+    },
+    {
+      "example": "compound-separate-scales-with-stacked-charts-and-overridden-marks",
+      "component": "Chart",
+      "path": "/docs/components/Chart/compound-separate-scales-with-stacked-charts-and-overridden-marks",
+      "lineNumber": 55,
+      "line": "<Spline x={midday} y=\"close\" class=\"stroke-secondary\" />"
+    },
+    {
+      "example": "data-chart-multi",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-chart-multi",
+      "lineNumber": 16,
+      "line": "<Spline y=\"apples\" stroke=\"var(--color-apples)\" />"
+    },
+    {
+      "example": "data-chart-multi",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-chart-multi",
+      "lineNumber": 17,
+      "line": "<Spline y=\"oranges\" stroke=\"var(--color-oranges)\" />"
+    },
+    {
+      "example": "data-chart-single",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-chart-single",
+      "lineNumber": 16,
+      "line": "<Spline />"
+    },
+    {
+      "example": "data-mark-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-mark-data",
+      "lineNumber": 25,
+      "line": "<Spline x=\"date\" y=\"value\" data={temperatureData} stroke=\"var(--color-apples)\" />"
+    },
+    {
+      "example": "data-mark-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-mark-data",
+      "lineNumber": 26,
+      "line": "<Spline x=\"date\" y=\"value\" data={humidityData} stroke=\"var(--color-oranges)\" />"
+    },
+    {
+      "example": "data-primitive-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-primitive-data",
+      "lineNumber": 25,
+      "line": "<!-- <Spline data={temperatureData} stroke=\"var(--color-apples)\" /> -->"
+    },
+    {
+      "example": "data-primitive-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-primitive-data",
+      "lineNumber": 27,
+      "line": "<!-- <Spline data={humidityData} stroke=\"var(--color-oranges)\" /> -->"
+    },
+    {
+      "example": "data-series-chart-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-series-chart-data",
+      "lineNumber": 25,
+      "line": "<Spline seriesKey=\"apples\" stroke=\"var(--color-apples)\" />"
+    },
+    {
+      "example": "data-series-chart-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-series-chart-data",
+      "lineNumber": 26,
+      "line": "<Spline seriesKey=\"oranges\" stroke=\"var(--color-oranges)\" />"
+    },
+    {
+      "example": "data-series-separate-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-series-separate-data",
+      "lineNumber": 33,
+      "line": "<Spline seriesKey=\"apples\" stroke=\"var(--color-apples)\" />"
+    },
+    {
+      "example": "data-series-separate-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/data-series-separate-data",
+      "lineNumber": 34,
+      "line": "<Spline seriesKey=\"oranges\" stroke=\"var(--color-oranges)\" />"
+    },
+    {
+      "example": "facet-lines",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-lines",
+      "lineNumber": 26,
+      "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
+    },
+    {
+      "example": "mixed-marks-with-stack",
+      "component": "Chart",
+      "path": "/docs/components/Chart/mixed-marks-with-stack",
+      "lineNumber": 46,
+      "line": "<Spline"
+    },
+    {
+      "example": "mixed-marks-with-stack-long-data",
+      "component": "Chart",
+      "path": "/docs/components/Chart/mixed-marks-with-stack-long-data",
+      "lineNumber": 64,
+      "line": "<Spline"
+    },
+    {
+      "example": "basic",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/basic",
+      "lineNumber": 54,
+      "line": "<Spline"
+    },
+    {
+      "example": "playground",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/playground",
+      "lineNumber": 53,
+      "line": "<Spline"
+    },
+    {
+      "example": "software-user-flow",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/software-user-flow",
+      "lineNumber": 56,
+      "line": "<Spline"
+    },
+    {
+      "example": "tcp-state-diagram",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/tcp-state-diagram",
+      "lineNumber": 55,
+      "line": "<Spline"
+    },
+    {
+      "example": "shape-area",
+      "component": "Labels",
+      "path": "/docs/components/Labels/shape-area",
+      "lineNumber": 43,
+      "line": "<Spline g=\"name\" class=\"stroke-surface-100 stroke-2\" />"
+    },
+    {
+      "example": "bump-sports-rankings",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/bump-sports-rankings",
+      "lineNumber": 263,
+      "line": "<Spline"
+    },
+    {
+      "example": "bump-state-population-ranks",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/bump-state-population-ranks",
+      "lineNumber": 127,
+      "line": "<Spline"
+    },
+    {
+      "example": "custom",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/custom",
+      "lineNumber": 23,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "gradient-encoding",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/gradient-encoding",
+      "lineNumber": 29,
+      "line": "<Spline stroke={gradient} />"
+    },
+    {
+      "example": "gradient-threshold",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/gradient-threshold",
+      "lineNumber": 26,
+      "line": "<Spline stroke={gradient} />"
+    },
+    {
+      "example": "null-dashed-gaps",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/null-dashed-gaps",
+      "lineNumber": 17,
+      "line": "<Spline"
+    },
+    {
+      "example": "oscilloscope-time",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/oscilloscope-time",
+      "lineNumber": 106,
+      "line": "<Spline stroke={gradient} />"
+    },
+    {
+      "example": "series-individual-tooltip",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/series-individual-tooltip",
+      "lineNumber": 49,
+      "line": "<Spline {data} y={s.key} stroke={s.color} class={cls(!active && 'opacity-20 saturate-0')} />"
+    },
+    {
+      "example": "series-with-nulls",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/series-with-nulls",
+      "lineNumber": 37,
+      "line": "<Spline"
+    },
+    {
+      "example": "threshold",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/threshold",
+      "lineNumber": 39,
+      "line": "<Spline y=\"value\" {curve} class=\"stroke-success stroke-2\" />"
+    },
+    {
+      "example": "threshold",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/threshold",
+      "lineNumber": 43,
+      "line": "<Spline y=\"value\" {curve} class=\"stroke-danger stroke-2\" />"
+    },
+    {
+      "example": "threshold",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/threshold",
+      "lineNumber": 47,
+      "line": "<Spline y=\"baseline\" {curve} class=\"[stroke-dasharray:4] opacity-20\" />"
+    },
+    {
+      "example": "orientation",
+      "component": "Marker",
+      "path": "/docs/components/Marker/orientation",
+      "lineNumber": 37,
+      "line": "<Spline"
+    },
+    {
+      "example": "orientation",
+      "component": "Marker",
+      "path": "/docs/components/Marker/orientation",
+      "lineNumber": 51,
+      "line": "<Spline"
+    },
+    {
+      "example": "orientation",
+      "component": "Marker",
+      "path": "/docs/components/Marker/orientation",
+      "lineNumber": 65,
+      "line": "<Spline"
+    },
+    {
+      "example": "spline",
+      "component": "Marker",
+      "path": "/docs/components/Marker/spline",
+      "lineNumber": 52,
+      "line": "<Spline"
+    },
+    {
+      "example": "spline-w-thicker-stroke",
+      "component": "Marker",
+      "path": "/docs/components/Marker/spline-w-thicker-stroke",
+      "lineNumber": 44,
+      "line": "<Spline"
+    },
+    {
+      "example": "styling",
+      "component": "Marker",
+      "path": "/docs/components/Marker/styling",
+      "lineNumber": 35,
+      "line": "<Spline"
+    },
+    {
+      "example": "repeat-indefinitely",
+      "component": "MotionPath",
+      "path": "/docs/components/MotionPath/repeat-indefinitely",
+      "lineNumber": 47,
+      "line": "<Spline id={pathId} curve={config.curve} />"
+    },
+    {
+      "example": "rotate-object-with-path",
+      "component": "MotionPath",
+      "path": "/docs/components/MotionPath/rotate-object-with-path",
+      "lineNumber": 49,
+      "line": "<Spline id={pathId} curve={config.curve} />"
+    },
+    {
+      "example": "sync-with-draw",
+      "component": "MotionPath",
+      "path": "/docs/components/MotionPath/sync-with-draw",
+      "lineNumber": 50,
+      "line": "<Spline id={pathId} curve={config.curve} draw={{ duration: 3000, easing: linear }} />"
+    },
+    {
+      "example": "color-via-ordinal-scale",
+      "component": "Points",
+      "path": "/docs/components/Points/color-via-ordinal-scale",
+      "lineNumber": 30,
+      "line": "<Spline y=\"baseline\" curve={curveMonotoneX} class=\"[stroke-dasharray:4] opacity-20\" />"
     },
     {
       "example": "solar-system",
@@ -107,6 +1588,69 @@
       "line": "<Spline"
     },
     {
+      "example": "basic",
+      "component": "Spline",
+      "path": "/docs/components/Spline/basic",
+      "lineNumber": 14,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "basic-start-and-end-snippets",
+      "component": "Spline",
+      "path": "/docs/components/Spline/basic-start-and-end-snippets",
+      "lineNumber": 36,
+      "line": "<Spline curve={config.curve} class=\"stroke-primary stroke-2\" motion=\"tween\">"
+    },
+    {
+      "example": "draw",
+      "component": "Spline",
+      "path": "/docs/components/Spline/draw",
+      "lineNumber": 36,
+      "line": "<Spline curve={config.curve} draw class=\"stroke-primary stroke-2\" />"
+    },
+    {
+      "example": "end-slot-with-draw-with-value",
+      "component": "Spline",
+      "path": "/docs/components/Spline/end-slot-with-draw-with-value",
+      "lineNumber": 37,
+      "line": "<Spline"
+    },
+    {
+      "example": "end-snippet-with-draw",
+      "component": "Spline",
+      "path": "/docs/components/Spline/end-snippet-with-draw",
+      "lineNumber": 36,
+      "line": "<Spline curve={config.curve} draw={{ duration: 3000 }} class=\"stroke-primary stroke-2\">"
+    },
+    {
+      "example": "geo-routes",
+      "component": "Spline",
+      "path": "/docs/components/Spline/geo-routes",
+      "lineNumber": 34,
+      "line": "<Spline"
+    },
+    {
+      "example": "gradient-encoding",
+      "component": "Spline",
+      "path": "/docs/components/Spline/gradient-encoding",
+      "lineNumber": 26,
+      "line": "<Spline class=\"stroke-2\" stroke={gradient} />"
+    },
+    {
+      "example": "gradient-threshold",
+      "component": "Spline",
+      "path": "/docs/components/Spline/gradient-threshold",
+      "lineNumber": 27,
+      "line": "<Spline class=\"stroke-2\" stroke={gradient} />"
+    },
+    {
+      "example": "label-using-start-end-snippets",
+      "component": "Spline",
+      "path": "/docs/components/Spline/label-using-start-end-snippets",
+      "lineNumber": 36,
+      "line": "<Spline curve={config.curve} class=\"stroke-primary stroke-2\">"
+    },
+    {
       "example": "line3d",
       "component": "Spline",
       "path": "/docs/components/Spline/line3d",
@@ -114,11 +1658,151 @@
       "line": "<Spline strokeWidth={1.5} />"
     },
     {
+      "example": "markers-arrows",
+      "component": "Spline",
+      "path": "/docs/components/Spline/markers-arrows",
+      "lineNumber": 36,
+      "line": "<Spline"
+    },
+    {
+      "example": "math-formula",
+      "component": "Spline",
+      "path": "/docs/components/Spline/math-formula",
+      "lineNumber": 163,
+      "line": "<Spline seriesKey={s.key} />"
+    },
+    {
+      "example": "missing-data-dashed",
+      "component": "Spline",
+      "path": "/docs/components/Spline/missing-data-dashed",
+      "lineNumber": 71,
+      "line": "<Spline"
+    },
+    {
+      "example": "missing-data-with-markers",
+      "component": "Spline",
+      "path": "/docs/components/Spline/missing-data-with-markers",
+      "lineNumber": 58,
+      "line": "<Spline"
+    },
+    {
+      "example": "multiple-series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series",
+      "lineNumber": 55,
+      "line": "<Spline {data} class=\"stroke-2\" stroke={color}>"
+    },
+    {
+      "example": "multiple-series-highlight-on-hover",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series-highlight-on-hover",
+      "lineNumber": 58,
+      "line": "<Spline {data} class=\"stroke-2\" stroke={color}>"
+    },
+    {
+      "example": "multiple-series-tweened",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series-tweened",
+      "lineNumber": 51,
+      "line": "<Spline motion=\"tween\" class=\"stroke-2\" />"
+    },
+    {
+      "example": "multiple-series-using-overrides",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series-using-overrides",
+      "lineNumber": 31,
+      "line": "<Spline y={(d) => d.y} class=\"stroke-2\" stroke={fruitColors.bananas} />"
+    },
+    {
+      "example": "multiple-series-using-overrides",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series-using-overrides",
+      "lineNumber": 32,
+      "line": "<Spline y={(d) => d.y1} class=\"stroke-2\" stroke={fruitColors.oranges} />"
+    },
+    {
+      "example": "multiple-series-with-labels",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series-with-labels",
+      "lineNumber": 40,
+      "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
+    },
+    {
+      "example": "parallel-coordinates",
+      "component": "Spline",
+      "path": "/docs/components/Spline/parallel-coordinates",
+      "lineNumber": 81,
+      "line": "<Spline"
+    },
+    {
+      "example": "parallel-coordinates-brush",
+      "component": "Spline",
+      "path": "/docs/components/Spline/parallel-coordinates-brush",
+      "lineNumber": 106,
+      "line": "<Spline"
+    },
+    {
+      "example": "parallel-coordinates-faceted",
+      "component": "Spline",
+      "path": "/docs/components/Spline/parallel-coordinates-faceted",
+      "lineNumber": 80,
+      "line": "<Spline stroke=\"species\" strokeWidth={1} opacity={0.4} />"
+    },
+    {
+      "example": "parallel-coordinates-mixed",
+      "component": "Spline",
+      "path": "/docs/components/Spline/parallel-coordinates-mixed",
+      "lineNumber": 114,
+      "line": "<Spline"
+    },
+    {
+      "example": "playground",
+      "component": "Spline",
+      "path": "/docs/components/Spline/playground",
+      "lineNumber": 38,
+      "line": "<Spline"
+    },
+    {
+      "example": "radial-line-with-areas",
+      "component": "Spline",
+      "path": "/docs/components/Spline/radial-line-with-areas",
+      "lineNumber": 25,
+      "line": "<Spline y={(d) => d.avg} curve={curveCatmullRom} class=\"stroke-primary\" />"
+    },
+    {
+      "example": "radial-multi-year-lines",
+      "component": "Spline",
+      "path": "/docs/components/Spline/radial-multi-year-lines",
+      "lineNumber": 30,
+      "line": "<Spline"
+    },
+    {
+      "example": "radial-radar",
+      "component": "Spline",
+      "path": "/docs/components/Spline/radial-radar",
+      "lineNumber": 38,
+      "line": "<Spline {curve} class=\"stroke-primary fill-primary/20\" />"
+    },
+    {
       "example": "series",
       "component": "Spline",
       "path": "/docs/components/Spline/series",
       "lineNumber": 46,
       "line": "<Spline strokeWidth={3} />"
+    },
+    {
+      "example": "stroke-grouping",
+      "component": "Spline",
+      "path": "/docs/components/Spline/stroke-grouping",
+      "lineNumber": 21,
+      "line": "<Spline stroke={(d) => yearColor(d.date.getFullYear())} class=\"stroke-2\" />"
+    },
+    {
+      "example": "stroke-grouping-with-legend",
+      "component": "Spline",
+      "path": "/docs/components/Spline/stroke-grouping-with-legend",
+      "lineNumber": 39,
+      "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
     },
     {
       "example": "temperatures",
@@ -133,7 +1817,112 @@
       "path": "/docs/components/Spline/temperatures",
       "lineNumber": 106,
       "line": "<Spline strokeWidth={1} opacity={0.8} tooltip />"
+    },
+    {
+      "example": "tween-on-mount",
+      "component": "Spline",
+      "path": "/docs/components/Spline/tween-on-mount",
+      "lineNumber": 18,
+      "line": "<Spline motion=\"tween\" class=\"stroke-primary stroke-2\" />"
+    },
+    {
+      "example": "tweened",
+      "component": "Spline",
+      "path": "/docs/components/Spline/tweened",
+      "lineNumber": 36,
+      "line": "<Spline curve={config.curve} motion=\"tween\" class=\"stroke-primary stroke-2\" />"
+    },
+    {
+      "example": "vertical",
+      "component": "Spline",
+      "path": "/docs/components/Spline/vertical",
+      "lineNumber": 24,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "with-labels",
+      "component": "Spline",
+      "path": "/docs/components/Spline/with-labels",
+      "lineNumber": 14,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "with-tooltip-and-highlight",
+      "component": "Spline",
+      "path": "/docs/components/Spline/with-tooltip-and-highlight",
+      "lineNumber": 23,
+      "line": "<Spline class=\"stroke-2 stroke-primary\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Threshold",
+      "path": "/docs/components/Threshold/basic",
+      "lineNumber": 37,
+      "line": "<Spline y=\"baseline\" {curve} class=\"[stroke-dasharray:4]\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Threshold",
+      "path": "/docs/components/Threshold/basic",
+      "lineNumber": 38,
+      "line": "<Spline y=\"value\" {curve} class=\"stroke-[1.5]\" />"
+    },
+    {
+      "example": "with-labels",
+      "component": "Threshold",
+      "path": "/docs/components/Threshold/with-labels",
+      "lineNumber": 42,
+      "line": "<Spline y=\"baseline\" {curve} class=\"[stroke-dasharray:4]\" />"
+    },
+    {
+      "example": "with-labels",
+      "component": "Threshold",
+      "path": "/docs/components/Threshold/with-labels",
+      "lineNumber": 43,
+      "line": "<Spline y=\"value\" {curve} class=\"stroke-[1.5]\" />"
+    },
+    {
+      "example": "with-tooltip-and-highlight",
+      "component": "Threshold",
+      "path": "/docs/components/Threshold/with-tooltip-and-highlight",
+      "lineNumber": 44,
+      "line": "<Spline y=\"baseline\" {curve} class=\"[stroke-dasharray:4]\" />"
+    },
+    {
+      "example": "with-tooltip-and-highlight",
+      "component": "Threshold",
+      "path": "/docs/components/Threshold/with-tooltip-and-highlight",
+      "lineNumber": 45,
+      "line": "<Spline y=\"value\" {curve} class=\"stroke-[1.5]\" />"
+    },
+    {
+      "example": "curves",
+      "component": "Trail",
+      "path": "/docs/components/Trail/curves",
+      "lineNumber": 57,
+      "line": "<Spline curve={curve.value} class=\"stroke-surface-content/40 stroke-1\" />"
+    },
+    {
+      "example": "playground",
+      "component": "Trail",
+      "path": "/docs/components/Trail/playground",
+      "lineNumber": 52,
+      "line": "<Spline"
+    },
+    {
+      "example": "tdf-stage",
+      "component": "Trail",
+      "path": "/docs/components/Trail/tdf-stage",
+      "lineNumber": 29,
+      "line": "<Spline class=\"stroke-1 stroke-surface-content\" />"
+    },
+    {
+      "example": "playground",
+      "component": "TransformContext",
+      "path": "/docs/components/TransformContext/playground",
+      "lineNumber": 52,
+      "line": "<Spline curve={config.curve} motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.338Z"
+  "updatedAt": "2026-12-02T05:08:18.885Z"
 }

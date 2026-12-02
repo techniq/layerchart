@@ -157,6 +157,196 @@
       "updatedAt": "2026-04-14T17:26:37.000Z"
     },
     {
+      "name": "galaxy",
+      "title": "galaxy",
+      "path": "/docs/components/Points/galaxy",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 96,
+          "line": "<Chart"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 117,
+          "line": "<Points r={0.4} fill={(d) => colorOf(d.out)} glow class=\"mix-blend-plus-lighter\" />"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "scatter",
+      "title": "scatter",
+      "path": "/docs/components/Points/scatter",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 37,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 52,
+          "line": "<Grid />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 53,
+          "line": "<Axis placement=\"bottom\" rule />"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 55,
+          "line": "<Points r={1.5} opacity={0.6} />"
+        },
+        {
+          "component": "Svg",
+          "lineNumber": 58,
+          "line": "<Svg>"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 59,
+          "line": "<Highlight points lines axis=\"both\" />"
+        },
+        {
+          "component": "Legend",
+          "lineNumber": 62,
+          "line": "<Legend placement=\"top\" />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 64,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "scatter-3d",
+      "title": "scatter 3d",
+      "path": "/docs/components/Points/scatter-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 50,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 75,
+          "line": "<Grid />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 76,
+          "line": "<Axis placement=\"bottom\" label=\"x\" tickLabelProps={labelProps} {labelProps} />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 80,
+          "line": "<Highlight lines={{ strokeWidth: 1 }} shadows axis=\"both\" />"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 81,
+          "line": "<Points r={6} tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 94,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "scatter-with-svg",
+      "title": "scatter with svg",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 37,
+          "line": "<Chart"
+        },
+        {
+          "component": "Svg",
+          "lineNumber": 51,
+          "line": "<Svg>"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 52,
+          "line": "<Grid x y />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 53,
+          "line": "<Axis placement=\"bottom\" rule />"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 58,
+          "line": "<Points r={1.5} opacity={0.6} />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 62,
+          "line": "<Highlight points lines axis=\"both\" />"
+        },
+        {
+          "component": "Legend",
+          "lineNumber": 65,
+          "line": "<Legend placement=\"top\" />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 67,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "solar-system",
+      "title": "solar system",
+      "path": "/docs/components/Points/solar-system",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 170,
+          "line": "<Chart"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 232,
+          "line": "<Points"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 242,
+          "line": "<Spline"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 283,
+          "line": "<Text"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 296,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "with-labels",
       "title": "with labels",
       "path": "/docs/components/Points/with-labels",
@@ -372,6 +562,13 @@
       "line": "<Points y=\"value\" r={4} class=\"stroke-surface-100\" />"
     },
     {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 75,
+      "line": "<Points data={pins} x=\"x\" y=\"y\" z=\"population\" r={5} fill=\"var(--color-primary)\" tooltip />"
+    },
+    {
       "example": "basic",
       "component": "Points",
       "path": "/docs/components/Points/basic",
@@ -405,6 +602,55 @@
       "path": "/docs/components/Points/color-via-threshold-scale",
       "lineNumber": 39,
       "line": "<Points />"
+    },
+    {
+      "example": "galaxy",
+      "component": "Points",
+      "path": "/docs/components/Points/galaxy",
+      "lineNumber": 117,
+      "line": "<Points r={0.4} fill={(d) => colorOf(d.out)} glow class=\"mix-blend-plus-lighter\" />"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 55,
+      "line": "<Points r={1.5} opacity={0.6} />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 81,
+      "line": "<Points r={6} tooltip />"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 58,
+      "line": "<Points r={1.5} opacity={0.6} />"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 232,
+      "line": "<Points"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 250,
+      "line": "<Points"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 258,
+      "line": "<Points"
     },
     {
       "example": "with-labels",
@@ -491,5 +737,5 @@
       "line": "<Points r={2} class=\"fill-primary stroke-primary\" />"
     }
   ],
-  "updatedAt": "2026-08-20T11:19:20.743Z"
+  "updatedAt": "2026-12-02T05:08:16.958Z"
 }

@@ -45,6 +45,27 @@
       "line": "<svg {width} {height}>"
     },
     {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 58,
+      "line": "<Svg>"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 51,
+      "line": "<Svg>"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 61,
+      "line": "<Svg>"
+    },
+    {
       "example": "custom-symbol",
       "component": "Waffle",
       "path": "/docs/components/Waffle/custom-symbol",
@@ -52,5 +73,5 @@
       "line": "<svg {width} {height} viewBox=\"0 0 64 64\">"
     }
   ],
-  "updatedAt": "2026-08-20T12:48:40.472Z"
+  "updatedAt": "2026-12-02T05:08:17.120Z"
 }

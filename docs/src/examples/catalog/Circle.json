@@ -725,7 +725,7 @@
       "example": "group",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/group",
-      "lineNumber": 73,
+      "lineNumber": 74,
       "line": "<Circle"
     },
     {
@@ -739,7 +739,7 @@
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 117,
+      "lineNumber": 121,
       "line": "<Circle"
     },
     {
@@ -1264,7 +1264,7 @@
       "example": "playground",
       "component": "Text",
       "path": "/docs/components/Text/playground",
-      "lineNumber": 48,
+      "lineNumber": 49,
       "line": "<Circle cx={config.x} cy={config.y} r={2} fill=\"red\" />"
     },
     {
@@ -1310,5 +1310,5 @@
       "line": "<Circle cx={point.x} cy={point.y} r={4} class=\"fill-primary\" />"
     }
   ],
-  "updatedAt": "2026-11-29T22:41:48.620Z"
+  "updatedAt": "2026-12-02T05:08:16.164Z"
 }

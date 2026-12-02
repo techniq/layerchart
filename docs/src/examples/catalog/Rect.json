@@ -208,6 +208,35 @@
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
       "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "treemap",
+      "title": "treemap",
+      "path": "/docs/components/Rect/treemap",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 70,
+          "line": "<Chart"
+        },
+        {
+          "component": "Rect",
+          "lineNumber": 86,
+          "line": "<Rect"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 99,
+          "line": "<Text"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 114,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     }
   ],
   "usage": [
@@ -279,6 +308,13 @@
       "component": "BarChart",
       "path": "/docs/components/BarChart/series-horizontal-diverging-split-scale",
       "lineNumber": 86,
+      "line": "<Rect"
+    },
+    {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 137,
       "line": "<Rect"
     },
     {
@@ -989,6 +1025,13 @@
       "line": "<Rect"
     },
     {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 86,
+      "line": "<Rect"
+    },
+    {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
@@ -1087,5 +1130,5 @@
       "line": "<Rect"
     }
   ],
-  "updatedAt": "2026-11-22T06:51:03.240Z"
+  "updatedAt": "2026-12-02T05:08:17.008Z"
 }

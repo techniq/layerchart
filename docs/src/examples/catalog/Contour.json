@@ -2,6 +2,30 @@
   "component": "Contour",
   "examples": [
     {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/Contour/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Raster",
+          "lineNumber": 24,
+          "line": "<Raster data={volcano.values} width={volcano.width} height={volcano.height} opacity={0.6} />"
+        },
+        {
+          "component": "Contour",
+          "lineNumber": 25,
+          "line": "<Contour"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "sampled",
       "title": "sampled",
       "path": "/docs/components/Contour/sampled",
@@ -173,6 +197,13 @@
   ],
   "usage": [
     {
+      "example": "basic",
+      "component": "Contour",
+      "path": "/docs/components/Contour/basic",
+      "lineNumber": 25,
+      "line": "<Contour"
+    },
+    {
       "example": "sampled",
       "component": "Contour",
       "path": "/docs/components/Contour/sampled",
@@ -236,5 +267,5 @@
       "line": "<Contour"
     }
   ],
-  "updatedAt": "2026-10-08T16:54:43.345Z"
+  "updatedAt": "2026-12-02T05:08:16.228Z"
 }
