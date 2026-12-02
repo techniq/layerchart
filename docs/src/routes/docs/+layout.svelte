@@ -4,6 +4,7 @@
 
 	import { page } from '$app/state';
 	import { examples } from '@layerstack/docs/context';
+	import { setSettings } from 'layerchart';
 	import { quickLinks } from '$lib/searchQuickLinks';
 	import DocsMenu from '$lib/components/DocsMenu.svelte';
 	import { Search, TableOfContents } from '@layerstack/docs/components';
@@ -20,6 +21,10 @@
 	import Logo from '$lib/components/Logo.svelte';
 
 	let { data, children } = $props();
+
+	// A docs page can hold dozens of examples — only build the charts near the viewport.  The
+	// screenshot route breaks out of this layout, so captures stay eager.
+	setSettings({ lazy: true });
 
 	// Set examples context for all /docs pages
 	// Child layouts (like docs/components/[name]) can override with merged data

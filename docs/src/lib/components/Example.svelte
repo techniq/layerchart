@@ -236,29 +236,6 @@
 		return true;
 	});
 
-	let sentinelEl = $state<HTMLElement | null>(null);
-	let intersected = $state(false);
-	const lazy = $derived(!isDetailPage);
-	let isVisible = $derived(!lazy || intersected);
-
-	$effect(() => {
-		if (!lazy || !sentinelEl) return;
-
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting) {
-					intersected = true;
-					observer.disconnect();
-				}
-			},
-			{ rootMargin: '200px' }
-		);
-		observer.observe(sentinelEl);
-		return () => observer.disconnect();
-	});
-
-	// $inspect({ component, name, isVisible, intersected, lazy, example });
-
 	let svgUnavailable = $state(false);
 	let svgUnavailableTimer: ReturnType<typeof setTimeout>;
 
@@ -341,49 +318,45 @@
 					style:width={!split && containerWidth ? `${containerWidth}px` : undefined}
 					style:view-transition-name={viewTransitionName}
 				>
-					{#if isVisible}
-						<svelte:boundary>
-							{#if sandbox.live}
-								<!--
+					<svelte:boundary>
+						{#if sandbox.live}
+							<!--
 									Edited: render the user's source instead of the shipped component. Each
 									build mounts hidden in here and is swapped in once it has rendered, so
 									the shipped component stays up until the first one is ready.
 								-->
-								<div
-									class={cls('relative', sandbox.error && 'opacity-40')}
-									{@attach sandbox.preview}
-								></div>
-							{/if}
-							{#if !sandbox.showing && example}
-								{#if canvasInstead}
-									<LayerSetting layer="canvas">
-										<example.component bind:this={ref} />
-									</LayerSetting>
-								{:else}
+							<div
+								class={cls('relative', sandbox.error && 'opacity-40')}
+								{@attach sandbox.preview}
+							></div>
+						{/if}
+						{#if !sandbox.showing && example}
+							{#if canvasInstead}
+								<LayerSetting layer="canvas">
 									<example.component bind:this={ref} />
-								{/if}
+								</LayerSetting>
+							{:else}
+								<example.component bind:this={ref} />
 							{/if}
-							{#snippet failed(error, reset)}
-								<div class="border border-danger rounded-md bg-danger/5 p-4 text-sm">
-									<div class="font-semibold text-danger mb-2">
-										Example error{#if component && name}: {component}/{name}{/if}
-									</div>
-									<pre
-										class="text-danger/80 whitespace-pre-wrap break-words overflow-auto max-h-60">{error}</pre>
-									<Button variant="outline" color="danger" size="sm" class="mt-2" on:click={reset}
-										>Retry</Button
-									>
+						{/if}
+						{#snippet failed(error, reset)}
+							<div class="border border-danger rounded-md bg-danger/5 p-4 text-sm">
+								<div class="font-semibold text-danger mb-2">
+									Example error{#if component && name}: {component}/{name}{/if}
 								</div>
-							{/snippet}
-							{#snippet pending()}
-								<div class="min-h-80 flex items-center justify-center text-surface-content/30">
-									Loading...
-								</div>
-							{/snippet}
-						</svelte:boundary>
-					{:else}
-						<div bind:this={sentinelEl} class="min-h-80"></div>
-					{/if}
+								<pre
+									class="text-danger/80 whitespace-pre-wrap break-words overflow-auto max-h-60">{error}</pre>
+								<Button variant="outline" color="danger" size="sm" class="mt-2" on:click={reset}
+									>Retry</Button
+								>
+							</div>
+						{/snippet}
+						{#snippet pending()}
+							<div class="min-h-80 flex items-center justify-center text-surface-content/30">
+								Loading...
+							</div>
+						{/snippet}
+					</svelte:boundary>
 
 					<!-- Beside the code, the pane divider sets the width instead. -->
 					{#if canResize && !split}

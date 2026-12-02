@@ -39,7 +39,7 @@
 		icon?: Component<{ class?: string }>;
 	} = $props();
 
-	// TODO: `setSettings({...})` or just use default?
+	// The docs layout's settings (`setSettings` in `routes/docs/+layout.svelte`)
 	const settings = getSettings();
 	const layerOrder = ['svg', 'canvas', 'html', 'webgl'];
 	const layerLabels: Record<string, string> = { webgl: 'WebGL' };
