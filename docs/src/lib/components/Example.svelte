@@ -78,12 +78,8 @@
 	// Cache context at init time — getContext() must be called during component initialization
 	const examplesCtx = examples.get();
 
-	// Use $state + $effect to break potential infinite reactivity loops during HMR
-	let loadedExample = $state<{ component: any; source: string } | undefined>(undefined);
-
-	$effect(() => {
+	const loadedExample = $derived.by((): { component: any; source: string } | undefined => {
 		const current = examplesCtx?.current;
-		let next: typeof example;
 		if (path) {
 			// Path-based example
 			const resolvedPath = resolveExamplePath(
@@ -91,20 +87,12 @@
 				page.url.pathname,
 				page.url.pathname.startsWith('/docs/guides/') ? 'guides' : 'components'
 			);
-			next = current?.['__path__']?.[resolvedPath];
+			return current?.['__path__']?.[resolvedPath];
 		} else if (component && name) {
 			// Component/name-based example
-			next = current?.[component]?.[name];
-		} else {
-			next = undefined;
+			return current?.[component]?.[name];
 		}
-		// Only assign if the reference actually changed to avoid unnecessary downstream reactivity
-		// Untrack both the read and write to prevent this effect from depending on its own output
-		untrack(() => {
-			if (loadedExample !== next) {
-				loadedExample = next;
-			}
-		});
+		return undefined;
 	});
 
 	/**
