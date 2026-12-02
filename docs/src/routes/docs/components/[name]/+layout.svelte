@@ -80,15 +80,20 @@
 					key.startsWith(`${data.componentName}/`)
 				)
 	);
+	const baseLayers = $derived<string[]>(
+		pageExample?.module?.layers ?? computedExampleLayers ?? metadata.layers ?? []
+	);
 	// An example written with `@layerchart/webgl` draws in a `WebGL` layer only, shown (selected) on
-	// its own
+	// its own.  Otherwise WebGL is offered where Canvas is, since it draws what Canvas does — not on
+	// a component that draws in HTML or SVG only (ex. `Legend`, `Marker`), even when some of its
+	// examples have a chart that could
 	let layers = $derived(
 		page.params.example && nativeWebGLExamples.has(`${data.componentName}/${page.params.example}`)
 			? ['webgl']
 			: [
 					...new Set([
-						...(pageExample?.module?.layers ?? computedExampleLayers ?? metadata.layers ?? []),
-						...(hasWebGLExamples ? ['webgl'] : [])
+						...baseLayers,
+						...(hasWebGLExamples && baseLayers.includes('canvas') ? ['webgl'] : [])
 					])
 				]
 	);
