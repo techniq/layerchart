@@ -1,3 +1,12 @@
+<script lang="ts" module>
+	import type { ComponentCatalog } from '@layerstack/docs/catalog';
+
+	/** Each component's example catalog, loaded on demand (as a component's page loads its own) */
+	const catalogs = import.meta.glob<ComponentCatalog>('/src/examples/catalog/**/*.json', {
+		import: 'default'
+	});
+</script>
+
 <script lang="ts">
 	import type { SvelteComponent } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -47,7 +56,6 @@
 	const settings = getSettings();
 	import { movable } from '$lib/actions/movable';
 	import { nativeWebGLExamples, webglExamples } from 'virtual:webgl-examples';
-	import LayerSetting from '$lib/components/LayerSetting.svelte';
 
 	let {
 		// The page's component: its folder under `src/examples/components` (ex. `Points`)
@@ -106,14 +114,23 @@
 			: undefined
 	);
 	let webglExample = $state<{ component: any; source: string } | undefined>(undefined);
+	/** The WebGL version didn't load: show LayerChart's instead (drawn with Canvas) */
+	let webglFailed = $state(false);
 	$effect(() => {
 		const load = loadWebGL;
 		webglExample = undefined;
+		webglFailed = false;
 		if (!load) return;
 		let current = true;
-		load().then((loaded) => {
-			if (current) webglExample = loaded;
-		});
+		load().then(
+			(loaded) => {
+				if (current) webglExample = loaded;
+			},
+			(error) => {
+				console.error(`Couldn't load the WebGL version of ${component}/${name}`, error);
+				if (current) webglFailed = true;
+			}
+		);
 		return () => {
 			current = false;
 		};
@@ -123,8 +140,35 @@
 	const nativeWebGL = $derived(
 		!!component && !!name && !path && nativeWebGLExamples.has(`${component}/${name}`)
 	);
-	/** Drawn with Canvas while the layer is `webgl`: no WebGL version (or not loaded yet) */
-	const canvasInstead = $derived(settings.layer === 'webgl' && !webglExample && !nativeWebGL);
+	/**
+	 * Waiting on this example's WebGL version: draw nothing until it's here, rather than LayerChart's
+	 * version that it replaces (built twice, and drawn with Canvas in between)
+	 */
+	const loadingWebGL = $derived(!!loadWebGL && !webglExample && !webglFailed);
+
+	/**
+	 * The example's height from its component's catalog (measured by `generate:screenshots`), to hold
+	 * its space while its WebGL version loads so the page doesn't jump when it arrives.  Only read
+	 * while one's loading.  On a component's page its catalog is already loaded, so this lands before
+	 * the first paint.
+	 */
+	let heldHeight = $state<number>();
+	$effect(() => {
+		heldHeight = undefined;
+		if (!loadingWebGL || !component || !name) return;
+		const catalogPath = [
+			`/src/examples/catalog/${component}.json`,
+			`/src/examples/catalog/webgl/${component}.json`
+		].find((path) => path in catalogs);
+		if (!catalogPath) return;
+		let current = true;
+		catalogs[catalogPath]().then((catalog) => {
+			if (current) heldHeight = catalog.examples.find((e) => e.name === name)?.height;
+		});
+		return () => {
+			current = false;
+		};
+	});
 
 	/**
 	 * Code beside the preview rather than below it. Only offered with room for both, and
@@ -319,10 +363,9 @@
 							></div>
 						{/if}
 						{#if !sandbox.showing && example}
-							{#if canvasInstead}
-								<LayerSetting layer="canvas">
-									<example.component bind:this={ref} />
-								</LayerSetting>
+							{#if loadingWebGL}
+								<!-- Its space, until its WebGL version is here -->
+								<div style:height={heldHeight ? `${heldHeight}px` : undefined}></div>
 							{:else}
 								<example.component bind:this={ref} />
 							{/if}
