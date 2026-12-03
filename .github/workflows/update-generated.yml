@@ -141,6 +141,10 @@ jobs:
         env:
           BASE_URL: http://localhost:3002
 
+      # Again, now the screenshot index has each example's height (measured as screenshots are taken)
+      - name: Add example heights to the catalog
+        run: pnpm --filter docs generate:catalog
+
       - name: Save changes
         run: |
           mkdir -p /tmp/generated

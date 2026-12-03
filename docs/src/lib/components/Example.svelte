@@ -1,3 +1,12 @@
+<script lang="ts" module>
+	import type { ComponentCatalog } from '@layerstack/docs/catalog';
+
+	/** Each component's example catalog, loaded on demand (as a component's page loads its own) */
+	const catalogs = import.meta.glob<ComponentCatalog>('/src/examples/catalog/**/*.json', {
+		import: 'default'
+	});
+</script>
+
 <script lang="ts">
 	import type { SvelteComponent } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -47,7 +56,6 @@
 	const settings = getSettings();
 	import { movable } from '$lib/actions/movable';
 	import { nativeWebGLExamples, webglExamples } from 'virtual:webgl-examples';
-	import LayerSetting from '$lib/components/LayerSetting.svelte';
 
 	let {
 		// The page's component: its folder under `src/examples/components` (ex. `Points`)
@@ -78,12 +86,8 @@
 	// Cache context at init time — getContext() must be called during component initialization
 	const examplesCtx = examples.get();
 
-	// Use $state + $effect to break potential infinite reactivity loops during HMR
-	let loadedExample = $state<{ component: any; source: string } | undefined>(undefined);
-
-	$effect(() => {
+	const loadedExample = $derived.by((): { component: any; source: string } | undefined => {
 		const current = examplesCtx?.current;
-		let next: typeof example;
 		if (path) {
 			// Path-based example
 			const resolvedPath = resolveExamplePath(
@@ -91,20 +95,12 @@
 				page.url.pathname,
 				page.url.pathname.startsWith('/docs/guides/') ? 'guides' : 'components'
 			);
-			next = current?.['__path__']?.[resolvedPath];
+			return current?.['__path__']?.[resolvedPath];
 		} else if (component && name) {
 			// Component/name-based example
-			next = current?.[component]?.[name];
-		} else {
-			next = undefined;
+			return current?.[component]?.[name];
 		}
-		// Only assign if the reference actually changed to avoid unnecessary downstream reactivity
-		// Untrack both the read and write to prevent this effect from depending on its own output
-		untrack(() => {
-			if (loadedExample !== next) {
-				loadedExample = next;
-			}
-		});
+		return undefined;
 	});
 
 	/**
@@ -118,14 +114,23 @@
 			: undefined
 	);
 	let webglExample = $state<{ component: any; source: string } | undefined>(undefined);
+	/** The WebGL version didn't load: show LayerChart's instead (drawn with Canvas) */
+	let webglFailed = $state(false);
 	$effect(() => {
 		const load = loadWebGL;
 		webglExample = undefined;
+		webglFailed = false;
 		if (!load) return;
 		let current = true;
-		load().then((loaded) => {
-			if (current) webglExample = loaded;
-		});
+		load().then(
+			(loaded) => {
+				if (current) webglExample = loaded;
+			},
+			(error) => {
+				console.error(`Couldn't load the WebGL version of ${component}/${name}`, error);
+				if (current) webglFailed = true;
+			}
+		);
 		return () => {
 			current = false;
 		};
@@ -135,8 +140,35 @@
 	const nativeWebGL = $derived(
 		!!component && !!name && !path && nativeWebGLExamples.has(`${component}/${name}`)
 	);
-	/** Drawn with Canvas while the layer is `webgl`: no WebGL version (or not loaded yet) */
-	const canvasInstead = $derived(settings.layer === 'webgl' && !webglExample && !nativeWebGL);
+	/**
+	 * Waiting on this example's WebGL version: draw nothing until it's here, rather than LayerChart's
+	 * version that it replaces (built twice, and drawn with Canvas in between)
+	 */
+	const loadingWebGL = $derived(!!loadWebGL && !webglExample && !webglFailed);
+
+	/**
+	 * The example's height from its component's catalog (measured by `generate:screenshots`), to hold
+	 * its space while its WebGL version loads so the page doesn't jump when it arrives.  Only read
+	 * while one's loading.  On a component's page its catalog is already loaded, so this lands before
+	 * the first paint.
+	 */
+	let heldHeight = $state<number>();
+	$effect(() => {
+		heldHeight = undefined;
+		if (!loadingWebGL || !component || !name) return;
+		const catalogPath = [
+			`/src/examples/catalog/${component}.json`,
+			`/src/examples/catalog/webgl/${component}.json`
+		].find((path) => path in catalogs);
+		if (!catalogPath) return;
+		let current = true;
+		catalogs[catalogPath]().then((catalog) => {
+			if (current) heldHeight = catalog.examples.find((e) => e.name === name)?.height;
+		});
+		return () => {
+			current = false;
+		};
+	});
 
 	/**
 	 * Code beside the preview rather than below it. Only offered with room for both, and
@@ -236,29 +268,6 @@
 		return true;
 	});
 
-	let sentinelEl = $state<HTMLElement | null>(null);
-	let intersected = $state(false);
-	const lazy = $derived(!isDetailPage);
-	let isVisible = $derived(!lazy || intersected);
-
-	$effect(() => {
-		if (!lazy || !sentinelEl) return;
-
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting) {
-					intersected = true;
-					observer.disconnect();
-				}
-			},
-			{ rootMargin: '200px' }
-		);
-		observer.observe(sentinelEl);
-		return () => observer.disconnect();
-	});
-
-	// $inspect({ component, name, isVisible, intersected, lazy, example });
-
 	let svgUnavailable = $state(false);
 	let svgUnavailableTimer: ReturnType<typeof setTimeout>;
 
@@ -341,49 +350,44 @@
 					style:width={!split && containerWidth ? `${containerWidth}px` : undefined}
 					style:view-transition-name={viewTransitionName}
 				>
-					{#if isVisible}
-						<svelte:boundary>
-							{#if sandbox.live}
-								<!--
+					<svelte:boundary>
+						{#if sandbox.live}
+							<!--
 									Edited: render the user's source instead of the shipped component. Each
 									build mounts hidden in here and is swapped in once it has rendered, so
 									the shipped component stays up until the first one is ready.
 								-->
-								<div
-									class={cls('relative', sandbox.error && 'opacity-40')}
-									{@attach sandbox.preview}
-								></div>
+							<div
+								class={cls('relative', sandbox.error && 'opacity-40')}
+								{@attach sandbox.preview}
+							></div>
+						{/if}
+						{#if !sandbox.showing && example}
+							{#if loadingWebGL}
+								<!-- Its space, until its WebGL version is here -->
+								<div style:height={heldHeight ? `${heldHeight}px` : undefined}></div>
+							{:else}
+								<example.component bind:this={ref} />
 							{/if}
-							{#if !sandbox.showing && example}
-								{#if canvasInstead}
-									<LayerSetting layer="canvas">
-										<example.component bind:this={ref} />
-									</LayerSetting>
-								{:else}
-									<example.component bind:this={ref} />
-								{/if}
-							{/if}
-							{#snippet failed(error, reset)}
-								<div class="border border-danger rounded-md bg-danger/5 p-4 text-sm">
-									<div class="font-semibold text-danger mb-2">
-										Example error{#if component && name}: {component}/{name}{/if}
-									</div>
-									<pre
-										class="text-danger/80 whitespace-pre-wrap break-words overflow-auto max-h-60">{error}</pre>
-									<Button variant="outline" color="danger" size="sm" class="mt-2" on:click={reset}
-										>Retry</Button
-									>
+						{/if}
+						{#snippet failed(error, reset)}
+							<div class="border border-danger rounded-md bg-danger/5 p-4 text-sm">
+								<div class="font-semibold text-danger mb-2">
+									Example error{#if component && name}: {component}/{name}{/if}
 								</div>
-							{/snippet}
-							{#snippet pending()}
-								<div class="min-h-80 flex items-center justify-center text-surface-content/30">
-									Loading...
-								</div>
-							{/snippet}
-						</svelte:boundary>
-					{:else}
-						<div bind:this={sentinelEl} class="min-h-80"></div>
-					{/if}
+								<pre
+									class="text-danger/80 whitespace-pre-wrap break-words overflow-auto max-h-60">{error}</pre>
+								<Button variant="outline" color="danger" size="sm" class="mt-2" on:click={reset}
+									>Retry</Button
+								>
+							</div>
+						{/snippet}
+						{#snippet pending()}
+							<div class="min-h-80 flex items-center justify-center text-surface-content/30">
+								Loading...
+							</div>
+						{/snippet}
+					</svelte:boundary>
 
 					<!-- Beside the code, the pane divider sets the width instead. -->
 					{#if canResize && !split}
