@@ -990,9 +990,12 @@
   /**
    * Keyboard navigation places the tooltip from the position scales, which only describe a point's
    * position on cartesian charts — a radial chart's (or a pie's) is the arc geometry its marks
-   * compute.
+   * compute.  An `isometric` view is still flat (`dataCoords` applies it), but a `perspective` or
+   * `orthographic` camera places points where only the renderer can find them.
    */
-  const keyboardEnabled = $derived(keyboard && !ctx.radial);
+  const keyboardEnabled = $derived(
+    keyboard && !ctx.radial && (ctx.view == null || ctx.view.type === 'isometric')
+  );
 
   const uid = $props.id();
   const keyboardHelpId = createId('lc-tooltip-keyboard-help', uid);

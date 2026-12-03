@@ -7,6 +7,7 @@ import AreaChart from '../charts/AreaChart/AreaChart.svelte';
 import ScatterChart from '../charts/ScatterChart/ScatterChart.svelte';
 import PieChart from '../charts/PieChart/PieChart.svelte';
 import Chart from '../Chart/Chart.svelte';
+import { isometric, perspective } from '../../views/index.js';
 
 const data = [
   { date: 0, value: 10 },
@@ -359,6 +360,20 @@ describe('TooltipContext keyboard', () => {
     await vi.waitFor(() => expect(getAnnouncement(container)).toBe('a, x 3, y 8. 2 of 2'));
     press(plot, 'ArrowDown');
     await vi.waitFor(() => expect(getAnnouncement(container)).toBe('b, x 2, y 3. 1 of 2'));
+  });
+
+  it('keeps the tab stop on an isometric view, but adds none under a 3D camera', async () => {
+    const flat = render(LineChart, {
+      props: { ...baseProps, data, x: 'date', y: 'value', view: isometric() },
+    });
+    await expect.element(getPlotArea(flat.container)).toBeInTheDocument();
+    expect(getPlotArea(flat.container).getAttribute('tabindex')).toBe('0');
+
+    const camera = render(LineChart, {
+      props: { ...baseProps, data, x: 'date', y: 'value', view: perspective() },
+    });
+    await expect.element(getPlotArea(camera.container)).toBeInTheDocument();
+    expect(getPlotArea(camera.container).hasAttribute('tabindex')).toBe(false);
   });
 
   it('adds no tab stop to a pie, which it cannot yet place points on', async () => {
