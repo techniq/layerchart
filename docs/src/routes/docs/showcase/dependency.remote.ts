@@ -22,6 +22,11 @@ export const getDependents = prerender(async () => {
 			homepageurl: 'https://www.npmchart.com/'
 		},
 		{
+			name: 'stockchart',
+			description: 'Stocks, world markets and crypto, and congressional trades',
+			homepageurl: 'https://stockchart.dev/'
+		},
+		{
 			name: 'Zipline AI',
 			description: 'Features, context and embeddings for real-time AI/ML',
 			repourl: 'https://zipline.ai/',
