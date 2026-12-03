@@ -2,6 +2,98 @@
   "component": "Bars",
   "examples": [
     {
+      "name": "calendar",
+      "title": "calendar",
+      "path": "/docs/components/Bars/calendar",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 23,
+          "line": "<Chart"
+        },
+        {
+          "component": "Bars",
+          "lineNumber": 46,
+          "line": "<Bars z={1.5} insets={1} fill=\"var(--color-surface-200)\" />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 50,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "columns",
+      "title": "columns",
+      "path": "/docs/components/Bars/columns",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 15,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 38,
+          "line": "<Grid x={false} y={false} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 39,
+          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+        },
+        {
+          "component": "Bars",
+          "lineNumber": 42,
+          "line": "<Bars tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 45,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "heatmap",
+      "title": "heatmap",
+      "path": "/docs/components/Bars/heatmap",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 16,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 38,
+          "line": "<Grid x={false} y={false} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 39,
+          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+        },
+        {
+          "component": "Bars",
+          "lineNumber": 41,
+          "line": "<Bars z={3} insets={1} tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 44,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "horizontal-average-annotation-rule",
       "title": "horizontal average annotation rule",
       "path": "/docs/components/Bars/horizontal-average-annotation-rule",
@@ -1142,6 +1234,45 @@
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
       "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "stacked-columns",
+      "title": "stacked columns",
+      "path": "/docs/components/Bars/stacked-columns",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 11,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 34,
+          "line": "<Grid x={false} y={false} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 35,
+          "line": "<Axis placement=\"bottom\" format=\"none\" />"
+        },
+        {
+          "component": "Bars",
+          "lineNumber": 38,
+          "line": "<Bars tooltip />"
+        },
+        {
+          "component": "Legend",
+          "lineNumber": 41,
+          "line": "<Legend placement=\"top-left\" variant=\"swatches\" />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 43,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "vertical-average-annotation-rule",
@@ -2444,6 +2575,34 @@
       "line": "<Bars seriesKey={s.key} rounded=\"edge\" radius={4} strokeWidth={1} />"
     },
     {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 46,
+      "line": "<Bars z={1.5} insets={1} fill=\"var(--color-surface-200)\" />"
+    },
+    {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 47,
+      "line": "<Bars insets={1} tooltip />"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 42,
+      "line": "<Bars tooltip />"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 41,
+      "line": "<Bars z={3} insets={1} tooltip />"
+    },
+    {
       "example": "horizontal-average-annotation-rule",
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-average-annotation-rule",
@@ -2680,6 +2839,13 @@
       "path": "/docs/components/Bars/horizontal-with-grid-on-top-mix-blend",
       "lineNumber": 28,
       "line": "<Bars strokeWidth={1} class=\"fill-primary\" />"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 38,
+      "line": "<Bars tooltip />"
     },
     {
       "example": "vertical-average-annotation-rule",
@@ -2995,7 +3161,14 @@
       "path": "/docs/components/Tooltip/simple-bars",
       "lineNumber": 47,
       "line": "<Bars radius={4} strokeWidth={1} class=\"fill-primary\" />"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 123,
+      "line": "<Bars tooltip />"
     }
   ],
-  "updatedAt": "2026-11-24T00:36:16.952Z"
+  "updatedAt": "2026-12-02T05:08:15.695Z"
 }

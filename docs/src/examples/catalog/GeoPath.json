@@ -163,6 +163,30 @@
       "updatedAt": "2026-04-27T16:10:53.000Z"
     },
     {
+      "name": "election",
+      "title": "election",
+      "path": "/docs/components/GeoPath/election",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 49,
+          "line": "<Chart"
+        },
+        {
+          "component": "GeoPath",
+          "lineNumber": 60,
+          "line": "<GeoPath"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 71,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "election-isometric",
       "title": "election isometric",
       "path": "/docs/components/GeoPath/election-isometric",
@@ -864,6 +888,13 @@
       "line": "<GeoPath geojson={f} class=\"fill-surface-content/10 stroke-surface-100\" />"
     },
     {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 145,
+      "line": "<GeoPath geojson={outline} stroke={null} fill=\"var(--color-surface-100)\" />"
+    },
+    {
       "example": "walmart",
       "component": "Bin",
       "path": "/docs/components/Bin/walmart",
@@ -876,6 +907,20 @@
       "path": "/docs/components/Bin/walmart",
       "lineNumber": 41,
       "line": "<GeoPath geojson={statemesh} class=\"fill-none stroke-surface-content/30\" strokeWidth={0.5} />"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 33,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 38,
+      "line": "<GeoPath"
     },
     {
       "example": "walmart-isometric",
@@ -1155,6 +1200,13 @@
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/eclipses-globe",
       "lineNumber": 83,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 60,
       "line": "<GeoPath"
     },
     {
@@ -1683,6 +1735,34 @@
       "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/40\" />"
     },
     {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 37,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 41,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "globe-tiles",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-tiles",
+      "lineNumber": 102,
+      "line": "<GeoPath geojson={{ type: 'Sphere' }} stroke={null} fill=\"var(--color-surface-200)\" />"
+    },
+    {
+      "example": "globe-tiles",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-tiles",
+      "lineNumber": 106,
+      "line": "<GeoPath"
+    },
+    {
       "example": "planets",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/planets",
@@ -1702,6 +1782,20 @@
       "path": "/docs/components/GeoRaster/projections",
       "lineNumber": 64,
       "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/40\" />"
+    },
+    {
+      "example": "projections-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections-3d",
+      "lineNumber": 66,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "projections-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/projections-3d",
+      "lineNumber": 71,
+      "line": "<GeoPath"
     },
     {
       "example": "textures",
@@ -1844,6 +1938,20 @@
       "line": "<GeoPath geojson={country} class=\"fill-surface-content/10 stroke-surface-100\" />"
     },
     {
+      "example": "buildings",
+      "component": "Light",
+      "path": "/docs/components/Light/buildings",
+      "lineNumber": 49,
+      "line": "<GeoPath"
+    },
+    {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 62,
+      "line": "<GeoPath"
+    },
+    {
       "example": "us-water-vapor",
       "component": "Raster",
       "path": "/docs/components/Raster/us-water-vapor",
@@ -1879,5 +1987,5 @@
       "line": "<GeoPath"
     }
   ],
-  "updatedAt": "2026-11-29T22:41:48.993Z"
+  "updatedAt": "2026-12-02T05:08:16.462Z"
 }

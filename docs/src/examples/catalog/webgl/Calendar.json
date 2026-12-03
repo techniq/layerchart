@@ -1,0 +1,302 @@
+{
+  "component": "Calendar",
+  "examples": [
+    {
+      "name": "90-days",
+      "title": "90 days",
+      "path": "/docs/components/Calendar/90-days",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 22,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 37,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 38,
+          "line": "<Calendar start={ninetyDaysAgo} end={now} tooltip monthPath />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/Calendar/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 39,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 40,
+          "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} monthPath />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "fixed-cell-size",
+      "title": "fixed cell size",
+      "path": "/docs/components/Calendar/fixed-cell-size",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 39,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 40,
+          "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} tooltip cellSize={16} monthPath />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "html-with-padding",
+      "title": "html with padding",
+      "path": "/docs/components/Calendar/html-with-padding",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 40,
+          "line": "<Layer type=\"html\">"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 41,
+          "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "isometric",
+      "title": "isometric",
+      "path": "/docs/components/Calendar/isometric",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 21,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 39,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 40,
+          "line": "<Calendar {start} {end} monthLabel={false} tooltip class=\"stroke-surface-100/30\" />"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-10-08T16:43:08.000Z"
+    },
+    {
+      "name": "last-month",
+      "title": "last month",
+      "path": "/docs/components/Calendar/last-month",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 39,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 40,
+          "line": "<Calendar start={firstDayOfPreviousMonth} end={lastDayOfPreviousMonth} tooltip monthPath />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "multiple-years",
+      "title": "multiple years",
+      "path": "/docs/components/Calendar/multiple-years",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 20,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 35,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 39,
+          "line": "<Group y={140 * i}>"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 40,
+          "line": "<Text"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 49,
+          "line": "<Calendar {start} {end} tooltip cellSize={16} monthPath />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "responsive-cell-size-default",
+      "title": "responsive cell size default",
+      "path": "/docs/components/Calendar/responsive-cell-size-default",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 39,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 40,
+          "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} tooltip monthPath />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "rounded-cells",
+      "title": "rounded cells",
+      "path": "/docs/components/Calendar/rounded-cells",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 24,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 40,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 41,
+          "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
+        },
+        {
+          "component": "Rect",
+          "lineNumber": 45,
+          "line": "<Rect"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    }
+  ],
+  "usage": [
+    {
+      "example": "90-days",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/90-days",
+      "lineNumber": 38,
+      "line": "<Calendar start={ninetyDaysAgo} end={now} tooltip monthPath />"
+    },
+    {
+      "example": "basic",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/basic",
+      "lineNumber": 40,
+      "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} monthPath />"
+    },
+    {
+      "example": "fixed-cell-size",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/fixed-cell-size",
+      "lineNumber": 40,
+      "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} tooltip cellSize={16} monthPath />"
+    },
+    {
+      "example": "html-with-padding",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/html-with-padding",
+      "lineNumber": 41,
+      "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
+    },
+    {
+      "example": "isometric",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/isometric",
+      "lineNumber": 40,
+      "line": "<Calendar {start} {end} monthLabel={false} tooltip class=\"stroke-surface-100/30\" />"
+    },
+    {
+      "example": "last-month",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/last-month",
+      "lineNumber": 40,
+      "line": "<Calendar start={firstDayOfPreviousMonth} end={lastDayOfPreviousMonth} tooltip monthPath />"
+    },
+    {
+      "example": "multiple-years",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/multiple-years",
+      "lineNumber": 49,
+      "line": "<Calendar {start} {end} tooltip cellSize={16} monthPath />"
+    },
+    {
+      "example": "responsive-cell-size-default",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/responsive-cell-size-default",
+      "lineNumber": 40,
+      "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} tooltip monthPath />"
+    },
+    {
+      "example": "rounded-cells",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/rounded-cells",
+      "lineNumber": 41,
+      "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
+    }
+  ],
+  "updatedAt": "2026-12-02T05:08:18.090Z"
+}

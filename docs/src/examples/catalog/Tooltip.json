@@ -966,6 +966,34 @@
       "line": "<Tooltip.Root>"
     },
     {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 76,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 78,
+      "line": "<Tooltip.Header>{data.data.fruit}</Tooltip.Header>"
+    },
+    {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 79,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 80,
+      "line": "<Tooltip.Item label=\"count\" value={data.data.count} />"
+    },
+    {
       "example": "clipped-area-on-tooltip",
       "component": "Area",
       "path": "/docs/components/Area/clipped-area-on-tooltip",
@@ -2576,6 +2604,90 @@
       "line": "<Tooltip.Item label=\"End\" value={data.end} format=\"currencyRound\" valueAlign=\"right\" />"
     },
     {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 50,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 52,
+      "line": "<Tooltip.Header value={data.date} format=\"day\" />"
+    },
+    {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 53,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "calendar",
+      "component": "Bars",
+      "path": "/docs/components/Bars/calendar",
+      "lineNumber": 54,
+      "line": "<Tooltip.Item label=\"contributions\" value={data.value ?? 0} format=\"integer\" />"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 45,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 47,
+      "line": "<Tooltip.Header>{format(data.date, 'day')}</Tooltip.Header>"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 48,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns",
+      "lineNumber": 49,
+      "line": "<Tooltip.Item label=\"value\" value={data.value} />"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 44,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 46,
+      "line": "<Tooltip.Header>{format(data.date, 'day')}</Tooltip.Header>"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 47,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "heatmap",
+      "component": "Bars",
+      "path": "/docs/components/Bars/heatmap",
+      "lineNumber": 48,
+      "line": "<Tooltip.Item label=\"value\" value={data.value} />"
+    },
+    {
       "example": "horizontal-candlestick-bars",
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-candlestick-bars",
@@ -3017,6 +3129,34 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
     },
     {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 43,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 45,
+      "line": "<Tooltip.Header>{data.year} · Basket {data.basket}</Tooltip.Header>"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 46,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 47,
+      "line": "<Tooltip.Item label={data.fruit} value={data.value} format=\"integer\" />"
+    },
+    {
       "example": "vertical-grouped",
       "component": "Bars",
       "path": "/docs/components/Bars/vertical-grouped",
@@ -3444,6 +3584,55 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
     },
     {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 36,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 38,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "hexbin",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin",
+      "lineNumber": 39,
+      "line": "<Tooltip.Item label=\"athletes\" value={data.count} format=\"integer\" />"
+    },
+    {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 178,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 180,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 181,
+      "line": "<Tooltip.Item label=\"People\" value={data.count} format=\"integer\" />"
+    },
+    {
+      "example": "state-population",
+      "component": "Bin",
+      "path": "/docs/components/Bin/state-population",
+      "lineNumber": 182,
+      "line": "<Tooltip.Item label=\"Per sq mi\" value={density(data)} format=\"integer\" />"
+    },
+    {
       "example": "tooltip",
       "component": "Bin",
       "path": "/docs/components/Bin/tooltip",
@@ -3484,6 +3673,27 @@
       "path": "/docs/components/Bin/tooltip",
       "lineNumber": 54,
       "line": "<Tooltip.Item"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 46,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 48,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "walmart-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 49,
+      "line": "<Tooltip.Item label=\"stores\" value={data.count} format=\"integer\" />"
     },
     {
       "example": "with-tooltip",
@@ -5085,49 +5295,49 @@
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 132,
+      "lineNumber": 136,
       "line": "<Tooltip.Root {context}>"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 134,
+      "lineNumber": 138,
       "line": "<Tooltip.Header>{data.company}</Tooltip.Header>"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 135,
+      "lineNumber": 139,
       "line": "<Tooltip.List>"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 136,
+      "lineNumber": 140,
       "line": "<Tooltip.Item label=\"Date\" value={data.date} format=\"day\" />"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 137,
+      "lineNumber": 141,
       "line": "<Tooltip.Item label=\"Laid off\" value={data.totalLaidOff} format=\"integer\" />"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 138,
+      "lineNumber": 142,
       "line": "<Tooltip.Item label=\"Industry\" value={data.industry} />"
     },
     {
       "example": "layoffs-by-industry",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/layoffs-by-industry",
-      "lineNumber": 139,
+      "lineNumber": 143,
       "line": "<Tooltip.Item label=\"Location\" value={data.location} />"
     },
     {
@@ -5332,6 +5542,41 @@
       "path": "/docs/components/GeoPath/eclipses-globe",
       "lineNumber": 94,
       "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 71,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 74,
+      "line": "<Tooltip.Header>{data.properties.name}</Tooltip.Header>"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 75,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 76,
+      "line": "<Tooltip.Item label=\"Democratic\" value={share?.dem} format=\"percent\" />"
+    },
+    {
+      "example": "election",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/election",
+      "lineNumber": 77,
+      "line": "<Tooltip.Item label=\"Republican\" value={share?.gop} format=\"percent\" />"
     },
     {
       "example": "election-isometric",
@@ -5768,6 +6013,69 @@
       "line": "<Tooltip.Item label={key} {value} />"
     },
     {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 47,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 49,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 50,
+      "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
+    },
+    {
+      "example": "globe-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/globe-3d",
+      "lineNumber": 51,
+      "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain",
+      "lineNumber": 215,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain",
+      "lineNumber": 217,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain",
+      "lineNumber": 218,
+      "line": "<Tooltip.Item label=\"Elevation\" value={data.value} format=\"integer\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain",
+      "lineNumber": 219,
+      "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain",
+      "lineNumber": 220,
+      "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
+    },
+    {
       "example": "basic",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/basic",
@@ -5836,6 +6144,41 @@
       "path": "/docs/components/GeoTile/clipped",
       "lineNumber": 65,
       "line": "<Tooltip.Item label=\"latitude\" value={latitude} format=\"decimal\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain",
+      "lineNumber": 172,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain",
+      "lineNumber": 174,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain",
+      "lineNumber": 175,
+      "line": "<Tooltip.Item label=\"Elevation\" value={data.elevation} format=\"integer\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain",
+      "lineNumber": 176,
+      "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain",
+      "lineNumber": 177,
+      "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
     },
     {
       "example": "zoomable",
@@ -6060,6 +6403,34 @@
       "path": "/docs/components/Image/sports-territories",
       "lineNumber": 462,
       "line": "<Tooltip.Item label=\"Division\" value={data.division} />"
+    },
+    {
+      "example": "buildings",
+      "component": "Light",
+      "path": "/docs/components/Light/buildings",
+      "lineNumber": 58,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "buildings",
+      "component": "Light",
+      "path": "/docs/components/Light/buildings",
+      "lineNumber": 60,
+      "line": "<Tooltip.Header>{data.properties.name ?? 'Building'}</Tooltip.Header>"
+    },
+    {
+      "example": "buildings",
+      "component": "Light",
+      "path": "/docs/components/Light/buildings",
+      "lineNumber": 61,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "buildings",
+      "component": "Light",
+      "path": "/docs/components/Light/buildings",
+      "lineNumber": 62,
+      "line": "<Tooltip.Item label=\"Height (m)\" value={data.properties.height ?? '—'} />"
     },
     {
       "example": "bump-sports-rankings",
@@ -6340,6 +6711,34 @@
       "path": "/docs/components/LineChart/threshold",
       "lineNumber": 62,
       "line": "<Tooltip.Item label=\"variance\" value={data.value - data.baseline} />"
+    },
+    {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 88,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 90,
+      "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
+    },
+    {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 91,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "pin-map",
+      "component": "Link",
+      "path": "/docs/components/Link/pin-map",
+      "lineNumber": 92,
+      "line": "<Tooltip.Item label=\"Population\" value={data.population} format=\"integer\" />"
     },
     {
       "example": "90-days",
@@ -6678,6 +7077,146 @@
       "line": "<Tooltip.Item"
     },
     {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 64,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 66,
+      "line": "<Tooltip.Header>{data.cluster}</Tooltip.Header>"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 67,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 68,
+      "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
+    },
+    {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 69,
+      "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 94,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 96,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 97,
+      "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 98,
+      "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 99,
+      "line": "<Tooltip.Item label=\"z\" value={data.z} format=\"decimal\" />"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 67,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 69,
+      "line": "<Tooltip.Header>{data.cluster}</Tooltip.Header>"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 70,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 71,
+      "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 72,
+      "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 296,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 298,
+      "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 299,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 300,
+      "line": "<Tooltip.Item label=\"Radius\" value={`${data.radius.toLocaleString()} km`} />"
+    },
+    {
+      "example": "solar-system",
+      "component": "Points",
+      "path": "/docs/components/Points/solar-system",
+      "lineNumber": 302,
+      "line": "<Tooltip.Item"
+    },
+    {
       "example": "with-tooltip-and-highlight",
       "component": "Points",
       "path": "/docs/components/Points/with-tooltip-and-highlight",
@@ -6704,6 +7243,55 @@
       "path": "/docs/components/Points/with-tooltip-and-highlight",
       "lineNumber": 31,
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 24,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 26,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 27,
+      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"decimal\" />"
+    },
+    {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 114,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 116,
+      "line": "<Tooltip.Header>"
+    },
+    {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 124,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "treemap",
+      "component": "Rect",
+      "path": "/docs/components/Rect/treemap",
+      "lineNumber": 125,
+      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
       "example": "candlestick",
@@ -7266,6 +7854,34 @@
       "line": "<Tooltip.Item label={data.fruit} value={data.value} />"
     },
     {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 113,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 116,
+      "line": "<Tooltip.Header>"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 124,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "temperatures",
+      "component": "Spline",
+      "path": "/docs/components/Spline/temperatures",
+      "lineNumber": 125,
+      "line": "<Tooltip.Item label=\"Temperature\" value={`${format(data.value, 'decimal')}° F`} />"
+    },
+    {
       "example": "vertical",
       "component": "Spline",
       "path": "/docs/components/Spline/vertical",
@@ -7320,6 +7936,139 @@
       "path": "/docs/components/Spline/with-tooltip-and-highlight",
       "lineNumber": 31,
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 32,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 34,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 35,
+      "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 36,
+      "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Surface",
+      "path": "/docs/components/Surface/basic",
+      "lineNumber": 37,
+      "line": "<Tooltip.Item label=\"z\" value={data.value} format=\"decimal\" />"
+    },
+    {
+      "example": "terrain",
+      "component": "Surface",
+      "path": "/docs/components/Surface/terrain",
+      "lineNumber": 169,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "terrain",
+      "component": "Surface",
+      "path": "/docs/components/Surface/terrain",
+      "lineNumber": 171,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "terrain",
+      "component": "Surface",
+      "path": "/docs/components/Surface/terrain",
+      "lineNumber": 172,
+      "line": "<Tooltip.Item label=\"Elevation (m)\" value={data.value} format=\"integer\" />"
+    },
+    {
+      "example": "us-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/us-elevation",
+      "lineNumber": 90,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "us-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/us-elevation",
+      "lineNumber": 92,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "us-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/us-elevation",
+      "lineNumber": 93,
+      "line": "<Tooltip.Item label=\"Elevation\" value={data.value} format=\"integer\" />"
+    },
+    {
+      "example": "us-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/us-elevation",
+      "lineNumber": 94,
+      "line": "<Tooltip.Item label=\"Longitude\" value={data.x} format=\"decimal\" />"
+    },
+    {
+      "example": "us-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/us-elevation",
+      "lineNumber": 95,
+      "line": "<Tooltip.Item label=\"Latitude\" value={data.y} format=\"decimal\" />"
+    },
+    {
+      "example": "volcano",
+      "component": "Surface",
+      "path": "/docs/components/Surface/volcano",
+      "lineNumber": 54,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "volcano",
+      "component": "Surface",
+      "path": "/docs/components/Surface/volcano",
+      "lineNumber": 56,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "volcano",
+      "component": "Surface",
+      "path": "/docs/components/Surface/volcano",
+      "lineNumber": 57,
+      "line": "<Tooltip.Item label=\"elevation\" value={data.value} format=\"integer\" />"
+    },
+    {
+      "example": "world-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/world-elevation",
+      "lineNumber": 90,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "world-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/world-elevation",
+      "lineNumber": 92,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "world-elevation",
+      "component": "Surface",
+      "path": "/docs/components/Surface/world-elevation",
+      "lineNumber": 93,
+      "line": "<Tooltip.Item label=\"Elevation\" value={data.value} format=\"integer\" />"
     },
     {
       "example": "with-tooltip-and-highlight",
@@ -8120,6 +8869,55 @@
       "line": "<Tooltip.Item"
     },
     {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 70,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 72,
+      "line": "<Tooltip.Header>({data.x}, {data.y}, {data.z})</Tooltip.Header>"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 73,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 74,
+      "line": "<Tooltip.Item label=\"u\" value={data.u} format=\"decimal\" />"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 75,
+      "line": "<Tooltip.Item label=\"v\" value={data.v} format=\"decimal\" />"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 76,
+      "line": "<Tooltip.Item label=\"w\" value={data.w} format=\"decimal\" />"
+    },
+    {
+      "example": "field",
+      "component": "Vector",
+      "path": "/docs/components/Vector/field",
+      "lineNumber": 77,
+      "line": "<Tooltip.Item label=\"magnitude\" value={data.magnitude} format=\"decimal\" />"
+    },
+    {
       "example": "wind-map",
       "component": "Vector",
       "path": "/docs/components/Vector/wind-map",
@@ -8545,7 +9343,42 @@
       "path": "/docs/components/Waffle/unit-multiple",
       "lineNumber": 66,
       "line": "<Tooltip.Item label=\"Count\" value={data.count} format=\"integer\" />"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 126,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 128,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 129,
+      "line": "<Tooltip.Item label=\"x\" value={data.x} />"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 130,
+      "line": "<Tooltip.Item label=\"y\" value={data.y} />"
+    },
+    {
+      "example": "playground",
+      "component": "WebGL",
+      "path": "/docs/components/WebGL/playground",
+      "lineNumber": 131,
+      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"decimal\" />"
     }
   ],
-  "updatedAt": "2026-11-29T22:41:49.935Z"
+  "updatedAt": "2026-12-02T05:08:17.171Z"
 }

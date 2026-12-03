@@ -1,0 +1,248 @@
+{
+  "component": "Frame",
+  "examples": [
+    {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/Frame/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 5,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 11,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 12,
+          "line": "<Frame class=\"fill-danger/5\" />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 13,
+          "line": "<Axis placement=\"bottom\" rule />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "border",
+      "title": "border",
+      "path": "/docs/components/Frame/border",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 5,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 11,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 12,
+          "line": "<Frame class=\"stroke-surface-content/50 fill-none\" />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 13,
+          "line": "<Axis placement=\"bottom\" rule />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "full",
+      "title": "full",
+      "path": "/docs/components/Frame/full",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 5,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 11,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 12,
+          "line": "<Frame class=\"fill-danger/5\" full />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 13,
+          "line": "<Axis placement=\"bottom\" rule />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "gradient",
+      "title": "gradient",
+      "path": "/docs/components/Frame/gradient",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 5,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 11,
+          "line": "<Layer>"
+        },
+        {
+          "component": "LinearGradient",
+          "lineNumber": 12,
+          "line": "<LinearGradient class=\"from-primary/10 to-secondary/10\" vertical>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 14,
+          "line": "<Frame class=\"stroke-primary/10\" fill={gradient} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 17,
+          "line": "<Axis placement=\"bottom\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    }
+  ],
+  "usage": [
+    {
+      "example": "facet-annotation",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-annotation",
+      "lineNumber": 39,
+      "line": "<Frame class=\"stroke-surface-content/20 fill-none\" />"
+    },
+    {
+      "example": "facet-click-panel",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-click-panel",
+      "lineNumber": 36,
+      "line": "<Frame"
+    },
+    {
+      "example": "facet-non-faceted-marks",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-non-faceted-marks",
+      "lineNumber": 27,
+      "line": "<Frame class=\"stroke-surface-content/20 fill-none\" />"
+    },
+    {
+      "example": "facet-two-dimensional",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-two-dimensional",
+      "lineNumber": 29,
+      "line": "<Frame class=\"stroke-surface-content/20 fill-none\" />"
+    },
+    {
+      "example": "facet-wrap",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-wrap",
+      "lineNumber": 67,
+      "line": "<Frame class=\"stroke-surface-content/20 fill-none\" />"
+    },
+    {
+      "example": "isometric-areas",
+      "component": "Chart",
+      "path": "/docs/components/Chart/isometric-areas",
+      "lineNumber": 59,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "isometric-pan-zoom",
+      "component": "Chart",
+      "path": "/docs/components/Chart/isometric-pan-zoom",
+      "lineNumber": 43,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "isometric-scatter-3d",
+      "component": "Chart",
+      "path": "/docs/components/Chart/isometric-scatter-3d",
+      "lineNumber": 58,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "isometric-stacked-columns",
+      "component": "Chart",
+      "path": "/docs/components/Chart/isometric-stacked-columns",
+      "lineNumber": 50,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "basic",
+      "component": "ClipPath",
+      "path": "/docs/components/ClipPath/basic",
+      "lineNumber": 15,
+      "line": "<Frame fill={pattern} class=\"stroke-surface-content\" />"
+    },
+    {
+      "example": "clip-snippet",
+      "component": "ClipPath",
+      "path": "/docs/components/ClipPath/clip-snippet",
+      "lineNumber": 15,
+      "line": "<Frame fill={pattern} class=\"stroke-surface-content\" />"
+    },
+    {
+      "example": "inverted",
+      "component": "ClipPath",
+      "path": "/docs/components/ClipPath/inverted",
+      "lineNumber": 15,
+      "line": "<Frame fill={pattern} class=\"stroke-surface-content\" />"
+    },
+    {
+      "example": "use-id",
+      "component": "ClipPath",
+      "path": "/docs/components/ClipPath/use-id",
+      "lineNumber": 23,
+      "line": "<Frame fill={pattern} class=\"stroke-surface-content\" />"
+    },
+    {
+      "example": "basic",
+      "component": "Frame",
+      "path": "/docs/components/Frame/basic",
+      "lineNumber": 12,
+      "line": "<Frame class=\"fill-danger/5\" />"
+    },
+    {
+      "example": "border",
+      "component": "Frame",
+      "path": "/docs/components/Frame/border",
+      "lineNumber": 12,
+      "line": "<Frame class=\"stroke-surface-content/50 fill-none\" />"
+    },
+    {
+      "example": "full",
+      "component": "Frame",
+      "path": "/docs/components/Frame/full",
+      "lineNumber": 12,
+      "line": "<Frame class=\"fill-danger/5\" full />"
+    },
+    {
+      "example": "gradient",
+      "component": "Frame",
+      "path": "/docs/components/Frame/gradient",
+      "lineNumber": 14,
+      "line": "<Frame class=\"stroke-primary/10\" fill={gradient} />"
+    }
+  ],
+  "updatedAt": "2026-12-02T05:08:18.273Z"
+}

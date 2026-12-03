@@ -94,6 +94,25 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
+      "name": "concentric-3d",
+      "title": "concentric 3d",
+      "path": "/docs/components/Arc/concentric-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 16,
+          "line": "<Chart"
+        },
+        {
+          "component": "Arc",
+          "lineNumber": 23,
+          "line": "<Arc"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "draggable-arc",
       "title": "draggable arc",
       "path": "/docs/components/Arc/draggable-arc",
@@ -287,6 +306,35 @@
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
       "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "pie",
+      "title": "pie",
+      "path": "/docs/components/Arc/pie",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 36,
+          "line": "<Chart"
+        },
+        {
+          "component": "Arc",
+          "lineNumber": 54,
+          "line": "<Arc"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 63,
+          "line": "<Text"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 76,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "playground",
@@ -484,6 +532,27 @@
       "line": "<Arc"
     },
     {
+      "example": "concentric-3d",
+      "component": "Arc",
+      "path": "/docs/components/Arc/concentric-3d",
+      "lineNumber": 23,
+      "line": "<Arc"
+    },
+    {
+      "example": "concentric-3d",
+      "component": "Arc",
+      "path": "/docs/components/Arc/concentric-3d",
+      "lineNumber": 32,
+      "line": "<Arc"
+    },
+    {
+      "example": "concentric-3d",
+      "component": "Arc",
+      "path": "/docs/components/Arc/concentric-3d",
+      "lineNumber": 42,
+      "line": "<Arc"
+    },
+    {
       "example": "draggable-arc",
       "component": "Arc",
       "path": "/docs/components/Arc/draggable-arc",
@@ -530,6 +599,13 @@
       "component": "Arc",
       "path": "/docs/components/Arc/partial-arc",
       "lineNumber": 17,
+      "line": "<Arc"
+    },
+    {
+      "example": "pie",
+      "component": "Arc",
+      "path": "/docs/components/Arc/pie",
+      "lineNumber": 54,
       "line": "<Arc"
     },
     {
@@ -729,5 +805,5 @@
       "line": "<Arc {...props} offset={index === 1 ? 16 : undefined} />"
     }
   ],
-  "updatedAt": "2026-10-08T16:54:42.797Z"
+  "updatedAt": "2026-12-02T05:08:15.420Z"
 }

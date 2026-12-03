@@ -2,6 +2,35 @@
   "component": "Raster",
   "examples": [
     {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/Raster/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 8,
+          "line": "<Chart"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 19,
+          "line": "<Axis placement=\"bottom\" label=\"x\" />"
+        },
+        {
+          "component": "Raster",
+          "lineNumber": 21,
+          "line": "<Raster value={(x: number, y: number) => Math.sin(x) * Math.cos(y)} pixelSize={3} tooltip />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 24,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "mandelbrot",
       "title": "mandelbrot",
       "path": "/docs/components/Raster/mandelbrot",
@@ -203,6 +232,20 @@
   ],
   "usage": [
     {
+      "example": "basic",
+      "component": "Contour",
+      "path": "/docs/components/Contour/basic",
+      "lineNumber": 24,
+      "line": "<Raster data={volcano.values} width={volcano.width} height={volcano.height} opacity={0.6} />"
+    },
+    {
+      "example": "basic",
+      "component": "Raster",
+      "path": "/docs/components/Raster/basic",
+      "lineNumber": 21,
+      "line": "<Raster value={(x: number, y: number) => Math.sin(x) * Math.cos(y)} pixelSize={3} tooltip />"
+    },
+    {
       "example": "mandelbrot",
       "component": "Raster",
       "path": "/docs/components/Raster/mandelbrot",
@@ -252,5 +295,5 @@
       "line": "<Raster value={rasterValue} opacity={0.5} />"
     }
   ],
-  "updatedAt": "2026-04-30T15:36:27.587Z"
+  "updatedAt": "2026-12-02T05:08:16.995Z"
 }

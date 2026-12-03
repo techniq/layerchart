@@ -1,0 +1,75 @@
+{
+  "component": "Voronoi",
+  "examples": [
+    {
+      "name": "radius",
+      "title": "radius",
+      "path": "/docs/components/Voronoi/radius",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 22,
+          "line": "<Chart {data} x=\"x\" y=\"y\" height={400}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 24,
+          "line": "<Layer onpointermove={onPointerMove}>"
+        },
+        {
+          "component": "ChartClipPath",
+          "lineNumber": 25,
+          "line": "<ChartClipPath>"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 26,
+          "line": "<Points r={2} class=\"fill-primary stroke-primary\" />"
+        },
+        {
+          "component": "Voronoi",
+          "lineNumber": 27,
+          "line": "<Voronoi"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 37,
+          "line": "<Circle cx={point.x} cy={point.y} r={4} class=\"fill-primary\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    }
+  ],
+  "usage": [
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 317,
+      "line": "<Voronoi"
+    },
+    {
+      "example": "sports-territories",
+      "component": "Image",
+      "path": "/docs/components/Image/sports-territories",
+      "lineNumber": 370,
+      "line": "<Voronoi"
+    },
+    {
+      "example": "voronoi",
+      "component": "Labels",
+      "path": "/docs/components/Labels/voronoi",
+      "lineNumber": 68,
+      "line": "<Voronoi classes={{ path: 'stroke-surface-content/20' }} />"
+    },
+    {
+      "example": "radius",
+      "component": "Voronoi",
+      "path": "/docs/components/Voronoi/radius",
+      "lineNumber": 27,
+      "line": "<Voronoi"
+    }
+  ],
+  "updatedAt": "2026-12-02T05:08:19.012Z"
+}

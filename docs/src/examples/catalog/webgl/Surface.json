@@ -7,6 +7,11 @@
       "path": "/docs/components/Surface/basic",
       "components": [
         {
+          "component": "Chart",
+          "lineNumber": 7,
+          "line": "<Chart"
+        },
+        {
           "component": "WebGL",
           "lineNumber": 19,
           "line": "<WebGL>"
@@ -28,13 +33,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "math-functions",
       "title": "math functions",
       "path": "/docs/components/Surface/math-functions",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 114,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 129,
@@ -52,13 +62,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "terrain",
       "title": "terrain",
       "path": "/docs/components/Surface/terrain",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 142,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 159,
@@ -76,13 +91,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "us-elevation",
       "title": "us elevation",
       "path": "/docs/components/Surface/us-elevation",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 69,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 80,
@@ -100,13 +120,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "volcano",
       "title": "volcano",
       "path": "/docs/components/Surface/volcano",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 32,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 42,
@@ -124,13 +149,18 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
       "name": "world-elevation",
       "title": "world elevation",
       "path": "/docs/components/Surface/world-elevation",
       "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 60,
+          "line": "<Chart"
+        },
         {
           "component": "WebGL",
           "lineNumber": 81,
@@ -148,7 +178,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     }
   ],
   "usage": [
@@ -195,5 +225,5 @@
       "line": "<Surface value={elevation} pixelSize={3} tooltip />"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.341Z"
+  "updatedAt": "2026-12-02T05:08:18.936Z"
 }

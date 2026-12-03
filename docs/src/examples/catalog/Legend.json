@@ -280,6 +280,13 @@
   ],
   "usage": [
     {
+      "example": "stacked-columns",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns",
+      "lineNumber": 41,
+      "line": "<Legend placement=\"top-left\" variant=\"swatches\" />"
+    },
+    {
       "example": "categorical",
       "component": "Bin",
       "path": "/docs/components/Bin/categorical",
@@ -630,6 +637,20 @@
       "line": "<Legend"
     },
     {
+      "example": "scatter",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter",
+      "lineNumber": 62,
+      "line": "<Legend placement=\"top\" />"
+    },
+    {
+      "example": "scatter-with-svg",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-with-svg",
+      "lineNumber": 65,
+      "line": "<Legend placement=\"top\" />"
+    },
+    {
       "example": "us-water-vapor",
       "component": "Raster",
       "path": "/docs/components/Raster/us-water-vapor",
@@ -693,5 +714,5 @@
       "line": "<Legend variant=\"swatches\" placement=\"top-right\" orientation=\"horizontal\" />"
     }
   ],
-  "updatedAt": "2026-11-25T16:05:16.869Z"
+  "updatedAt": "2026-12-02T05:08:16.710Z"
 }

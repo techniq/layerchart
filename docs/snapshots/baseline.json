@@ -161,6 +161,10 @@
       "hash": "2bdbe6f76ad457e8",
       "elements": 12
     },
+    "Arc/concentric-3d": {
+      "hash": "5fbd5627b744c513",
+      "elements": 7
+    },
     "Arc/draggable-arc": {
       "hash": "922f2fcb50b4e18a",
       "elements": 10
@@ -180,6 +184,10 @@
     "Arc/partial-arc": {
       "hash": "80a84555c8995b9d",
       "elements": 10
+    },
+    "Arc/pie": {
+      "hash": "814ce1338fcbd74a",
+      "elements": 7
     },
     "Arc/playground": {
       "hash": "fc37a47a5f9ebe67",
@@ -265,8 +273,12 @@
       "hash": "798319e0a763c08b",
       "elements": 10
     },
+    "Area/areas": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
+    },
     "Area/basic": {
-      "hash": "48c75ea6c80d94f4",
+      "hash": "33dd2a2c1cef341a",
       "elements": 79
     },
     "Area/clip-tween-on-mount": {
@@ -278,60 +290,58 @@
       "elements": 26
     },
     "Area/explicit-axis-ticks-min-max": {
-      "hash": "d37a71512475aba6",
+      "hash": "092d44c1c0632be4",
       "elements": 40
     },
     "Area/fade-mask": {
-      "hash": "3b575d199dd82855",
+      "hash": "9e9221236c68a521",
       "elements": 80
     },
     "Area/gradient": {
-      "hash": "d89f0ef33a10803f",
+      "hash": "315963aab56b2c1e",
       "elements": 79
     },
     "Area/gradient-separate-stroke": {
-      "hash": "40e2c884e309f415",
+      "hash": "daaff1a952960f10",
       "elements": 79
     },
     "Area/highlight-color-based-on-value-using-color-scale": {
-      "hash": "4b5c13cdb5721036",
+      "hash": "eb6245804d731650",
       "elements": 91
     },
     "Area/highlight-color-based-on-value-using-tooltip-slot-prop": {
-      "hash": "4b5c13cdb5721036",
-      "elements": 91,
-      "unstable": true
+      "hash": "eb6245804d731650",
+      "elements": 91
     },
     "Area/multiple-series": {
-      "hash": "2437aa6a0ac04678",
-      "elements": 92
-    },
-    "Area/multiple-series-highlight-on-hover": {
-      "hash": "b703efca687db401",
+      "hash": "ee175b472e87e165",
       "elements": 92,
       "unstable": true
     },
+    "Area/multiple-series-highlight-on-hover": {
+      "hash": "b8443587cc9c68c0",
+      "elements": 92
+    },
     "Area/multiple-series-tweened": {
-      "hash": "c3087984d7e13dcf",
+      "hash": "5598d3fa5686ade3",
       "elements": 90,
       "unstable": true
     },
     "Area/multiple-series-using-overrides": {
-      "hash": "8f5b98b5aed39367",
-      "elements": 83,
-      "unstable": true
+      "hash": "adf55efb64ac01e7",
+      "elements": 83
     },
     "Area/multiple-series-with-labels": {
-      "hash": "f9af4b5e322314ed",
-      "elements": 263,
-      "unstable": true
+      "hash": "f8024ee9e403698c",
+      "elements": 263
     },
     "Area/oscilloscope-ridgeline": {
-      "hash": "3bd2ac429c7d8944",
-      "elements": 32
+      "hash": "61c4bdc551b39824",
+      "elements": 32,
+      "unstable": true
     },
     "Area/oscilloscope-ridgeline-isometric": {
-      "hash": "2eba2497d0551412",
+      "hash": "b7115b6d8dc45fec",
       "elements": 42
     },
     "Area/playground": {
@@ -339,51 +349,58 @@
       "elements": 60
     },
     "Area/ridgeline": {
-      "hash": "26f1cdf9df8c09d3",
-      "elements": 65
+      "hash": "41d865b83f94baf1",
+      "elements": 65,
+      "unstable": true
+    },
+    "Area/ridgeline-3d": {
+      "hash": "2cf5c70380893c12",
+      "elements": 9
     },
     "Area/ridgeline-kde": {
       "hash": "355c41c1255dd8d6",
       "elements": 108
     },
     "Area/stack": {
-      "hash": "db6f2aa020d98117",
-      "elements": 83
-    },
-    "Area/stack-with-gradient": {
-      "hash": "d543db3a471d8772",
+      "hash": "25b36096407ac57e",
       "elements": 83,
       "unstable": true
     },
+    "Area/stack-with-gradient": {
+      "hash": "817fdb07333a4a2f",
+      "elements": 83
+    },
     "Area/threshold-with-lineargradient": {
-      "hash": "1237a6b0e5382f8d",
-      "elements": 87
+      "hash": "4b12f6f58d8c0617",
+      "elements": 87,
+      "unstable": true
     },
     "Area/threshold-with-lineargradient-over-under": {
-      "hash": "a5fa3b0148e89fb1",
+      "hash": "003a1055a3a64e49",
       "elements": 87
     },
     "Area/threshold-with-rectclippath": {
-      "hash": "eef2e9a318602f01",
+      "hash": "5260a27f85b39678",
       "elements": 91,
       "unstable": true
     },
     "Area/threshold-with-rectclippath-over-under": {
-      "hash": "862af57c9a8fa805",
-      "elements": 91,
-      "unstable": true
+      "hash": "8f8e3ce6b6989c06",
+      "elements": 91
     },
     "Area/tween-on-mount": {
       "hash": "f6f783891cfc1e33",
       "elements": 77
     },
     "Area/with-labels": {
-      "hash": "b5b96558969e02f0",
-      "elements": 139
+      "hash": "78a1144b0dcf84f1",
+      "elements": 139,
+      "unstable": true
     },
     "Area/with-tooltip-and-highlight": {
-      "hash": "db65b0d78f417e76",
-      "elements": 79
+      "hash": "33dd2a2c1cef341a",
+      "elements": 79,
+      "unstable": true
     },
     "AreaChart/all-zero": {
       "hash": "9db52cec47624750",
@@ -418,9 +435,8 @@
       "elements": 80
     },
     "AreaChart/default-series-label": {
-      "hash": "baef40c226ba375c",
-      "elements": 80,
-      "unstable": true
+      "hash": "f8fbff93976edf92",
+      "elements": 80
     },
     "AreaChart/funnel": {
       "hash": "75092989a22704ee",
@@ -471,9 +487,8 @@
       "elements": 55
     },
     "AreaChart/series": {
-      "hash": "970fe1565653c8ca",
-      "elements": 84,
-      "unstable": true
+      "hash": "66822f3aede44078",
+      "elements": 84
     },
     "AreaChart/series-individual-tooltip": {
       "hash": "8d0a627c4fc499a8",
@@ -552,8 +567,9 @@
       "elements": 84
     },
     "AreaChart/tooltip-external": {
-      "hash": "b743b602cf8da734",
-      "elements": 72
+      "hash": "acc73fb9e1ba0279",
+      "elements": 64,
+      "unstable": true
     },
     "AreaChart/tooltip-fixed-with-hide-delay": {
       "hash": "66822f3aede44078",
@@ -561,8 +577,7 @@
     },
     "AreaChart/tooltip-locking": {
       "hash": "66822f3aede44078",
-      "elements": 84,
-      "unstable": true
+      "elements": 84
     },
     "Axis/arrow-markers": {
       "hash": "d0f7c89b0585e1ef",
@@ -786,7 +801,8 @@
     },
     "BarChart/brush-pan-zoom": {
       "hash": "6ee2160f0565a864",
-      "elements": 275
+      "elements": 275,
+      "settled": false
     },
     "BarChart/brush-pan-zoom-band": {
       "hash": "5ee6136252e03d9b",
@@ -802,7 +818,8 @@
     },
     "BarChart/color-threshold": {
       "hash": "6e94cb842c8ca65f",
-      "elements": 87
+      "elements": 87,
+      "unstable": true
     },
     "BarChart/color-using-scale": {
       "hash": "db71f772d0d21400",
@@ -981,8 +998,9 @@
       "elements": 86
     },
     "BarChart/motion-tween": {
-      "hash": "fc37a47a5f9ebe67",
-      "elements": 6
+      "hash": "fdcb1ddea6982f90",
+      "elements": 83,
+      "unstable": true
     },
     "BarChart/oscilloscope-frequency": {
       "hash": "a6f0122c326295e2",
@@ -990,7 +1008,8 @@
     },
     "BarChart/override-axis-ticks-with-custom-scale": {
       "hash": "a91bfbfdb38dd170",
-      "elements": 275
+      "elements": 275,
+      "unstable": true
     },
     "BarChart/pan-zoom": {
       "hash": "6ee2160f0565a864",
@@ -1058,7 +1077,8 @@
     },
     "BarChart/remove-rounding": {
       "hash": "6414a9bd893e27ce",
-      "elements": 83
+      "elements": 83,
+      "unstable": true
     },
     "BarChart/scale-override": {
       "hash": "f96dfbc1604a7f00",
@@ -1192,37 +1212,51 @@
       "hash": "325711b5eac093ef",
       "elements": 73
     },
+    "Bars/calendar": {
+      "hash": "fd4f92046dbb345e",
+      "elements": 7
+    },
+    "Bars/columns": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
+    },
+    "Bars/heatmap": {
+      "hash": "814ce1338fcbd74a",
+      "elements": 7
+    },
     "Bars/horizontal-average-annotation-rule": {
-      "hash": "7fd601d8b45f31cd",
-      "elements": 95
+      "hash": "007b20edb6812b05",
+      "elements": 91
     },
     "Bars/horizontal-basic": {
-      "hash": "befe6e8fb777d240",
-      "elements": 92
+      "hash": "a39f17eafe92b94a",
+      "elements": 88
     },
     "Bars/horizontal-calculated-value-domain-negative": {
-      "hash": "4fd241c5012ee5bd",
-      "elements": 92
+      "hash": "2e9ae0119f27c576",
+      "elements": 88
     },
     "Bars/horizontal-calculated-value-domain-positive": {
-      "hash": "4435e78e94eb95e7",
-      "elements": 92
+      "hash": "ab2b4078e6633c2e",
+      "elements": 88
     },
     "Bars/horizontal-candlestick-bars": {
       "hash": "a1dc54489f335d2e",
       "elements": 324
     },
     "Bars/horizontal-click-handler": {
-      "hash": "d1aba44ee0434dcd",
-      "elements": 102
+      "hash": "ea560c0bdf92e8fb",
+      "elements": 98,
+      "unstable": true
     },
     "Bars/horizontal-customize-individual-styles": {
-      "hash": "befe6e8fb777d240",
-      "elements": 92
+      "hash": "a39f17eafe92b94a",
+      "elements": 88,
+      "unstable": true
     },
     "Bars/horizontal-gradient": {
-      "hash": "3861d670629e8821",
-      "elements": 92
+      "hash": "8dbdd7b2bedf7258",
+      "elements": 88
     },
     "Bars/horizontal-grouped": {
       "hash": "402b3f2c3d7d0e67",
@@ -1237,43 +1271,43 @@
       "elements": 72
     },
     "Bars/horizontal-highlight-individual-bar": {
-      "hash": "e07eb099ecac7f89",
-      "elements": 95
+      "hash": "1e5166dbf648709d",
+      "elements": 91,
+      "unstable": true
     },
     "Bars/horizontal-highlight-individual-bar-line": {
-      "hash": "b7b0deecf4f97f8d",
-      "elements": 93
+      "hash": "eaf74ba152d1fa7b",
+      "elements": 89
     },
     "Bars/horizontal-inside-labels": {
-      "hash": "676cd45ff08f219e",
-      "elements": 101
+      "hash": "532124706516b931",
+      "elements": 121,
+      "unstable": true
     },
     "Bars/horizontal-limit-ticks-count": {
-      "hash": "b1e2a76e186b434e",
-      "elements": 74
+      "hash": "d74431880cef3ab1",
+      "elements": 70
     },
     "Bars/horizontal-limit-ticks-second-scale": {
-      "hash": "891e29d6e80c7369",
-      "elements": 77,
+      "hash": "5045f4a15198656e",
+      "elements": 73,
       "unstable": true
     },
     "Bars/horizontal-multiple-diverging": {
-      "hash": "72bd5c2ae71aba88",
+      "hash": "1f3e96a9ab6e8ea6",
       "elements": 112
     },
     "Bars/horizontal-multiple-overlapping": {
-      "hash": "4a572d073a95f533",
-      "elements": 112
+      "hash": "6f618390a0fe1dde",
+      "elements": 108
     },
     "Bars/horizontal-outside-labels-default": {
-      "hash": "74cd2fab164acef4",
-      "elements": 109,
-      "unstable": true
+      "hash": "5743053d97b0ad95",
+      "elements": 97
     },
     "Bars/horizontal-rounded-right-only": {
-      "hash": "774ed98cadd0e514",
-      "elements": 92,
-      "unstable": true
+      "hash": "989e10f861589213",
+      "elements": 88
     },
     "Bars/horizontal-stacked": {
       "hash": "50dc48830be80a39",
@@ -1284,86 +1318,88 @@
       "elements": 96
     },
     "Bars/horizontal-stagger-tween-on-mount": {
-      "hash": "d5e933903c312867",
-      "elements": 82
+      "hash": "46fdc776a3839956",
+      "elements": 78
     },
     "Bars/horizontal-time-scale-with-inset": {
-      "hash": "4dada0c70096eb8c",
+      "hash": "6a11a4501937ddb7",
       "elements": 77,
       "unstable": true
     },
     "Bars/horizontal-time-scale-with-interval": {
-      "hash": "60ac1302d43ed556",
-      "elements": 77,
-      "unstable": true
+      "hash": "c22c59e704cf438e",
+      "elements": 77
     },
     "Bars/horizontal-time-scale-with-missing-data": {
-      "hash": "2a9fcc60ad0e10e3",
-      "elements": 70,
-      "unstable": true
+      "hash": "8ed8f5a02c379cd0",
+      "elements": 75
     },
     "Bars/horizontal-tooltip-and-bar-highlight": {
-      "hash": "d1aba44ee0434dcd",
-      "elements": 102
+      "hash": "7710349fb5032a00",
+      "elements": 98
     },
     "Bars/horizontal-tooltip-and-click-handlers-for-individual-stack-grouped-bar": {
       "hash": "05d550dea4ffe040",
       "elements": 56
     },
     "Bars/horizontal-tooltip-and-clipped-highlight": {
-      "hash": "d1aba44ee0434dcd",
-      "elements": 102
+      "hash": "ea560c0bdf92e8fb",
+      "elements": 98
     },
     "Bars/horizontal-tooltip-and-highlight": {
-      "hash": "196c90fac49ee049",
-      "elements": 102,
+      "hash": "ea560c0bdf92e8fb",
+      "elements": 98,
       "unstable": true
     },
     "Bars/horizontal-tween-on-mount": {
-      "hash": "d5e933903c312867",
-      "elements": 82
+      "hash": "46fdc776a3839956",
+      "elements": 78
     },
     "Bars/horizontal-with-grid-on-top": {
-      "hash": "6fbeff54e41734ed",
-      "elements": 92,
-      "unstable": true
+      "hash": "9afe483fd561dd65",
+      "elements": 88
     },
     "Bars/horizontal-with-grid-on-top-mix-blend": {
-      "hash": "6fbeff54e41734ed",
-      "elements": 92
+      "hash": "883743bd1950cc8a",
+      "elements": 88,
+      "unstable": true
+    },
+    "Bars/stacked-columns": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
     },
     "Bars/vertical-average-annotation-rule": {
-      "hash": "5e0f3860a2044b73",
-      "elements": 115
+      "hash": "bc31baffab6893e9",
+      "elements": 111
     },
     "Bars/vertical-basic": {
-      "hash": "a651eae8c059abbe",
-      "elements": 112
+      "hash": "52d841e6fe3ebb52",
+      "elements": 108
     },
     "Bars/vertical-calculated-value-domain-negative": {
-      "hash": "55b253505f80408b",
-      "elements": 111
+      "hash": "057feaed2a148e16",
+      "elements": 107,
+      "unstable": true
     },
     "Bars/vertical-calculated-value-domain-positive": {
-      "hash": "3b6aa2af47c45a7a",
-      "elements": 111
+      "hash": "ce28d52944281063",
+      "elements": 107
     },
     "Bars/vertical-click-handler": {
-      "hash": "63ca548cb392a81a",
-      "elements": 132
+      "hash": "1b9ba43b1122a78b",
+      "elements": 128
     },
     "Bars/vertical-customize-individual-styles": {
-      "hash": "b2a89d9bb075faac",
-      "elements": 112
+      "hash": "52d841e6fe3ebb52",
+      "elements": 108
     },
     "Bars/vertical-fixed-width": {
-      "hash": "ff24ef1ef7d293e8",
-      "elements": 112
+      "hash": "4966e2438aac95f2",
+      "elements": 108
     },
     "Bars/vertical-gradient": {
-      "hash": "5c9c793977f730a5",
-      "elements": 112,
-      "unstable": true
+      "hash": "6dfdb4bd978d2e4f",
+      "elements": 108
     },
     "Bars/vertical-grouped": {
       "hash": "91346a44a7dd0fab",
@@ -1378,51 +1414,47 @@
       "elements": 56
     },
     "Bars/vertical-highlight-individual-bar": {
-      "hash": "42ec0d4f689a1826",
-      "elements": 115
+      "hash": "7dc67140cbcb13d8",
+      "elements": 111
     },
     "Bars/vertical-highlight-individual-bar-line": {
-      "hash": "8402cccf345fa51f",
-      "elements": 113,
-      "unstable": true
+      "hash": "663516ac3b9a64b4",
+      "elements": 109
     },
     "Bars/vertical-inside-labels": {
-      "hash": "ced20479401c8373",
-      "elements": 161,
-      "unstable": true
+      "hash": "0c6c3d11a7ae4d2c",
+      "elements": 157
     },
     "Bars/vertical-limit-ticks-count": {
-      "hash": "976bac28007921e6",
-      "elements": 64,
+      "hash": "0843104516315d6e",
+      "elements": 60,
       "unstable": true
     },
     "Bars/vertical-limit-ticks-second-scale": {
-      "hash": "53f3f64be5d1acce",
-      "elements": 61
-    },
-    "Bars/vertical-multiple-diverging": {
-      "hash": "52a395ed29602734",
-      "elements": 128,
+      "hash": "287254910a848d1c",
+      "elements": 57,
       "unstable": true
     },
+    "Bars/vertical-multiple-diverging": {
+      "hash": "93ab7c127ce57471",
+      "elements": 128
+    },
     "Bars/vertical-multiple-diverging-rounded-specific": {
-      "hash": "804566b5f17278f4",
+      "hash": "2ef76dd93387553f",
       "elements": 178
     },
     "Bars/vertical-multiple-overlapping": {
-      "hash": "3a73e4b297c68391",
-      "elements": 128,
-      "unstable": true
+      "hash": "1228f1b8910e3f75",
+      "elements": 128
     },
     "Bars/vertical-outside-labels-default": {
-      "hash": "ac8b6daf9e8f5c7b",
-      "elements": 149,
+      "hash": "3b5fd1bf54010db0",
+      "elements": 157,
       "unstable": true
     },
     "Bars/vertical-rounded-top-only": {
-      "hash": "d3c3f1d155be4e66",
-      "elements": 112,
-      "unstable": true
+      "hash": "87fdf454be279811",
+      "elements": 108
     },
     "Bars/vertical-stacked": {
       "hash": "ca21464e13ce8774",
@@ -1433,63 +1465,60 @@
       "elements": 76
     },
     "Bars/vertical-stagger-tween-on-mount": {
-      "hash": "a33462c26c984779",
-      "elements": 92
+      "hash": "f2533ebe59b32247",
+      "elements": 88
     },
     "Bars/vertical-stagger-tween-on-mount-rounded-edge": {
-      "hash": "a33462c26c984779",
-      "elements": 92
+      "hash": "f2533ebe59b32247",
+      "elements": 88
     },
     "Bars/vertical-time-scale-with-inset": {
-      "hash": "6e5ebaea143356b6",
-      "elements": 82
+      "hash": "3a0e410f2b8baccd",
+      "elements": 78
     },
     "Bars/vertical-time-scale-with-interval": {
-      "hash": "3a16d1076b22a2d9",
-      "elements": 82,
-      "unstable": true
+      "hash": "1a39773ac7f26421",
+      "elements": 78
     },
     "Bars/vertical-time-scale-with-interval-months": {
-      "hash": "3a16d1076b22a2d9",
-      "elements": 82
+      "hash": "b6bf015465b622e4",
+      "elements": 78
     },
     "Bars/vertical-time-scale-with-missing-data": {
-      "hash": "7044068ae32aa5a1",
-      "elements": 77
+      "hash": "fb3f094d8551f063",
+      "elements": 75
     },
     "Bars/vertical-tooltip-and-bar-highlight": {
-      "hash": "63ca548cb392a81a",
-      "elements": 132,
-      "unstable": true
+      "hash": "1b9ba43b1122a78b",
+      "elements": 128
     },
     "Bars/vertical-tooltip-and-click-handlers-for-individual-stack-grouped-bar": {
       "hash": "8e5b14ef704638f3",
       "elements": 40
     },
     "Bars/vertical-tooltip-and-clipped-highlight": {
-      "hash": "81eb7e54e81e2584",
+      "hash": "96736a161f5a26ef",
       "elements": 132
     },
     "Bars/vertical-tooltip-and-highlight": {
-      "hash": "63ca548cb392a81a",
-      "elements": 132
+      "hash": "1b9ba43b1122a78b",
+      "elements": 128
     },
     "Bars/vertical-tween-on-mount": {
-      "hash": "a33462c26c984779",
-      "elements": 92
+      "hash": "f2533ebe59b32247",
+      "elements": 88
     },
     "Bars/vertical-tween-on-mount-rounded-edge": {
-      "hash": "a33462c26c984779",
-      "elements": 92
+      "hash": "f2533ebe59b32247",
+      "elements": 88
     },
     "Bars/vertical-with-grid-on-top": {
-      "hash": "1731f9a8fdcb3c90",
-      "elements": 108
+      "hash": "1dc28484f8b6c1e0",
+      "elements": 120
     },
     "Bars/vertical-with-grid-on-top-mix-blend": {
-      "hash": "1731f9a8fdcb3c90",
-      "elements": 108,
-      "unstable": true
+      "hash": "1dc28484f8b6c1e0",
+      "elements": 120
     },
     "Bin/basic": {
       "hash": "1a35eaf33272a501",
@@ -1498,6 +1527,10 @@
     "Bin/categorical": {
       "hash": "1a004ca4188968ca",
       "elements": 279
+    },
+    "Bin/hexbin": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
     },
     "Bin/image-render": {
       "hash": "abe2fad59b24bc21",
@@ -1527,6 +1560,10 @@
       "hash": "4a096177fa52c834",
       "elements": 229
     },
+    "Bin/state-population": {
+      "hash": "56c3ea43dbf23848",
+      "elements": 7
+    },
     "Bin/tooltip": {
       "hash": "04a2f9ebc5457650",
       "elements": 239
@@ -1534,6 +1571,10 @@
     "Bin/walmart": {
       "hash": "0fa752a8a1d22f15",
       "elements": 756
+    },
+    "Bin/walmart-3d": {
+      "hash": "967091f014d71f66",
+      "elements": 7
     },
     "Bin/walmart-isometric": {
       "hash": "443388183d224b11",
@@ -1561,7 +1602,8 @@
     },
     "BoxPlot/with-violin": {
       "hash": "f80d004181e9716f",
-      "elements": 96
+      "elements": 96,
+      "unstable": true
     },
     "Brush/basic": {
       "hash": "44ec043d2de66da9",
@@ -1581,7 +1623,8 @@
     },
     "Brush/two-dimensional": {
       "hash": "332570b9c1b12813",
-      "elements": 263
+      "elements": 263,
+      "unstable": true
     },
     "Brush/vertical": {
       "hash": "44ec043d2de66da9",
@@ -1629,8 +1672,7 @@
     },
     "BrushContext/minimap": {
       "hash": "389f35e4edc8914f",
-      "elements": 463,
-      "unstable": true
+      "elements": 463
     },
     "BrushContext/programmatic-control": {
       "hash": "decd3ec0d0b707ce",
@@ -1638,7 +1680,8 @@
     },
     "BrushContext/selection": {
       "hash": "d0e7f3dc75bbb0ed",
-      "elements": 262
+      "elements": 262,
+      "unstable": true
     },
     "BrushContext/separate-chart-(clip-data-y-axis)": {
       "hash": "6ed8038fffb70cfc",
@@ -1665,8 +1708,9 @@
       "elements": 8
     },
     "BrushContext/synced-brushes": {
-      "hash": "0a7fbf923a9c08db",
-      "elements": 122
+      "hash": "47ea9d4accf321bc",
+      "elements": 118,
+      "unstable": true
     },
     "BrushContext/tooltip-interop": {
       "hash": "89363b92e4c3503b",
@@ -1698,7 +1742,8 @@
     },
     "Calendar/multiple-years": {
       "hash": "1640ac113951fcfa",
-      "elements": 1215
+      "elements": 1215,
+      "unstable": true
     },
     "Calendar/responsive-cell-size-default": {
       "hash": "57017e0ffc56e614",
@@ -1706,7 +1751,8 @@
     },
     "Calendar/rounded-cells": {
       "hash": "02ba85486bb13c96",
-      "elements": 395
+      "elements": 395,
+      "unstable": true
     },
     "Cell/basic": {
       "hash": "e7c7090c79b59773",
@@ -1929,18 +1975,16 @@
       "elements": 125
     },
     "ChartGroup/synced-brushes": {
-      "hash": "0a7fbf923a9c08db",
-      "elements": 122
+      "hash": "47ea9d4accf321bc",
+      "elements": 118
     },
     "ChartGroup/synced-legend": {
-      "hash": "ead620e4a1292085",
-      "elements": 141,
-      "unstable": true
+      "hash": "f7f94a3149a5884d",
+      "elements": 141
     },
     "ChartGroup/synced-zoom": {
       "hash": "622f1344248b0729",
-      "elements": 89,
-      "unstable": true
+      "elements": 89
     },
     "Chord/basic": {
       "hash": "ee40e9acf24bd0f6",
@@ -2025,6 +2069,10 @@
     "ColorRamp/schemes": {
       "hash": "970cb74499262146",
       "elements": 224
+    },
+    "Contour/basic": {
+      "hash": "38e4c31f55464ea8",
+      "elements": 7
     },
     "Contour/sampled": {
       "hash": "5b80195a1ec25c7b",
@@ -2171,7 +2219,7 @@
       "elements": 151
     },
     "ForceSimulation/collision-detection": {
-      "hash": "090212b65463219d",
+      "hash": "366bddc11eded90a",
       "elements": 205,
       "settled": false,
       "unstable": true
@@ -2182,50 +2230,48 @@
       "settled": false
     },
     "ForceSimulation/games-industry-layoffs": {
-      "hash": "fc0a6f55c5071cc9",
+      "hash": "84e95337b02f4543",
       "elements": 500,
       "settled": false,
       "unstable": true
     },
     "ForceSimulation/graph-drag": {
-      "hash": "b109bd5734b25e7a",
+      "hash": "670f0900fd6d4a89",
       "elements": 37,
       "settled": false,
       "unstable": true
     },
     "ForceSimulation/graph-playground": {
-      "hash": "9f7b8abe15170b7b",
+      "hash": "c337cb0f53ee6b49",
       "elements": 344,
-      "settled": false
+      "settled": false,
+      "unstable": true
     },
     "ForceSimulation/group": {
-      "hash": "4d00065683b1d37a",
+      "hash": "afa6b44e795ba13f",
       "elements": 39,
-      "settled": false
+      "settled": false,
+      "unstable": true
     },
     "ForceSimulation/lattice": {
       "hash": "5d81bf30d32590ef",
       "elements": 1166,
-      "settled": false,
-      "unstable": true
+      "settled": false
     },
     "ForceSimulation/layoffs-by-industry": {
-      "hash": "a8070afb453bba8c",
+      "hash": "7c47b57bdbaaf7c2",
       "elements": 1733,
-      "settled": false,
-      "unstable": true
+      "settled": false
     },
     "ForceSimulation/text": {
-      "hash": "9edb17d8fc1b9426",
+      "hash": "af1f698bddd70e3e",
       "elements": 252,
-      "settled": false,
-      "unstable": true
+      "settled": false
     },
     "ForceSimulation/tree": {
-      "hash": "5846c27b0c0cbc2c",
+      "hash": "fb2ae3a19d0789b1",
       "elements": 509,
-      "settled": false,
-      "unstable": true
+      "settled": false
     },
     "Frame/basic": {
       "hash": "2b06813faef653c0",
@@ -2268,8 +2314,8 @@
       "elements": 2494
     },
     "GeoCircle/earthquake-globe": {
-      "hash": "2a26fe391674234b",
-      "elements": 76
+      "hash": "910458896df61724",
+      "elements": 75
     },
     "GeoCircle/playground": {
       "hash": "c173658e91d8f7d0",
@@ -2319,19 +2365,22 @@
       "hash": "05a6e427963d70e7",
       "elements": 79
     },
+    "GeoPath/election": {
+      "hash": "967091f014d71f66",
+      "elements": 7
+    },
     "GeoPath/election-isometric": {
       "hash": "48df8818ed1eed1f",
       "elements": 1798
     },
     "GeoPath/geojson-drilldown": {
       "hash": "78475b0309c6141d",
-      "elements": 24
+      "elements": 24,
+      "unstable": true
     },
     "GeoPath/interpolating-projections": {
-      "hash": "88f26f5ff17d97a2",
-      "elements": 9,
-      "settled": false,
-      "unstable": true
+      "hash": "e53dd781107d80b4",
+      "elements": 9
     },
     "GeoPath/paint-brush-selection": {
       "hash": "95385ce3832206d1",
@@ -2455,23 +2504,52 @@
     },
     "GeoRaster/globe": {
       "hash": "62389cdd3d4d76f3",
-      "elements": 166
+      "elements": 166,
+      "unstable": true
+    },
+    "GeoRaster/globe-3d": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
+    },
+    "GeoRaster/globe-textures": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
+    },
+    "GeoRaster/globe-tiles": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
     },
     "GeoRaster/planets": {
-      "hash": "1a75c527f8a4fb03",
+      "hash": "cff605826f218778",
       "elements": 10
+    },
+    "GeoRaster/planets-3d": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
     },
     "GeoRaster/projections": {
       "hash": "0b7907912facc9bf",
-      "elements": 187
+      "elements": 187,
+      "unstable": true
+    },
+    "GeoRaster/projections-3d": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7,
+      "unstable": true
+    },
+    "GeoRaster/terrain": {
+      "hash": "e623807b0fad6030",
+      "elements": 17
     },
     "GeoRaster/textures": {
-      "hash": "7439cddb6117196b",
-      "elements": 10
+      "hash": "cff605826f218778",
+      "elements": 10,
+      "unstable": true
     },
     "GeoRaster/tiles-globe": {
       "hash": "a04a42943703798d",
-      "elements": 166
+      "elements": 166,
+      "unstable": true
     },
     "GeoSpline/draggable-globe": {
       "hash": "6922f066972b458b",
@@ -2488,6 +2566,15 @@
     "GeoTile/clipped": {
       "hash": "1ceae7a19f7d90ba",
       "elements": 80
+    },
+    "GeoTile/globe": {
+      "hash": "56c3ea43dbf23848",
+      "elements": 7
+    },
+    "GeoTile/terrain": {
+      "hash": "76f8a2ecf289aea1",
+      "elements": 16,
+      "unstable": true
     },
     "GeoTile/zoomable": {
       "hash": "2716ff98245a7246",
@@ -2571,8 +2658,7 @@
     },
     "Group/series-state": {
       "hash": "96d20cd55930e8b7",
-      "elements": 75,
-      "unstable": true
+      "elements": 75
     },
     "Hull/geo": {
       "hash": "a8397b388d3f44e2",
@@ -2587,8 +2673,8 @@
       "elements": 467
     },
     "Image/college-football-upsets": {
-      "hash": "0240a22e8011bdb9",
-      "elements": 1056
+      "hash": "91c44aec662ec0af",
+      "elements": 1086
     },
     "Image/country-flags": {
       "hash": "b12360bccd3b008a",
@@ -2619,8 +2705,8 @@
       "elements": 105
     },
     "Labels/shape-area-chart": {
-      "hash": "8bad9ebc9a2e01f1",
-      "elements": 109,
+      "hash": "50b8ecef3deb5f12",
+      "elements": 90,
       "unstable": true
     },
     "Labels/shape-geo": {
@@ -2637,7 +2723,8 @@
     },
     "Layer/all-3-layers": {
       "hash": "181e826378ed0dcf",
-      "elements": 10
+      "elements": 10,
+      "unstable": true
     },
     "Legend/chart-integration": {
       "hash": "fc37a47a5f9ebe67",
@@ -2715,6 +2802,10 @@
       "hash": "fc37a47a5f9ebe67",
       "elements": 6
     },
+    "Light/buildings": {
+      "hash": "56c3ea43dbf23848",
+      "elements": 7
+    },
     "Line/color-via-ordinal-scale": {
       "hash": "cfa7d6c55aeb3dc4",
       "elements": 72
@@ -2773,7 +2864,8 @@
     },
     "LineChart/bump-sports-rankings": {
       "hash": "fc37a47a5f9ebe67",
-      "elements": 6
+      "elements": 6,
+      "unstable": true
     },
     "LineChart/bump-state-population-ranks": {
       "hash": "7d7a9d3c66e07ecd",
@@ -2848,9 +2940,8 @@
       "elements": 45
     },
     "LineChart/motion-tween": {
-      "hash": "03767ec27fd009a8",
-      "elements": 79,
-      "unstable": true
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
     },
     "LineChart/null-dashed-gaps": {
       "hash": "6766c4657061682d",
@@ -3048,6 +3139,10 @@
       "hash": "0a940172d6b75b44",
       "elements": 66
     },
+    "Link/pin-map": {
+      "hash": "967091f014d71f66",
+      "elements": 7
+    },
     "Link/playground": {
       "hash": "3d7f5a55db2154ed",
       "elements": 9
@@ -3098,7 +3193,8 @@
     },
     "Month/without-month-labels": {
       "hash": "80670eafa59e1804",
-      "elements": 21
+      "elements": 21,
+      "unstable": true
     },
     "MotionPath/repeat-indefinitely": {
       "hash": "26459658f89e010e",
@@ -3202,7 +3298,8 @@
     },
     "Pie/labels": {
       "hash": "93ea83b1bb341800",
-      "elements": 18
+      "elements": 18,
+      "unstable": true
     },
     "Pie/labels-centroid": {
       "hash": "a8b93f805a1bff93",
@@ -3222,7 +3319,8 @@
     },
     "Pie/labels-outer-with-padding": {
       "hash": "c4191632a980fb3d",
-      "elements": 27
+      "elements": 27,
+      "unstable": true
     },
     "Pie/multiple-data-prop": {
       "hash": "13924c938e16d236",
@@ -3409,32 +3507,55 @@
       "elements": 61
     },
     "Points/basic": {
-      "hash": "3ada68228f71baa3",
-      "elements": 72
+      "hash": "2607530eee3a292d",
+      "elements": 68
     },
     "Points/color-via-class": {
-      "hash": "3ada68228f71baa3",
-      "elements": 72
+      "hash": "2607530eee3a292d",
+      "elements": 68
     },
     "Points/color-via-fill": {
-      "hash": "790a602804f8dd6c",
-      "elements": 72
+      "hash": "1b7d17c8ab2b446a",
+      "elements": 68
     },
     "Points/color-via-ordinal-scale": {
-      "hash": "c1d92e887510c712",
+      "hash": "bb1f2ec3c5d98e3b",
       "elements": 73
     },
     "Points/color-via-threshold-scale": {
-      "hash": "2a5445ad1d8da058",
+      "hash": "847cbac6d3daabe8",
       "elements": 74
     },
-    "Points/with-labels": {
-      "hash": "da29fec9443ada2f",
+    "Points/galaxy": {
+      "hash": "56c3ea43dbf23848",
+      "elements": 7,
+      "unstable": true
+    },
+    "Points/scatter": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6,
+      "unstable": true
+    },
+    "Points/scatter-3d": {
+      "hash": "2e93b2a3b448f8dd",
+      "elements": 7
+    },
+    "Points/scatter-with-svg": {
+      "hash": "27cadeed22871fa0",
       "elements": 92
     },
+    "Points/solar-system": {
+      "hash": "56c3ea43dbf23848",
+      "elements": 7,
+      "unstable": true
+    },
+    "Points/with-labels": {
+      "hash": "64de37e4adf1d8ae",
+      "elements": 88
+    },
     "Points/with-tooltip-and-highlight": {
-      "hash": "3ada68228f71baa3",
-      "elements": 72
+      "hash": "22dbe933cc346c19",
+      "elements": 68
     },
     "Polygon/10-point-star": {
       "hash": "b2db026758efa9d7",
@@ -3528,6 +3649,10 @@
       "hash": "16cc0eecd8b841a3",
       "elements": 7
     },
+    "Polygon/tree": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
+    },
     "Polygon/triangle": {
       "hash": "3773d5a85e56e60d",
       "elements": 7
@@ -3547,6 +3672,10 @@
     "RadialGradient/units": {
       "hash": "6709889f10a2d66f",
       "elements": 18
+    },
+    "Raster/basic": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
     },
     "Raster/mandelbrot": {
       "hash": "28da9f169f6005d9",
@@ -3600,6 +3729,11 @@
       "hash": "8a2d2c83feb35d8f",
       "elements": 62
     },
+    "Rect/treemap": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6,
+      "unstable": true
+    },
     "Rule/annotation-x": {
       "hash": "3d61b4dd3ae67a9a",
       "elements": 60
@@ -3650,24 +3784,23 @@
     },
     "Rule/data-y-range": {
       "hash": "0f2557e930cdb98f",
-      "elements": 75,
-      "unstable": true
+      "elements": 75
     },
     "Rule/lollipop": {
       "hash": "3e095297c3d2e61c",
       "elements": 192
     },
     "Sankey/complex": {
-      "hash": "4e9b80a77a95bf36",
-      "elements": 218
+      "hash": "e17660390ed44dc6",
+      "elements": 150
     },
     "Sankey/hierarchy": {
-      "hash": "adb1982ae42a1d76",
-      "elements": 1013
+      "hash": "4f5a0446ff76f8db",
+      "elements": 762
     },
     "Sankey/node-select": {
-      "hash": "cf08c55bb36e5958",
-      "elements": 211
+      "hash": "0015fb8e515cd799",
+      "elements": 126
     },
     "Sankey/simple": {
       "hash": "6efed1c7c8b5da11",
@@ -3782,7 +3915,7 @@
       "elements": 236
     },
     "Spline/basic": {
-      "hash": "f492e4a0be38b4b8",
+      "hash": "1cfd87486fbf1109",
       "elements": 78
     },
     "Spline/basic-start-and-end-snippets": {
@@ -3817,6 +3950,10 @@
       "hash": "65ee06555638c79f",
       "elements": 65
     },
+    "Spline/line3d": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
+    },
     "Spline/markers-arrows": {
       "hash": "23c1276b2c44694d",
       "elements": 58
@@ -3826,31 +3963,31 @@
       "elements": 68
     },
     "Spline/missing-data-dashed": {
-      "hash": "38bdcd1f6bfb2289",
-      "elements": 90
+      "hash": "8a133f46b05ba692",
+      "elements": 88
     },
     "Spline/missing-data-with-markers": {
       "hash": "e75ac738be6a70ec",
       "elements": 69
     },
     "Spline/multiple-series": {
-      "hash": "65fb55aa0ed274ba",
+      "hash": "d9be1796abb50e27",
       "elements": 89
     },
     "Spline/multiple-series-highlight-on-hover": {
-      "hash": "65fb55aa0ed274ba",
+      "hash": "d9be1796abb50e27",
       "elements": 89
     },
     "Spline/multiple-series-tweened": {
-      "hash": "e927658bba647c75",
+      "hash": "ffbf703ecf50e529",
       "elements": 83
     },
     "Spline/multiple-series-using-overrides": {
-      "hash": "8bef1658a7a41cc8",
+      "hash": "e231aeb2162e54dc",
       "elements": 57
     },
     "Spline/multiple-series-with-labels": {
-      "hash": "49e30eb9b7f468c0",
+      "hash": "db12d47dbce02c93",
       "elements": 260
     },
     "Spline/parallel-coordinates": {
@@ -3885,6 +4022,10 @@
       "hash": "6d81be056314100d",
       "elements": 34
     },
+    "Spline/series": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
+    },
     "Spline/stroke-grouping": {
       "hash": "f843fe55461b1fbc",
       "elements": 53
@@ -3892,6 +4033,10 @@
     "Spline/stroke-grouping-with-legend": {
       "hash": "f564439bdc092499",
       "elements": 44
+    },
+    "Spline/temperatures": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
     },
     "Spline/tween-on-mount": {
       "hash": "f6f783891cfc1e33",
@@ -3902,16 +4047,41 @@
       "elements": 58
     },
     "Spline/vertical": {
-      "hash": "8da133e7eff6281e",
+      "hash": "2c7fe46035e5c19d",
       "elements": 87
     },
     "Spline/with-labels": {
-      "hash": "e5f521e0bf285d55",
-      "elements": 138
+      "hash": "0af9a59f6d6cb7a9",
+      "elements": 138,
+      "unstable": true
     },
     "Spline/with-tooltip-and-highlight": {
-      "hash": "f492e4a0be38b4b8",
+      "hash": "1cfd87486fbf1109",
       "elements": 78
+    },
+    "Surface/basic": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
+    },
+    "Surface/math-functions": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
+    },
+    "Surface/terrain": {
+      "hash": "76f8a2ecf289aea1",
+      "elements": 16
+    },
+    "Surface/us-elevation": {
+      "hash": "76f8a2ecf289aea1",
+      "elements": 16
+    },
+    "Surface/volcano": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
+    },
+    "Surface/world-elevation": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
     },
     "Text/color-via-ordinal-scale": {
       "hash": "2686b22569f2532b",
@@ -3926,7 +4096,7 @@
       "elements": 74
     },
     "Text/playground": {
-      "hash": "d6656cdb31b3fd90",
+      "hash": "7e9b57238b8382d3",
       "elements": 12
     },
     "Text/segments": {
@@ -3978,15 +4148,16 @@
       "elements": 79
     },
     "Tooltip/custom-content": {
-      "hash": "3dab45dae76987f2",
-      "elements": 79
+      "hash": "b08cb8cf1f24dffc",
+      "elements": 79,
+      "unstable": true
     },
     "Tooltip/data-snapping": {
-      "hash": "3dab45dae76987f2",
+      "hash": "b08cb8cf1f24dffc",
       "elements": 79
     },
     "Tooltip/default-mouse-position-with-offset": {
-      "hash": "3dab45dae76987f2",
+      "hash": "b08cb8cf1f24dffc",
       "elements": 79
     },
     "Tooltip/disable-motion": {
@@ -4090,16 +4261,16 @@
       "elements": 41
     },
     "Tree/html-nodes": {
-      "hash": "d0b102276a006381",
-      "elements": 23
+      "hash": "190bf8d44ff7ef63",
+      "elements": 13
     },
     "Tree/isometric": {
       "hash": "01f8e1f1f0e49137",
       "elements": 106
     },
     "Tree/playground": {
-      "hash": "3c5caf8be35fc72a",
-      "elements": 56
+      "hash": "149b9a450a76a512",
+      "elements": 46
     },
     "Treemap/basic": {
       "hash": "c5dce8a4a3772f17",
@@ -4140,6 +4311,10 @@
     "Vector/election-wind-map": {
       "hash": "be3642f2880e1967",
       "elements": 3119
+    },
+    "Vector/field": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6
     },
     "Vector/shapes": {
       "hash": "595d5f32a1791a14",
@@ -4224,6 +4399,11 @@
     "Waffle/unit-multiple": {
       "hash": "5a25ecab66064e1c",
       "elements": 57
+    },
+    "WebGL/playground": {
+      "hash": "fc37a47a5f9ebe67",
+      "elements": 6,
+      "unstable": true
     }
   }
 }

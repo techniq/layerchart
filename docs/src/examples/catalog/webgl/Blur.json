@@ -1,0 +1,14 @@
+{
+  "component": "Blur",
+  "examples": [],
+  "usage": [
+    {
+      "example": "timezones",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/timezones",
+      "lineNumber": 184,
+      "line": "<Blur>"
+    }
+  ],
+  "updatedAt": "2026-12-02T05:08:18.038Z"
+}

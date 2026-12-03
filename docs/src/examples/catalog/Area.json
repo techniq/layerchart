@@ -2,6 +2,35 @@
   "component": "Area",
   "examples": [
     {
+      "name": "areas",
+      "title": "areas",
+      "path": "/docs/components/Area/areas",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 31,
+          "line": "<Chart"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 54,
+          "line": "<Grid y={false} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 55,
+          "line": "<Axis placement=\"bottom\" />"
+        },
+        {
+          "component": "Area",
+          "lineNumber": 58,
+          "line": "<Area opacity={0.75} line={{ strokeWidth: 2 }} />"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "basic",
       "title": "basic",
       "path": "/docs/components/Area/basic",
@@ -699,6 +728,30 @@
       "updatedAt": "2026-03-31T15:09:10.000Z"
     },
     {
+      "name": "ridgeline-3d",
+      "title": "ridgeline 3d",
+      "path": "/docs/components/Area/ridgeline-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 123,
+          "line": "<Chart"
+        },
+        {
+          "component": "Area",
+          "lineNumber": 141,
+          "line": "<Area"
+        },
+        {
+          "component": "Spline",
+          "lineNumber": 146,
+          "line": "<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />"
+        }
+      ],
+      "createdAt": "2026-11-17T05:51:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
       "name": "ridgeline-kde",
       "title": "ridgeline kde",
       "path": "/docs/components/Area/ridgeline-kde",
@@ -1071,6 +1124,13 @@
   ],
   "usage": [
     {
+      "example": "areas",
+      "component": "Area",
+      "path": "/docs/components/Area/areas",
+      "lineNumber": 58,
+      "line": "<Area opacity={0.75} line={{ strokeWidth: 2 }} />"
+    },
+    {
       "example": "basic",
       "component": "Area",
       "path": "/docs/components/Area/basic",
@@ -1229,6 +1289,13 @@
       "component": "Area",
       "path": "/docs/components/Area/ridgeline",
       "lineNumber": 82,
+      "line": "<Area"
+    },
+    {
+      "example": "ridgeline-3d",
+      "component": "Area",
+      "path": "/docs/components/Area/ridgeline-3d",
+      "lineNumber": 141,
       "line": "<Area"
     },
     {
@@ -1799,5 +1866,5 @@
       "line": "<Area"
     }
   ],
-  "updatedAt": "2026-11-25T16:05:15.617Z"
+  "updatedAt": "2026-12-02T05:08:15.520Z"
 }

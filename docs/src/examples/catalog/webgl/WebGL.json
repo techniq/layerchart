@@ -7,6 +7,11 @@
       "path": "/docs/components/WebGL/playground",
       "components": [
         {
+          "component": "Chart",
+          "lineNumber": 84,
+          "line": "<Chart"
+        },
+        {
           "component": "WebGL",
           "lineNumber": 118,
           "line": "<WebGL>"
@@ -28,14 +33,14 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z"
     }
   ],
   "usage": [
     {
-      "example": "concentric",
+      "example": "concentric-3d",
       "component": "Arc",
-      "path": "/docs/components/Arc/concentric",
+      "path": "/docs/components/Arc/concentric-3d",
       "lineNumber": 22,
       "line": "<WebGL>"
     },
@@ -54,9 +59,9 @@
       "line": "<WebGL>"
     },
     {
-      "example": "ridgeline",
+      "example": "ridgeline-3d",
       "component": "Area",
-      "path": "/docs/components/Area/ridgeline",
+      "path": "/docs/components/Area/ridgeline-3d",
       "lineNumber": 138,
       "line": "<WebGL>"
     },
@@ -103,9 +108,9 @@
       "line": "<WebGL>"
     },
     {
-      "example": "walmart",
+      "example": "walmart-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/walmart",
+      "path": "/docs/components/Bin/walmart-3d",
       "lineNumber": 32,
       "line": "<WebGL>"
     },
@@ -124,9 +129,9 @@
       "line": "<WebGL>"
     },
     {
-      "example": "globe",
+      "example": "globe-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe",
+      "path": "/docs/components/GeoRaster/globe-3d",
       "lineNumber": 35,
       "line": "<WebGL>"
     },
@@ -145,16 +150,16 @@
       "line": "<WebGL>"
     },
     {
-      "example": "planets",
+      "example": "planets-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/planets",
+      "path": "/docs/components/GeoRaster/planets-3d",
       "lineNumber": 89,
       "line": "<WebGL>"
     },
     {
-      "example": "projections",
+      "example": "projections-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/projections",
+      "path": "/docs/components/GeoRaster/projections-3d",
       "lineNumber": 64,
       "line": "<WebGL>"
     },
@@ -177,13 +182,6 @@
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/terrain",
       "lineNumber": 159,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "zoomable",
-      "component": "GeoTile",
-      "path": "/docs/components/GeoTile/zoomable",
-      "lineNumber": 41,
       "line": "<WebGL>"
     },
     {
@@ -254,13 +252,6 @@
       "component": "Rect",
       "path": "/docs/components/Rect/treemap",
       "lineNumber": 83,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "lollipop",
-      "component": "Rule",
-      "path": "/docs/components/Rule/lollipop",
-      "lineNumber": 29,
       "line": "<WebGL>"
     },
     {
@@ -348,5 +339,5 @@
       "line": "<WebGL>"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.346Z"
+  "updatedAt": "2026-12-02T05:08:19.035Z"
 }

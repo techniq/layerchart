@@ -1,12 +1,547 @@
 {
   "component": "Text",
-  "examples": [],
+  "examples": [
+    {
+      "name": "color-via-ordinal-scale",
+      "title": "color via ordinal scale",
+      "path": "/docs/components/Text/color-via-ordinal-scale",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 24,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 25,
+          "line": "<Axis placement=\"bottom\" rule />"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 27,
+          "line": "<Circle cx=\"date\" cy=\"value\" r={4} fill=\"category\" />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 28,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-08-06T12:20:24.000Z"
+    },
+    {
+      "name": "color-via-threshold-scale",
+      "title": "color via threshold scale",
+      "path": "/docs/components/Text/color-via-threshold-scale",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 15,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 27,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 28,
+          "line": "<Axis placement=\"bottom\" rule />"
+        },
+        {
+          "component": "AnnotationLine",
+          "lineNumber": 30,
+          "line": "<AnnotationLine"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 42,
+          "line": "<Circle cx=\"date\" cy=\"value\" r={4} fill=\"value\" />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 43,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-08-06T12:20:24.000Z"
+    },
+    {
+      "name": "data-mode",
+      "title": "data mode",
+      "path": "/docs/components/Text/data-mode",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 22,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 23,
+          "line": "<Axis placement=\"bottom\" rule />"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 25,
+          "line": "<Circle cx=\"date\" cy=\"value\" r={4} class=\"fill-primary\" />"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 26,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-03-31T15:09:10.000Z",
+      "updatedAt": "2026-08-06T12:20:24.000Z"
+    },
+    {
+      "name": "playground",
+      "title": "playground",
+      "path": "/docs/components/Text/playground",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 45,
+          "line": "<Chart height={224}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 46,
+          "line": "<Layer {type}>"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 47,
+          "line": "<Text {...config} truncate={config.truncate ? config.truncateOptions : false} />"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 49,
+          "line": "<Circle cx={config.x} cy={config.y} r={2} fill=\"red\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-12-01T18:05:28.000Z"
+    },
+    {
+      "name": "segments",
+      "title": "segments",
+      "path": "/docs/components/Text/segments",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 5,
+          "line": "<Chart height={50}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 6,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 7,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-04-12T23:31:48.000Z",
+      "updatedAt": "2026-04-17T13:51:25.000Z"
+    },
+    {
+      "name": "truncate-axis-labels",
+      "title": "truncate axis labels",
+      "path": "/docs/components/Text/truncate-axis-labels",
+      "components": [
+        {
+          "component": "BarChart",
+          "lineNumber": 28,
+          "line": "<BarChart"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "word-wrap-axis-labels",
+      "title": "word wrap axis labels",
+      "path": "/docs/components/Text/word-wrap-axis-labels",
+      "components": [
+        {
+          "component": "BarChart",
+          "lineNumber": 23,
+          "line": "<BarChart"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    },
+    {
+      "name": "word-wrap-with-explicit-newline",
+      "title": "word wrap with explicit newline",
+      "path": "/docs/components/Text/word-wrap-with-explicit-newline",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 8,
+          "line": "<Chart height={100}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 9,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 10,
+          "line": "<Text value={'March\\n2025'} verticalAnchor=\"start\" />"
+        }
+      ],
+      "createdAt": "2026-02-18T13:27:36.000Z",
+      "updatedAt": "2026-02-18T13:27:36.000Z"
+    }
+  ],
   "usage": [
+    {
+      "example": "line-to-point",
+      "component": "AnnotationPoint",
+      "path": "/docs/components/AnnotationPoint/line-to-point",
+      "lineNumber": 60,
+      "line": "<Text x={context.width / 2} y={10} textAnchor=\"middle\" value=\"Apple Stock\" />"
+    },
+    {
+      "example": "clock",
+      "component": "Arc",
+      "path": "/docs/components/Arc/clock",
+      "lineNumber": 63,
+      "line": "<Text"
+    },
+    {
+      "example": "draggable-arc",
+      "component": "Arc",
+      "path": "/docs/components/Arc/draggable-arc",
+      "lineNumber": 66,
+      "line": "<Text"
+    },
+    {
+      "example": "gauge",
+      "component": "Arc",
+      "path": "/docs/components/Arc/gauge",
+      "lineNumber": 89,
+      "line": "<Text"
+    },
+    {
+      "example": "gauge",
+      "component": "Arc",
+      "path": "/docs/components/Arc/gauge",
+      "lineNumber": 100,
+      "line": "<Text"
+    },
+    {
+      "example": "gauge",
+      "component": "Arc",
+      "path": "/docs/components/Arc/gauge",
+      "lineNumber": 108,
+      "line": "<Text"
+    },
+    {
+      "example": "gauge-gradient",
+      "component": "Arc",
+      "path": "/docs/components/Arc/gauge-gradient",
+      "lineNumber": 115,
+      "line": "<Text"
+    },
+    {
+      "example": "gauge-gradient",
+      "component": "Arc",
+      "path": "/docs/components/Arc/gauge-gradient",
+      "lineNumber": 139,
+      "line": "<Text"
+    },
+    {
+      "example": "label-direction",
+      "component": "Arc",
+      "path": "/docs/components/Arc/label-direction",
+      "lineNumber": 67,
+      "line": "<Text"
+    },
+    {
+      "example": "label-direction",
+      "component": "Arc",
+      "path": "/docs/components/Arc/label-direction",
+      "lineNumber": 74,
+      "line": "<Text"
+    },
+    {
+      "example": "label-direction",
+      "component": "Arc",
+      "path": "/docs/components/Arc/label-direction",
+      "lineNumber": 83,
+      "line": "<Text {...getArcTextProps('inner')} value={innerText} fontSize={12} truncate />"
+    },
+    {
+      "example": "label-direction",
+      "component": "Arc",
+      "path": "/docs/components/Arc/label-direction",
+      "lineNumber": 84,
+      "line": "<Text {...getArcTextProps('outer')} value={outerText} fontSize={12} truncate />"
+    },
+    {
+      "example": "label-direction",
+      "component": "Arc",
+      "path": "/docs/components/Arc/label-direction",
+      "lineNumber": 85,
+      "line": "<Text"
+    },
+    {
+      "example": "partial-arc",
+      "component": "Arc",
+      "path": "/docs/components/Arc/partial-arc",
+      "lineNumber": 28,
+      "line": "<Text"
+    },
     {
       "example": "pie",
       "component": "Arc",
       "path": "/docs/components/Arc/pie",
       "lineNumber": 63,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Arc",
+      "path": "/docs/components/Arc/playground",
+      "lineNumber": 43,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Arc",
+      "path": "/docs/components/Arc/playground",
+      "lineNumber": 51,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Arc",
+      "path": "/docs/components/Arc/playground",
+      "lineNumber": 57,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Arc",
+      "path": "/docs/components/Arc/playground",
+      "lineNumber": 63,
+      "line": "<Text"
+    },
+    {
+      "example": "segmented-arc",
+      "component": "Arc",
+      "path": "/docs/components/Arc/segmented-arc",
+      "lineNumber": 34,
+      "line": "<Text"
+    },
+    {
+      "example": "segmented-arc-clip-mask",
+      "component": "Arc",
+      "path": "/docs/components/Arc/segmented-arc-clip-mask",
+      "lineNumber": 39,
+      "line": "<Text"
+    },
+    {
+      "example": "speedometer",
+      "component": "Arc",
+      "path": "/docs/components/Arc/speedometer",
+      "lineNumber": 72,
+      "line": "<Text"
+    },
+    {
+      "example": "speedometer",
+      "component": "Arc",
+      "path": "/docs/components/Arc/speedometer",
+      "lineNumber": 110,
+      "line": "<Text"
+    },
+    {
+      "example": "speedometer",
+      "component": "Arc",
+      "path": "/docs/components/Arc/speedometer",
+      "lineNumber": 117,
+      "line": "<Text"
+    },
+    {
+      "example": "gradient-with-text",
+      "component": "ArcChart",
+      "path": "/docs/components/ArcChart/gradient-with-text",
+      "lineNumber": 21,
+      "line": "<Text"
+    },
+    {
+      "example": "explicit-axis-ticks-min-max",
+      "component": "Area",
+      "path": "/docs/components/Area/explicit-axis-ticks-min-max",
+      "lineNumber": 15,
+      "line": "<Text {...props} textAnchor={index ? 'end' : 'start'} />"
+    },
+    {
+      "example": "multiple-series",
+      "component": "Area",
+      "path": "/docs/components/Area/multiple-series",
+      "lineNumber": 62,
+      "line": "<Text"
+    },
+    {
+      "example": "multiple-series-highlight-on-hover",
+      "component": "Area",
+      "path": "/docs/components/Area/multiple-series-highlight-on-hover",
+      "lineNumber": 65,
+      "line": "<Text"
+    },
+    {
+      "example": "ridgeline",
+      "component": "Area",
+      "path": "/docs/components/Area/ridgeline",
+      "lineNumber": 95,
+      "line": "<Text"
+    },
+    {
+      "example": "ridgeline-kde",
+      "component": "Area",
+      "path": "/docs/components/Area/ridgeline-kde",
+      "lineNumber": 185,
+      "line": "<Text"
+    },
+    {
+      "example": "funnel",
+      "component": "AreaChart",
+      "path": "/docs/components/AreaChart/funnel",
+      "lineNumber": 82,
+      "line": "<Text"
+    },
+    {
+      "example": "extent-ticks-only",
+      "component": "Axis",
+      "path": "/docs/components/Axis/extent-ticks-only",
+      "lineNumber": 23,
+      "line": "<Text {...props} textAnchor={index === 0 ? 'start' : 'end'} />"
+    },
+    {
+      "example": "company-race",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/company-race",
+      "lineNumber": 222,
+      "line": "<Text"
+    },
+    {
+      "example": "company-race",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/company-race",
+      "lineNumber": 231,
+      "line": "<Text"
+    },
+    {
+      "example": "company-race",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/company-race",
+      "lineNumber": 252,
+      "line": "<Text"
+    },
+    {
+      "example": "language-race",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/language-race",
+      "lineNumber": 224,
+      "line": "<Text"
+    },
+    {
+      "example": "language-race",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/language-race",
+      "lineNumber": 233,
+      "line": "<Text"
+    },
+    {
+      "example": "language-race",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/language-race",
+      "lineNumber": 255,
+      "line": "<Text"
+    },
+    {
+      "example": "series-horizontal-diverging-label-gap",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/series-horizontal-diverging-label-gap",
+      "lineNumber": 69,
+      "line": "<Text"
+    },
+    {
+      "example": "series-horizontal-diverging-split-scale",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/series-horizontal-diverging-split-scale",
+      "lineNumber": 75,
+      "line": "<Text"
+    },
+    {
+      "example": "series-horizontal-diverging-split-scale",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/series-horizontal-diverging-split-scale",
+      "lineNumber": 94,
+      "line": "<Text"
+    },
+    {
+      "example": "series-horizontal-diverging-split-scale",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/series-horizontal-diverging-split-scale",
+      "lineNumber": 105,
+      "line": "<Text"
+    },
+    {
+      "example": "single-stack-with-indicator",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/single-stack-with-indicator",
+      "lineNumber": 71,
+      "line": "<Text {...props} textAnchor={props.value === '40' ? 'end' : 'start'} />"
+    },
+    {
+      "example": "waterfall",
+      "component": "BarChart",
+      "path": "/docs/components/BarChart/waterfall",
+      "lineNumber": 110,
+      "line": "<Text"
+    },
+    {
+      "example": "horizontal-average-annotation-rule",
+      "component": "Bars",
+      "path": "/docs/components/Bars/horizontal-average-annotation-rule",
+      "lineNumber": 41,
+      "line": "<Text"
+    },
+    {
+      "example": "vertical-average-annotation-rule",
+      "component": "Bars",
+      "path": "/docs/components/Bars/vertical-average-annotation-rule",
+      "lineNumber": 39,
+      "line": "<Text"
+    },
+    {
+      "example": "labels",
+      "component": "Bin",
+      "path": "/docs/components/Bin/labels",
+      "lineNumber": 30,
       "line": "<Text"
     },
     {
@@ -17,10 +552,388 @@
       "line": "<Text"
     },
     {
+      "example": "constant-labels",
+      "component": "BrushContext",
+      "path": "/docs/components/BrushContext/constant-labels",
+      "lineNumber": 19,
+      "line": "<Text"
+    },
+    {
+      "example": "constant-labels",
+      "component": "BrushContext",
+      "path": "/docs/components/BrushContext/constant-labels",
+      "lineNumber": 27,
+      "line": "<Text"
+    },
+    {
+      "example": "flame-chart",
+      "component": "BrushContext",
+      "path": "/docs/components/BrushContext/flame-chart",
+      "lineNumber": 180,
+      "line": "<Text"
+    },
+    {
+      "example": "handle-labels",
+      "component": "BrushContext",
+      "path": "/docs/components/BrushContext/handle-labels",
+      "lineNumber": 18,
+      "line": "<Text"
+    },
+    {
+      "example": "handle-labels",
+      "component": "BrushContext",
+      "path": "/docs/components/BrushContext/handle-labels",
+      "lineNumber": 26,
+      "line": "<Text"
+    },
+    {
+      "example": "multiple-years",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/multiple-years",
+      "lineNumber": 40,
+      "line": "<Text"
+    },
+    {
+      "example": "facet-annotation",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-annotation",
+      "lineNumber": 41,
+      "line": "<Text"
+    },
+    {
+      "example": "facet-wrap",
+      "component": "Chart",
+      "path": "/docs/components/Chart/facet-wrap",
+      "lineNumber": 80,
+      "line": "<Text"
+    },
+    {
+      "example": "isometric-treemap",
+      "component": "Chart",
+      "path": "/docs/components/Chart/isometric-treemap",
+      "lineNumber": 120,
+      "line": "<Text"
+    },
+    {
+      "example": "ticks",
+      "component": "Chord",
+      "path": "/docs/components/Chord/ticks",
+      "lineNumber": 69,
+      "line": "<text"
+    },
+    {
+      "example": "ticks",
+      "component": "Chord",
+      "path": "/docs/components/Chord/ticks",
+      "lineNumber": 79,
+      "line": "<text"
+    },
+    {
+      "example": "basic",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/basic",
+      "lineNumber": 76,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/playground",
+      "lineNumber": 75,
+      "line": "<Text"
+    },
+    {
+      "example": "software-user-flow",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/software-user-flow",
+      "lineNumber": 66,
+      "line": "<Text"
+    },
+    {
+      "example": "software-user-flow",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/software-user-flow",
+      "lineNumber": 92,
+      "line": "<Text"
+    },
+    {
+      "example": "tcp-state-diagram",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/tcp-state-diagram",
+      "lineNumber": 65,
+      "line": "<Text"
+    },
+    {
+      "example": "tcp-state-diagram",
+      "component": "Dagre",
+      "path": "/docs/components/Dagre/tcp-state-diagram",
+      "lineNumber": 91,
+      "line": "<Text"
+    },
+    {
+      "example": "anchor",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/anchor",
+      "lineNumber": 30,
+      "line": "<Text"
+    },
+    {
+      "example": "bank-failures",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/bank-failures",
+      "lineNumber": 53,
+      "line": "<Text"
+    },
+    {
+      "example": "tech-layoffs",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/tech-layoffs",
+      "lineNumber": 46,
+      "line": "<Text"
+    },
+    {
+      "example": "text-beeswarm",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/text-beeswarm",
+      "lineNumber": 42,
+      "line": "<Text"
+    },
+    {
+      "example": "timeline",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/timeline",
+      "lineNumber": 81,
+      "line": "<Text"
+    },
+    {
+      "example": "timeline-bidirectional",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/timeline-bidirectional",
+      "lineNumber": 101,
+      "line": "<Text"
+    },
+    {
+      "example": "timeline-bidirectional",
+      "component": "Dodge",
+      "path": "/docs/components/Dodge/timeline-bidirectional",
+      "lineNumber": 140,
+      "line": "<Text"
+    },
+    {
+      "example": "games-industry-layoffs",
+      "component": "ForceSimulation",
+      "path": "/docs/components/ForceSimulation/games-industry-layoffs",
+      "lineNumber": 70,
+      "line": "<Text"
+    },
+    {
+      "example": "us-country-map",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/us-country-map",
+      "lineNumber": 40,
+      "line": "<Text"
+    },
+    {
+      "example": "icons",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/icons",
+      "lineNumber": 41,
+      "line": "<Text"
+    },
+    {
+      "example": "us-state-capitals",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "lineNumber": 40,
+      "line": "<Text"
+    },
+    {
+      "example": "us-state-capitals",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "lineNumber": 51,
+      "line": "<Text"
+    },
+    {
+      "example": "world-capitals",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/world-capitals",
+      "lineNumber": 68,
+      "line": "<Text"
+    },
+    {
+      "example": "world-capitals",
+      "component": "GeoPoint",
+      "path": "/docs/components/GeoPoint/world-capitals",
+      "lineNumber": 83,
+      "line": "<Text"
+    },
+    {
+      "example": "basic",
+      "component": "Group",
+      "path": "/docs/components/Group/basic",
+      "lineNumber": 14,
+      "line": "<Text value=\"point\" textAnchor=\"middle\" verticalAnchor=\"start\" class=\"text-xs\" dy={12} />"
+    },
+    {
+      "example": "data-mode",
+      "component": "Group",
+      "path": "/docs/components/Group/data-mode",
+      "lineNumber": 27,
+      "line": "<Text value=\"label\" textAnchor=\"middle\" dy={-8} class=\"text-xs fill-surface-content\" />"
+    },
+    {
+      "example": "series-state",
+      "component": "Group",
+      "path": "/docs/components/Group/series-state",
+      "lineNumber": 35,
+      "line": "<Text value={s.key} dx={8} dy={4} class=\"text-xs fill-surface-content\" />"
+    },
+    {
+      "example": "geo",
+      "component": "Hull",
+      "path": "/docs/components/Hull/geo",
+      "lineNumber": 49,
+      "line": "<Text"
+    },
+    {
+      "example": "bump-state-population-ranks",
+      "component": "LineChart",
+      "path": "/docs/components/LineChart/bump-state-population-ranks",
+      "lineNumber": 164,
+      "line": "<text"
+    },
+    {
+      "example": "bended-arrows",
+      "component": "Link",
+      "path": "/docs/components/Link/bended-arrows",
+      "lineNumber": 74,
+      "line": "<Text"
+    },
+    {
       "example": "pin-map",
       "component": "Link",
       "path": "/docs/components/Link/pin-map",
       "lineNumber": 76,
+      "line": "<Text"
+    },
+    {
+      "example": "basic",
+      "component": "Pack",
+      "path": "/docs/components/Pack/basic",
+      "lineNumber": 134,
+      "line": "<Text"
+    },
+    {
+      "example": "filterable",
+      "component": "Partition",
+      "path": "/docs/components/Partition/filterable",
+      "lineNumber": 145,
+      "line": "<Text"
+    },
+    {
+      "example": "flame-graph",
+      "component": "Partition",
+      "path": "/docs/components/Partition/flame-graph",
+      "lineNumber": 157,
+      "line": "<Text"
+    },
+    {
+      "example": "horizontal",
+      "component": "Partition",
+      "path": "/docs/components/Partition/horizontal",
+      "lineNumber": 123,
+      "line": "<Text"
+    },
+    {
+      "example": "vertical",
+      "component": "Partition",
+      "path": "/docs/components/Partition/vertical",
+      "lineNumber": 123,
+      "line": "<Text"
+    },
+    {
+      "example": "vertical",
+      "component": "Partition",
+      "path": "/docs/components/Partition/vertical",
+      "lineNumber": 133,
+      "line": "<Text"
+    },
+    {
+      "example": "labels",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels",
+      "lineNumber": 31,
+      "line": "<Text"
+    },
+    {
+      "example": "labels-centroid",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels-centroid",
+      "lineNumber": 31,
+      "line": "<Text"
+    },
+    {
+      "example": "labels-centroid-multiple",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels-centroid-multiple",
+      "lineNumber": 35,
+      "line": "<Text"
+    },
+    {
+      "example": "labels-centroid-multiple",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels-centroid-multiple",
+      "lineNumber": 41,
+      "line": "<Text"
+    },
+    {
+      "example": "labels-outer",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels-outer",
+      "lineNumber": 31,
+      "line": "<Text"
+    },
+    {
+      "example": "labels-outer-radial",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels-outer-radial",
+      "lineNumber": 31,
+      "line": "<Text"
+    },
+    {
+      "example": "labels-outer-with-padding",
+      "component": "Pie",
+      "path": "/docs/components/Pie/labels-outer-with-padding",
+      "lineNumber": 31,
+      "line": "<Text"
+    },
+    {
+      "example": "tooltip-with-arcs-slot",
+      "component": "Pie",
+      "path": "/docs/components/Pie/tooltip-with-arcs-slot",
+      "lineNumber": 56,
+      "line": "<Text"
+    },
+    {
+      "example": "donut-with-text",
+      "component": "PieChart",
+      "path": "/docs/components/PieChart/donut-with-text",
+      "lineNumber": 23,
+      "line": "<Text"
+    },
+    {
+      "example": "donut-with-text",
+      "component": "PieChart",
+      "path": "/docs/components/PieChart/donut-with-text",
+      "lineNumber": 30,
+      "line": "<Text"
+    },
+    {
+      "example": "segments",
+      "component": "PieChart",
+      "path": "/docs/components/PieChart/segments",
+      "lineNumber": 37,
       "line": "<Text"
     },
     {
@@ -43,7 +956,308 @@
       "path": "/docs/components/Rect/treemap",
       "lineNumber": 99,
       "line": "<Text"
+    },
+    {
+      "example": "complex",
+      "component": "Sankey",
+      "path": "/docs/components/Sankey/complex",
+      "lineNumber": 110,
+      "line": "<Text"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Sankey",
+      "path": "/docs/components/Sankey/hierarchy",
+      "lineNumber": 107,
+      "line": "<Text"
+    },
+    {
+      "example": "node-select",
+      "component": "Sankey",
+      "path": "/docs/components/Sankey/node-select",
+      "lineNumber": 53,
+      "line": "<Text"
+    },
+    {
+      "example": "simple",
+      "component": "Sankey",
+      "path": "/docs/components/Sankey/simple",
+      "lineNumber": 23,
+      "line": "<Text"
+    },
+    {
+      "example": "tooltip",
+      "component": "Sankey",
+      "path": "/docs/components/Sankey/tooltip",
+      "lineNumber": 42,
+      "line": "<Text"
+    },
+    {
+      "example": "end-slot-with-draw-with-value",
+      "component": "Spline",
+      "path": "/docs/components/Spline/end-slot-with-draw-with-value",
+      "lineNumber": 45,
+      "line": "<Text"
+    },
+    {
+      "example": "label-using-start-end-snippets",
+      "component": "Spline",
+      "path": "/docs/components/Spline/label-using-start-end-snippets",
+      "lineNumber": 39,
+      "line": "<Text value=\"start\" textAnchor=\"start\" verticalAnchor=\"middle\" dx={8} />"
+    },
+    {
+      "example": "label-using-start-end-snippets",
+      "component": "Spline",
+      "path": "/docs/components/Spline/label-using-start-end-snippets",
+      "lineNumber": 44,
+      "line": "<Text value=\"end\" verticalAnchor=\"middle\" dx={8} />"
+    },
+    {
+      "example": "missing-data-with-markers",
+      "component": "Spline",
+      "path": "/docs/components/Spline/missing-data-with-markers",
+      "lineNumber": 65,
+      "line": "<Text"
+    },
+    {
+      "example": "multiple-series",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series",
+      "lineNumber": 58,
+      "line": "<Text"
+    },
+    {
+      "example": "multiple-series-highlight-on-hover",
+      "component": "Spline",
+      "path": "/docs/components/Spline/multiple-series-highlight-on-hover",
+      "lineNumber": 61,
+      "line": "<Text"
+    },
+    {
+      "example": "parallel-coordinates",
+      "component": "Spline",
+      "path": "/docs/components/Spline/parallel-coordinates",
+      "lineNumber": 69,
+      "line": "<Text"
+    },
+    {
+      "example": "parallel-coordinates-brush",
+      "component": "Spline",
+      "path": "/docs/components/Spline/parallel-coordinates-brush",
+      "lineNumber": 86,
+      "line": "<Text"
+    },
+    {
+      "example": "color-via-ordinal-scale",
+      "component": "Text",
+      "path": "/docs/components/Text/color-via-ordinal-scale",
+      "lineNumber": 28,
+      "line": "<Text"
+    },
+    {
+      "example": "color-via-threshold-scale",
+      "component": "Text",
+      "path": "/docs/components/Text/color-via-threshold-scale",
+      "lineNumber": 43,
+      "line": "<Text"
+    },
+    {
+      "example": "data-mode",
+      "component": "Text",
+      "path": "/docs/components/Text/data-mode",
+      "lineNumber": 26,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Text",
+      "path": "/docs/components/Text/playground",
+      "lineNumber": 47,
+      "line": "<Text {...config} truncate={config.truncate ? config.truncateOptions : false} />"
+    },
+    {
+      "example": "segments",
+      "component": "Text",
+      "path": "/docs/components/Text/segments",
+      "lineNumber": 7,
+      "line": "<Text"
+    },
+    {
+      "example": "segments",
+      "component": "Text",
+      "path": "/docs/components/Text/segments",
+      "lineNumber": 15,
+      "line": "<Text"
+    },
+    {
+      "example": "word-wrap-with-explicit-newline",
+      "component": "Text",
+      "path": "/docs/components/Text/word-wrap-with-explicit-newline",
+      "lineNumber": 10,
+      "line": "<Text value={'March\\n2025'} verticalAnchor=\"start\" />"
+    },
+    {
+      "example": "planet-distances",
+      "component": "TransformContext",
+      "path": "/docs/components/TransformContext/planet-distances",
+      "lineNumber": 256,
+      "line": "<Text"
+    },
+    {
+      "example": "basic",
+      "component": "Tree",
+      "path": "/docs/components/Tree/basic",
+      "lineNumber": 44,
+      "line": "<Text"
+    },
+    {
+      "example": "isometric",
+      "component": "Tree",
+      "path": "/docs/components/Tree/isometric",
+      "lineNumber": 69,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Tree",
+      "path": "/docs/components/Tree/playground",
+      "lineNumber": 166,
+      "line": "<Text"
+    },
+    {
+      "example": "basic",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/basic",
+      "lineNumber": 49,
+      "line": "<Text"
+    },
+    {
+      "example": "complex",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/complex",
+      "lineNumber": 101,
+      "line": "<Text"
+    },
+    {
+      "example": "complex",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/complex",
+      "lineNumber": 129,
+      "line": "<Text"
+    },
+    {
+      "example": "nested-filter",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/nested-filter",
+      "lineNumber": 163,
+      "line": "<Text"
+    },
+    {
+      "example": "nested-filter",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/nested-filter",
+      "lineNumber": 191,
+      "line": "<Text"
+    },
+    {
+      "example": "nested-zoom",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/nested-zoom",
+      "lineNumber": 130,
+      "line": "<Text"
+    },
+    {
+      "example": "nested-zoom",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/nested-zoom",
+      "lineNumber": 160,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/playground",
+      "lineNumber": 145,
+      "line": "<Text"
+    },
+    {
+      "example": "playground",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/playground",
+      "lineNumber": 175,
+      "line": "<Text"
+    },
+    {
+      "example": "stacked-zoom",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/stacked-zoom",
+      "lineNumber": 115,
+      "line": "<Text"
+    },
+    {
+      "example": "stacked-zoom",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/stacked-zoom",
+      "lineNumber": 126,
+      "line": "<Text"
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 29,
+      "line": "<Text x={45} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\">arrow</Text>"
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 33,
+      "line": "<Text x={125} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\""
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 39,
+      "line": "<Text x={215} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\">spike</Text>"
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 51,
+      "line": "<Text x={305} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\""
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 66,
+      "line": "<Text x={395} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\">custom</Text>"
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 75,
+      "line": "<Text x={480} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\""
+    },
+    {
+      "example": "shapes",
+      "component": "Vector",
+      "path": "/docs/components/Vector/shapes",
+      "lineNumber": 98,
+      "line": "<Text x={570} y={16} textAnchor=\"middle\" class=\"text-xs fill-surface-content/50\""
+    },
+    {
+      "example": "survey",
+      "component": "Waffle",
+      "path": "/docs/components/Waffle/survey",
+      "lineNumber": 47,
+      "line": "<Text"
     }
   ],
-  "updatedAt": "2026-11-17T06:28:18.343Z"
+  "updatedAt": "2026-12-02T05:08:18.956Z"
 }
