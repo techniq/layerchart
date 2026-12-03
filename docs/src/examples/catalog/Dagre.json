@@ -43,7 +43,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 568
     },
     {
       "name": "playground",
@@ -87,7 +88,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 116
     },
     {
       "name": "software-user-flow",
@@ -131,7 +133,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 736
     },
     {
       "name": "tcp-state-diagram",
@@ -175,7 +178,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 736
     }
   ],
   "usage": [
@@ -208,5 +212,5 @@
       "line": "<Dagre data={data as any} edges={(d) => d.links} {...settings}>"
     }
   ],
-  "updatedAt": "2026-04-30T15:36:24.299Z"
+  "updatedAt": "2026-12-03T19:14:35.943Z"
 }

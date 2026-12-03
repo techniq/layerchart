@@ -33,7 +33,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "clipped",
@@ -72,7 +73,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 654
     },
     {
       "name": "globe",
@@ -91,7 +93,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 600
     },
     {
       "name": "terrain",
@@ -115,7 +118,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 686
     },
     {
       "name": "zoomable",
@@ -149,7 +153,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "zoomable-seamless-layers",
@@ -183,7 +188,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "zoomable-with-padding",
@@ -217,7 +223,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     }
   ],
   "usage": [
@@ -348,5 +355,5 @@
       "line": "<GeoTile url={serviceUrl} {zoomDelta} debug={settings.debug} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.530Z"
+  "updatedAt": "2026-12-03T19:14:36.256Z"
 }

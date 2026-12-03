@@ -33,7 +33,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-11-25T15:56:05.000Z"
+      "updatedAt": "2026-11-25T15:56:05.000Z",
+      "height": 662
     },
     {
       "name": "college-football-upsets",
@@ -73,7 +74,8 @@
       ],
       "description": "Every game involving a ranked team, placed at the team",
       "createdAt": "2026-10-20T15:00:01.000Z",
-      "updatedAt": "2026-10-20T15:00:01.000Z"
+      "updatedAt": "2026-10-20T15:00:01.000Z",
+      "height": 760
     },
     {
       "name": "country-flags",
@@ -102,7 +104,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "pixel-mode",
@@ -126,7 +129,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "planets",
@@ -155,7 +159,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 200
     },
     {
       "name": "sports-logos",
@@ -184,7 +189,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "sports-territories",
@@ -233,7 +239,8 @@
         }
       ],
       "createdAt": "2026-11-25T15:56:05.000Z",
-      "updatedAt": "2026-11-25T19:55:38.000Z"
+      "updatedAt": "2026-11-25T19:55:38.000Z",
+      "height": 662
     },
     {
       "name": "us-presidents",
@@ -262,7 +269,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -400,5 +408,5 @@
       "line": "<image"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.487Z"
+  "updatedAt": "2026-12-03T19:14:38.779Z"
 }

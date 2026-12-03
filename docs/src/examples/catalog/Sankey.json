@@ -48,7 +48,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-11-22T04:44:43.000Z"
+      "updatedAt": "2026-11-22T04:44:43.000Z",
+      "height": 870
     },
     {
       "name": "hierarchy",
@@ -92,7 +93,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-11-22T04:44:43.000Z"
+      "updatedAt": "2026-11-22T04:44:43.000Z",
+      "height": 2070
     },
     {
       "name": "node-select",
@@ -136,7 +138,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-11-22T04:44:43.000Z"
+      "updatedAt": "2026-11-22T04:44:43.000Z",
+      "height": 600
     },
     {
       "name": "simple",
@@ -180,7 +183,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     },
     {
       "name": "tooltip",
@@ -229,7 +233,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     }
   ],
   "usage": [
@@ -269,5 +274,5 @@
       "line": "<Sankey nodeId={(d) => d.name} nodeWidth={8}>"
     }
   ],
-  "updatedAt": "2026-11-22T06:51:03.287Z"
+  "updatedAt": "2026-12-03T19:14:36.891Z"
 }

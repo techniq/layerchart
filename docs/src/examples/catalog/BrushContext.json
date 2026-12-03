@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 40
     },
     {
       "name": "constant-labels",
@@ -52,7 +53,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 40
     },
     {
       "name": "flame-chart",
@@ -106,7 +108,8 @@
         }
       ],
       "createdAt": "2026-07-21T18:21:59.000Z",
-      "updatedAt": "2026-07-21T18:21:59.000Z"
+      "updatedAt": "2026-07-21T18:21:59.000Z",
+      "height": 224
     },
     {
       "name": "handle-arrows",
@@ -135,7 +138,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 40
     },
     {
       "name": "handle-labels",
@@ -164,7 +168,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 40
     },
     {
       "name": "integrated-brush-(both-axis-area)",
@@ -203,7 +208,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 300
     },
     {
       "name": "integrated-brush-(x-axis)",
@@ -242,7 +248,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 300
     },
     {
       "name": "integrated-brush-(y-axis)",
@@ -281,7 +288,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 300
     },
     {
       "name": "max-window",
@@ -315,7 +323,8 @@
         }
       ],
       "createdAt": "2026-07-01T16:26:01.000Z",
-      "updatedAt": "2026-07-01T16:26:01.000Z"
+      "updatedAt": "2026-07-01T16:26:01.000Z",
+      "height": 316
     },
     {
       "name": "min-max-extent",
@@ -344,7 +353,8 @@
         }
       ],
       "createdAt": "2026-07-01T16:26:01.000Z",
-      "updatedAt": "2026-07-01T16:26:01.000Z"
+      "updatedAt": "2026-07-01T16:26:01.000Z",
+      "height": 288
     },
     {
       "name": "minimap",
@@ -383,7 +393,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-14T04:35:33.000Z"
+      "updatedAt": "2026-08-14T04:35:33.000Z",
+      "height": 400
     },
     {
       "name": "programmatic-control",
@@ -412,7 +423,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 334
     },
     {
       "name": "selection",
@@ -446,7 +458,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-14T04:35:33.000Z"
+      "updatedAt": "2026-08-14T04:35:33.000Z",
+      "height": 400
     },
     {
       "name": "separate-chart-(clip-data-y-axis)",
@@ -485,7 +498,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 300
     },
     {
       "name": "separate-chart-(clip-data)",
@@ -524,7 +538,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 340
     },
     {
       "name": "separate-chart-(filter-data)",
@@ -558,7 +573,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-14T04:35:33.000Z"
+      "updatedAt": "2026-08-14T04:35:33.000Z",
+      "height": 340
     },
     {
       "name": "simple-styling",
@@ -582,7 +598,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 40
     },
     {
       "name": "snap-to-month",
@@ -611,7 +628,8 @@
         }
       ],
       "createdAt": "2026-07-01T16:26:01.000Z",
-      "updatedAt": "2026-07-01T16:26:01.000Z"
+      "updatedAt": "2026-07-01T16:26:01.000Z",
+      "height": 288
     },
     {
       "name": "striped-background",
@@ -635,7 +653,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 40
     },
     {
       "name": "synced-brushes",
@@ -679,7 +698,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-27T02:37:19.000Z"
+      "updatedAt": "2026-08-27T02:37:19.000Z",
+      "height": 332
     },
     {
       "name": "tooltip-interop",
@@ -728,9 +748,10 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 300
     }
   ],
   "usage": [],
-  "updatedAt": "2026-09-03T20:00:06.000Z"
+  "updatedAt": "2026-12-03T19:14:35.650Z"
 }

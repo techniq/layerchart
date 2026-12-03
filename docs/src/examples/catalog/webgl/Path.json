@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -84,5 +85,5 @@
       "line": "<ellipse cx=\"39\" cy=\"16.969\" fill=\"currentColor\" rx=\"2\" ry=\"3\" /><path"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.686Z"
+  "updatedAt": "2026-12-03T19:14:39.032Z"
 }

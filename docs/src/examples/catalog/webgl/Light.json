@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 666
     }
   ],
   "usage": [
@@ -187,5 +188,5 @@
       "line": "<Light type=\"ambient\" intensity={0.45} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.539Z"
+  "updatedAt": "2026-12-03T19:14:38.844Z"
 }

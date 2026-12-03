@@ -33,7 +33,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-06T12:20:24.000Z"
+      "updatedAt": "2026-08-06T12:20:24.000Z",
+      "height": 300
     },
     {
       "name": "color-via-threshold-scale",
@@ -72,7 +73,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-06T12:20:24.000Z"
+      "updatedAt": "2026-08-06T12:20:24.000Z",
+      "height": 300
     },
     {
       "name": "data-mode",
@@ -106,7 +108,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-06T12:20:24.000Z"
+      "updatedAt": "2026-08-06T12:20:24.000Z",
+      "height": 300
     },
     {
       "name": "playground",
@@ -135,7 +138,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 878
     },
     {
       "name": "segments",
@@ -159,7 +163,8 @@
         }
       ],
       "createdAt": "2026-04-12T23:31:48.000Z",
-      "updatedAt": "2026-04-17T13:51:25.000Z"
+      "updatedAt": "2026-04-17T13:51:25.000Z",
+      "height": 50
     },
     {
       "name": "truncate-axis-labels",
@@ -173,7 +178,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 364
     },
     {
       "name": "word-wrap-axis-labels",
@@ -187,7 +193,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "word-wrap-with-explicit-newline",
@@ -211,7 +218,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 100
     }
   ],
   "usage": [
@@ -1259,5 +1267,5 @@
       "line": "<Text"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.132Z"
+  "updatedAt": "2026-12-03T19:14:36.990Z"
 }

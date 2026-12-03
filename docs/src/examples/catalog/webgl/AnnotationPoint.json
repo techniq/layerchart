@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "band-scale-on-value",
@@ -47,7 +48,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "custom-marker",
@@ -71,7 +73,8 @@
         }
       ],
       "createdAt": "2026-10-13T12:30:26.000Z",
-      "updatedAt": "2026-10-13T12:30:26.000Z"
+      "updatedAt": "2026-10-13T12:30:26.000Z",
+      "height": 300
     },
     {
       "name": "line-to-point",
@@ -100,7 +103,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "link-callouts",
@@ -119,7 +123,8 @@
         }
       ],
       "createdAt": "2026-04-20T20:21:36.000Z",
-      "updatedAt": "2026-08-04T17:36:56.000Z"
+      "updatedAt": "2026-08-04T17:36:56.000Z",
+      "height": 300
     },
     {
       "name": "on-axis-with-tooltip",
@@ -143,7 +148,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "on-series-with-line-and-tooltip",
@@ -172,7 +178,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "on-series-with-tooltip",
@@ -196,7 +203,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "playground",
@@ -220,7 +228,8 @@
         }
       ],
       "createdAt": "2026-04-20T20:21:36.000Z",
-      "updatedAt": "2026-08-04T17:36:56.000Z"
+      "updatedAt": "2026-08-04T17:36:56.000Z",
+      "height": 660
     },
     {
       "name": "series-annotation",
@@ -239,7 +248,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "us-cities",
@@ -268,7 +278,8 @@
         }
       ],
       "createdAt": "2026-04-21T11:18:12.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "world-landmarks",
@@ -297,7 +308,8 @@
         }
       ],
       "createdAt": "2026-04-21T11:18:12.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     }
   ],
   "usage": [
@@ -400,5 +412,5 @@
       "line": "<AnnotationPoint"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.790Z"
+  "updatedAt": "2026-12-03T19:14:37.854Z"
 }
