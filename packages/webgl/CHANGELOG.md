@@ -1,5 +1,12 @@
 # @layerchart/webgl
 
+## 2.16.0
+
+### Patch Changes
+
+- Updated dependencies [[`1a6301f`](https://github.com/techniq/layerchart/commit/1a6301fda056c785145be145afc7f7580546e9ce), [`86dad44`](https://github.com/techniq/layerchart/commit/86dad44f2e3d311f1ae8ec361435bb48bf5c32be)]:
+  - layerchart@2.16.0
+
 ## 2.15.0
 
 ### Minor Changes

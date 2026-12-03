@@ -1,5 +1,15 @@
 # LayerChart
 
+## 2.16.0
+
+### Minor Changes
+
+- feat(Chart): Add `lazy` to build a chart only once its container nears the viewport, with a `placeholder` snippet shown until then and a `lazy` setting to make it the default for every chart ([#996](https://github.com/techniq/layerchart/pull/996))
+
+### Patch Changes
+
+- fix: Read data keys containing a period (e.g. `y="temp.max"`) as a flat key before falling back to a nested path (#1040) ([#1043](https://github.com/techniq/layerchart/pull/1043))
+
 ## 2.15.0
 
 ### Minor Changes
