@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 400
     },
     {
       "name": "categorical",
@@ -62,7 +63,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 400
     },
     {
       "name": "hexbin",
@@ -96,7 +98,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 500
     },
     {
       "name": "image-render",
@@ -120,7 +123,8 @@
         }
       ],
       "createdAt": "2026-10-23T06:07:27.000Z",
-      "updatedAt": "2026-10-23T06:07:27.000Z"
+      "updatedAt": "2026-10-23T06:07:27.000Z",
+      "height": 667
     },
     {
       "name": "images",
@@ -149,7 +153,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 566
     },
     {
       "name": "images-isometric",
@@ -183,7 +188,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 616
     },
     {
       "name": "isometric",
@@ -212,7 +218,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 500
     },
     {
       "name": "labels",
@@ -246,7 +253,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 400
     },
     {
       "name": "shapes",
@@ -275,7 +283,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 480
     },
     {
       "name": "size-by-count",
@@ -304,7 +313,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 400
     },
     {
       "name": "state-population",
@@ -348,7 +358,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 662
     },
     {
       "name": "tooltip",
@@ -382,7 +393,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 400
     },
     {
       "name": "walmart",
@@ -416,7 +428,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 500
     },
     {
       "name": "walmart-3d",
@@ -445,7 +458,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 550
     },
     {
       "name": "walmart-isometric",
@@ -474,7 +488,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 550
     }
   ],
   "usage": [
@@ -591,5 +606,5 @@
       "line": "<Bin size={8} z=\"count\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:15.725Z"
+  "updatedAt": "2026-12-03T19:14:35.562Z"
 }

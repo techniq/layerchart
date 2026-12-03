@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "collision-detection",
@@ -72,7 +73,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     },
     {
       "name": "disjoint-graph",
@@ -106,7 +108,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 680
     },
     {
       "name": "games-industry-layoffs",
@@ -150,7 +153,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 420
     },
     {
       "name": "graph-drag",
@@ -189,7 +193,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 642
     },
     {
       "name": "graph-playground",
@@ -228,7 +233,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 882
     },
     {
       "name": "group",
@@ -257,7 +263,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 346
     },
     {
       "name": "lattice",
@@ -291,7 +298,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 800
     },
     {
       "name": "layoffs-by-industry",
@@ -330,7 +338,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 684
     },
     {
       "name": "text",
@@ -359,7 +368,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 620
     },
     {
       "name": "tree",
@@ -398,7 +408,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     }
   ],
   "usage": [
@@ -480,5 +491,5 @@
       "line": "<ForceSimulation"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.368Z"
+  "updatedAt": "2026-12-03T19:14:36.059Z"
 }

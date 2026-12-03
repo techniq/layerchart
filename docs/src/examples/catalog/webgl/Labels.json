@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-11-25T15:56:05.000Z",
-      "updatedAt": "2026-11-25T15:56:05.000Z"
+      "updatedAt": "2026-11-25T15:56:05.000Z",
+      "height": 400
     },
     {
       "name": "shape-area-chart",
@@ -52,7 +53,8 @@
         }
       ],
       "createdAt": "2026-11-25T15:56:05.000Z",
-      "updatedAt": "2026-11-25T15:56:05.000Z"
+      "updatedAt": "2026-11-25T15:56:05.000Z",
+      "height": 400
     },
     {
       "name": "shape-geo",
@@ -81,7 +83,8 @@
         }
       ],
       "createdAt": "2026-11-25T15:56:05.000Z",
-      "updatedAt": "2026-11-25T15:56:05.000Z"
+      "updatedAt": "2026-11-25T15:56:05.000Z",
+      "height": 572
     },
     {
       "name": "voronoi",
@@ -115,7 +118,8 @@
         }
       ],
       "createdAt": "2026-08-06T00:21:20.000Z",
-      "updatedAt": "2026-08-06T00:21:20.000Z"
+      "updatedAt": "2026-08-06T00:21:20.000Z",
+      "height": 576
     },
     {
       "name": "voronoi-geo",
@@ -149,7 +153,8 @@
         }
       ],
       "createdAt": "2026-08-06T00:21:20.000Z",
-      "updatedAt": "2026-08-06T02:50:53.000Z"
+      "updatedAt": "2026-08-06T02:50:53.000Z",
+      "height": 576
     }
   ],
   "usage": [
@@ -266,5 +271,5 @@
       "line": "<Labels format=\"integer\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.508Z"
+  "updatedAt": "2026-12-03T19:14:38.805Z"
 }

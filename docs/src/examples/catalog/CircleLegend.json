@@ -18,7 +18,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-08T22:40:53.000Z"
+      "updatedAt": "2026-04-08T22:40:53.000Z",
+      "height": 120
     },
     {
       "name": "label-placement",
@@ -32,7 +33,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-08T22:40:53.000Z"
+      "updatedAt": "2026-04-08T22:40:53.000Z",
+      "height": 402
     },
     {
       "name": "scale-types",
@@ -46,7 +48,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-08T22:40:53.000Z"
+      "updatedAt": "2026-04-08T22:40:53.000Z",
+      "height": 118
     }
   ],
   "usage": [
@@ -121,5 +124,5 @@
       "line": "<CircleLegend"
     }
   ],
-  "updatedAt": "2026-05-05T17:35:59.235Z"
+  "updatedAt": "2026-12-03T19:14:35.861Z"
 }

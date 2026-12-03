@@ -33,7 +33,8 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "globe-3d",
@@ -62,7 +63,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 500
     },
     {
       "name": "globe-textures",
@@ -81,7 +83,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 570
     },
     {
       "name": "globe-tiles",
@@ -105,7 +108,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 570
     },
     {
       "name": "planets",
@@ -139,7 +143,8 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 570
     },
     {
       "name": "planets-3d",
@@ -158,7 +163,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 570
     },
     {
       "name": "projections",
@@ -192,7 +198,8 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 570
     },
     {
       "name": "projections-3d",
@@ -216,7 +223,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 570
     },
     {
       "name": "terrain",
@@ -240,7 +248,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 682
     },
     {
       "name": "textures",
@@ -274,7 +283,8 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 570
     },
     {
       "name": "tiles-globe",
@@ -308,7 +318,8 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 562
     }
   ],
   "usage": [
@@ -390,5 +401,5 @@
       "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.505Z"
+  "updatedAt": "2026-12-03T19:14:36.227Z"
 }

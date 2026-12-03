@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-04-01T04:29:26.000Z",
-      "updatedAt": "2026-04-01T04:29:26.000Z"
+      "updatedAt": "2026-04-01T04:29:26.000Z",
+      "height": 260
     },
     {
       "name": "color-wheel",
@@ -67,7 +68,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "concentric",
@@ -91,7 +93,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 200
     },
     {
       "name": "concentric-3d",
@@ -110,7 +113,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 300
     },
     {
       "name": "draggable-arc",
@@ -139,7 +143,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 200
     },
     {
       "name": "gauge",
@@ -188,7 +193,8 @@
         }
       ],
       "createdAt": "2026-04-01T04:29:26.000Z",
-      "updatedAt": "2026-04-01T04:29:26.000Z"
+      "updatedAt": "2026-04-01T04:29:26.000Z",
+      "height": 184
     },
     {
       "name": "gauge-gradient",
@@ -232,7 +238,8 @@
         }
       ],
       "createdAt": "2026-04-01T05:14:50.000Z",
-      "updatedAt": "2026-04-01T13:14:47.000Z"
+      "updatedAt": "2026-04-01T13:14:47.000Z",
+      "height": 378
     },
     {
       "name": "label-direction",
@@ -266,7 +273,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 628
     },
     {
       "name": "partial-arc",
@@ -305,7 +313,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 178
     },
     {
       "name": "pie",
@@ -334,7 +343,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "height": 464
     },
     {
       "name": "playground",
@@ -368,7 +378,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 594
     },
     {
       "name": "segmented-arc",
@@ -397,7 +408,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 298
     },
     {
       "name": "segmented-arc-clip-mask",
@@ -431,7 +443,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 298
     },
     {
       "name": "speedometer",
@@ -475,7 +488,8 @@
         }
       ],
       "createdAt": "2026-04-01T04:29:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 224
     },
     {
       "name": "tween-value-on-mount",
@@ -499,7 +513,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 212
     }
   ],
   "usage": [
@@ -805,5 +820,5 @@
       "line": "<Arc {...props} offset={index === 1 ? 16 : undefined} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:15.420Z"
+  "updatedAt": "2026-12-03T19:14:35.323Z"
 }
