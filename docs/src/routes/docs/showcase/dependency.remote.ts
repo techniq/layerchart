@@ -12,6 +12,8 @@ export type Dependent = {
 	repourl?: string;
 	homepageurl?: string;
 	stars?: number;
+	/** Social share (og:image) screenshot, saved under `static/images/showcase/` */
+	image?: string;
 };
 
 export const getDependents = prerender(async () => {
@@ -19,35 +21,27 @@ export const getDependents = prerender(async () => {
 		{
 			name: 'npmchart',
 			description: 'Download trends, releases, and repository activity for any npm package',
-			homepageurl: 'https://www.npmchart.com/'
+			homepageurl: 'https://www.npmchart.com/',
+			image: '/images/showcase/npmchart.webp'
 		},
 		{
 			name: 'stockchart',
 			description: 'Stocks, world markets and crypto, and congressional trades',
-			homepageurl: 'https://stockchart.dev/'
+			homepageurl: 'https://stockchart.dev/',
+			image: '/images/showcase/stockchart.webp'
 		},
 		{
 			name: 'Zipline AI',
 			description: 'Features, context and embeddings for real-time AI/ML',
-			repourl: 'https://zipline.ai/',
-			homepageurl: 'https://github.com/zipline-ai'
+			repourl: 'https://github.com/zipline-ai',
+			homepageurl: 'https://zipline.ai/',
+			image: '/images/showcase/zipline.webp'
 		},
 		{
 			name: 'Sandraviz',
 			description: 'Research reports reimagined as interactive web experiences',
-			homepageurl: 'https://www.sandraviz.com/reports'
-		},
-		{
-			name: 'Github Analysis',
-			description: 'Analyze your GitHub repositories and NPM packages',
-			repourl: 'https://github.com/techniq/github-analysis',
-			homepageurl: 'https://github.techniq.dev'
-		},
-		{
-			name: 'Strava Analysis',
-			description: 'Analyze your Strava activities',
-			repourl: 'https://github.com/techniq/strava-analysis',
-			homepageurl: 'https://strava.techniq.dev'
+			homepageurl: 'https://www.sandraviz.com/reports',
+			image: '/images/showcase/sandraviz.webp'
 		}
 	];
 
@@ -57,18 +51,21 @@ export const getDependents = prerender(async () => {
 			name: 'shadcn-svelte',
 			description: 'shadcn/ui, but for Svelte.',
 			repourl: 'https://github.com/huntabyte/shadcn-svelte',
-			homepageurl: 'https://shadcn-svelte.com/'
-		},
-		{
-			name: 'Sky Zoo',
-			description: 'Bluesky stats',
-			repourl: 'https://skyzoo.blue/',
-			homepageurl: 'https://github.com/jycouet/jyc.dev'
+			homepageurl: 'https://shadcn-svelte.com/',
+			image: '/images/showcase/shadcn-svelte.webp'
 		},
 		{
 			name: 'Kimbia',
 			description: 'Your training journal for running, trail, cycling, and hiking',
-			homepageurl: 'https://kimbia.app/'
+			homepageurl: 'https://kimbia.app/',
+			image: '/images/showcase/kimbia.webp'
+		},
+		{
+			name: 'Sky Zoo',
+			description: 'Bluesky stats',
+			repourl: 'https://github.com/jycouet/jyc.dev',
+			homepageurl: 'https://skyzoo.blue/',
+			image: '/images/showcase/skyzoo.webp'
 		}
 	];
 
