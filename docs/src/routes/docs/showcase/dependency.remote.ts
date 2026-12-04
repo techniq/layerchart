@@ -4,6 +4,13 @@ import { env } from '$env/dynamic/private';
 const POPULAR_STAR_THRESHOLD = 100;
 const OTHER_STAR_THRESHOLD = 10;
 
+/** Repos found by the code search that should not be listed */
+const EXCLUDED_REPOS = new Set([
+	'techniq/layerchart',
+	'techniq/github-analysis',
+	'techniq/strava-analysis'
+]);
+
 export type Dependent = {
 	name?: string;
 	reponame?: string;
@@ -137,7 +144,7 @@ export const getDependents = prerender(async () => {
 
 		for (const item of items) {
 			const fullName = item.repository?.full_name;
-			if (fullName && fullName !== 'techniq/layerchart') {
+			if (fullName && !EXCLUDED_REPOS.has(fullName)) {
 				repoSet.add(fullName);
 			}
 		}
