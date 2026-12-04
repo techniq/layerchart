@@ -7,6 +7,7 @@
   import MarkerWrapper from '../MarkerWrapper.svelte';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
   import { createId } from '$lib/utils/createId.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { LineState, lineMarkInfo, type LineProps } from './Line.shared.svelte.js';
 
   const uid = $props.id();
@@ -54,6 +55,8 @@
     kind: 'mark',
     markInfo: () => lineMarkInfo({ x1, y1, x2, y2, ...rest } as LineProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -69,7 +72,7 @@
     {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
     {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
     <line
-      {...rest as any}
+      {...attributes}
       x1={item.x1}
       y1={item.y1}
       x2={item.x2}
@@ -88,7 +91,7 @@
   {/each}
 {:else}
   <line
-    {...rest as any}
+    {...attributes}
     x1={c.motionX1}
     y1={c.motionY1}
     x2={c.motionX2}

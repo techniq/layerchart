@@ -66,6 +66,7 @@
   import { setLayerIsometric } from '$lib/contexts/isometric.js';
   import { drawsFlatLayers, warnFlatLayer } from '$lib/views/view.js';
   import { applyMatrix, invertMatrix, matrixToString } from '$lib/utils/isometric.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
 
   let {
     ref: refProp = $bindable(),
@@ -124,6 +125,8 @@
     ].map((corner) => applyMatrix(inverse, corner));
     return `polygon(${corners.map(({ x, y }) => `${x}px ${y}px`).join(', ')})`;
   });
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 <div
@@ -142,7 +145,7 @@
   aria-label={label}
   aria-labelledby={labelledBy}
   aria-describedby={describedBy}
-  {...restProps}
+  {...attributes}
 >
   <Facet>
     {#snippet children({ facet })}
