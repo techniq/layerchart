@@ -18,10 +18,11 @@
     getLinkRadialPresetPath,
   } from '$lib/utils/linkUtils.js';
   import { getChartContext } from '$lib/contexts/chart.js';
+  import { getGeoContext } from '$lib/contexts/geo.js';
   import { getMarkData } from '$lib/contexts/facet.js';
   import { getLayerIsometric } from '$lib/contexts/isometric.js';
-  import { resolveDataProp, type DataProp } from '$lib/utils/dataProp.js';
-  import { accessor, type Accessor } from '$lib/utils/common.js';
+  import { resolveDataProp, resolveGeoDataPair, type DataProp } from '$lib/utils/dataProp.js';
+  import type { Accessor } from '$lib/utils/common.js';
   import { clsx } from 'clsx';
   import {
     createMotion,
@@ -32,6 +33,7 @@
   import { LINK_FALLBACK_COORDS, isAccessorAccessor } from './Link.shared.svelte.js';
 
   const ctx = getChartContext();
+  const geo = getGeoContext();
   const markData = getMarkData();
   const layerIsometric = getLayerIsometric();
 
@@ -128,60 +130,67 @@
     return (d: any) => (orientation === 'horizontal' ? d.x : d.y);
   });
 
-  const x1Accessor = $derived(accessor(x1 as Accessor));
-  const y1Accessor = $derived(accessor(y1 as Accessor));
-  const x2Accessor = $derived(accessor(x2 as Accessor));
-  const y2Accessor = $derived(accessor(y2 as Accessor));
+  /**
+   * Where an end of row `d` is: its `x` / `y` through the chart's scales (on a map, longitude and
+   * latitude through its projection), or numbers in pixels
+   */
+  function placeEnd(x: Accessor | undefined, y: Accessor | undefined, d: any) {
+    const [px, py] =
+      geo.projection && isAccessorAccessor(x) && isAccessorAccessor(y)
+        ? resolveGeoDataPair(x as DataProp, y as DataProp, d, geo.projection)
+        : [
+            resolveDataProp(x as DataProp, d, ctx.xScale, 0),
+            resolveDataProp(y as DataProp, d, ctx.yScale, 0),
+          ];
+    return { x: Number.isFinite(px) ? px : 0, y: Number.isFinite(py) ? py : 0 };
+  }
 
-  const resolveArrayCoords = (d: any) => {
-    const sxRaw = x1Accessor(d);
-    const syRaw = y1Accessor(d);
-    const txRaw = x2Accessor(d);
-    const tyRaw = y2Accessor(d);
-    const scaleX = typeof x1 === 'string' || typeof x1 === 'function' ? ctx.xScale : null;
-    const scaleY = typeof y1 === 'string' || typeof y1 === 'function' ? ctx.yScale : null;
-    const sx = scaleX && sxRaw != null ? scaleX(sxRaw) : typeof sxRaw === 'number' ? sxRaw : 0;
-    const sy = scaleY && syRaw != null ? scaleY(syRaw) : typeof syRaw === 'number' ? syRaw : 0;
-    const tx = scaleX && txRaw != null ? scaleX(txRaw) : typeof txRaw === 'number' ? txRaw : 0;
-    const ty = scaleY && tyRaw != null ? scaleY(tyRaw) : typeof tyRaw === 'number' ? tyRaw : 0;
-    return {
-      source: { x: Number.isFinite(sx) ? sx : 0, y: Number.isFinite(sy) ? sy : 0 },
-      target: { x: Number.isFinite(tx) ? tx : 0, y: Number.isFinite(ty) ? ty : 0 },
-    };
-  };
+  /**
+   * A row's ends: by `x1` / `y1` (without `x2` / `y2`, the end is over the start, ex. a stem raised
+   * by `z2`), else its `source` and `target` nodes
+   */
+  const resolveArrayCoords = (d: any) =>
+    isArrayMode
+      ? { source: placeEnd(x1, y1, d), target: placeEnd(x2 ?? x1, y2 ?? y1, d) }
+      : { source: nodeEnd(d, sourceAccessor), target: nodeEnd(d, targetAccessor) };
+
+  /**
+   * A link's `source` or `target` node (picked by `end`) where it is, at its `x` / `y` in pixels
+   * (ex. a hierarchy's link, laid out by `Tree`)
+   */
+  function nodeEnd(link: any, end: (d: any) => any) {
+    try {
+      const node = end(link);
+      if (node == null) return LINK_FALLBACK_COORDS;
+      const xVal = xAccessor(node);
+      const yVal = yAccessor(node);
+      return { x: Number.isFinite(xVal) ? xVal : 0, y: Number.isFinite(yVal) ? yVal : 0 };
+    } catch (e) {
+      console.error('Error accessing link coordinates:', e, 'Data:', link);
+      return LINK_FALLBACK_COORDS;
+    }
+  }
+
+  /**
+   * A link per row: rows placed by `x1` / `y1` accessors, or an array of links between `source` /
+   * `target` nodes (one link isn't an array), rather than the one link `data` is
+   */
+  const isRowsMode = $derived(isArrayMode || (!isPixelMode && Array.isArray(data)));
 
   const singleSourceCoords = $derived.by(() => {
     if (isPixelMode) {
       return { x: typeof x1 === 'number' ? x1 : 0, y: typeof y1 === 'number' ? y1 : 0 };
     }
-    if (!data) return LINK_FALLBACK_COORDS;
-    try {
-      const sourceData = sourceAccessor(data);
-      if (sourceData == null) return LINK_FALLBACK_COORDS;
-      const xVal = xAccessor(sourceData);
-      const yVal = yAccessor(sourceData);
-      return { x: Number.isFinite(xVal) ? xVal : 0, y: Number.isFinite(yVal) ? yVal : 0 };
-    } catch (e) {
-      console.error('Error accessing source coordinates:', e, 'Data:', data);
-      return LINK_FALLBACK_COORDS;
-    }
+    if (!data || isRowsMode) return LINK_FALLBACK_COORDS;
+    return nodeEnd(data, sourceAccessor);
   });
 
   const singleTargetCoords = $derived.by(() => {
     if (isPixelMode) {
       return { x: typeof x2 === 'number' ? x2 : 100, y: typeof y2 === 'number' ? y2 : 100 };
     }
-    if (!data) return LINK_FALLBACK_COORDS;
-    try {
-      const targetData = targetAccessor(data);
-      if (targetData == null) return LINK_FALLBACK_COORDS;
-      const xVal = xAccessor(targetData);
-      const yVal = yAccessor(targetData);
-      return { x: Number.isFinite(xVal) ? xVal : 0, y: Number.isFinite(yVal) ? yVal : 0 };
-    } catch (e) {
-      console.error('Error accessing target coordinates:', e, 'Data:', data);
-      return LINK_FALLBACK_COORDS;
-    }
+    if (!data || isRowsMode) return LINK_FALLBACK_COORDS;
+    return nodeEnd(data, targetAccessor);
   });
 
   /** Where raising an end one pixel moves it on the flat plot, when either end has a height */
@@ -209,10 +218,23 @@
     return getLinkPresetPath({ source, target, sweep, type, radius, bend });
   }
 
+  /**
+   * The path between `source` and `target` raised by their heights for row `d`: straight up when
+   * one end is over the other (ex. a pin's stem), as there's no path across the floor between them
+   */
+  function linkPath(source: { x: number; y: number }, target: { x: number; y: number }, d: any) {
+    const from = raise(source, z1, d);
+    const to = raise(target, z2, d);
+    const stem =
+      !pathDataProp &&
+      source.x === target.x &&
+      source.y === target.y &&
+      (from.x !== to.x || from.y !== to.y);
+    return stem ? `M${from.x},${from.y}L${to.x},${to.y}` : buildPath(from, to);
+  }
+
   const singlePathData = $derived(
-    isArrayMode
-      ? ''
-      : buildPath(raise(singleSourceCoords, z1, data), raise(singleTargetCoords, z2, data))
+    isRowsMode ? '' : linkPath(singleSourceCoords, singleTargetCoords, data)
   );
 
   const extractedTween = extractTweenConfig(motion);
@@ -238,7 +260,7 @@
   // inside `<Path>`'s own template — the parent stays stable.
   const getPathData = () => motionPath.current;
 
-  const arrayRows = $derived(isArrayMode ? markData(data) : []);
+  const arrayRows = $derived(isArrayMode ? markData(data) : isRowsMode ? data : []);
 
   function resolvePerDatum<T>(value: T | ((d: any) => T) | undefined, d: any): T | undefined {
     return typeof value === 'function' ? (value as (d: any) => T)(d) : (value as T | undefined);
@@ -255,13 +277,13 @@
   );
 </script>
 
-{#if isArrayMode}
+{#if isRowsMode}
   {#each arrayRows as d, i (i)}
     {@const { source, target } = resolveArrayCoords(d)}
     {@const resolvedStroke =
-      resolvePerDatum(strokeProp, d) ?? (ctx.config.c ? ctx.cGet(d) : undefined)}
+      resolvePerDatum(strokeProp, d) ?? (isArrayMode && ctx.config.c ? ctx.cGet(d) : undefined)}
     <Path
-      pathData={buildPath(raise(source, z1, d), raise(target, z2, d))}
+      pathData={linkPath(source, target, d)}
       {marker}
       {markerStart}
       {markerMid}

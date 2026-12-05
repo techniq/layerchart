@@ -20,7 +20,10 @@ async function renderLink(linkProps: Record<string, any>, chartProps: Record<str
   const path = (chart.element() as HTMLElement).querySelector<SVGPathElement>('path.lc-link')!;
   const start = path.getPointAtLength(0);
   const end = path.getPointAtLength(path.getTotalLength());
-  return { d: path.getAttribute('d'), start, end };
+  // On screen, through the layer's transform (`start` / `end` are on the flat floor)
+  const ctm = path.getScreenCTM()!;
+  const screen = { start: start.matrixTransform(ctm), end: end.matrixTransform(ctm) };
+  return { d: path.getAttribute('d'), start, end, screen };
 }
 
 describe('Link on an isometric floor', () => {
@@ -43,6 +46,27 @@ describe('Link on an isometric floor', () => {
     const raised = await renderLink({ ...props, z1: 'from', z2: 'to' }, chart);
     expect(raised.start.x).toBeCloseTo(flat.start.x, 3);
     expect(Math.hypot(raised.end.x - flat.end.x, raised.end.y - flat.end.y)).toBeGreaterThan(10);
+  });
+
+  it('draws a stem straight up when the end is over the start, raised by `z2`', async () => {
+    const data = [{ a: 10, b: 20, h: 100 }];
+    const chart = {
+      data,
+      x: 'a',
+      y: 'b',
+      xDomain: [0, 100],
+      yDomain: [0, 100],
+      zDomain: [0, 100],
+      zRange: [0, 100],
+    };
+    const { d, screen } = await renderLink(
+      { data, x1: 'a', y1: 'b', x2: undefined, y2: undefined, z2: 'h', type: 'd3' },
+      chart
+    );
+    // One straight segment, its end defaulting to its start: straight up the screen, off the floor
+    expect(d).not.toMatch(/[CQ]/i);
+    expect(screen.end.x).toBeCloseTo(screen.start.x, 3);
+    expect(screen.start.y - screen.end.y).toBeGreaterThan(10);
   });
 
   it('stays flat on a flat chart', async () => {
