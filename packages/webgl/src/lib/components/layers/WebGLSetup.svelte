@@ -379,6 +379,8 @@
       cam.zoom = scale;
     }
     turnRate(cam, distance);
+    sceneState.zoom = scale;
+    sceneState.targetDistance = distance;
     cam.position.copy(direction).multiplyScalar(distance).add(target);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
@@ -643,6 +645,8 @@
     const cam = camera;
     const { width, height } = size.current;
     const { scale: k, x, y } = panZoomState();
+    sceneState.zoom = k;
+    sceneState.targetDistance = 0;
     if (k === 1 && x === 0 && y === 0) {
       cam.clearViewOffset();
     } else {

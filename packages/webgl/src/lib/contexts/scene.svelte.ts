@@ -1,5 +1,12 @@
 import { getContext, setContext, untrack } from 'svelte';
-import { Group, Vector3, type Camera, type Intersection, type Object3D } from 'three';
+import {
+  Group,
+  PerspectiveCamera,
+  Vector3,
+  type Camera,
+  type Intersection,
+  type Object3D,
+} from 'three';
 
 import type { ClassStyle, ColorResolver, ResolvedColor } from '../utils/color.js';
 
@@ -45,6 +52,11 @@ export type SceneLabel = {
   outward?: { x: number; y: number; z: number };
   /** Pixels on screen between its point and its nearest side, along `outward` */
   gap?: number;
+  /**
+   * Grown with the chart's `canvas` zoom (and, through a `perspective` camera, with how near it
+   * is), as text in an `Svg` or `Canvas` layer is, rather than kept the same size on screen
+   */
+  zooms?: boolean;
 };
 
 /**
@@ -217,6 +229,13 @@ export class SceneState {
   /** Bumped whenever the camera moves, so labels re-project */
   cameraVersion = $state(0);
 
+  /**
+   * The chart's `canvas` zoom, and how far the camera is from what it looks at, as last placed
+   * (read after `cameraVersion`, which bumps as they change)
+   */
+  zoom = 1;
+  targetDistance = 0;
+
   /** The sides of the plot box away from the camera, for walls and axes to stand on */
   far = $state<{ x: Side; y: Side }>({ x: 'max', y: 'min' });
 
@@ -354,6 +373,23 @@ export class SceneState {
     const along = (d: number) => -50 + 50 * Math.max(-1, Math.min(1, (d / length) * 1.4));
     const gap = label.gap ?? 0;
     return { x: along(dx), y: along(dy), dx: (dx / length) * gap, dy: (dy / length) * gap };
+  }
+
+  /**
+   * How much larger than as given a label at a point in chart coordinates reads with the chart's
+   * `canvas` zoom, as text in an `Svg` or `Canvas` layer grows with it: by the zoom, and through a
+   * `perspective` camera, larger nearer it and smaller farther than what it looks at
+   */
+  labelScale(x: number, y: number, z: number): number {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    this.cameraVersion;
+    const camera = this.camera;
+    if (!(camera instanceof PerspectiveCamera) || !(this.targetDistance > 0)) return this.zoom;
+    const depth = -this.#vector
+      .set(x, z, y)
+      .add(this.root.position)
+      .applyMatrix4(camera.matrixWorldInverse).z;
+    return depth > 0 ? (this.zoom * this.targetDistance) / depth : this.zoom;
   }
 
   /** Where a point in chart coordinates lands on the layer, in CSS pixels; `null` behind the camera */
