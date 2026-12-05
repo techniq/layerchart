@@ -26,7 +26,9 @@ Use `width` or `height` to override the scale-derived size with a fixed pixel va
 
 On an [isometric](/docs/guides/isometric) chart with `valueAxis="z"`, bars stand up off the floor as 3D columns, stacked by the chart.
 
-:example{ component="Chart" name="isometric-stacked-columns" }
+:example{ name="columns-3d" }
+
+:example{ name="stacked-columns-3d" }
 
 ## WebGL
 
@@ -50,16 +52,4 @@ A box per row, standing on its `x` × `y` band cell, as tall as its `z`.
 </Chart>
 ```
 
-:example{ name="columns" }
-
-### Stacked
-
-With series and `valueAxis="z"`, bars stack up off the floor.
-
-:example{ name="stacked-columns" }
-
-### Heatmap and calendar
-
-:example{ name="heatmap" }
-
-:example{ name="calendar" }
+The [columns](/docs/components/Bars/columns-3d) and [stacked columns](/docs/components/Bars/stacked-columns-3d) above draw with WebGL boxes when the layer toggle is on WebGL, where their View also offers a `perspective` camera.

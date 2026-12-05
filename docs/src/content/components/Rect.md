@@ -50,4 +50,4 @@ A box per row, `z` tall, placed as the core [`Rect`](/docs/components/Rect) plac
 <Rect data={tiles} x0="x0" x1="x1" y0="y0" y1="y1" z={(d) => [d.depth, d.depth + 1]} />
 ```
 
-:example{ name="treemap" }
+:example{ component="Treemap" name="treemap-3d" }

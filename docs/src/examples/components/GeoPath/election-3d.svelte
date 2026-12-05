@@ -12,7 +12,7 @@
 	import { feature } from 'topojson-client';
 	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
 
-	import { Chart, isometric, Layer, Tooltip } from 'layerchart';
+	import { Chart, getSettings, isometric, Layer, perspective, Tooltip } from 'layerchart';
 	import { GeoPath } from 'layerchart/geo';
 
 	const states = feature(topology, topology.objects.states);
@@ -36,21 +36,47 @@
 	// Already projected (Albers, 975 × 610), so each state's centre is where it stands on the floor
 	const centroids = new Map(states.features.map((f) => [f, geoPath().centroid(f)]));
 
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'flat' | 'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = $derived({
+		// Seen from directly above when flat, a choropleth
+		rotate: view === 'flat' ? 0 : -2,
+		tilt: view === 'flat' ? 0 : 40,
+		aspect: 975 / 610,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut } as const
+	});
+
 	const data = { topology, election };
 	export { data };
 </script>
 
-<Field label="Party" class="w-fit">
-	<ToggleGroup bind:value={party} variant="outline">
-		<ToggleOption value="dem">Democratic</ToggleOption>
-		<ToggleOption value="gop">Republican</ToggleOption>
-	</ToggleGroup>
-</Field>
+<div class="flex flex-wrap gap-2 mb-2">
+	<Field label="Party">
+		<ToggleGroup bind:value={party} variant="outline">
+			<ToggleOption value="dem">Democratic</ToggleOption>
+			<ToggleOption value="gop">Republican</ToggleOption>
+		</ToggleGroup>
+	</Field>
+	<Field label="View">
+		<ToggleGroup bind:value={view} variant="outline">
+			<ToggleOption value="flat">Flat</ToggleOption>
+			<ToggleOption value="isometric">Isometric</ToggleOption>
+			{#if settings.layer === 'webgl'}
+				<ToggleOption value="perspective">Perspective</ToggleOption>
+			{/if}
+		</ToggleGroup>
+	</Field>
+</div>
 
+<!-- Each state raised by its share of the vote -->
 <Chart
 	geo={{ projection: geoIdentity as unknown as () => GeoProjection, fitGeojson: states }}
-	view={isometric({ rotate: -2, tilt: 40, aspect: 975 / 610 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale' }}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={24}
 	height={550}
 	clip

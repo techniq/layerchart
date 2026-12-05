@@ -41,10 +41,10 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 />
 ```
 
-:example{ name="terrain" }
+:example{ name="terrain-3d" }
 
 ### Detail that follows the camera
 
 In a 3D view, tiles are picked for the camera: each is loaded at the depth that makes it about `tileSize` pixels across on screen, so tiles are sharp up close and coarse in the distance. While sharper tiles load, the coarser ones already loaded stand in, so moving the camera never opens a hole. This also works on the `globe`.
 
-:example{ name="globe" }
+:example{ name="globe-3d" }

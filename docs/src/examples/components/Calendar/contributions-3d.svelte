@@ -1,7 +1,18 @@
 <script lang="ts">
 	import { scaleThreshold } from 'd3-scale';
 	import { timeYear } from 'd3-time';
-	import { Calendar, Chart, isometric, Layer, Tooltip } from 'layerchart';
+	import { cubicInOut } from 'svelte/easing';
+	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+
+	import {
+		Calendar,
+		Chart,
+		getSettings,
+		isometric,
+		Layer,
+		perspective,
+		Tooltip
+	} from 'layerchart';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { createDateSeries } from '$lib/utils/data.js';
 
@@ -15,7 +26,32 @@
 	}));
 
 	export { data };
+
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'flat' | 'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = $derived({
+		// Seen from directly above when flat, a calendar heatmap
+		rotate: view === 'flat' ? 0 : 45,
+		tilt: view === 'flat' ? 0 : 60,
+		// A floor a year of weeks wide and a week deep
+		aspect: 53 / 7,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut } as const
+	});
 </script>
+
+<Field label="View" class="mb-2 w-fit">
+	<ToggleGroup bind:value={view} variant="outline">
+		<ToggleOption value="flat">Flat</ToggleOption>
+		<ToggleOption value="isometric">Isometric</ToggleOption>
+		{#if settings.layer === 'webgl'}
+			<ToggleOption value="perspective">Perspective</ToggleOption>
+		{/if}
+	</ToggleGroup>
+</Field>
 
 <!-- A year of days, each as tall as its count, with Sundays at the back -->
 <Chart
@@ -28,8 +64,8 @@
 	z="value"
 	zDomain={[0, 20]}
 	zRange={[0, 60]}
-	view={isometric({ rotate: 45, tilt: 60, aspect: 53 / 7 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale' }}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={16}
 	height={400}
 	clip

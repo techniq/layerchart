@@ -26,7 +26,6 @@
 	}}
 	geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }}
 	height={600}
-	class="rounded-sm bg-black"
 >
 	<WebGL>
 		<GeoTile {url} maxZoom={12} debug={settings.debug} />

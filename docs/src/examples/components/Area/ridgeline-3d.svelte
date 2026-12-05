@@ -1,8 +1,11 @@
 <script lang="ts">
-	import { Area, Chart, WebGL, Spline, perspective } from '@layerchart/webgl';
+	import { Area, Chart, getSettings, isometric, Layer, perspective } from 'layerchart';
 	import { scaleBand, scaleSequential } from 'd3-scale';
 	import { interpolateTurbo } from 'd3-scale-chromatic';
-	import { Field, RangeField, Switch } from 'svelte-ux';
+	import { curveBasis } from 'd3-shape';
+	import { cubicInOut } from 'svelte/easing';
+	import { Field, RangeField, Switch, ToggleGroup, ToggleOption } from 'svelte-ux';
+	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import OscilloscopeField from '$lib/components/controls/fields/OscilloscopeField.svelte';
 
 	const FFT_SIZE = 512;
@@ -39,9 +42,20 @@
 	let gain = $state(1);
 	let opaque = $state(false);
 
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+	const angles = {
+		rotate: -20,
+		tilt: 60,
+		aspect: 1.6,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut }
+	} as const;
+
 	const N = HISTORY_SIZE;
 	const colorScale = scaleSequential([0, N - 1], interpolateTurbo);
-	const rowIndexes = Array.from({ length: N }, (_, row) => row);
 
 	// Every frame's samples, each tagged with its row — newest (0) at the front
 	const rows = $derived(
@@ -114,16 +128,20 @@
 	<Field label="Opaque" let:id>
 		<Switch {id} bind:checked={opaque} size="md" />
 	</Field>
+	{#if settings.layer === 'webgl'}
+		<Field label="View">
+			<ToggleGroup bind:value={view} variant="outline">
+				<ToggleOption value="isometric">Isometric</ToggleOption>
+				<ToggleOption value="perspective">Perspective</ToggleOption>
+			</ToggleGroup>
+		</Field>
+	{/if}
 </div>
 
 <OscilloscopeField bind:isListening bind:error {startMicrophone} {stopMicrophone} />
 
-<!-- Each frame a curtain standing in its own row, the newest at the front.  The fill and the line
-     along its top are drawn separately, so an opaque fill can still show the frame's color -->
+<!-- Each frame a curtain standing in its own row, the newest at the front -->
 <Chart
-	padding={24}
-	view={perspective({ rotate: -20, tilt: 60 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	data={rows}
 	x="key"
 	xDomain={[0, FFT_SIZE - 1]}
@@ -133,17 +151,27 @@
 	z="value"
 	zDomain={[0, 128]}
 	zRange={({ height }) => [0, height * 0.6]}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
+	padding={16}
 	height={500}
+	tooltipContext={{ mode: 'manual' }}
+	clip
 >
-	<WebGL>
-		{#each rowIndexes as row (row)}
-			{@const frame = rows.filter((d) => d.row === row)}
-			<Area
-				data={frame}
-				fill={opaque ? 'var(--color-surface-100)' : colorScale(row)}
-				opacity={opaque ? 1 : 0.15}
-			/>
-			<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />
-		{/each}
-	</WebGL>
+	{#snippet children({ context })}
+		<TransformContextControls />
+
+		<Layer>
+			<!-- Back to front: each curtain lies in its own row, so the farther rows go first -->
+			{#each context.backToFront( Array.from({ length: N }, (_, row) => row), (row) => [0, context.yScale(row)] ) as row}
+				<Area
+					data={rows.filter((d) => d.row === row)}
+					curve={curveBasis}
+					fill={opaque ? 'var(--color-surface-100)' : colorScale(row)}
+					fillOpacity={opaque ? 1 : 0.15}
+					line={{ stroke: colorScale(row), strokeWidth: 1.5 }}
+				/>
+			{/each}
+		</Layer>
+	{/snippet}
 </Chart>

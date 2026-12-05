@@ -168,7 +168,7 @@
 
 <div class="rounded-sm bg-black text-white">
 	<Chart
-		view={perspective({ rotate: -20, tilt: 62, fov: 35 })}
+		view={perspective({ rotate: 0, tilt: 62, fov: 35 })}
 		transform={{
 			mode: 'canvas',
 			drag: 'rotate',

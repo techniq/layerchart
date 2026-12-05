@@ -1,6 +1,18 @@
 <script lang="ts">
 	import { hierarchy } from 'd3-hierarchy';
-	import { Chart, isometric, Layer, Link, Polygon, Text } from 'layerchart';
+	import { cubicInOut } from 'svelte/easing';
+	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+
+	import {
+		Chart,
+		getSettings,
+		isometric,
+		Layer,
+		Link,
+		perspective,
+		Polygon,
+		Text
+	} from 'layerchart';
 	import { Tree } from 'layerchart/hierarchy';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 
@@ -31,12 +43,35 @@
 	];
 	const shapeOf = (node: { depth: number; children?: unknown }) =>
 		node.depth === 0 ? shapes[0] : node.children ? shapes[1] : shapes[2];
+
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'flat' | 'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = $derived({
+		// Seen from directly above when flat, a tree diagram
+		rotate: view === 'flat' ? 0 : -45,
+		tilt: view === 'flat' ? 0 : 60,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut } as const
+	});
 </script>
+
+<Field label="View" class="mb-2 w-fit">
+	<ToggleGroup bind:value={view} variant="outline">
+		<ToggleOption value="flat">Flat</ToggleOption>
+		<ToggleOption value="isometric">Isometric</ToggleOption>
+		{#if settings.layer === 'webgl'}
+			<ToggleOption value="perspective">Perspective</ToggleOption>
+		{/if}
+	</ToggleGroup>
+</Field>
 
 <Chart
 	zRange={[0, 60]}
-	view={isometric({ rotate: -45, tilt: 60 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale' }}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={32}
 	height={500}
 	clip

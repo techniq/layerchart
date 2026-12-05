@@ -9,13 +9,40 @@
 	import { hcl } from 'd3-color';
 	import { sortFunc } from '@layerstack/utils';
 	import { cubicInOut } from 'svelte/easing';
-	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+	import { Field, RangeField, Switch, ToggleGroup, ToggleOption } from 'svelte-ux';
 
-	import { Chart, getStringWidth, isometric, Layer, Rect, Text, Tooltip } from 'layerchart';
+	import {
+		Chart,
+		getSettings,
+		getStringWidth,
+		isometric,
+		Layer,
+		perspective,
+		Rect,
+		Text,
+		Tooltip
+	} from 'layerchart';
 	import { Treemap } from 'layerchart/hierarchy';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 
-	let view = $state<'flat' | 'isometric'>('isometric');
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'flat' | 'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = $derived({
+		// Seen from directly above when flat
+		rotate: view === 'flat' ? 0 : -45,
+		tilt: view === 'flat' ? 0 : 60,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut } as const
+	});
+
+	// With WebGL, a sun from the top left, low enough for the taller tiers to shadow the ones
+	// beside them
+	let azimuth = $state(315);
+	let altitude = $state(20);
+	let shadow = $state(true);
 
 	const root = hierarchy(data)
 		.sum((d) => d.value)
@@ -60,29 +87,36 @@
 	}
 </script>
 
-<Field label="View" class="w-fit">
-	<ToggleGroup bind:value={view} variant="outline">
-		<ToggleOption value="flat">Flat</ToggleOption>
-		<ToggleOption value="isometric">Isometric</ToggleOption>
-	</ToggleGroup>
-</Field>
+<div class="flex flex-wrap gap-2 mb-2">
+	<Field label="View">
+		<ToggleGroup bind:value={view} variant="outline">
+			<ToggleOption value="flat">Flat</ToggleOption>
+			<ToggleOption value="isometric">Isometric</ToggleOption>
+			{#if settings.layer === 'webgl'}
+				<ToggleOption value="perspective">Perspective</ToggleOption>
+			{/if}
+		</ToggleGroup>
+	</Field>
+	{#if settings.layer === 'webgl'}
+		<RangeField label="Sun azimuth" bind:value={azimuth} min={0} max={360} step={5} />
+		<RangeField label="Sun altitude" bind:value={altitude} min={5} max={90} step={1} />
+		<Field label="Shadows">
+			<Switch bind:checked={shadow} />
+		</Field>
+	{/if}
+</div>
 
 <!-- One thin tier per level of the tree, each a `zScale` step tall -->
 <Chart
 	zDomain={[0, root.height + 1]}
 	zRange={({ height }) => [0, ((root.height + 1) * height) / 80]}
-	view={isometric({
-		// Seen from directly above when flat
-		rotate: view === 'flat' ? 0 : -45,
-		tilt: view === 'flat' ? 0 : 60,
-		motion: { type: 'tween', duration: 800, easing: cubicInOut }
-	})}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
 	transform={{
 		mode: 'canvas',
 		scrollMode: 'scale',
 		// Drag to turn and shift-drag to pan (flat, from above, drag pans), or the reverse via the
 		// controls.  Eases the zoom buttons and reset
-		drag: view === 'flat' ? 'pan' : 'rotate',
+		drag: view === 'flat' ? 'translate' : 'rotate',
 		motion: { type: 'tween', duration: 800, easing: cubicInOut }
 	}}
 	padding={24}
@@ -93,6 +127,13 @@
 		<TransformContextControls />
 
 		<Layer>
+			{#if settings.layer === 'webgl'}
+				<!-- Lights shine only in a WebGL scene, so they load only for one -->
+				{#await import('@layerchart/webgl/webgl') then { Light }}
+					<Light {azimuth} {altitude} intensity={1.3} {shadow} />
+					<Light type="ambient" intensity={0.45} />
+				{/await}
+			{/if}
 			<Treemap hierarchy={root} paddingOuter={4}>
 				{#snippet children({ nodes })}
 					<!--
@@ -126,7 +167,10 @@
 									fontSize={label.fontSize}
 									textAnchor="middle"
 									verticalAnchor="middle"
-									fill={nodeColor(node).darker(1).toString()}
+									fill={nodeColor(node)
+										// Lit along with the top it lies on, a shade darker to read
+										.darker(settings.layer === 'webgl' ? 2 : 1)
+										.toString()}
 									class="pointer-events-none font-semibold"
 								/>
 							{/if}

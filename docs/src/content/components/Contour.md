@@ -38,7 +38,7 @@ On an [isometric](/docs/guides/isometric) chart, `z` raises each band. With `z="
 </Chart>
 ```
 
-:example{ name="volcano-isometric" }
+:example{ name="volcano-3d" }
 
 ## Interactive controls
 
@@ -64,4 +64,4 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 
 Filled, it's LayerChart's own `Contour` (bands through the color scale, outlined with a `stroke`, and stacked into terraces when raised), drawn with WebGL marks. Unfilled (`fill="none"`), its lines lie at `z` pixels (ex. over a `Raster`), or each rises to its threshold's height with `z="value"`, in the bands' colors unless given a `stroke`. It takes values the same ways as [Surface](/docs/components/Surface).
 
-:example{ name="basic" }
+The [3D volcano](/docs/components/Contour/volcano-3d) above draws with WebGL marks when the layer toggle is on WebGL, where its View also offers a `perspective` camera.

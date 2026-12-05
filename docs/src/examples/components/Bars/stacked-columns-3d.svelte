@@ -1,15 +1,20 @@
 <script lang="ts">
 	import { scaleBand } from 'd3-scale';
+	import { cubicInOut } from 'svelte/easing';
+	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+
 	import {
 		Axis,
 		Bars,
 		Chart,
 		Frame,
+		getSettings,
 		Grid,
 		Highlight,
 		isometric,
 		Layer,
 		Legend,
+		perspective,
 		Tooltip
 	} from 'layerchart';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
@@ -17,7 +22,28 @@
 
 	const data = longData;
 	export { data };
+
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = {
+		rotate: -25,
+		tilt: 65,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut }
+	} as const;
 </script>
+
+{#if settings.layer === 'webgl'}
+	<Field label="View" class="mb-2 w-fit">
+		<ToggleGroup bind:value={view} variant="outline">
+			<ToggleOption value="isometric">Isometric</ToggleOption>
+			<ToggleOption value="perspective">Perspective</ToggleOption>
+		</ToggleGroup>
+	</Field>
+{/if}
 
 <!-- Years across the floor and baskets into it, with each basket's fruit stacked up along `z`.
      Solid colors, since translucent boxes would show their insides -->
@@ -37,8 +63,8 @@
 		'var(--color-red-500)',
 		'var(--color-purple-500)'
 	]}
-	view={isometric({ rotate: -25, tilt: 65 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale' }}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	tooltipContext={{ mode: 'manual' }}
 	padding={{ top: 24, bottom: 40, left: 40, right: 24 }}
 	height={500}

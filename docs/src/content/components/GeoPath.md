@@ -20,7 +20,7 @@ See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fit
 
 On an [isometric](/docs/guides/isometric) chart, `z` stands each shape up off the floor. Here each state stands at its share of the 2020 presidential vote. Drag to turn it.
 
-:example{ name="election-isometric" }
+:example{ name="election-3d" }
 
 ## GeoJSON drilldown
 
@@ -42,7 +42,7 @@ Features on the floor through the chart's projection, extruded `z` tall (a prope
 </Chart>
 ```
 
-:example{ name="election" }
+The [election map](/docs/components/GeoPath/election-3d) above draws with WebGL when the layer toggle is on WebGL, where its View also offers a `perspective` camera.
 
 ### Buildings, with shadows
 
@@ -54,4 +54,4 @@ d3-geo reads a polygon's outside ring clockwise, and the other way round as the 
 
 With the `globe` projection, features' lines draw over the sphere, and `{ type: 'Sphere' }` fills the globe itself (ex. beneath an image still loading).
 
-:example{ component="GeoRaster" name="globe-tiles" }
+:example{ component="GeoRaster" name="globe-tiles-3d" }

@@ -1,6 +1,8 @@
 <script module lang="ts">
 	import { getVolcano } from '$lib/data.remote.js';
 	const volcano = await getVolcano();
+
+	export const title = 'Volcano 3D';
 </script>
 
 <script lang="ts">
@@ -10,11 +12,22 @@
 	import { cubicInOut } from 'svelte/easing';
 	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
 
-	import { Chart, Contour, isometric, Layer } from 'layerchart';
+	import { Chart, Contour, getSettings, isometric, Layer, perspective } from 'layerchart';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'flat' | 'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
 	let style = $state<'lines' | 'filled'>('lines');
-	let view = $state<'flat' | 'isometric'>('isometric');
+
+	const angles = $derived({
+		// Seen from directly above when flat
+		rotate: view === 'flat' ? 0 : -25,
+		tilt: view === 'flat' ? 0 : 55,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut } as const
+	});
 </script>
 
 <div class="flex flex-wrap gap-2">
@@ -22,6 +35,9 @@
 		<ToggleGroup bind:value={view} variant="outline">
 			<ToggleOption value="flat">Flat</ToggleOption>
 			<ToggleOption value="isometric">Isometric</ToggleOption>
+			{#if settings.layer === 'webgl'}
+				<ToggleOption value="perspective">Perspective</ToggleOption>
+			{/if}
 		</ToggleGroup>
 	</Field>
 	<Field label="Style">
@@ -32,18 +48,13 @@
 	</Field>
 </div>
 
-<!-- Each band raised to its elevation, measured by `zScale` -->
+<!-- Maungawhau's elevation: each band raised to its height, measured by `zScale` -->
 <Chart
 	cScale={scaleSequential(interpolateViridis)}
 	zDomain={extent(volcano.values)}
-	zRange={({ height }) => [0, height * 0.25]}
-	view={isometric({
-		// Seen from directly above when flat
-		rotate: view === 'flat' ? 0 : -35,
-		tilt: view === 'flat' ? 0 : 60,
-		motion: { type: 'tween', duration: 800, easing: cubicInOut }
-	})}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale' }}
+	zRange={({ height }) => [0, height * 0.35]}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={24}
 	height={500}
 	clip
@@ -52,8 +63,8 @@
 		<TransformContextControls />
 
 		<Layer>
-			<!-- Filled, each band stands on the one below as a terrace; unfilled, they float as lines,
-			     kept the same width however far it's zoomed -->
+			<!-- Filled, each band stands on the one below as a terrace; unfilled, they float as lines
+			     in their band's color, kept the same width however far it's zoomed -->
 			<Contour
 				data={volcano.values}
 				width={volcano.width}

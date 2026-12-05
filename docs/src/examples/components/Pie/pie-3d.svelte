@@ -3,7 +3,18 @@
 	import { schemeTableau10 } from 'd3-scale-chromatic';
 	import { cubicInOut } from 'svelte/easing';
 	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
-	import { Arc, ArcLabel, Chart, isometric, Layer, Pie, Tooltip } from 'layerchart';
+
+	import {
+		Arc,
+		ArcLabel,
+		Chart,
+		getSettings,
+		isometric,
+		Layer,
+		perspective,
+		Pie,
+		Tooltip
+	} from 'layerchart';
 
 	const data = [
 		{ fruit: 'Bananas', count: 8 },
@@ -19,14 +30,27 @@
 	export { data };
 
 	let shape = $state<'pie' | 'donut'>('pie');
-	let view = $state<'flat' | 'isometric'>('isometric');
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'flat' | 'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = $derived({
+		rotate: 10, // improves label position
+		tilt: view === 'flat' ? 0 : 55,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut } as const
+	});
 </script>
 
-<div class="flex flex-wrap gap-2">
+<div class="flex flex-wrap gap-2 mb-2">
 	<Field label="View">
 		<ToggleGroup bind:value={view} variant="outline">
 			<ToggleOption value="flat">Flat</ToggleOption>
 			<ToggleOption value="isometric">Isometric</ToggleOption>
+			{#if settings.layer === 'webgl'}
+				<ToggleOption value="perspective">Perspective</ToggleOption>
+			{/if}
 		</ToggleGroup>
 	</Field>
 	<Field label="Shape">
@@ -46,12 +70,8 @@
 	cScale={scaleOrdinal()}
 	cRange={schemeTableau10}
 	zRange={[0, 40]}
-	view={isometric({
-		rotate: 10, // improves label position
-		tilt: view === 'flat' ? 0 : 55,
-		motion: { type: 'tween', duration: 800, easing: cubicInOut }
-	})}
-	transform={{ mode: 'canvas', drag: 'rotate' }}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
+	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={{ top: 24, bottom: 24, left: 120, right: 120 }}
 	height={400}
 >

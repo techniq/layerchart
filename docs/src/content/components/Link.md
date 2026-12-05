@@ -32,4 +32,4 @@ A line per row, straight or arched (`arc`), placed as the core [`Link`](/docs/co
 
 Without `x1` / `y1`, each row is a link from its `source` node to its `target`, at their `x` / `y` in pixels: ex. a hierarchy's `links()`.
 
-:example{ name="pin-map" }
+:example{ component="Tree" name="tree-3d" }

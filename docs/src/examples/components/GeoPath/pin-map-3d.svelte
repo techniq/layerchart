@@ -7,8 +7,20 @@
 <script lang="ts">
 	import { geoIdentity, geoPath, type GeoProjection } from 'd3-geo';
 	import { feature } from 'topojson-client';
+	import { cubicInOut } from 'svelte/easing';
+	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
 
-	import { AnnotationPoint, Chart, Circle, isometric, Layer, Line, Tooltip } from 'layerchart';
+	import {
+		AnnotationPoint,
+		Chart,
+		Circle,
+		getSettings,
+		isometric,
+		Layer,
+		Line,
+		perspective,
+		Tooltip
+	} from 'layerchart';
 	import { GeoPath } from 'layerchart/geo';
 
 	const states = feature(topology, topology.objects.states);
@@ -35,14 +47,36 @@
 
 	const data = { topology, population };
 	export { data };
+
+	// A `perspective` camera takes a 3D layer (WebGL), where it's the view to begin with
+	const settings = getSettings();
+	let view = $state<'isometric' | 'perspective'>(
+		settings.layer === 'webgl' ? 'perspective' : 'isometric'
+	);
+
+	const angles = {
+		rotate: -10,
+		tilt: 50,
+		aspect: 975 / 610,
+		motion: { type: 'tween', duration: 800, easing: cubicInOut }
+	} as const;
 </script>
+
+{#if settings.layer === 'webgl'}
+	<Field label="View" class="mb-2 w-fit">
+		<ToggleGroup bind:value={view} variant="outline">
+			<ToggleOption value="isometric">Isometric</ToggleOption>
+			<ToggleOption value="perspective">Perspective</ToggleOption>
+		</ToggleGroup>
+	</Field>
+{/if}
 
 <!-- Each county's pin stands as tall as its population.  Drag to rotate, and hold shift to zoom. -->
 <Chart
 	geo={{ projection: geoIdentity as unknown as () => GeoProjection, fitGeojson: states }}
 	zDomain={[0, largest.population]}
 	zRange={[0, 120]}
-	view={isometric({ rotate: -10, tilt: 50, aspect: 975 / 610 })}
+	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={24}
 	height={550}
