@@ -12,11 +12,11 @@
 
   let props: ArcLabelProps = $props();
 
-  // In a scene, the `isometric` view its callouts lay out for (which side, and on the floor or a
-  // slice's top), as a core layer gives them
+  // In a scene, the view its callouts lay out for (which side, and on the floor or a slice's top),
+  // as a core layer gives them: the `isometric` view, or how a camera lays the floor on screen
   if (hasSceneContext()) {
     const ctx = getChartContext();
-    setLayerIsometric(() => ctx.isometricMatrix);
+    setLayerIsometric(() => ctx.isometricMatrix ?? ctx._viewFloorMatrix);
   }
 </script>
 
