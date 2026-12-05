@@ -2,33 +2,43 @@
   "component": "Area",
   "examples": [
     {
-      "name": "areas",
-      "title": "areas",
-      "path": "/docs/components/Area/areas",
+      "name": "areas-3d",
+      "title": "areas 3d",
+      "path": "/docs/components/Area/areas-3d",
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 31,
+          "lineNumber": 57,
           "line": "<Chart"
         },
         {
+          "component": "Layer",
+          "lineNumber": 77,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 78,
+          "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+        },
+        {
           "component": "Grid",
-          "lineNumber": 54,
-          "line": "<Grid y={false} />"
+          "lineNumber": 79,
+          "line": "<Grid x z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 55,
-          "line": "<Axis placement=\"bottom\" />"
+          "lineNumber": 80,
+          "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Area",
-          "lineNumber": 58,
-          "line": "<Area opacity={0.75} line={{ strokeWidth: 2 }} />"
+          "lineNumber": 89,
+          "line": "<Area"
         }
       ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "basic",
@@ -631,30 +641,6 @@
       "updatedAt": "2026-03-31T15:09:10.000Z"
     },
     {
-      "name": "oscilloscope-ridgeline-isometric",
-      "title": "oscilloscope ridgeline isometric",
-      "path": "/docs/components/Area/oscilloscope-ridgeline-isometric",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 123,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 143,
-          "line": "<Layer>"
-        },
-        {
-          "component": "Area",
-          "lineNumber": 146,
-          "line": "<Area"
-        }
-      ],
-      "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
-    },
-    {
       "name": "playground",
       "title": "playground",
       "path": "/docs/components/Area/playground",
@@ -734,22 +720,22 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 123,
+          "lineNumber": 144,
           "line": "<Chart"
         },
         {
-          "component": "Area",
-          "lineNumber": 141,
-          "line": "<Area"
+          "component": "Layer",
+          "lineNumber": 164,
+          "line": "<Layer>"
         },
         {
-          "component": "Spline",
-          "lineNumber": 146,
-          "line": "<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />"
+          "component": "Area",
+          "lineNumber": 167,
+          "line": "<Area"
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "ridgeline-kde",
@@ -1124,11 +1110,11 @@
   ],
   "usage": [
     {
-      "example": "areas",
+      "example": "areas-3d",
       "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 58,
-      "line": "<Area opacity={0.75} line={{ strokeWidth: 2 }} />"
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 89,
+      "line": "<Area"
     },
     {
       "example": "basic",
@@ -1271,13 +1257,6 @@
       "line": "<Area"
     },
     {
-      "example": "oscilloscope-ridgeline-isometric",
-      "component": "Area",
-      "path": "/docs/components/Area/oscilloscope-ridgeline-isometric",
-      "lineNumber": 146,
-      "line": "<Area"
-    },
-    {
       "example": "playground",
       "component": "Area",
       "path": "/docs/components/Area/playground",
@@ -1295,7 +1274,7 @@
       "example": "ridgeline-3d",
       "component": "Area",
       "path": "/docs/components/Area/ridgeline-3d",
-      "lineNumber": 141,
+      "lineNumber": 167,
       "line": "<Area"
     },
     {
@@ -1663,13 +1642,6 @@
       "line": "<Area"
     },
     {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 70,
-      "line": "<Area"
-    },
-    {
       "example": "coordinated-views",
       "component": "ChartGroup",
       "path": "/docs/components/ChartGroup/coordinated-views",
@@ -1866,5 +1838,5 @@
       "line": "<Area"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:15.520Z"
+  "updatedAt": "2026-12-05T20:21:14.489Z"
 }

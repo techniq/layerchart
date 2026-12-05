@@ -314,13 +314,6 @@
       "line": "<Text"
     },
     {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 63,
-      "line": "<Text"
-    },
-    {
       "example": "playground",
       "component": "Arc",
       "path": "/docs/components/Arc/playground",
@@ -545,9 +538,9 @@
       "line": "<Text"
     },
     {
-      "example": "state-population",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 165,
       "line": "<Text"
     },
@@ -605,13 +598,6 @@
       "component": "Chart",
       "path": "/docs/components/Chart/facet-wrap",
       "lineNumber": 80,
-      "line": "<Text"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 120,
       "line": "<Text"
     },
     {
@@ -811,13 +797,6 @@
       "line": "<Text"
     },
     {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 76,
-      "line": "<Text"
-    },
-    {
       "example": "basic",
       "component": "Pack",
       "path": "/docs/components/Pack/basic",
@@ -937,24 +916,10 @@
       "line": "<Text"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 283,
-      "line": "<Text"
-    },
-    {
-      "example": "tree",
-      "component": "Polygon",
-      "path": "/docs/components/Polygon/tree",
-      "lineNumber": 54,
-      "line": "<Text"
-    },
-    {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 99,
       "line": "<Text"
     },
     {
@@ -1112,17 +1077,17 @@
       "line": "<Text"
     },
     {
-      "example": "isometric",
-      "component": "Tree",
-      "path": "/docs/components/Tree/isometric",
-      "lineNumber": 69,
-      "line": "<Text"
-    },
-    {
       "example": "playground",
       "component": "Tree",
       "path": "/docs/components/Tree/playground",
       "lineNumber": 166,
+      "line": "<Text"
+    },
+    {
+      "example": "tree-3d",
+      "component": "Tree",
+      "path": "/docs/components/Tree/tree-3d",
+      "lineNumber": 102,
       "line": "<Text"
     },
     {
@@ -1203,6 +1168,13 @@
       "line": "<Text"
     },
     {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 161,
+      "line": "<Text"
+    },
+    {
       "example": "shapes",
       "component": "Vector",
       "path": "/docs/components/Vector/shapes",
@@ -1259,5 +1231,5 @@
       "line": "<Text"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.956Z"
+  "updatedAt": "2026-12-05T20:21:20.331Z"
 }

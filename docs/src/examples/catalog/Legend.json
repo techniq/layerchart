@@ -280,10 +280,10 @@
   ],
   "usage": [
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 41,
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 86,
       "line": "<Legend placement=\"top-left\" variant=\"swatches\" />"
     },
     {
@@ -299,13 +299,6 @@
       "path": "/docs/components/Bin/walmart",
       "lineNumber": 38,
       "line": "<Legend title=\"Median opening date\" tickFormat=\"year\" placement=\"top-left\" />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 60,
-      "line": "<Legend placement=\"top-left\" variant=\"swatches\" />"
     },
     {
       "example": "mixed-marks-with-stack",
@@ -714,5 +707,5 @@
       "line": "<Legend variant=\"swatches\" placement=\"top-right\" orientation=\"horizontal\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.710Z"
+  "updatedAt": "2026-12-05T20:21:16.263Z"
 }

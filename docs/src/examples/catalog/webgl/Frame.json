@@ -125,6 +125,20 @@
   ],
   "usage": [
     {
+      "example": "areas-3d",
+      "component": "Area",
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 78,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+    },
+    {
+      "example": "stacked-columns-3d",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 76,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+    },
+    {
       "example": "facet-annotation",
       "component": "Chart",
       "path": "/docs/components/Chart/facet-annotation",
@@ -160,31 +174,10 @@
       "line": "<Frame class=\"stroke-surface-content/20 fill-none\" />"
     },
     {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 59,
-      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
-    },
-    {
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
       "lineNumber": 43,
-      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 58,
-      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 50,
       "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
     },
     {
@@ -242,7 +235,14 @@
       "path": "/docs/components/Frame/gradient",
       "lineNumber": 14,
       "line": "<Frame class=\"stroke-primary/10\" fill={gradient} />"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 95,
+      "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.273Z"
+  "updatedAt": "2026-12-05T20:21:18.953Z"
 }

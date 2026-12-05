@@ -584,40 +584,6 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
-      "name": "tree",
-      "title": "tree",
-      "path": "/docs/components/Polygon/tree",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 34,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 43,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "Link",
-          "lineNumber": 45,
-          "line": "<Link"
-        },
-        {
-          "component": "Polygon",
-          "lineNumber": 53,
-          "line": "<Polygon cx={node.x} cy={node.y} {r} {points} {rotate} {z} {fill} cornerRadius={2} />"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 54,
-          "line": "<Text"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
       "name": "triangle",
       "title": "triangle",
       "path": "/docs/components/Polygon/triangle",
@@ -833,13 +799,6 @@
       "line": "<Polygon"
     },
     {
-      "example": "tree",
-      "component": "Polygon",
-      "path": "/docs/components/Polygon/tree",
-      "lineNumber": 53,
-      "line": "<Polygon cx={node.x} cy={node.y} {r} {points} {rotate} {z} {fill} cornerRadius={2} />"
-    },
-    {
       "example": "triangle",
       "component": "Polygon",
       "path": "/docs/components/Polygon/triangle",
@@ -847,10 +806,10 @@
       "line": "<Polygon"
     },
     {
-      "example": "isometric",
+      "example": "tree-3d",
       "component": "Tree",
-      "path": "/docs/components/Tree/isometric",
-      "lineNumber": 59,
+      "path": "/docs/components/Tree/tree-3d",
+      "lineNumber": 92,
       "line": "<Polygon"
     },
     {
@@ -868,5 +827,5 @@
       "line": "<Polygon"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.769Z"
+  "updatedAt": "2026-12-05T20:21:19.931Z"
 }

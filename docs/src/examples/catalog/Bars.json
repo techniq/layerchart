@@ -2,96 +2,43 @@
   "component": "Bars",
   "examples": [
     {
-      "name": "calendar",
-      "title": "calendar",
-      "path": "/docs/components/Bars/calendar",
+      "name": "columns-3d",
+      "title": "columns 3d",
+      "path": "/docs/components/Bars/columns-3d",
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 23,
+          "lineNumber": 53,
           "line": "<Chart"
         },
         {
-          "component": "Bars",
-          "lineNumber": 46,
-          "line": "<Bars z={1.5} insets={1} fill=\"var(--color-surface-200)\" />"
-        },
-        {
-          "component": "Tooltip",
-          "lineNumber": 50,
-          "line": "<Tooltip.Root>"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
-      "name": "columns",
-      "title": "columns",
-      "path": "/docs/components/Bars/columns",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 15,
-          "line": "<Chart"
+          "component": "Layer",
+          "lineNumber": 81,
+          "line": "<Layer>"
         },
         {
           "component": "Grid",
-          "lineNumber": 38,
-          "line": "<Grid x={false} y={false} />"
+          "lineNumber": 82,
+          "line": "<Grid z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 39,
-          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+          "lineNumber": 83,
+          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Bars",
-          "lineNumber": 42,
-          "line": "<Bars tooltip />"
+          "lineNumber": 89,
+          "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
         },
         {
           "component": "Tooltip",
-          "lineNumber": 45,
+          "lineNumber": 92,
           "line": "<Tooltip.Root>"
         }
       ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
-      "name": "heatmap",
-      "title": "heatmap",
-      "path": "/docs/components/Bars/heatmap",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 16,
-          "line": "<Chart"
-        },
-        {
-          "component": "Grid",
-          "lineNumber": 38,
-          "line": "<Grid x={false} y={false} />"
-        },
-        {
-          "component": "Axis",
-          "lineNumber": 39,
-          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
-        },
-        {
-          "component": "Bars",
-          "lineNumber": 41,
-          "line": "<Bars z={3} insets={1} tooltip />"
-        },
-        {
-          "component": "Tooltip",
-          "lineNumber": 44,
-          "line": "<Tooltip.Root>"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "createdAt": "2026-12-05T20:20:14.000Z",
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "horizontal-average-annotation-rule",
@@ -1236,43 +1183,58 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
-      "name": "stacked-columns",
-      "title": "stacked columns",
-      "path": "/docs/components/Bars/stacked-columns",
+      "name": "stacked-columns-3d",
+      "title": "stacked columns 3d",
+      "path": "/docs/components/Bars/stacked-columns-3d",
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 11,
+          "lineNumber": 50,
           "line": "<Chart"
         },
         {
+          "component": "Layer",
+          "lineNumber": 75,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 76,
+          "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+        },
+        {
           "component": "Grid",
-          "lineNumber": 34,
-          "line": "<Grid x={false} y={false} />"
+          "lineNumber": 77,
+          "line": "<Grid z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 35,
-          "line": "<Axis placement=\"bottom\" format=\"none\" />"
+          "lineNumber": 78,
+          "line": "<Axis placement=\"bottom\" format=\"none\" tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Bars",
-          "lineNumber": 38,
-          "line": "<Bars tooltip />"
+          "lineNumber": 82,
+          "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 83,
+          "line": "<Highlight points={{ r: 5 }} />"
         },
         {
           "component": "Legend",
-          "lineNumber": 41,
+          "lineNumber": 86,
           "line": "<Legend placement=\"top-left\" variant=\"swatches\" />"
         },
         {
           "component": "Tooltip",
-          "lineNumber": 43,
+          "lineNumber": 88,
           "line": "<Tooltip.Root>"
         }
       ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "vertical-average-annotation-rule",
@@ -2575,32 +2537,11 @@
       "line": "<Bars seriesKey={s.key} rounded=\"edge\" radius={4} strokeWidth={1} />"
     },
     {
-      "example": "calendar",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 46,
-      "line": "<Bars z={1.5} insets={1} fill=\"var(--color-surface-200)\" />"
-    },
-    {
-      "example": "calendar",
-      "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 47,
-      "line": "<Bars insets={1} tooltip />"
-    },
-    {
-      "example": "columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 42,
-      "line": "<Bars tooltip />"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 41,
-      "line": "<Bars z={3} insets={1} tooltip />"
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 89,
+      "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
     },
     {
       "example": "horizontal-average-annotation-rule",
@@ -2841,11 +2782,11 @@
       "line": "<Bars strokeWidth={1} class=\"fill-primary\" />"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 38,
-      "line": "<Bars tooltip />"
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 82,
+      "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
     },
     {
       "example": "vertical-average-annotation-rule",
@@ -3107,13 +3048,6 @@
       "line": "<Bars strokeWidth={1} class=\"fill-primary\" />"
     },
     {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 56,
-      "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
-    },
-    {
       "example": "mixed-marks-with-stack",
       "component": "Chart",
       "path": "/docs/components/Chart/mixed-marks-with-stack",
@@ -3170,5 +3104,5 @@
       "line": "<Bars tooltip />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:15.695Z"
+  "updatedAt": "2026-12-05T20:21:14.751Z"
 }

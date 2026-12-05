@@ -1045,6 +1045,13 @@
       "line": "<AreaChart"
     },
     {
+      "example": "lazy",
+      "component": "Chart",
+      "path": "/docs/components/Chart/lazy",
+      "lineNumber": 15,
+      "line": "<AreaChart {data} x=\"date\" y=\"value\" lazy axis={false} grid={false}>"
+    },
+    {
       "example": "synced-legend",
       "component": "ChartGroup",
       "path": "/docs/components/ChartGroup/synced-legend",
@@ -1080,5 +1087,5 @@
       "line": "<AreaChart"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.888Z"
+  "updatedAt": "2026-12-05T20:21:18.083Z"
 }

@@ -208,35 +208,6 @@
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
       "updatedAt": "2026-02-18T13:27:36.000Z"
-    },
-    {
-      "name": "treemap",
-      "title": "treemap",
-      "path": "/docs/components/Rect/treemap",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 70,
-          "line": "<Chart"
-        },
-        {
-          "component": "Rect",
-          "lineNumber": 86,
-          "line": "<Rect"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 99,
-          "line": "<Text"
-        },
-        {
-          "component": "Tooltip",
-          "lineNumber": 114,
-          "line": "<Tooltip.Root>"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
     }
   ],
   "usage": [
@@ -311,9 +282,9 @@
       "line": "<Rect"
     },
     {
-      "example": "state-population",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 137,
       "line": "<Rect"
     },
@@ -343,13 +314,6 @@
       "component": "Calendar",
       "path": "/docs/components/Calendar/rounded-cells",
       "lineNumber": 45,
-      "line": "<Rect"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 104,
       "line": "<Rect"
     },
     {
@@ -1025,13 +989,6 @@
       "line": "<Rect"
     },
     {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 86,
-      "line": "<Rect"
-    },
-    {
       "example": "complex",
       "component": "Sankey",
       "path": "/docs/components/Sankey/complex",
@@ -1128,7 +1085,14 @@
       "path": "/docs/components/Treemap/stacked-zoom",
       "lineNumber": 105,
       "line": "<Rect"
+    },
+    {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 145,
+      "line": "<Rect"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.008Z"
+  "updatedAt": "2026-12-05T20:21:16.864Z"
 }

@@ -375,11 +375,11 @@
   ],
   "usage": [
     {
-      "example": "areas",
+      "example": "areas-3d",
       "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 54,
-      "line": "<Grid y={false} />"
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 79,
+      "line": "<Grid x z />"
     },
     {
       "example": "multiple-axis-grid-and-rules-separate-grid",
@@ -389,32 +389,32 @@
       "line": "<Grid x y />"
     },
     {
-      "example": "columns",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 38,
-      "line": "<Grid x={false} y={false} />"
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 82,
+      "line": "<Grid z />"
     },
     {
-      "example": "heatmap",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 38,
-      "line": "<Grid x={false} y={false} />"
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 77,
+      "line": "<Grid z />"
     },
     {
-      "example": "stacked-columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 34,
-      "line": "<Grid x={false} y={false} />"
-    },
-    {
-      "example": "hexbin",
+      "example": "hexbin-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 30,
-      "line": "<Grid z={false} />"
+      "path": "/docs/components/Bin/hexbin-3d",
+      "lineNumber": 56,
+      "line": "<Grid x y />"
+    },
+    {
+      "example": "heatmap-3d",
+      "component": "Cell",
+      "path": "/docs/components/Cell/heatmap-3d",
+      "lineNumber": 77,
+      "line": "<Grid x y bandAlign=\"between\" />"
     },
     {
       "example": "punchcard",
@@ -438,27 +438,6 @@
       "line": "<Grid x y />"
     },
     {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 60,
-      "line": "<Grid x z />"
-    },
-    {
-      "example": "isometric-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-columns",
-      "lineNumber": 35,
-      "line": "<Grid x y bandAlign=\"between\" />"
-    },
-    {
-      "example": "isometric-heatmap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-heatmap",
-      "lineNumber": 34,
-      "line": "<Grid x y bandAlign=\"between\" />"
-    },
-    {
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
@@ -471,20 +450,6 @@
       "path": "/docs/components/Chart/isometric-playground",
       "lineNumber": 113,
       "line": "<Grid x y bandAlign=\"between\" />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 59,
-      "line": "<Grid x y z />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 51,
-      "line": "<Grid z />"
     },
     {
       "example": "band-scale-between",
@@ -595,8 +560,8 @@
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 75,
-      "line": "<Grid />"
+      "lineNumber": 96,
+      "line": "<Grid x y z />"
     },
     {
       "example": "scatter-with-svg",
@@ -606,16 +571,16 @@
       "line": "<Grid x y />"
     },
     {
-      "example": "line3d",
+      "example": "line-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/line3d",
+      "path": "/docs/components/Spline/line-3d",
       "lineNumber": 30,
       "line": "<Grid />"
     },
     {
-      "example": "series",
+      "example": "series-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/series",
+      "path": "/docs/components/Spline/series-3d",
       "lineNumber": 42,
       "line": "<Grid y={false} />"
     },
@@ -627,9 +592,9 @@
       "line": "<Grid />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 54,
       "line": "<Grid />"
     },
@@ -641,5 +606,5 @@
       "line": "<Grid x={false} y={false} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.572Z"
+  "updatedAt": "2026-12-05T20:21:15.993Z"
 }

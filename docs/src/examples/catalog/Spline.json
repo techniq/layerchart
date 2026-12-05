@@ -313,9 +313,9 @@
       "updatedAt": "2026-04-13T12:19:51.000Z"
     },
     {
-      "name": "line3d",
-      "title": "line3d",
-      "path": "/docs/components/Spline/line3d",
+      "name": "line-3d",
+      "title": "line 3d",
+      "path": "/docs/components/Spline/line-3d",
       "components": [
         {
           "component": "Chart",
@@ -339,7 +339,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "markers-arrows",
@@ -955,9 +955,9 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
-      "name": "series",
-      "title": "series",
-      "path": "/docs/components/Spline/series",
+      "name": "series-3d",
+      "title": "series 3d",
+      "path": "/docs/components/Spline/series-3d",
       "components": [
         {
           "component": "Chart",
@@ -981,7 +981,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "stroke-grouping",
@@ -1047,9 +1047,9 @@
       "updatedAt": "2026-08-20T07:11:37.000Z"
     },
     {
-      "name": "temperatures",
-      "title": "temperatures",
-      "path": "/docs/components/Spline/temperatures",
+      "name": "temperatures-3d",
+      "title": "temperatures 3d",
+      "path": "/docs/components/Spline/temperatures-3d",
       "components": [
         {
           "component": "Chart",
@@ -1073,7 +1073,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "tween-on-mount",
@@ -1247,13 +1247,6 @@
     }
   ],
   "usage": [
-    {
-      "example": "ridgeline-3d",
-      "component": "Area",
-      "path": "/docs/components/Area/ridgeline-3d",
-      "lineNumber": 146,
-      "line": "<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />"
-    },
     {
       "example": "radial",
       "component": "AreaChart",
@@ -1619,16 +1612,16 @@
       "line": "<Spline y=\"baseline\" curve={curveMonotoneX} class=\"[stroke-dasharray:4] opacity-20\" />"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 242,
       "line": "<Spline"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 271,
       "line": "<Spline"
     },
@@ -1696,9 +1689,9 @@
       "line": "<Spline curve={config.curve} class=\"stroke-primary stroke-2\">"
     },
     {
-      "example": "line3d",
+      "example": "line-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/line3d",
+      "path": "/docs/components/Spline/line-3d",
       "lineNumber": 35,
       "line": "<Spline strokeWidth={1.5} />"
     },
@@ -1829,9 +1822,9 @@
       "line": "<Spline {curve} class=\"stroke-primary fill-primary/20\" />"
     },
     {
-      "example": "series",
+      "example": "series-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/series",
+      "path": "/docs/components/Spline/series-3d",
       "lineNumber": 46,
       "line": "<Spline strokeWidth={3} />"
     },
@@ -1850,16 +1843,16 @@
       "line": "<Spline stroke=\"fruit\" class=\"stroke-2\" />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 75,
       "line": "<Spline strokeWidth={1} opacity={0.8} tooltip />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 106,
       "line": "<Spline strokeWidth={1} opacity={0.8} tooltip />"
     },
@@ -1969,5 +1962,5 @@
       "line": "<Spline curve={config.curve} motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.089Z"
+  "updatedAt": "2026-12-05T20:21:17.016Z"
 }

@@ -303,13 +303,6 @@
       "line": "<Line"
     },
     {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 60,
-      "line": "<Line x1={x} y1={y} x2={x} y2={y} z2={height} class=\"stroke-surface-content/50\" />"
-    },
-    {
       "example": "ticks",
       "component": "Chord",
       "path": "/docs/components/Chord/ticks",
@@ -343,6 +336,13 @@
       "path": "/docs/components/Dodge/timeline-bidirectional",
       "lineNumber": 131,
       "line": "<Line x1={x} x2={x} y1={baselineY + 4} y2={labelY - 6} opacity={0.25 * opacity} />"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 94,
+      "line": "<Line x1={x} y1={y} x2={x} y2={y} z2={height} class=\"stroke-surface-content/50\" />"
     },
     {
       "example": "color-via-ordinal-scale",
@@ -506,5 +506,5 @@
       "line": "<line x1={0} y1={0} x2={0} y2={-len} class=\"stroke-success\" stroke-width={2} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.550Z"
+  "updatedAt": "2026-12-05T20:21:19.500Z"
 }

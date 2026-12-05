@@ -386,10 +386,10 @@
       "line": "<AnnotationPoint {...annotation} x={annotation.lon} y={annotation.lat} r={4} link />"
     },
     {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 86,
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 120,
       "line": "<AnnotationPoint"
     },
     {
@@ -400,5 +400,5 @@
       "line": "<AnnotationPoint"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.790Z"
+  "updatedAt": "2026-12-05T20:21:17.882Z"
 }

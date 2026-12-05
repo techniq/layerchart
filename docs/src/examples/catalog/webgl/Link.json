@@ -66,45 +66,6 @@
       "updatedAt": "2026-04-20T20:21:36.000Z"
     },
     {
-      "name": "pin-map",
-      "title": "pin map",
-      "path": "/docs/components/Link/pin-map",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 49,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 61,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 62,
-          "line": "<GeoPath"
-        },
-        {
-          "component": "Link",
-          "lineNumber": 68,
-          "line": "<Link"
-        },
-        {
-          "component": "Points",
-          "lineNumber": 75,
-          "line": "<Points data={pins} x=\"x\" y=\"y\" z=\"population\" r={5} fill=\"var(--color-primary)\" tooltip />"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 76,
-          "line": "<Text"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
       "name": "playground",
       "title": "playground",
       "path": "/docs/components/Link/playground",
@@ -166,9 +127,9 @@
   ],
   "usage": [
     {
-      "example": "state-population",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 158,
       "line": "<Link"
     },
@@ -222,13 +183,6 @@
       "line": "<Link"
     },
     {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 68,
-      "line": "<Link"
-    },
-    {
       "example": "playground",
       "component": "Link",
       "path": "/docs/components/Link/playground",
@@ -254,13 +208,6 @@
       "component": "Link",
       "path": "/docs/components/Link/types",
       "lineNumber": 39,
-      "line": "<Link"
-    },
-    {
-      "example": "tree",
-      "component": "Polygon",
-      "path": "/docs/components/Polygon/tree",
-      "lineNumber": 45,
       "line": "<Link"
     },
     {
@@ -313,19 +260,19 @@
       "line": "<Link"
     },
     {
-      "example": "isometric",
-      "component": "Tree",
-      "path": "/docs/components/Tree/isometric",
-      "lineNumber": 52,
-      "line": "<Link data={link} orientation=\"vertical\" class=\"stroke-surface-content/40\" />"
-    },
-    {
       "example": "playground",
       "component": "Tree",
       "path": "/docs/components/Tree/playground",
       "lineNumber": 102,
       "line": "<Link"
+    },
+    {
+      "example": "tree-3d",
+      "component": "Tree",
+      "path": "/docs/components/Tree/tree-3d",
+      "lineNumber": 86,
+      "line": "<Link data={links} orientation=\"vertical\" class=\"stroke-surface-content/40\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.626Z"
+  "updatedAt": "2026-12-05T20:21:19.634Z"
 }
