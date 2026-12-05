@@ -83,9 +83,7 @@
 			<Tree hierarchy={data} orientation="vertical">
 				{#snippet children({ nodes, links })}
 					<!-- Links lie on the floor, under the nodes -->
-					{#each links as link}
-						<Link data={link} orientation="vertical" class="stroke-surface-content/40" />
-					{/each}
+					<Link data={links} orientation="vertical" class="stroke-surface-content/40" />
 
 					<!-- Back to front, so nearer nodes cover farther ones.  Unkeyed, so as the view
 					     turns each row takes its new node -->

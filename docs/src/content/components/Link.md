@@ -20,16 +20,22 @@ components:
 
 :example{ name="curves" }
 
-## WebGL
+### Rows
 
-In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), links can rise or arch between their ends. See the [WebGL guide](/docs/guides/webgl) to get started.
+With `x1` / `y1` and `x2` / `y2` as data properties or functions, a link is drawn per row of `data` (or the chart's), each end through the chart's scales, or, on a map, its longitude and latitude through the projection. Numbers are pixels.
 
-A line per row, straight or arched (`arc`), placed as the core [`Link`](/docs/components/Link) places it. `x1` / `y1` and `x2` / `y2` are its ends, as data properties or functions of the row through the chart's scales (longitude and latitude on a map), or numbers in pixels; the end defaults to the start. `z1` / `z2` raise them, through the chart's `z` scale or in pixels: ex. a pin's stem from the floor up to its head.
+:example{ name="bended-arrows" }
+
+Without `x2` / `y2`, a link ends over its start. On an [isometric](/docs/guides/isometric) chart, `z1` / `z2` raise its ends, through the chart's `z` scale or in pixels, so a link with only `z2` stands straight up: ex. a pin's stem from the floor up to its head.
 
 ```svelte
 <Link data={pins} x1="lon" y1="lat" z2="population" />
 ```
 
-Without `x1` / `y1`, each row is a link from its `source` node to its `target`, at their `x` / `y` in pixels: ex. a hierarchy's `links()`.
+Without `x1` / `y1`, `data` is one link from its `source` node to its `target`, at their `x` / `y` in pixels, or an array of them: ex. a hierarchy's `links()`. Only a single link tweens with `motion`.
 
 :example{ component="Tree" name="tree-3d" }
+
+## WebGL
+
+In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), links are placed as above, and can also arch (`arc`) between their ends. See the [WebGL guide](/docs/guides/webgl) to get started. With WebGL, the tree above's View also offers a `perspective` camera.
