@@ -1150,24 +1150,24 @@
   ],
   "usage": [
     {
-      "example": "areas",
+      "example": "areas-3d",
       "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 55,
-      "line": "<Axis placement=\"bottom\" />"
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 80,
+      "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "areas",
+      "example": "areas-3d",
       "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 56,
-      "line": "<Axis placement=\"left\" />"
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 83,
+      "line": "<Axis placement=\"left\" tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "areas",
+      "example": "areas-3d",
       "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 57,
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 85,
       "line": "<Axis placement=\"back\" />"
     },
     {
@@ -2123,39 +2123,25 @@
       "line": "<Axis placement=\"bottom\" tickLength={0} ticks={[15, 16, 18.5, 25, 30, 35, 40]}>"
     },
     {
-      "example": "columns",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 39,
-      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 83,
+      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "columns",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 40,
-      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} />"
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 84,
+      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "columns",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 41,
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 86,
       "line": "<Axis placement=\"back\" />"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 39,
-      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 40,
-      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} />"
     },
     {
       "example": "horizontal-average-annotation-rule",
@@ -2620,24 +2606,24 @@
       "line": "<Axis placement=\"left\" rule />"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 35,
-      "line": "<Axis placement=\"bottom\" format=\"none\" />"
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 78,
+      "line": "<Axis placement=\"bottom\" format=\"none\" tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 36,
-      "line": "<Axis placement=\"left\" format={(d) => `Basket ${d}`} />"
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 79,
+      "line": "<Axis placement=\"left\" format={(d) => `Basket ${d}`} tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 37,
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 80,
       "line": "<Axis placement=\"back\" format=\"metric\" />"
     },
     {
@@ -3187,46 +3173,18 @@
       "line": "<Axis placement=\"bottom\" rule />"
     },
     {
-      "example": "hexbin",
+      "example": "hexbin-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 31,
-      "line": "<Axis placement=\"bottom\" label=\"weight (kg)\" />"
+      "path": "/docs/components/Bin/hexbin-3d",
+      "lineNumber": 57,
+      "line": "<Axis placement=\"left\" label=\"height (m)\" rule tickLabelProps={{ viewport: true }} />"
     },
     {
-      "example": "hexbin",
+      "example": "hexbin-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 32,
-      "line": "<Axis placement=\"left\" label=\"height (m)\" />"
-    },
-    {
-      "example": "isometric",
-      "component": "Bin",
-      "path": "/docs/components/Bin/isometric",
-      "lineNumber": 30,
-      "line": "<Axis placement=\"left\" grid rule tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric",
-      "component": "Bin",
-      "path": "/docs/components/Bin/isometric",
-      "lineNumber": 31,
-      "line": "<Axis placement=\"bottom\" rule tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric",
-      "component": "Bin",
-      "path": "/docs/components/Bin/isometric",
-      "lineNumber": 32,
-      "line": "<Axis placement=\"top\" rule tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric",
-      "component": "Bin",
-      "path": "/docs/components/Bin/isometric",
-      "lineNumber": 33,
-      "line": "<Axis placement=\"right\" rule tickLabelProps={{ viewport: true }} />"
+      "path": "/docs/components/Bin/hexbin-3d",
+      "lineNumber": 58,
+      "line": "<Axis placement=\"bottom\" label=\"weight (kg)\" rule tickLabelProps={{ viewport: true }} />"
     },
     {
       "example": "labels",
@@ -3705,6 +3663,20 @@
       "line": "<Axis placement=\"left\" rule />"
     },
     {
+      "example": "heatmap-3d",
+      "component": "Cell",
+      "path": "/docs/components/Cell/heatmap-3d",
+      "lineNumber": 78,
+      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
+    },
+    {
+      "example": "heatmap-3d",
+      "component": "Cell",
+      "path": "/docs/components/Cell/heatmap-3d",
+      "lineNumber": 79,
+      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} tickLabelProps={{ viewport: true }} />"
+    },
+    {
       "example": "punchcard",
       "component": "Cell",
       "path": "/docs/components/Cell/punchcard",
@@ -3817,55 +3789,6 @@
       "line": "<Axis placement=\"bottom\" />"
     },
     {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 61,
-      "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 64,
-      "line": "<Axis placement=\"left\" tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 66,
-      "line": "<Axis placement=\"back\" />"
-    },
-    {
-      "example": "isometric-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-columns",
-      "lineNumber": 36,
-      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-columns",
-      "lineNumber": 37,
-      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-heatmap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-heatmap",
-      "lineNumber": 35,
-      "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-heatmap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-heatmap",
-      "lineNumber": 36,
-      "line": "<Axis placement=\"left\" format={(d) => daysOfWeek[d]} tickLabelProps={{ viewport: true }} />"
-    },
-    {
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
@@ -3892,48 +3815,6 @@
       "path": "/docs/components/Chart/isometric-playground",
       "lineNumber": 115,
       "line": "<Axis placement=\"left\" tickLabelProps={{ viewport: labels === 'viewport' }} />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 60,
-      "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 61,
-      "line": "<Axis placement=\"left\" tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 62,
-      "line": "<Axis placement=\"back\" />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 52,
-      "line": "<Axis placement=\"bottom\" format=\"none\" tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 53,
-      "line": "<Axis placement=\"left\" format={(d) => `Basket ${d}`} tickLabelProps={{ viewport: true }} />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 54,
-      "line": "<Axis placement=\"back\" format=\"metric\" />"
     },
     {
       "example": "mixed-marks-with-stack",
@@ -4856,21 +4737,21 @@
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 76,
+      "lineNumber": 97,
       "line": "<Axis placement=\"bottom\" label=\"x\" tickLabelProps={labelProps} {labelProps} />"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 77,
+      "lineNumber": 98,
       "line": "<Axis placement=\"left\" label=\"y\" tickLabelProps={labelProps} {labelProps} />"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 78,
+      "lineNumber": 100,
       "line": "<Axis placement=\"back\" label=\"z\" tickLabelProps={labelProps} {labelProps} />"
     },
     {
@@ -4956,20 +4837,6 @@
       "path": "/docs/components/Polygon/data-mode",
       "lineNumber": 24,
       "line": "<Axis placement=\"left\" rule />"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 19,
-      "line": "<Axis placement=\"bottom\" label=\"x\" />"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 20,
-      "line": "<Axis placement=\"left\" label=\"y\" />"
     },
     {
       "example": "mandelbrot",
@@ -5462,23 +5329,23 @@
       "line": "<Axis placement=\"bottom\" rule />"
     },
     {
-      "example": "line3d",
+      "example": "line-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/line3d",
+      "path": "/docs/components/Spline/line-3d",
       "lineNumber": 31,
       "line": "<Axis placement=\"bottom\" />"
     },
     {
-      "example": "line3d",
+      "example": "line-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/line3d",
+      "path": "/docs/components/Spline/line-3d",
       "lineNumber": 32,
       "line": "<Axis placement=\"left\" />"
     },
     {
-      "example": "line3d",
+      "example": "line-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/line3d",
+      "path": "/docs/components/Spline/line-3d",
       "lineNumber": 33,
       "line": "<Axis placement=\"back\" />"
     },
@@ -5693,23 +5560,23 @@
       "line": "<Axis placement=\"angle\" grid={{ class: 'stroke-surface-content/20' }} />"
     },
     {
-      "example": "series",
+      "example": "series-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/series",
+      "path": "/docs/components/Spline/series-3d",
       "lineNumber": 43,
       "line": "<Axis placement=\"bottom\" label=\"time\" />"
     },
     {
-      "example": "series",
+      "example": "series-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/series",
+      "path": "/docs/components/Spline/series-3d",
       "lineNumber": 44,
       "line": "<Axis placement=\"left\" />"
     },
     {
-      "example": "series",
+      "example": "series-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/series",
+      "path": "/docs/components/Spline/series-3d",
       "lineNumber": 45,
       "line": "<Axis placement=\"back\" />"
     },
@@ -5742,30 +5609,30 @@
       "line": "<Axis placement=\"bottom\" rule format=\"none\" />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 74,
       "line": "<Axis placement=\"back\" format=\"none\" label=\"Year\" />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 103,
       "line": "<Axis placement=\"bottom\" format=\"month\" />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 104,
       "line": "<Axis placement=\"left\" format=\"none\" label=\"Year\" />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 105,
       "line": "<Axis placement=\"back\" format={(v) => v + '° F'} />"
     },
@@ -6302,23 +6169,23 @@
       "line": "<Axis placement=\"left\" rule />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 55,
       "line": "<Axis placement=\"bottom\" label=\"x\" />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 56,
       "line": "<Axis placement=\"left\" label=\"y\" />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 57,
       "line": "<Axis placement=\"back\" label=\"z\" />"
     },
@@ -6421,5 +6288,5 @@
       "line": "<Axis placement=\"back\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:15.569Z"
+  "updatedAt": "2026-12-05T20:21:14.578Z"
 }

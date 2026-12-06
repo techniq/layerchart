@@ -65,9 +65,9 @@
       "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
-      "name": "globe-textures",
-      "title": "globe textures",
-      "path": "/docs/components/GeoRaster/globe-textures",
+      "name": "globe-textures-3d",
+      "title": "globe textures 3d",
+      "path": "/docs/components/GeoRaster/globe-textures-3d",
       "components": [
         {
           "component": "Chart",
@@ -86,12 +86,12 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
-      "name": "globe-tiles",
-      "title": "globe tiles",
-      "path": "/docs/components/GeoRaster/globe-tiles",
+      "name": "globe-tiles-3d",
+      "title": "globe tiles 3d",
+      "path": "/docs/components/GeoRaster/globe-tiles-3d",
       "components": [
         {
           "component": "Chart",
@@ -115,7 +115,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "planets",
@@ -244,9 +244,9 @@
       "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
-      "name": "terrain",
-      "title": "terrain",
-      "path": "/docs/components/GeoRaster/terrain",
+      "name": "terrain-3d",
+      "title": "terrain 3d",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "components": [
         {
           "component": "Chart",
@@ -270,7 +270,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "textures",
@@ -357,16 +357,16 @@
       "line": "<GeoRaster image=\"/images/blue-marble.jpg\" tooltip />"
     },
     {
-      "example": "globe-textures",
+      "example": "globe-textures-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-textures",
+      "path": "/docs/components/GeoRaster/globe-textures-3d",
       "lineNumber": 164,
       "line": "<GeoRaster image={texture} />"
     },
     {
-      "example": "globe-tiles",
+      "example": "globe-tiles-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles",
+      "path": "/docs/components/GeoRaster/globe-tiles-3d",
       "lineNumber": 104,
       "line": "<GeoRaster {image} />"
     },
@@ -399,9 +399,9 @@
       "line": "<GeoRaster image=\"/images/blue-marble.jpg\" pixelSize={3} />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 204,
       "line": "<GeoRaster"
     },
@@ -420,5 +420,5 @@
       "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.390Z"
+  "updatedAt": "2026-12-05T20:21:19.179Z"
 }

@@ -379,6 +379,8 @@
       cam.zoom = scale;
     }
     turnRate(cam, distance);
+    sceneState.zoom = scale;
+    sceneState.targetDistance = distance;
     cam.position.copy(direction).multiplyScalar(distance).add(target);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
@@ -643,6 +645,8 @@
     const cam = camera;
     const { width, height } = size.current;
     const { scale: k, x, y } = panZoomState();
+    sceneState.zoom = k;
+    sceneState.targetDistance = 0;
     if (k === 1 && x === 0 && y === 0) {
       cam.clearViewOffset();
     } else {
@@ -725,10 +729,10 @@
   });
 
   // Where the floor is on screen about the plot's middle, so a `domain` transform pans and zooms
-  // where the pointer is on it, as on an isometric floor (exact for `orthographic`, and near the
-  // middle for `perspective`)
+  // where the pointer is on it, and callouts (ex. `ArcLabel`'s) lay out for the view, as on an
+  // isometric floor (exact for `orthographic`, and near the middle for `perspective`)
   $effect(() => {
-    if (!ctx.view || ctx.transform.mode !== 'domain') return;
+    if (!ctx.view) return;
     const { width, height } = ctx;
     const step = Math.min(width, height) / 10;
     const middle = sceneState.project(width / 2, height / 2, 0);

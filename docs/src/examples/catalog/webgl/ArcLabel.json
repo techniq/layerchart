@@ -38,12 +38,12 @@
       "line": "<ArcLabel"
     },
     {
-      "example": "isometric",
+      "example": "pie-3d",
       "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 83,
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 103,
       "line": "<ArcLabel"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.842Z"
+  "updatedAt": "2026-12-05T20:21:17.986Z"
 }

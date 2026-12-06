@@ -89,4 +89,4 @@ The floor and the two walls behind the plot, with lines at the scales' ticks. Th
 
 Set `x`, `y`, or `z` to `false` to leave out a direction's lines (ex. `<Grid z={false} />`).
 
-:example{ component="Bin" name="hexbin" }
+:example{ component="Bin" name="hexbin-3d" }

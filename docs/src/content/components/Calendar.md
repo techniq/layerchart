@@ -13,4 +13,4 @@ related: [Month]
 
 On an [isometric](/docs/guides/isometric) chart, `z` stands each day up to its value.
 
-:example{ name="isometric" }
+:example{ name="contributions-3d" }

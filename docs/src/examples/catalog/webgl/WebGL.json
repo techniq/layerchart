@@ -45,87 +45,10 @@
       "line": "<WebGL>"
     },
     {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 50,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "areas",
-      "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 53,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "ridgeline-3d",
-      "component": "Area",
-      "path": "/docs/components/Area/ridgeline-3d",
-      "lineNumber": 138,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "calendar",
-      "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 44,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 37,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 37,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "stacked-columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 33,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "hexbin",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 29,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "state-population",
-      "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 132,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "walmart-3d",
-      "component": "Bin",
-      "path": "/docs/components/Bin/walmart-3d",
-      "lineNumber": 32,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "basic",
-      "component": "Contour",
-      "path": "/docs/components/Contour/basic",
-      "lineNumber": 23,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "election",
-      "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election",
-      "lineNumber": 59,
       "line": "<WebGL>"
     },
     {
@@ -136,16 +59,16 @@
       "line": "<WebGL>"
     },
     {
-      "example": "globe-textures",
+      "example": "globe-textures-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-textures",
+      "path": "/docs/components/GeoRaster/globe-textures-3d",
       "lineNumber": 162,
       "line": "<WebGL>"
     },
     {
-      "example": "globe-tiles",
+      "example": "globe-tiles-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles",
+      "path": "/docs/components/GeoRaster/globe-tiles-3d",
       "lineNumber": 100,
       "line": "<WebGL>"
     },
@@ -164,23 +87,23 @@
       "line": "<WebGL>"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 200,
       "line": "<WebGL>"
     },
     {
-      "example": "globe",
+      "example": "globe-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/globe",
-      "lineNumber": 31,
+      "path": "/docs/components/GeoTile/globe-3d",
+      "lineNumber": 30,
       "line": "<WebGL>"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/terrain",
+      "path": "/docs/components/GeoTile/terrain-3d",
       "lineNumber": 159,
       "line": "<WebGL>"
     },
@@ -192,16 +115,9 @@
       "line": "<WebGL>"
     },
     {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 61,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "galaxy",
+      "example": "galaxy-3d",
       "component": "Points",
-      "path": "/docs/components/Points/galaxy",
+      "path": "/docs/components/Points/galaxy-3d",
       "lineNumber": 116,
       "line": "<WebGL>"
     },
@@ -213,13 +129,6 @@
       "line": "<WebGL>"
     },
     {
-      "example": "scatter-3d",
-      "component": "Points",
-      "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 74,
-      "line": "<WebGL>"
-    },
-    {
       "example": "scatter-with-svg",
       "component": "Points",
       "path": "/docs/components/Points/scatter-with-svg",
@@ -227,58 +136,37 @@
       "line": "<WebGL>"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 227,
       "line": "<WebGL>"
     },
     {
-      "example": "tree",
-      "component": "Polygon",
-      "path": "/docs/components/Polygon/tree",
-      "lineNumber": 43,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 18,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 83,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "line3d",
+      "example": "line-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/line3d",
+      "path": "/docs/components/Spline/line-3d",
       "lineNumber": 29,
       "line": "<WebGL>"
     },
     {
-      "example": "series",
+      "example": "series-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/series",
+      "path": "/docs/components/Spline/series-3d",
       "lineNumber": 41,
       "line": "<WebGL>"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 73,
       "line": "<WebGL>"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 102,
       "line": "<WebGL>"
     },
@@ -325,9 +213,9 @@
       "line": "<WebGL>"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 53,
       "line": "<WebGL>"
     },
@@ -339,5 +227,5 @@
       "line": "<WebGL>"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:19.035Z"
+  "updatedAt": "2026-12-05T20:21:20.477Z"
 }

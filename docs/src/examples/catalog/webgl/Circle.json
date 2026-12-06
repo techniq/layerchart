@@ -435,27 +435,6 @@
       "line": "<Circle cx=\"x\" cy=\"y\" r={4} viewport class=\"fill-primary\" />"
     },
     {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 61,
-      "line": "<Circle"
-    },
-    {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 73,
-      "line": "<Circle"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 67,
-      "line": "<Circle cx=\"x\" cy=\"y\" r={6} fill=\"z\" viewport class=\"stroke-surface-100\" />"
-    },
-    {
       "example": "minimap",
       "component": "ChartGroup",
       "path": "/docs/components/ChartGroup/minimap",
@@ -768,6 +747,20 @@
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/paint-brush-selection",
       "lineNumber": 438,
+      "line": "<Circle"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 95,
+      "line": "<Circle"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 107,
       "line": "<Circle"
     },
     {
@@ -1310,5 +1303,5 @@
       "line": "<Circle cx={point.x} cy={point.y} r={4} class=\"fill-primary\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.161Z"
+  "updatedAt": "2026-12-05T20:21:18.701Z"
 }

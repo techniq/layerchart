@@ -966,34 +966,6 @@
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 76,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 78,
-      "line": "<Tooltip.Header>{data.data.fruit}</Tooltip.Header>"
-    },
-    {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 79,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 80,
-      "line": "<Tooltip.Item label=\"count\" value={data.data.count} />"
-    },
-    {
       "example": "clipped-area-on-tooltip",
       "component": "Area",
       "path": "/docs/components/Area/clipped-area-on-tooltip",
@@ -2604,87 +2576,31 @@
       "line": "<Tooltip.Item label=\"End\" value={data.end} format=\"currencyRound\" valueAlign=\"right\" />"
     },
     {
-      "example": "calendar",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 50,
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 92,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "calendar",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 52,
-      "line": "<Tooltip.Header value={data.date} format=\"day\" />"
-    },
-    {
-      "example": "calendar",
-      "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 53,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "calendar",
-      "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 54,
-      "line": "<Tooltip.Item label=\"contributions\" value={data.value ?? 0} format=\"integer\" />"
-    },
-    {
-      "example": "columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 45,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 47,
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 94,
       "line": "<Tooltip.Header>{format(data.date, 'day')}</Tooltip.Header>"
     },
     {
-      "example": "columns",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 48,
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 95,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "columns",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 49,
-      "line": "<Tooltip.Item label=\"value\" value={data.value} />"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 44,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 46,
-      "line": "<Tooltip.Header>{format(data.date, 'day')}</Tooltip.Header>"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 47,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 48,
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 96,
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
     },
     {
@@ -3129,31 +3045,31 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 43,
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 88,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 45,
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 90,
       "line": "<Tooltip.Header>{data.year} · Basket {data.basket}</Tooltip.Header>"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 46,
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 91,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 47,
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 92,
       "line": "<Tooltip.Item label={data.fruit} value={data.value} format=\"integer\" />"
     },
     {
@@ -3584,51 +3500,30 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
     },
     {
-      "example": "hexbin",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 36,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "hexbin",
-      "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 38,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "hexbin",
-      "component": "Bin",
-      "path": "/docs/components/Bin/hexbin",
-      "lineNumber": 39,
-      "line": "<Tooltip.Item label=\"athletes\" value={data.count} format=\"integer\" />"
-    },
-    {
-      "example": "state-population",
-      "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 178,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "state-population",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 180,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "state-population",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 181,
       "line": "<Tooltip.Item label=\"People\" value={data.count} format=\"integer\" />"
     },
     {
-      "example": "state-population",
+      "example": "state-population-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/state-population",
+      "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 182,
       "line": "<Tooltip.Item label=\"Per sq mi\" value={density(data)} format=\"integer\" />"
     },
@@ -3673,27 +3568,6 @@
       "path": "/docs/components/Bin/tooltip",
       "lineNumber": 54,
       "line": "<Tooltip.Item"
-    },
-    {
-      "example": "walmart-3d",
-      "component": "Bin",
-      "path": "/docs/components/Bin/walmart-3d",
-      "lineNumber": 46,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "walmart-3d",
-      "component": "Bin",
-      "path": "/docs/components/Bin/walmart-3d",
-      "lineNumber": 48,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "walmart-3d",
-      "component": "Bin",
-      "path": "/docs/components/Bin/walmart-3d",
-      "lineNumber": 49,
-      "line": "<Tooltip.Item label=\"stores\" value={data.count} format=\"integer\" />"
     },
     {
       "example": "with-tooltip",
@@ -3899,6 +3773,34 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" valueAlign=\"right\" />"
     },
     {
+      "example": "contributions-3d",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "lineNumber": 79,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "contributions-3d",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "lineNumber": 81,
+      "line": "<Tooltip.Header value={data.date} format=\"day\" />"
+    },
+    {
+      "example": "contributions-3d",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "lineNumber": 82,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "contributions-3d",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "lineNumber": 83,
+      "line": "<Tooltip.Item label=\"contributions\" value={data.value ?? 0} format=\"integer\" />"
+    },
+    {
       "example": "fixed-cell-size",
       "component": "Calendar",
       "path": "/docs/components/Calendar/fixed-cell-size",
@@ -3953,34 +3855,6 @@
       "path": "/docs/components/Calendar/html-with-padding",
       "lineNumber": 69,
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" valueAlign=\"right\" />"
-    },
-    {
-      "example": "isometric",
-      "component": "Calendar",
-      "path": "/docs/components/Calendar/isometric",
-      "lineNumber": 43,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "isometric",
-      "component": "Calendar",
-      "path": "/docs/components/Calendar/isometric",
-      "lineNumber": 45,
-      "line": "<Tooltip.Header value={data.date} format=\"day\" />"
-    },
-    {
-      "example": "isometric",
-      "component": "Calendar",
-      "path": "/docs/components/Calendar/isometric",
-      "lineNumber": 46,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "isometric",
-      "component": "Calendar",
-      "path": "/docs/components/Calendar/isometric",
-      "lineNumber": 47,
-      "line": "<Tooltip.Item label=\"contributions\" value={data.value ?? 0} format=\"integer\" />"
     },
     {
       "example": "last-month",
@@ -4338,125 +4212,6 @@
       "path": "/docs/components/Chart/facet-tooltip",
       "lineNumber": 39,
       "line": "<Tooltip.Item label=\"mass\" value={data.body_mass_g} />"
-    },
-    {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 106,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 108,
-      "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
-    },
-    {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 109,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 110,
-      "line": "<Tooltip.Item label=\"Population\" value={data.population} format=\"integer\" />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 82,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 84,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 85,
-      "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 86,
-      "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 87,
-      "line": "<Tooltip.Item label=\"z\" value={data.z} format=\"decimal\" />"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 62,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 64,
-      "line": "<Tooltip.Header>{data.year} · Basket {data.basket}</Tooltip.Header>"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 65,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 66,
-      "line": "<Tooltip.Item label={data.fruit} value={data.value} format=\"integer\" />"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 139,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 141,
-      "line": "<Tooltip.Header>"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 149,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 150,
-      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
       "example": "mixed-marks-with-stack",
@@ -5544,73 +5299,38 @@
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "election",
+      "example": "election-3d",
       "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election",
-      "lineNumber": 71,
+      "path": "/docs/components/GeoPath/election-3d",
+      "lineNumber": 101,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "election",
+      "example": "election-3d",
       "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election",
-      "lineNumber": 74,
+      "path": "/docs/components/GeoPath/election-3d",
+      "lineNumber": 104,
       "line": "<Tooltip.Header>{data.properties.name}</Tooltip.Header>"
     },
     {
-      "example": "election",
+      "example": "election-3d",
       "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election",
-      "lineNumber": 75,
+      "path": "/docs/components/GeoPath/election-3d",
+      "lineNumber": 105,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "election",
+      "example": "election-3d",
       "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election",
-      "lineNumber": 76,
+      "path": "/docs/components/GeoPath/election-3d",
+      "lineNumber": 106,
       "line": "<Tooltip.Item label=\"Democratic\" value={share?.dem} format=\"percent\" />"
     },
     {
-      "example": "election",
+      "example": "election-3d",
       "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election",
-      "lineNumber": 77,
-      "line": "<Tooltip.Item label=\"Republican\" value={share?.gop} format=\"percent\" />"
-    },
-    {
-      "example": "election-isometric",
-      "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election-isometric",
-      "lineNumber": 75,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "election-isometric",
-      "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election-isometric",
-      "lineNumber": 78,
-      "line": "<Tooltip.Header>{data.properties.name}</Tooltip.Header>"
-    },
-    {
-      "example": "election-isometric",
-      "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election-isometric",
-      "lineNumber": 79,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "election-isometric",
-      "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election-isometric",
-      "lineNumber": 80,
-      "line": "<Tooltip.Item label=\"Democratic\" value={share?.dem} format=\"percent\" />"
-    },
-    {
-      "example": "election-isometric",
-      "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election-isometric",
-      "lineNumber": 81,
+      "path": "/docs/components/GeoPath/election-3d",
+      "lineNumber": 107,
       "line": "<Tooltip.Item label=\"Republican\" value={share?.gop} format=\"percent\" />"
     },
     {
@@ -5626,6 +5346,34 @@
       "path": "/docs/components/GeoPath/geojson-drilldown",
       "lineNumber": 310,
       "line": "<Tooltip.Header>{data.properties.name}</Tooltip.Header>"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 140,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 142,
+      "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 143,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 144,
+      "line": "<Tooltip.Item label=\"Population\" value={data.population} format=\"integer\" />"
     },
     {
       "example": "spike-map",
@@ -6041,37 +5789,37 @@
       "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 215,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 217,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 218,
       "line": "<Tooltip.Item label=\"Elevation\" value={data.value} format=\"integer\" />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 219,
       "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/terrain",
+      "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 220,
       "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
     },
@@ -6146,37 +5894,37 @@
       "line": "<Tooltip.Item label=\"latitude\" value={latitude} format=\"decimal\" />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/terrain",
+      "path": "/docs/components/GeoTile/terrain-3d",
       "lineNumber": 172,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/terrain",
+      "path": "/docs/components/GeoTile/terrain-3d",
       "lineNumber": 174,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/terrain",
+      "path": "/docs/components/GeoTile/terrain-3d",
       "lineNumber": 175,
       "line": "<Tooltip.Item label=\"Elevation\" value={data.elevation} format=\"integer\" />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/terrain",
+      "path": "/docs/components/GeoTile/terrain-3d",
       "lineNumber": 176,
       "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
     },
     {
-      "example": "terrain",
+      "example": "terrain-3d",
       "component": "GeoTile",
-      "path": "/docs/components/GeoTile/terrain",
+      "path": "/docs/components/GeoTile/terrain-3d",
       "lineNumber": 177,
       "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
     },
@@ -6713,34 +6461,6 @@
       "line": "<Tooltip.Item label=\"variance\" value={data.value - data.baseline} />"
     },
     {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 88,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 90,
-      "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
-    },
-    {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 91,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 92,
-      "line": "<Tooltip.Item label=\"Population\" value={data.population} format=\"integer\" />"
-    },
-    {
       "example": "90-days",
       "component": "Month",
       "path": "/docs/components/Month/90-days",
@@ -6979,31 +6699,31 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
-      "example": "isometric",
+      "example": "pie-3d",
       "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 104,
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 124,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "isometric",
+      "example": "pie-3d",
       "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 106,
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 126,
       "line": "<Tooltip.Header>{data.fruit}</Tooltip.Header>"
     },
     {
-      "example": "isometric",
+      "example": "pie-3d",
       "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 107,
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 127,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "isometric",
+      "example": "pie-3d",
       "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 108,
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 128,
       "line": "<Tooltip.Item label=\"count\" value={data.count} />"
     },
     {
@@ -7115,35 +6835,35 @@
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 94,
+      "lineNumber": 121,
       "line": "<Tooltip.Root>"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 96,
+      "lineNumber": 123,
       "line": "<Tooltip.List>"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 97,
+      "lineNumber": 124,
       "line": "<Tooltip.Item label=\"x\" value={data.x} format=\"decimal\" />"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 98,
+      "lineNumber": 125,
       "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 99,
+      "lineNumber": 126,
       "line": "<Tooltip.Item label=\"z\" value={data.z} format=\"decimal\" />"
     },
     {
@@ -7182,37 +6902,37 @@
       "line": "<Tooltip.Item label=\"y\" value={data.y} format=\"decimal\" />"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 296,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 298,
       "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 299,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 300,
       "line": "<Tooltip.Item label=\"Radius\" value={`${data.radius.toLocaleString()} km`} />"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 302,
       "line": "<Tooltip.Item"
     },
@@ -7243,55 +6963,6 @@
       "path": "/docs/components/Points/with-tooltip-and-highlight",
       "lineNumber": 31,
       "line": "<Tooltip.Item label=\"value\" value={data.value} />"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 24,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 26,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 27,
-      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"decimal\" />"
-    },
-    {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 114,
-      "line": "<Tooltip.Root>"
-    },
-    {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 116,
-      "line": "<Tooltip.Header>"
-    },
-    {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 124,
-      "line": "<Tooltip.List>"
-    },
-    {
-      "example": "treemap",
-      "component": "Rect",
-      "path": "/docs/components/Rect/treemap",
-      "lineNumber": 125,
-      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
       "example": "candlestick",
@@ -7854,30 +7525,30 @@
       "line": "<Tooltip.Item label={data.fruit} value={data.value} />"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 113,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 116,
       "line": "<Tooltip.Header>"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 124,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "temperatures",
+      "example": "temperatures-3d",
       "component": "Spline",
-      "path": "/docs/components/Spline/temperatures",
+      "path": "/docs/components/Spline/temperatures-3d",
       "lineNumber": 125,
       "line": "<Tooltip.Item label=\"Temperature\" value={`${format(data.value, 'decimal')}° F`} />"
     },
@@ -8827,6 +8498,34 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
     },
     {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 183,
+      "line": "<Tooltip.Root>"
+    },
+    {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 185,
+      "line": "<Tooltip.Header>"
+    },
+    {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 193,
+      "line": "<Tooltip.List>"
+    },
+    {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 194,
+      "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"integer\" />"
+    },
+    {
       "example": "election-wind-map",
       "component": "Vector",
       "path": "/docs/components/Vector/election-wind-map",
@@ -8869,51 +8568,51 @@
       "line": "<Tooltip.Item"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 70,
       "line": "<Tooltip.Root>"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 72,
       "line": "<Tooltip.Header>({data.x}, {data.y}, {data.z})</Tooltip.Header>"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 73,
       "line": "<Tooltip.List>"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 74,
       "line": "<Tooltip.Item label=\"u\" value={data.u} format=\"decimal\" />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 75,
       "line": "<Tooltip.Item label=\"v\" value={data.v} format=\"decimal\" />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 76,
       "line": "<Tooltip.Item label=\"w\" value={data.w} format=\"decimal\" />"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 77,
       "line": "<Tooltip.Item label=\"magnitude\" value={data.magnitude} format=\"decimal\" />"
     },
@@ -9380,5 +9079,5 @@
       "line": "<Tooltip.Item label=\"value\" value={data.value} format=\"decimal\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.171Z"
+  "updatedAt": "2026-12-05T20:21:17.177Z"
 }

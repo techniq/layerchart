@@ -1413,7 +1413,8 @@ export class ChartState<
   /**
    * Internal, for `@layerchart/webgl`.  How a 3D layer lays the floor on screen about the plot's middle, from
    * plot pixels to pixels from the plot's corner as `isometricMatrix` maps them.  The layer sets it,
-   * so a `domain` transform pans and zooms where the pointer is on the floor.  `null` without one.
+   * so a `domain` transform pans and zooms where the pointer is on the floor, and callouts lay out
+   * for the view.  `null` without one.
    */
   _viewFloorMatrix = $state<AffineMatrix | null>(null);
 

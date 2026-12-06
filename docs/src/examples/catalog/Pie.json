@@ -151,45 +151,6 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
-      "name": "isometric",
-      "title": "isometric",
-      "path": "/docs/components/Pie/isometric",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 42,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 59,
-          "line": "<Layer center>"
-        },
-        {
-          "component": "Pie",
-          "lineNumber": 60,
-          "line": "<Pie z={40} sort={null}>"
-        },
-        {
-          "component": "Arc",
-          "lineNumber": 64,
-          "line": "<Arc"
-        },
-        {
-          "component": "ArcLabel",
-          "lineNumber": 83,
-          "line": "<ArcLabel"
-        },
-        {
-          "component": "Tooltip",
-          "lineNumber": 104,
-          "line": "<Tooltip.Root>"
-        }
-      ],
-      "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
-    },
-    {
       "name": "labels",
       "title": "labels",
       "path": "/docs/components/Pie/labels",
@@ -562,6 +523,45 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
+      "name": "pie-3d",
+      "title": "pie 3d",
+      "path": "/docs/components/Pie/pie-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 66,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 79,
+          "line": "<Layer center>"
+        },
+        {
+          "component": "Pie",
+          "lineNumber": 80,
+          "line": "<Pie z={40} sort={null}>"
+        },
+        {
+          "component": "Arc",
+          "lineNumber": 84,
+          "line": "<Arc"
+        },
+        {
+          "component": "ArcLabel",
+          "lineNumber": 103,
+          "line": "<ArcLabel"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 124,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-05T20:20:14.000Z"
+    },
+    {
       "name": "placement",
       "title": "placement",
       "path": "/docs/components/Pie/placement",
@@ -809,13 +809,6 @@
       "line": "<Pie innerRadius={100} />"
     },
     {
-      "example": "isometric",
-      "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 60,
-      "line": "<Pie z={40} sort={null}>"
-    },
-    {
       "example": "labels",
       "component": "Pie",
       "path": "/docs/components/Pie/labels",
@@ -914,6 +907,13 @@
       "line": "<Pie range={[-90, 90]} />"
     },
     {
+      "example": "pie-3d",
+      "component": "Pie",
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 80,
+      "line": "<Pie z={40} sort={null}>"
+    },
+    {
       "example": "placement",
       "component": "Pie",
       "path": "/docs/components/Pie/placement",
@@ -963,5 +963,5 @@
       "line": "<Pie motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-10-08T16:54:44.071Z"
+  "updatedAt": "2026-12-05T20:21:16.682Z"
 }

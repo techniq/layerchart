@@ -356,4 +356,4 @@ Labels are drawn on the plot box, turning with it: the floor's (`bottom`, `left`
 
 :example{ component="Points" name="scatter-3d" }
 
-:example{ component="Spline" name="temperatures" }
+:example{ component="Spline" name="temperatures-3d" }

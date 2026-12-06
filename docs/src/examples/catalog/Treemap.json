@@ -289,16 +289,48 @@
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
       "updatedAt": "2026-04-27T16:10:53.000Z"
+    },
+    {
+      "name": "treemap-3d",
+      "title": "treemap 3d",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 110,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 129,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Treemap",
+          "lineNumber": 137,
+          "line": "<Treemap hierarchy={root} paddingOuter={4}>"
+        },
+        {
+          "component": "Rect",
+          "lineNumber": 145,
+          "line": "<Rect"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 161,
+          "line": "<Text"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 183,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     }
   ],
   "usage": [
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 96,
-      "line": "<Treemap hierarchy={root} paddingOuter={4}>"
-    },
     {
       "example": "basic",
       "component": "Treemap",
@@ -340,7 +372,14 @@
       "path": "/docs/components/Treemap/stacked-zoom",
       "lineNumber": 91,
       "line": "<Treemap {hierarchy} tile={config.tile} maintainAspectRatio={config.maintainAspectRatio}>"
+    },
+    {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 137,
+      "line": "<Treemap hierarchy={root} paddingOuter={4}>"
     }
   ],
-  "updatedAt": "2026-11-22T06:51:03.500Z"
+  "updatedAt": "2026-12-05T20:21:17.369Z"
 }

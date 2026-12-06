@@ -118,9 +118,9 @@
       "updatedAt": "2026-04-27T16:10:53.000Z"
     },
     {
-      "name": "field",
-      "title": "field",
-      "path": "/docs/components/Vector/field",
+      "name": "field-3d",
+      "title": "field 3d",
+      "path": "/docs/components/Vector/field-3d",
       "components": [
         {
           "component": "Chart",
@@ -149,7 +149,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "shapes",
@@ -283,9 +283,9 @@
       "line": "<Vector"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 58,
       "line": "<Vector"
     },
@@ -346,5 +346,5 @@
       "line": "<Vector"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.989Z"
+  "updatedAt": "2026-12-05T20:21:20.396Z"
 }

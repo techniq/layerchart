@@ -58,4 +58,4 @@ In a 3D view, each is a solid arrow (or cone) that can point any way: `z` places
 <Vector x="x" y="y" z="z" length="magnitude" rotate="direction" tilt="tilt" />
 ```
 
-:example{ name="field" }
+:example{ name="field-3d" }

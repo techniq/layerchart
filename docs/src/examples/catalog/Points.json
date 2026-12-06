@@ -157,9 +157,9 @@
       "updatedAt": "2026-04-14T17:26:37.000Z"
     },
     {
-      "name": "galaxy",
-      "title": "galaxy",
-      "path": "/docs/components/Points/galaxy",
+      "name": "galaxy-3d",
+      "title": "galaxy 3d",
+      "path": "/docs/components/Points/galaxy-3d",
       "components": [
         {
           "component": "Chart",
@@ -173,7 +173,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "scatter",
@@ -231,37 +231,47 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 50,
+          "lineNumber": 68,
           "line": "<Chart"
         },
         {
+          "component": "Layer",
+          "lineNumber": 94,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 95,
+          "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+        },
+        {
           "component": "Grid",
-          "lineNumber": 75,
-          "line": "<Grid />"
+          "lineNumber": 96,
+          "line": "<Grid x y z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 76,
+          "lineNumber": 97,
           "line": "<Axis placement=\"bottom\" label=\"x\" tickLabelProps={labelProps} {labelProps} />"
         },
         {
           "component": "Highlight",
-          "lineNumber": 80,
+          "lineNumber": 104,
           "line": "<Highlight lines={{ strokeWidth: 1 }} shadows axis=\"both\" />"
         },
         {
           "component": "Points",
-          "lineNumber": 81,
-          "line": "<Points r={6} tooltip />"
+          "lineNumber": 107,
+          "line": "<Points r={6} viewport class=\"stroke-surface-100\" />"
         },
         {
           "component": "Tooltip",
-          "lineNumber": 94,
+          "lineNumber": 121,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "scatter-with-svg",
@@ -313,9 +323,9 @@
       "updatedAt": "2026-12-01T18:05:28.000Z"
     },
     {
-      "name": "solar-system",
-      "title": "solar system",
-      "path": "/docs/components/Points/solar-system",
+      "name": "solar-system-3d",
+      "title": "solar system 3d",
+      "path": "/docs/components/Points/solar-system-3d",
       "components": [
         {
           "component": "Chart",
@@ -344,7 +354,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "with-labels",
@@ -562,13 +572,6 @@
       "line": "<Points y=\"value\" r={4} class=\"stroke-surface-100\" />"
     },
     {
-      "example": "pin-map",
-      "component": "Link",
-      "path": "/docs/components/Link/pin-map",
-      "lineNumber": 75,
-      "line": "<Points data={pins} x=\"x\" y=\"y\" z=\"population\" r={5} fill=\"var(--color-primary)\" tooltip />"
-    },
-    {
       "example": "basic",
       "component": "Points",
       "path": "/docs/components/Points/basic",
@@ -604,9 +607,9 @@
       "line": "<Points />"
     },
     {
-      "example": "galaxy",
+      "example": "galaxy-3d",
       "component": "Points",
-      "path": "/docs/components/Points/galaxy",
+      "path": "/docs/components/Points/galaxy-3d",
       "lineNumber": 117,
       "line": "<Points r={0.4} fill={(d) => colorOf(d.out)} glow class=\"mix-blend-plus-lighter\" />"
     },
@@ -621,8 +624,8 @@
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 81,
-      "line": "<Points r={6} tooltip />"
+      "lineNumber": 107,
+      "line": "<Points r={6} viewport class=\"stroke-surface-100\" />"
     },
     {
       "example": "scatter-with-svg",
@@ -632,23 +635,23 @@
       "line": "<Points r={1.5} opacity={0.6} />"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 232,
       "line": "<Points"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 250,
       "line": "<Points"
     },
     {
-      "example": "solar-system",
+      "example": "solar-system-3d",
       "component": "Points",
-      "path": "/docs/components/Points/solar-system",
+      "path": "/docs/components/Points/solar-system-3d",
       "lineNumber": 258,
       "line": "<Points"
     },
@@ -737,5 +740,5 @@
       "line": "<Points r={2} class=\"fill-primary stroke-primary\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.958Z"
+  "updatedAt": "2026-12-05T20:21:16.758Z"
 }

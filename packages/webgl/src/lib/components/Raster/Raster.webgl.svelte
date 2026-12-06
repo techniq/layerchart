@@ -15,7 +15,7 @@
     NearestFilter,
     SRGBColorSpace,
   } from 'three';
-  import { blurGridIgnoringNaN, getChartContext } from 'layerchart';
+  import { blurGridIgnoringNaN, getChartContext, resolveRasterBounds } from 'layerchart';
 
   import { getSceneContext } from '../../contexts/scene.svelte.js';
   import { getSphere } from '../../utils/globe.js';
@@ -42,6 +42,25 @@
   const scene = getSceneContext();
   /** Its objects, stacked with other marks' in the order they're declared */
   const layer = scene.layer();
+
+  ctx.registerComponent({
+    name: 'Raster',
+    kind: 'composite-mark',
+    markInfo: () => {
+      const { data, width, height, x1, y1, x2, y2 } = gridProps;
+      if (!(data && width && height)) return {};
+      // A grid's bounds, for the chart's domains (and so its axes), as the core `Raster` gives them
+      const bounds = resolveRasterBounds(width, height, x1, y1, x2, y2);
+      return {
+        data: [
+          { x: bounds.x1, y: bounds.y1 },
+          { x: bounds.x2, y: bounds.y2 },
+        ],
+        x: 'x',
+        y: 'y',
+      };
+    },
+  });
 
   /** On a `globe`, the colors wrapped around it */
   const sphere = $derived(getSphere(ctx));

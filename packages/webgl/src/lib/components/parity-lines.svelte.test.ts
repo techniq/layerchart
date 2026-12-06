@@ -314,6 +314,61 @@ describe('Link, as the core `Link`', () => {
   });
 });
 
+describe('Link, placed as the core `Link` places it', () => {
+  /** A layer's line color, as `[r, g, b]` (per segment, else the material's) */
+  const colorOf = (layer: Object3D | undefined) => {
+    const lines = linesOf(layer);
+    const colors = lines?.geometry.attributes.instanceColorStart;
+    if (colors) return [colors.getX(0), colors.getY(0), colors.getZ(0)].map((v) => +v.toFixed(3));
+    const { r, g, b } = lines?.material.color ?? {};
+    return [r, g, b].map((v) => +(v ?? NaN).toFixed(3));
+  };
+
+  it('draws one link in pixels when its ends are numbers, `data` aside', async () => {
+    const { scene } = await renderLines({
+      mark: 'link',
+      link: { type: 'straight', data: [{}, {}, {}], x1: 10, y1: 20 },
+    });
+    await expect.poll(() => segments(layers(scene)[0]).length).toBe(1);
+    // Its end where the core `Link`'s defaults put it
+    expect(segments(layers(scene)[0])[0]).toEqual([
+      [expect.closeTo(10), expect.closeTo(20)],
+      [expect.closeTo(100), expect.closeTo(100)],
+    ]);
+  });
+
+  it('colors links between nodes as given, not through the chart `c`', async () => {
+    const data = [{ source: { x: 0, y: 0 }, target: { x: 100, y: 100 }, kind: 'a' }];
+    const link = { type: 'straight' as const, data };
+    const plain = await renderLines({ mark: 'link', link });
+    await expect.poll(() => segments(layers(plain.scene)[0]).length).toBe(1);
+    const expected = colorOf(layers(plain.scene)[0]);
+
+    const colored = await renderLines({
+      mark: 'link',
+      link,
+      chart: { c: 'kind', cDomain: ['a'], cRange: ['rgb(255, 0, 0)'] },
+    });
+    await expect.poll(() => segments(layers(colored.scene)[0]).length).toBe(1);
+    expect(colorOf(layers(colored.scene)[0])).toEqual(expected);
+  });
+
+  it('colors rows placed by `x1` / `y1` through the chart `c`', async () => {
+    const data = [{ a: 0, b: 0, c: 100, d: 100, kind: 'a' }];
+    const link = { type: 'straight' as const, data, x1: 'a', y1: 'b', x2: 'c', y2: 'd' };
+    const chart = { xDomain: [0, 100], yDomain: [0, 100] };
+    const plain = await renderLines({ mark: 'link', link, chart });
+    await expect.poll(() => segments(layers(plain.scene)[0]).length).toBe(1);
+    const colored = await renderLines({
+      mark: 'link',
+      link,
+      chart: { ...chart, c: 'kind', cDomain: ['a'], cRange: ['rgb(255, 0, 0)'] },
+    });
+    await expect.poll(() => segments(layers(colored.scene)[0]).length).toBe(1);
+    expect(colorOf(layers(colored.scene)[0])).not.toEqual(colorOf(layers(plain.scene)[0]));
+  });
+});
+
 describe('Polygon and Vector, as the core marks', () => {
   it('eases a `Polygon` from `initialCx` with `motion`', async () => {
     const { scene } = await renderLines({

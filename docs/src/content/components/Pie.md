@@ -17,4 +17,4 @@ See also: [PieChart](/docs/components/PieChart) for simplified examples
 
 On an [isometric](/docs/guides/isometric) chart, `z` stands every slice up, for a 3D pie or donut. Give an `ArcLabel` the same `z` and its callouts keep clear of the slices' sides. Drag to turn it.
 
-:example{ name="isometric" }
+:example{ name="pie-3d" }

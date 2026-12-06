@@ -2,35 +2,6 @@
   "component": "Contour",
   "examples": [
     {
-      "name": "basic",
-      "title": "basic",
-      "path": "/docs/components/Contour/basic",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 14,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 23,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "Raster",
-          "lineNumber": 24,
-          "line": "<Raster data={volcano.values} width={volcano.width} height={volcano.height} opacity={0.6} />"
-        },
-        {
-          "component": "Contour",
-          "lineNumber": 25,
-          "line": "<Contour"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
       "name": "sampled",
       "title": "sampled",
       "path": "/docs/components/Contour/sampled",
@@ -87,6 +58,30 @@
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
       "updatedAt": "2026-03-31T15:09:10.000Z"
+    },
+    {
+      "name": "volcano-3d",
+      "title": "Volcano 3D",
+      "path": "/docs/components/Contour/volcano-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 52,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 65,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Contour",
+          "lineNumber": 68,
+          "line": "<Contour"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-05T20:20:14.000Z"
     },
     {
       "name": "volcano-filled",
@@ -147,30 +142,6 @@
       "updatedAt": "2026-04-27T16:10:53.000Z"
     },
     {
-      "name": "volcano-isometric",
-      "title": "volcano isometric",
-      "path": "/docs/components/Contour/volcano-isometric",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 36,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 54,
-          "line": "<Layer>"
-        },
-        {
-          "component": "Contour",
-          "lineNumber": 57,
-          "line": "<Contour"
-        }
-      ],
-      "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
-    },
-    {
       "name": "volcano-lines",
       "title": "volcano lines",
       "path": "/docs/components/Contour/volcano-lines",
@@ -202,13 +173,6 @@
   ],
   "usage": [
     {
-      "example": "basic",
-      "component": "Contour",
-      "path": "/docs/components/Contour/basic",
-      "lineNumber": 25,
-      "line": "<Contour"
-    },
-    {
       "example": "sampled",
       "component": "Contour",
       "path": "/docs/components/Contour/sampled",
@@ -223,6 +187,13 @@
       "line": "<Contour value={(x, y) => Math.sin(x) * Math.cos(y)} {thresholds} {blur} />"
     },
     {
+      "example": "volcano-3d",
+      "component": "Contour",
+      "path": "/docs/components/Contour/volcano-3d",
+      "lineNumber": 68,
+      "line": "<Contour"
+    },
+    {
       "example": "volcano-filled",
       "component": "Contour",
       "path": "/docs/components/Contour/volcano-filled",
@@ -234,13 +205,6 @@
       "component": "Contour",
       "path": "/docs/components/Contour/volcano-filled-interactive",
       "lineNumber": 29,
-      "line": "<Contour"
-    },
-    {
-      "example": "volcano-isometric",
-      "component": "Contour",
-      "path": "/docs/components/Contour/volcano-isometric",
-      "lineNumber": 57,
       "line": "<Contour"
     },
     {
@@ -272,5 +236,5 @@
       "line": "<Contour"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.223Z"
+  "updatedAt": "2026-12-05T20:21:18.842Z"
 }

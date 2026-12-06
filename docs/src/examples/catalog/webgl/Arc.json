@@ -308,35 +308,6 @@
       "updatedAt": "2026-02-18T13:27:36.000Z"
     },
     {
-      "name": "pie",
-      "title": "pie",
-      "path": "/docs/components/Arc/pie",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 36,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 50,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "Arc",
-          "lineNumber": 54,
-          "line": "<Arc"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 63,
-          "line": "<Text"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
       "name": "playground",
       "title": "playground",
       "path": "/docs/components/Arc/playground",
@@ -602,13 +573,6 @@
       "line": "<Arc"
     },
     {
-      "example": "pie",
-      "component": "Arc",
-      "path": "/docs/components/Arc/pie",
-      "lineNumber": 54,
-      "line": "<Arc"
-    },
-    {
       "example": "playground",
       "component": "Arc",
       "path": "/docs/components/Arc/playground",
@@ -742,13 +706,6 @@
       "line": "<Arc"
     },
     {
-      "example": "isometric",
-      "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 64,
-      "line": "<Arc"
-    },
-    {
       "example": "labels",
       "component": "Pie",
       "path": "/docs/components/Pie/labels",
@@ -791,6 +748,13 @@
       "line": "<Arc"
     },
     {
+      "example": "pie-3d",
+      "component": "Pie",
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 84,
+      "line": "<Arc"
+    },
+    {
       "example": "tooltip-with-arcs-slot",
       "component": "Pie",
       "path": "/docs/components/Pie/tooltip-with-arcs-slot",
@@ -805,5 +769,5 @@
       "line": "<Arc {...props} offset={index === 1 ? 16 : undefined} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.819Z"
+  "updatedAt": "2026-12-05T20:21:17.938Z"
 }

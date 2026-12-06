@@ -56,4 +56,4 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 
 The values as an image on the floor (or `z` pixels above it), sampled as finely as the image allows rather than at a surface's vertices. It takes values the same ways as [Surface](/docs/components/Surface), and `imageRendering="pixelated"` shows each cell with hard edges.
 
-:example{ name="basic" }
+The examples above draw with WebGL marks when the layer toggle is on WebGL; with the View setting (under the settings gear) on Isometric or Perspective, they lie on the floor in 3D.

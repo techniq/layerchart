@@ -245,10 +245,13 @@
             dx: 0,
             dy: 0,
           }}
+          {@const scale = label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1}
+          <!-- Grown about its point, offsets and all, as an `Svg` layer's text is -->
           <div
             class={['lc-webgl-label', label.class]}
-            style:transform="translate({point.x + (label.dx ?? 0) + shift.dx}px, {point.y +
-              (label.dy ?? 0) +
+            style:transform="translate({point.x}px, {point.y}px){scale === 1
+              ? ''
+              : ` scale(${scale})`} translate({(label.dx ?? 0) + shift.dx}px, {(label.dy ?? 0) +
               shift.dy}px) translate({shift.x}%, {shift.y}%)"
             style:max-width={label.width ? `${label.width}px` : undefined}
             style:color={label.color}
@@ -309,6 +312,8 @@
       position: absolute;
       top: 0;
       left: 0;
+      /* Grown from its point (the layer's corner, before it's moved there) */
+      transform-origin: 0 0;
       /* As core's Axis draws its tick labels */
       font-size: 10px;
       font-weight: 300;
