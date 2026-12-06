@@ -4,15 +4,20 @@
   import Chart from '$lib/components/Chart/Chart.svelte';
   import Layer from '$lib/components/layers/Layer.svelte';
   import GeoTile from '$lib/components/geo/GeoTile/GeoTile.svelte';
+  import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
 
   let {
     url,
     zoomDelta = 0,
     layer = 'svg',
+    format,
+    background,
   }: {
     url: (x: number, y: number, z: number) => string;
     zoomDelta?: number;
     layer?: 'svg' | 'canvas';
+    format?: 'image' | 'mvt' | VectorTileDecode;
+    background?: string;
   } = $props();
 
   const area = {
@@ -32,6 +37,6 @@
 <Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300}>
   <Layer type={layer}>
     <!-- (`debug` outlines each tile, for the test to count them) -->
-    <GeoTile {url} {zoomDelta} debug={layer === 'svg'} />
+    <GeoTile {url} {zoomDelta} {format} {background} debug={layer === 'svg'} />
   </Layer>
 </Chart>

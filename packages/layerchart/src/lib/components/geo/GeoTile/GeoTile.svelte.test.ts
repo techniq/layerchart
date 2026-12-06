@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-svelte';
 
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
 import { loadedTiles } from '../TileImage/TileImage.shared.svelte.js';
+import type { VectorTileCoords, VectorTileData } from '$lib/utils/vectorTile.js';
 
 /** A tile filled with one color, as a data URL (so nothing is fetched) */
 function solid(color: string) {
@@ -126,5 +127,62 @@ describe('GeoTile', () => {
 
     release((url) => tint(Number(url.split('/')[1])));
     await expect.poll(() => middle().slice(0, 3)).toEqual(color(slow));
+  });
+
+  it('draws a vector tile from those it holds, however few have loaded (zooming out)', async () => {
+    test++;
+    // Every tile wholly one area (from a byte at a data URL, so nothing is fetched).  Those `held`
+    // never arrive, as tiles on their way over a slow connection.
+    const whole: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: {},
+            geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+          },
+        ],
+      },
+    };
+    let held = ([x, y]: VectorTileCoords) => x % 2 === 0 && y % 2 === 0;
+    const format = (_: Uint8Array, tile: VectorTileCoords) =>
+      held(tile) ? new Promise<VectorTileData>(() => {}) : whole;
+    const url = (x: number, y: number, z: number) =>
+      `data:application/octet-stream;base64,AA==#children-${test}-${z}/${x}/${y}`;
+    /** The tiles drawn (by the default look's first layer, its areas) */
+    const pieces = () => [...document.querySelectorAll('.lc-geo-tile-layer:first-of-type > svg')];
+
+    // Three of each four tiles at this zoom load, the fourth held
+    const screen = render(GeoTileHarness, { url, format, zoomDelta: 1 });
+    await expect.poll(() => pieces().length).toBeGreaterThan(0);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const loaded = pieces().length;
+    // (Whole pixels, tiles all one size)
+    const size = Number(pieces()[0].getAttribute('width'));
+
+    // A zoom out, every tile has one held among those it holds, and is held itself: those loaded
+    // stand in, where they were
+    held = () => true;
+    await screen.rerender({ url, format, zoomDelta: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(pieces()).toHaveLength(loaded);
+    for (const piece of pieces()) expect(Number(piece.getAttribute('width'))).toBe(size);
+  });
+
+  it('fills each vector tile with its `background`, beneath its layers', async () => {
+    test++;
+    // An empty tile (a byte, at a data URL so nothing is fetched): only the background drawn
+    const url = (x: number, y: number, z: number) =>
+      `data:application/octet-stream;base64,AA==#background-${test}-${z}/${x}/${y}`;
+    render(GeoTileHarness, { url, format: () => ({}), background: 'rgb(1, 2, 3)' });
+    const backgrounds = () => [...document.querySelectorAll('.lc-geo-tile-background')];
+    await expect.poll(() => backgrounds().length).toBeGreaterThan(0);
+    for (const rect of backgrounds()) {
+      expect(getComputedStyle(rect).fill).toBe('rgb(1, 2, 3)');
+      expect(Number(rect.getAttribute('width'))).toBeGreaterThan(0);
+    }
   });
 });

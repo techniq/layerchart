@@ -1,0 +1,136 @@
+import { getChartContext } from '$lib/contexts/chart.js';
+import { resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
+import {
+  vectorTilePath,
+  type VectorTileFeature,
+  type VectorTileLayer,
+} from '$lib/utils/vectorTile.js';
+import { getGeoTileContext, type GeoTileDraw } from '../GeoTile/GeoTileContext.js';
+
+export type { VectorTileFeature };
+
+export type GeoTileLayerPropsWithoutHTML = {
+  /** The tiles' source layer(s) to draw (ex. `'water'`), else all of them */
+  layer?: string | string[];
+  /** Which of their features to draw (ex. `(f) => f.properties.class === 'motorway'`) */
+  filter?: (feature: VectorTileFeature) => boolean;
+  /**
+   * Areas' color: a CSS color, or a data key / function of the feature run through the chart's
+   * color scale.  Lines aren't filled.
+   */
+  fill?: ColorProp<VectorTileFeature>;
+  /** Lines' and areas' outline color, as `fill` takes one.  Lines are drawn without one too. */
+  stroke?: ColorProp<VectorTileFeature>;
+  /** Outline width in pixels, the same at any zoom */
+  strokeWidth?: number;
+  fillOpacity?: number;
+  strokeOpacity?: number;
+  opacity?: number;
+  /** CSS classes to style it by (ex. `fill-blue-200 stroke-blue-400`), where its props don't say */
+  class?: string;
+};
+
+export type GeoTileLayerProps = GeoTileLayerPropsWithoutHTML;
+
+/** Features drawn alike, as one path in their tile's units */
+export type GeoTileLayerPath = {
+  kind: 'fill' | 'line';
+  fill?: string;
+  stroke?: string;
+  d: string;
+  /** Built on first drawn to a canvas */
+  path2d?: Path2D;
+};
+
+/** One tile's paths for the layer, and where they go */
+export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'view'> & {
+  key: string;
+  extent: number;
+  paths: GeoTileLayerPath[];
+};
+
+/** A `GeoTileLayer`'s paths in each tile drawn, built once per tile (and again as its props change) */
+export class GeoTileLayerState {
+  #props: () => GeoTileLayerProps;
+  #ctx = getChartContext();
+  #geoTile = getGeoTileContext();
+
+  constructor(props: () => GeoTileLayerProps) {
+    this.#props = props;
+    if (!this.#geoTile) {
+      console.warn('GeoTileLayer: draw it in a `GeoTile` with a vector `format` (ex. `"mvt"`)');
+    }
+  }
+
+  /** Paths by tile layer, anew as the props they're built from change */
+  #cache = $derived.by(() => {
+    const { filter, fill, stroke } = this.#props();
+    void [filter, fill, stroke, this.#ctx.cScale];
+    return new WeakMap<VectorTileLayer, GeoTileLayerPath[]>();
+  });
+
+  #pathsOf(layer: VectorTileLayer): GeoTileLayerPath[] {
+    const { filter, fill, stroke } = this.#props();
+    const cScale = this.#ctx.cScale;
+    const groups = new Map<
+      string,
+      {
+        kind: GeoTileLayerPath['kind'];
+        fill?: string;
+        stroke?: string;
+        features: VectorTileFeature[];
+      }
+    >();
+    for (const f of layer.features) {
+      if (f.type === 'Point') continue;
+      if (filter && !filter(f)) continue;
+      const kind = f.type === 'Polygon' ? 'fill' : 'line';
+      const fillColor = kind === 'fill' ? resolveColorProp(fill, f, cScale) : undefined;
+      const strokeColor = resolveColorProp(stroke, f, cScale);
+      const key = `${kind}|${fillColor}|${strokeColor}`;
+      let group = groups.get(key);
+      if (!group) {
+        group = { kind, fill: fillColor, stroke: strokeColor, features: [] };
+        groups.set(key, group);
+      }
+      group.features.push(f);
+    }
+    const paths: GeoTileLayerPath[] = [];
+    for (const { kind, fill, stroke, features } of groups.values()) {
+      const d = vectorTilePath(features);
+      if (d) paths.push({ kind, fill, stroke, d });
+    }
+    return paths;
+  }
+
+  readonly items = $derived.by(() => {
+    const cache = this.#cache;
+    const { layer } = this.#props();
+    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
+    const items: GeoTileLayerItem[] = [];
+    for (const draw of this.#geoTile?.draws ?? []) {
+      for (const name of names ?? Object.keys(draw.data)) {
+        const tileLayer = draw.data[name];
+        if (!tileLayer) continue;
+        let paths = cache.get(tileLayer);
+        if (!paths) {
+          paths = this.#pathsOf(tileLayer);
+          cache.set(tileLayer, paths);
+        }
+        if (!paths.length) continue;
+        items.push({
+          key: `${draw.key}|${name}`,
+          box: draw.box,
+          view: draw.view,
+          extent: tileLayer.extent,
+          paths,
+        });
+      }
+    }
+    return items;
+  });
+
+  get chartCtx() {
+    return this.#ctx;
+  }
+}

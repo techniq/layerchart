@@ -1,0 +1,113 @@
+/**
+ * A tile service's tiles: an XYZ URL template (ex. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`),
+ * a TileJSON URL describing them (ex. `https://tiles.openfreemap.org/planet`), or a function of a
+ * tile's column, row, and zoom returning its URL
+ */
+export type TileUrl = string | ((x: number, y: number, z: number) => string);
+
+/** The parts of a TileJSON document (https://github.com/mapbox/tilejson-spec) a tile layer uses */
+export type TileJSON = {
+  tiles: string[];
+  minzoom?: number;
+  maxzoom?: number;
+  /** `'tms'` when rows count up from the bottom */
+  scheme?: 'xyz' | 'tms';
+  attribution?: string;
+};
+
+/** Whether a string is a TileJSON URL, rather than a template with `{z}` / `{x}` / `{y}` */
+export function isTileJSONUrl(url: TileUrl | null | undefined): url is string {
+  return typeof url === 'string' && !/\{-?[xyz]\}/.test(url);
+}
+
+/**
+ * A function of a tile's column, row, and zoom returning its URL, from a template's `{z}`, `{x}`,
+ * and `{y}` (or `{-y}`, rows counted from the bottom as TMS services do), or the function given
+ */
+export function tileUrl(url: TileUrl): (x: number, y: number, z: number) => string {
+  if (typeof url === 'function') return url;
+  return (x, y, z) =>
+    url.replace(/\{(z|x|y|-y)\}/g, (_, key: string) =>
+      String(key === 'z' ? z : key === 'x' ? x : key === 'y' ? y : 2 ** z - 1 - y)
+    );
+}
+
+/**
+ * A TileJSON's tile template as an absolute URL: one relative to the document (as the spec allows,
+ * ex. `/tiles/{z}/{x}/{y}`) resolved against where the document is, its placeholders kept as they are
+ */
+function resolveTemplate(template: string, documentUrl: string) {
+  try {
+    const base = new URL(documentUrl, globalThis.location?.href);
+    const escaped = template.replace(/\{/g, '%7B').replace(/\}/g, '%7D');
+    return new URL(escaped, base).href.replace(/%7B/g, '{').replace(/%7D/g, '}');
+  } catch {
+    return template;
+  }
+}
+
+/** TileJSON documents by URL, fetched once across the page */
+const tileJSONCache = new Map<string, Promise<TileJSON>>();
+
+export function loadTileJSON(url: string): Promise<TileJSON> {
+  let promise = tileJSONCache.get(url);
+  if (!promise) {
+    promise = fetch(url).then((response) => {
+      if (!response.ok) throw new Error(`Unable to load TileJSON ${url} (${response.status})`);
+      return response.json();
+    });
+    // Tried again by the next to ask, rather than failing for good
+    promise.catch(() => tileJSONCache.delete(url));
+    tileJSONCache.set(url, promise);
+  }
+  return promise;
+}
+
+/**
+ * A tile layer's `url` as a function of a tile's column, row, and zoom, reading a TileJSON URL's
+ * document first (until then, `url` is `undefined`), with the deepest zoom it states
+ */
+export class TileSource {
+  #url: () => TileUrl | null | undefined;
+  #tileJSON = $state<{ url: string; data: TileJSON }>();
+
+  constructor(url: () => TileUrl | null | undefined) {
+    this.#url = url;
+    $effect(() => {
+      const source = this.#url();
+      if (!isTileJSONUrl(source)) return;
+      let current = true;
+      loadTileJSON(source)
+        .then((data) => {
+          if (current) this.#tileJSON = { url: source, data };
+        })
+        .catch((e) => console.warn(e));
+      return () => {
+        current = false;
+      };
+    });
+  }
+
+  /** The TileJSON document, once loaded (for a TileJSON `url`) */
+  get tileJSON() {
+    const source = this.#url();
+    return isTileJSONUrl(source) && this.#tileJSON?.url === source
+      ? this.#tileJSON.data
+      : undefined;
+  }
+
+  readonly url = $derived.by(() => {
+    const source = this.#url();
+    if (!source) return undefined;
+    if (!isTileJSONUrl(source)) return tileUrl(source);
+    const data = this.tileJSON;
+    if (!data?.tiles?.[0]) return undefined;
+    const template = resolveTemplate(data.tiles[0], source);
+    return tileUrl(data.scheme === 'tms' ? template.replace('{y}', '{-y}') : template);
+  });
+
+  /** The deepest zoom the TileJSON document states, if any */
+  get maxZoom() {
+    return this.tileJSON?.maxzoom;
+  }
+}

@@ -351,14 +351,25 @@ export function renderPathData(
   pathData: string | null | undefined,
   styleOptions: ComputedStylesOptions = {}
 ) {
-  const path = new Path2D(pathData ?? '');
+  renderPath2D(ctx, new Path2D(pathData ?? ''), styleOptions, () => pathBox(pathData));
+}
 
+/**
+ * Render a `Path2D` onto canvas context, styled as `renderPathData()` does.  `box` is its bounding
+ * box, for gradient paints (else the canvas's)
+ */
+export function renderPath2D(
+  ctx: CanvasRenderingContext2D,
+  path: Path2D,
+  styleOptions: ComputedStylesOptions = {},
+  box?: () => DOMMatrix | null
+) {
   render(
     ctx,
     {
       fill: (ctx) => ctx.fill(path),
       stroke: (ctx) => ctx.stroke(path),
-      box: () => pathBox(pathData),
+      box,
       fillBox: (ctx, box) => {
         // The path drawn back where it was through the box's matrix
         const inBox = new Path2D();

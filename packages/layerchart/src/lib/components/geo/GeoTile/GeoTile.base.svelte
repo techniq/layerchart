@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte';
   // @ts-expect-error
   import { tile as d3Tile } from 'd3-tile';
 
@@ -23,12 +24,16 @@
     loadedTiles,
     loadTileWithAncestor,
   } from '../TileImage/TileImage.shared.svelte.js';
+  import { TileSource } from '$lib/utils/tile.svelte.js';
 
   let {
     Group,
     TileImage,
-    url,
+    url: urlProp,
+    format = 'image',
+    background,
     zoomDelta = 0,
+    maxZoom: maxZoomProp,
     tileSize = 256,
     disableCache = false,
     debug = false,
@@ -40,7 +45,18 @@
   const geo = getGeoContext();
   const layerCtx = getLayerContext();
 
+  /** A tile's URL: from a template (a TileJSON's, once loaded) or as the function given */
+  const source = new TileSource(() => urlProp);
+  const url = $derived(source.url);
+  /** As deep as the service goes: as `maxZoom` says, else its TileJSON */
+  const maxZoom = $derived(maxZoomProp ?? source.maxZoom ?? Infinity);
+
   const center = $derived(geo.projection?.([0, 0]) ?? [0, 0]);
+
+  /** The map's zoom: where a tile would be `tileSize` pixels across */
+  const zoom = $derived(
+    geo.projection ? Math.log2((geo.projection.scale() * 2 * Math.PI) / tileSize) : 0
+  );
 
   const tiles = $derived(
     d3Tile()
@@ -48,7 +64,8 @@
       .translate([center[0] + ctx.padding.left, center[1] + ctx.padding.top])
       .scale(geo.projection ? geo.projection.scale() * 2 * Math.PI : undefined)
       .tileSize(tileSize)
-      .zoomDelta(zoomDelta)()
+      // No deeper than the service goes: its deepest tiles, enlarged
+      .zoomDelta(Math.min(zoomDelta, maxZoom - zoom))()
   );
 
   const translate = $derived(tiles.translate);
@@ -60,6 +77,7 @@
   const awaiting = new Set<string>();
 
   function render(ctx: CanvasRenderingContext2D) {
+    if (!url) return;
     for (const [x, y, z] of tiles) {
       const dx = (x + translate[0]) * scale;
       const dy = (y + translate[1]) * scale;
@@ -105,7 +123,9 @@
     }
   }
 
-  if (layerCtx === 'canvas') {
+  // Images only: a mark's children aren't drawn, and vector tiles' `GeoTileLayer`s draw themselves
+  // (`GeoTile.canvas` mounts it anew as `format` switches between them)
+  if (layerCtx === 'canvas' && untrack(() => format) === 'image') {
     ctx.registerComponent({
       name: 'GeoTile',
       kind: 'mark',
@@ -117,9 +137,16 @@
   }
 </script>
 
-{#if layerCtx === 'svg' && url}
+{#if format !== 'image'}
+  {#if layerCtx !== 'html' && url}
+    <!-- Only charts drawing vector tiles load what draws them -->
+    {#await import('./GeoTileVector.svelte') then { default: GeoTileVector }}
+      <GeoTileVector {tiles} {url} {format} {zoom} {background} {children} />
+    {/await}
+  {/if}
+{:else if layerCtx === 'svg' && url}
   {#if children}
-    {@render children({ tiles })}
+    {@render children({ tiles, zoom })}
   {:else}
     <Group
       x={-ctx.padding.left}
