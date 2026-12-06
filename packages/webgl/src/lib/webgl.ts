@@ -73,6 +73,8 @@ export { default as GeoTile } from './components/GeoTile/GeoTile.webgl.svelte';
 export type { GeoTileElevation, GeoTileProps } from './components/GeoTile/GeoTile.svelte';
 export { default as GeoTileLayer } from './components/GeoTileLayer/GeoTileLayer.webgl.svelte';
 export type { GeoTileLayerProps } from './components/GeoTileLayer/GeoTileLayer.svelte';
+export { default as GeoTileLabels } from './components/GeoTileLabels/GeoTileLabels.webgl.svelte';
+export type { GeoTileLabelsProps } from './components/GeoTileLabels/GeoTileLabels.svelte';
 export { default as GeoRaster } from './components/GeoRaster/GeoRaster.webgl.svelte';
 export type { GeoRasterProps } from './components/GeoRaster/GeoRaster.svelte';
 

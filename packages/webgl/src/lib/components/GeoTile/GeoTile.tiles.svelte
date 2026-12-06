@@ -129,10 +129,21 @@
     get data() {
       return tileData;
     },
+    // (Called from an effect, which mustn't come to depend on the count)
+    want() {
+      untrack(() => dataWanters++);
+      return () => untrack(() => dataWanters--);
+    },
+    ground,
   });
+  /** How many want the vector tiles' data (ex. `GeoTileLabels`), besides layers standing up */
+  let dataWanters = $state(0);
 
   /** Whether a `GeoTileLayer` stands its areas up (by `z`), from the vector tiles' data */
   const standing = $derived(vector && layerProps.some((props) => props().z != null));
+
+  /** Places' names, labeled without children: OpenMapTiles' `place`, Shortbread's `place_labels` */
+  const placeLayers = ['place', 'place_labels'];
 
   /** Vector tiles' look without `GeoTileLayer` children, as the core `GeoTile`'s */
   const labelLayer = /(_name|label)s?$/;
@@ -513,7 +524,7 @@
   /** The service's tiles under the view, once each: a tile's own, or its ancestor at `maxZoom` */
   const dataWanted = $derived.by(() => {
     const wanted = new Map<string, Tile>();
-    if (!standing) return wanted;
+    if (!standing && !dataWanters) return wanted;
     for (const tile of tiles) {
       const { tile: dataTile } = ancestor(tile, maxZoom);
       wanted.set(url(...dataTile), dataTile);
@@ -735,6 +746,30 @@
       const meters = sampleElevation(data, part.u0 + u * part.size, part.v0 + v * part.size) - sink;
       return raw ? meters : Number(zScale(meters)) - zero;
     };
+  }
+
+  /** The ground's height at a longitude / latitude: the sharpest tile drawn there with elevation's */
+  function ground(longitude: number, latitude: number) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    version;
+    if (!elevation) return 0;
+    // Where it is in the world, as a share of it across and down
+    const sin = Math.sin((latitude * Math.PI) / 180);
+    const wx = (longitude + 180) / 360;
+    const wy = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+    let found: { entry: Entry; u: number; v: number } | null = null;
+    for (const entry of entries.values()) {
+      if (!entry.elevation || !entry.mesh || entry.backdrop) continue;
+      const [x, y, z] = entry.tile;
+      if (found && found.entry.tile[2] >= z) continue;
+      const u = wx * 2 ** z - x;
+      const v = wy * 2 ** z - y;
+      if (u >= 0 && u < 1 && v >= 0 && v < 1) found = { entry, u, v };
+    }
+    if (!found) return 0;
+    const height = heights(found.entry)(found.u, found.v);
+    // (Built in meters, scaled as each mesh is)
+    return inMeters ? Number(ctx.zScale(height)) : height;
   }
 
   /**
@@ -1278,4 +1313,9 @@
 
 {#if children}
   {@render children({ tiles, zoom })}
+{:else if vector}
+  <!-- Places' names over all, as the core `GeoTile`'s look: loaded with the vector tiles' code -->
+  {#await import('../GeoTileLabels/GeoTileLabels.webgl.svelte') then { default: GeoTileLabels }}
+    <GeoTileLabels layer={placeLayers} />
+  {/await}
 {/if}

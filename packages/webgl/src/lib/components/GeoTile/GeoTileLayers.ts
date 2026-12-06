@@ -12,10 +12,17 @@ export type GeoTileLayers = {
   /** Draw the tiles with a layer's props too (after those before it), until the returned cleanup runs */
   add(props: () => GeoTileLayerProps): () => void;
   /**
-   * The vector tiles under the view, once loaded (with a layer standing its areas up, by `z`, to
-   * build them from), each once
+   * The vector tiles under the view, once loaded (with a layer standing its areas up, by `z`, or
+   * while one `want`s them), each once
    */
   readonly data: GeoTileData[];
+  /** Load the vector tiles' `data` (ex. for `GeoTileLabels`), until the returned cleanup runs */
+  want(): () => void;
+  /**
+   * How high the ground is at a longitude / latitude, in pixels (out from the globe on one): the
+   * terrain of the sharpest tile drawn there with elevation, else `0`
+   */
+  ground(longitude: number, latitude: number): number;
 };
 
 const KEY = Symbol('GeoTileLayers');

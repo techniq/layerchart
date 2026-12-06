@@ -254,6 +254,9 @@
               : ` scale(${scale})`} translate({(label.dx ?? 0) + shift.dx}px, {(label.dy ?? 0) +
               shift.dy}px) translate({shift.x}%, {shift.y}%)"
             style:max-width={label.width ? `${label.width}px` : undefined}
+            style:font-size={typeof label.fontSize === 'number'
+              ? `${label.fontSize}px`
+              : label.fontSize}
             style:color={label.color}
             style:-webkit-text-stroke={label.stroke
               ? `${label.strokeWidth ?? 1}px ${alpha(label.stroke, label.strokeOpacity)}`
