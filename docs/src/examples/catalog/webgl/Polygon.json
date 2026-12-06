@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "12-point-star",
@@ -47,7 +48,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "14-point-star",
@@ -71,7 +73,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "16-point-star",
@@ -95,7 +98,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "18-point-star",
@@ -119,7 +123,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "20-point-star",
@@ -143,7 +148,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "6-point-star",
@@ -167,7 +173,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "8-point-star",
@@ -191,7 +198,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "arrow",
@@ -220,7 +228,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "color-via-ordinal-scale",
@@ -249,7 +258,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "color-via-threshold-scale",
@@ -283,7 +293,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "cross",
@@ -312,7 +323,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "data-mode",
@@ -341,7 +353,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "diamond",
@@ -365,7 +378,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "hexagon",
@@ -389,7 +403,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "octagon",
@@ -413,7 +428,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "parallelogram",
@@ -437,7 +453,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "pentagon",
@@ -461,7 +478,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "playground",
@@ -485,7 +503,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 532
     },
     {
       "name": "rectangle",
@@ -509,7 +528,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "rhombus",
@@ -533,7 +553,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "square",
@@ -557,7 +578,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "trapezoid",
@@ -581,7 +603,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     },
     {
       "name": "triangle",
@@ -605,7 +628,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 192
     }
   ],
   "usage": [
@@ -827,5 +851,5 @@
       "line": "<Polygon"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:19.931Z"
+  "updatedAt": "2026-12-06T05:44:50.731Z"
 }

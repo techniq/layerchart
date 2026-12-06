@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 200
     },
     {
       "name": "basic",
@@ -47,7 +48,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 140
     },
     {
       "name": "contributions-3d",
@@ -71,7 +73,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 472
     },
     {
       "name": "fixed-cell-size",
@@ -95,7 +98,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 140
     },
     {
       "name": "html-with-padding",
@@ -119,7 +123,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 140
     },
     {
       "name": "last-month",
@@ -143,7 +148,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 200
     },
     {
       "name": "multiple-years",
@@ -177,7 +183,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 450
     },
     {
       "name": "responsive-cell-size-default",
@@ -201,7 +208,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 140
     },
     {
       "name": "rounded-cells",
@@ -230,7 +238,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 140
     }
   ],
   "usage": [
@@ -298,5 +307,5 @@
       "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:18.518Z"
+  "updatedAt": "2026-12-06T05:44:47.599Z"
 }

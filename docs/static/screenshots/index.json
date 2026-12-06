@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T20:41:22.952Z",
+  "generatedAt": "2026-12-06T05:47:35.951Z",
   "totalComponents": 85,
   "totalExamples": 1069,
   "components": [
@@ -3906,7 +3906,8 @@
         {
           "name": "terrain-3d",
           "path": "/example/GeoTile/terrain-3d",
-          "checksum": ""
+          "checksum": "170c2d6c1071ff4418a3d94559bcb5fb",
+          "height": 686
         },
         {
           "name": "zoomable",

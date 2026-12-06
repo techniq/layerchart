@@ -43,7 +43,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "html-nodes",
@@ -77,7 +78,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 984
     },
     {
       "name": "playground",
@@ -121,7 +123,8 @@
         }
       ],
       "createdAt": "2026-04-16T17:18:31.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 984
     },
     {
       "name": "tree-3d",
@@ -160,7 +163,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-12-05T20:20:17.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 572
     }
   ],
   "usage": [
@@ -193,5 +197,5 @@
       "line": "<Tree hierarchy={data} orientation=\"vertical\">"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:17.345Z"
+  "updatedAt": "2026-12-06T05:44:46.532Z"
 }

@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-04-03T20:04:05.000Z",
-      "updatedAt": "2026-04-03T20:04:05.000Z"
+      "updatedAt": "2026-04-03T20:04:05.000Z",
+      "height": 300
     },
     {
       "name": "curves",
@@ -58,7 +59,8 @@
       ],
       "description": "The trail mark supports round and butt capping and different interpolation methods.",
       "createdAt": "2026-04-03T20:04:05.000Z",
-      "updatedAt": "2026-04-03T20:04:05.000Z"
+      "updatedAt": "2026-04-03T20:04:05.000Z",
+      "height": 428
     },
     {
       "name": "playground",
@@ -92,7 +94,8 @@
         }
       ],
       "createdAt": "2026-04-03T20:04:05.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 416
     },
     {
       "name": "tdf-stage",
@@ -127,7 +130,8 @@
       ],
       "description": "Elevation profile of a Tour de France stage using trail width to encode elevation.",
       "createdAt": "2026-04-03T20:04:05.000Z",
-      "updatedAt": "2026-04-12T22:28:43.000Z"
+      "updatedAt": "2026-04-12T22:28:43.000Z",
+      "height": 500
     }
   ],
   "usage": [
@@ -160,5 +164,5 @@
       "line": "<Trail class=\"fill-danger/40\" />"
     }
   ],
-  "updatedAt": "2026-04-19T13:21:56.378Z"
+  "updatedAt": "2026-12-06T05:44:46.503Z"
 }
