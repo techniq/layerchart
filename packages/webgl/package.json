@@ -9,7 +9,7 @@
     "directory": "packages/webgl"
   },
   "homepage": "https://layerchart.com",
-  "version": "2.16.0",
+  "version": "2.16.1",
   "scripts": {
     "dev": "pnpm package:watch",
     "build": "svelte-package",

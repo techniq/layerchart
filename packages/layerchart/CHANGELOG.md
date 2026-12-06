@@ -1,5 +1,15 @@
 # LayerChart
 
+## 2.16.1
+
+### Patch Changes
+
+- feat(Link): Draw an array of `source` / `target` links passed as `data` (ex. a hierarchy's `links()`), as `@layerchart/webgl`'s does ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Link): Place rows of `x1` / `y1` / `x2` / `y2` at their longitude and latitude through a map's projection ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Link): End a row without `x2` / `y2` over its start rather than at the plot's corner, standing straight up when raised by `z2` ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
 ## 2.16.0
 
 ### Minor Changes
