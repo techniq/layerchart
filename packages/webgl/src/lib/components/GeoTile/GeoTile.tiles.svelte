@@ -367,6 +367,15 @@
   });
 
   /**
+   * The tiles picked last (and the tiles split to reach them), so a tile near the size it splits
+   * at keeps its zoom as the camera moves to and fro: split once it looks `hysteresis` times
+   * larger, joined again once its parts look `hysteresis` times smaller
+   */
+  let lastLeaves = new Set<string>();
+  let lastSplit = new Set<string>();
+  const hysteresis = 1.25;
+
+  /**
    * In a 3D view, the tiles the camera sees, each as deep as it needs to be to look about
    * `tileSize` pixels across on screen (with `zoomDelta`, sharper or coarser): sharp up close and
    * coarse in the distance, refined as the camera moves in.  Starting from coarse tiles around
@@ -463,7 +472,13 @@
       const { visible, size } = measure(tile);
       if (!visible) return;
       const [x, y, z] = tile;
-      if (size > target && z < deepest && result.length < 256) {
+      const key = tile.join('/');
+      const splitAt = lastLeaves.has(key)
+        ? target * hysteresis
+        : lastSplit.has(key)
+          ? target / hysteresis
+          : target;
+      if (size > splitAt && z < deepest && result.length < 256) {
         for (const [dx, dy] of [
           [0, 0],
           [1, 0],
@@ -474,6 +489,19 @@
       } else result.push(tile);
     };
     for (const root of rootTiles) visit(root);
+
+    lastLeaves = new Set(result.map((tile) => tile.join('/')));
+    lastSplit = new Set();
+    for (let [x, y, z] of result) {
+      while (z > 0) {
+        x >>= 1;
+        y >>= 1;
+        z--;
+        const key = `${x}/${y}/${z}`;
+        if (lastSplit.has(key)) break;
+        lastSplit.add(key);
+      }
+    }
     return result;
   });
 
@@ -792,7 +820,9 @@
       group.add(entry.mesh);
       entry.mesh.userData.backdrop = entry.backdrop;
       if (untrack(() => tooltip) && !entry.backdrop) entry.unpick = pick(entry);
-      if (fade) fadeIn(entry);
+      // Over terrain, swapped in at once: fading in over ground of another shape (finer or coarser
+      // than what's beneath) shows its peaks through it, translucent
+      if (fade && !entry.elevation) fadeIn(entry);
     }
     if (entry.outline) {
       entry.outline.removeFromParent();
