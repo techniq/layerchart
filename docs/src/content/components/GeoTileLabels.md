@@ -1,0 +1,31 @@
+---
+description: Labels a GeoTile's vector tile points (ex. places, peaks) on screen, those overlapping a more important one left out.
+category: geo
+layers: [svg, canvas]
+related: [GeoTile, GeoTileLayer]
+components:
+  - { name: GeoTileLabels }
+  - { name: webgl/GeoTileLabels, label: GeoTileLabels (WebGL) }
+---
+
+:::tip
+See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fitting, rendering components, tooltips, and pan/zoom on maps.
+:::
+
+Use `GeoTileLabels` inside a `GeoTile` with a vector `format` (ex. `format="mvt"`), after its [`GeoTileLayer`](/docs/components/GeoTileLayer)s. It labels the points of the source layers it names (`layer`) with their `name` (or `value`): places, peaks, and points of interest. Labels stay upright and the same size as the map zooms. A label is left out where it would overlap one placed before it, or be cut off at the chart's edge. Without children, `GeoTile`'s default look labels places.
+
+## Usage
+
+:example{ name="basic" }
+
+## Priority
+
+Which labels win where they'd overlap is up to `priority`, higher first: a property of the feature or a function of it. By default, a lower `rank` comes first ([OpenMapTiles](https://openmaptiles.org/schema/)' importance in its `place`, `poi`, and `mountain_peak` layers), else a larger `population` ([Shortbread](https://shortbread-tiles.org/schema/)'s `place_labels`). Labels are only kept apart from others of the same `GeoTileLabels`, so label layers that compete for room (ex. places and points of interest) with one, and tell them apart by `fill` (a function of the feature), `value`, and `filter`. `occlude={false}` keeps every label, and `occlude={{ padding: 8 }}` keeps more room between them.
+
+:example{ name="points-of-interest" }
+
+## WebGL
+
+In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), labels face the viewer at their points as the camera turns, sitting on `elevation` terrain, and those on the far side of a `globe` are left out.
+
+:example{ component="GeoTile" name="vector-terrain-3d" }

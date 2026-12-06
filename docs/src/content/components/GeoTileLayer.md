@@ -2,7 +2,7 @@
 description: Draws a source layer of a GeoTile's vector tiles (ex. water, roads, buildings), styled like other marks.
 category: geo
 layers: [svg, canvas]
-related: [GeoTile]
+related: [GeoTile, GeoTileLabels]
 components:
   - { name: GeoTileLayer }
   - { name: webgl/GeoTileLayer, label: GeoTileLayer (WebGL) }

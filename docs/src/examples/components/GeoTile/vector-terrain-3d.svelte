@@ -3,6 +3,7 @@
 	import {
 		Chart,
 		GeoTile,
+		GeoTileLabels,
 		GeoTileLayer,
 		Light,
 		WebGL,
@@ -168,6 +169,8 @@
 				class="stroke-surface-content/40"
 			/>
 			<GeoTileLayer layer="transportation" filter={isMajorRoad} stroke="#f59e0b" strokeWidth={2} />
+			<!-- Towns and peaks, on the terrain -->
+			<GeoTileLabels layer={['place', 'mountain_peak']} />
 		</GeoTile>
 	</WebGL>
 	<TransformContextControls />
