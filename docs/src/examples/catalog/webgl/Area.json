@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 572
     },
     {
       "name": "basic",
@@ -67,7 +68,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "clip-tween-on-mount",
@@ -101,7 +103,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "clipped-area-on-tooltip",
@@ -145,7 +148,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T14:23:23.000Z"
+      "updatedAt": "2026-04-14T14:23:23.000Z",
+      "height": 300
     },
     {
       "name": "explicit-axis-ticks-min-max",
@@ -179,7 +183,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "fade-mask",
@@ -218,7 +223,8 @@
         }
       ],
       "createdAt": "2026-09-03T19:08:33.000Z",
-      "updatedAt": "2026-09-03T19:08:33.000Z"
+      "updatedAt": "2026-09-03T19:08:33.000Z",
+      "height": 300
     },
     {
       "name": "gradient",
@@ -252,7 +258,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "gradient-separate-stroke",
@@ -286,7 +293,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "highlight-color-based-on-value-using-color-scale",
@@ -330,7 +338,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "highlight-color-based-on-value-using-tooltip-slot-prop",
@@ -374,7 +383,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series",
@@ -418,7 +428,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series-highlight-on-hover",
@@ -462,7 +473,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series-tweened",
@@ -491,7 +503,8 @@
         }
       ],
       "createdAt": "2026-09-03T19:08:33.000Z",
-      "updatedAt": "2026-09-03T19:08:33.000Z"
+      "updatedAt": "2026-09-03T19:08:33.000Z",
+      "height": 335
     },
     {
       "name": "multiple-series-using-overrides",
@@ -525,7 +538,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series-with-labels",
@@ -564,7 +578,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "oscilloscope-ridgeline",
@@ -593,7 +608,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 512
     },
     {
       "name": "playground",
@@ -627,7 +643,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 432
     },
     {
       "name": "ridgeline",
@@ -666,7 +683,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 470
     },
     {
       "name": "ridgeline-3d",
@@ -690,7 +708,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 612
     },
     {
       "name": "ridgeline-kde",
@@ -729,7 +748,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 570
     },
     {
       "name": "stack",
@@ -763,7 +783,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "stack-with-gradient",
@@ -797,7 +818,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-lineargradient",
@@ -836,7 +858,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-lineargradient-over-under",
@@ -875,7 +898,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-rectclippath",
@@ -914,7 +938,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-rectclippath-over-under",
@@ -953,7 +978,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "tween-on-mount",
@@ -982,7 +1008,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "with-labels",
@@ -1016,7 +1043,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "with-tooltip-and-highlight",
@@ -1050,7 +1078,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -1783,5 +1812,5 @@
       "line": "<Area"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:18.016Z"
+  "updatedAt": "2026-12-06T05:44:47.302Z"
 }

@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 512
     },
     {
       "name": "bank-failures",
@@ -62,7 +63,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 2800
     },
     {
       "name": "beeswarm",
@@ -91,7 +93,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 300
     },
     {
       "name": "duration-bars-dense-lanes",
@@ -120,7 +123,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 300
     },
     {
       "name": "grouped-horizontal",
@@ -149,7 +153,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 400
     },
     {
       "name": "grouped-vertical",
@@ -178,7 +183,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 400
     },
     {
       "name": "image-beeswarm",
@@ -207,7 +213,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 420
     },
     {
       "name": "penguins",
@@ -236,7 +243,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 320
     },
     {
       "name": "tech-layoffs",
@@ -270,7 +278,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 1000
     },
     {
       "name": "text-beeswarm",
@@ -299,7 +308,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 420
     },
     {
       "name": "timeline",
@@ -338,7 +348,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 360
     },
     {
       "name": "timeline-bidirectional",
@@ -372,7 +383,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 400
     },
     {
       "name": "variable-radius",
@@ -401,7 +413,8 @@
         }
       ],
       "createdAt": "2026-05-05T17:25:23.000Z",
-      "updatedAt": "2026-05-05T17:25:23.000Z"
+      "updatedAt": "2026-05-05T17:25:23.000Z",
+      "height": 468
     }
   ],
   "usage": [
@@ -504,5 +517,5 @@
       "line": "<Dodge axis=\"y\" anchor=\"bottom\" padding={0}>"
     }
   ],
-  "updatedAt": "2026-08-19T19:59:26.098Z"
+  "updatedAt": "2026-12-06T05:44:45.406Z"
 }

@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 378
     },
     {
       "name": "with-labels",
@@ -57,7 +58,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 386
     },
     {
       "name": "with-tooltip-and-highlight",
@@ -91,7 +93,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 378
     }
   ],
   "usage": [
@@ -131,5 +134,5 @@
       "line": "<Threshold curve={selectedCurve}>"
     }
   ],
-  "updatedAt": "2026-02-10T16:19:23.067Z"
+  "updatedAt": "2026-12-06T05:44:46.395Z"
 }

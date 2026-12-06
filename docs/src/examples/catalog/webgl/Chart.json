@@ -18,7 +18,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 300
     },
     {
       "name": "compound-dual-axis-with-single-chart-using-remapped-scale",
@@ -52,7 +53,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 300
     },
     {
       "name": "compound-dual-axis-with-stacked-charts",
@@ -86,7 +88,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 334
     },
     {
       "name": "compound-separate-scales-with-stacked-charts-and-overridden-marks",
@@ -105,7 +108,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 334
     },
     {
       "name": "compound-separate-scales-with-stacked-charts-with-inverted-range-top-down",
@@ -124,7 +128,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 334
     },
     {
       "name": "data-chart-multi",
@@ -143,7 +148,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "data-chart-single",
@@ -162,7 +168,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "data-mark-data",
@@ -181,7 +188,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "data-primitive-data",
@@ -205,7 +213,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "data-series-chart-data",
@@ -224,7 +233,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-19T14:08:02.000Z"
+      "updatedAt": "2026-08-19T14:08:02.000Z",
+      "height": 300
     },
     {
       "name": "data-series-separate-data",
@@ -243,7 +253,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "facet-annotation",
@@ -267,7 +278,8 @@
         }
       ],
       "createdAt": "2026-08-16T02:01:54.000Z",
-      "updatedAt": "2026-08-19T14:08:02.000Z"
+      "updatedAt": "2026-08-19T14:08:02.000Z",
+      "height": 360
     },
     {
       "name": "facet-bars",
@@ -281,7 +293,8 @@
         }
       ],
       "createdAt": "2026-08-18T18:09:40.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 300
     },
     {
       "name": "facet-brush",
@@ -305,7 +318,8 @@
         }
       ],
       "createdAt": "2026-08-16T02:01:54.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 300
     },
     {
       "name": "facet-brush-band",
@@ -319,7 +333,8 @@
         }
       ],
       "createdAt": "2026-08-20T12:46:36.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 280
     },
     {
       "name": "facet-brush-overview",
@@ -348,7 +363,8 @@
         }
       ],
       "createdAt": "2026-08-20T12:46:36.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 292
     },
     {
       "name": "facet-brush-summary",
@@ -377,7 +393,8 @@
         }
       ],
       "createdAt": "2026-08-20T12:46:36.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 428
     },
     {
       "name": "facet-brush-zoom",
@@ -396,7 +413,8 @@
         }
       ],
       "createdAt": "2026-08-20T12:46:36.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 300
     },
     {
       "name": "facet-click",
@@ -410,7 +428,8 @@
         }
       ],
       "createdAt": "2026-08-25T19:51:23.000Z",
-      "updatedAt": "2026-08-25T19:51:23.000Z"
+      "updatedAt": "2026-08-25T19:51:23.000Z",
+      "height": 332
     },
     {
       "name": "facet-click-panel",
@@ -434,7 +453,8 @@
         }
       ],
       "createdAt": "2026-08-25T19:51:23.000Z",
-      "updatedAt": "2026-08-25T19:51:23.000Z"
+      "updatedAt": "2026-08-25T19:51:23.000Z",
+      "height": 332
     },
     {
       "name": "facet-color",
@@ -453,7 +473,8 @@
         }
       ],
       "createdAt": "2026-08-16T02:01:54.000Z",
-      "updatedAt": "2026-08-16T14:55:58.000Z"
+      "updatedAt": "2026-08-16T14:55:58.000Z",
+      "height": 300
     },
     {
       "name": "facet-composed",
@@ -492,7 +513,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-17T04:05:16.000Z"
+      "updatedAt": "2026-08-17T04:05:16.000Z",
+      "height": 300
     },
     {
       "name": "facet-grid",
@@ -511,7 +533,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-16T14:55:58.000Z"
+      "updatedAt": "2026-08-16T14:55:58.000Z",
+      "height": 480
     },
     {
       "name": "facet-lines",
@@ -530,7 +553,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-16T14:55:58.000Z"
+      "updatedAt": "2026-08-16T14:55:58.000Z",
+      "height": 260
     },
     {
       "name": "facet-non-faceted-marks",
@@ -554,7 +578,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-17T18:59:37.000Z"
+      "updatedAt": "2026-08-17T18:59:37.000Z",
+      "height": 480
     },
     {
       "name": "facet-spacing",
@@ -573,7 +598,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-16T14:55:58.000Z"
+      "updatedAt": "2026-08-16T14:55:58.000Z",
+      "height": 546
     },
     {
       "name": "facet-tooltip",
@@ -612,7 +638,8 @@
         }
       ],
       "createdAt": "2026-08-16T02:01:54.000Z",
-      "updatedAt": "2026-08-26T18:20:53.000Z"
+      "updatedAt": "2026-08-26T18:20:53.000Z",
+      "height": 300
     },
     {
       "name": "facet-two-dimensional",
@@ -636,7 +663,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-15T17:24:19.000Z"
+      "updatedAt": "2026-08-15T17:24:19.000Z",
+      "height": 480
     },
     {
       "name": "facet-wrap",
@@ -665,7 +693,8 @@
         }
       ],
       "createdAt": "2026-08-16T02:01:54.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 320
     },
     {
       "name": "facet-x",
@@ -684,7 +713,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-15T17:24:19.000Z"
+      "updatedAt": "2026-08-15T17:24:19.000Z",
+      "height": 300
     },
     {
       "name": "facet-y",
@@ -703,7 +733,8 @@
         }
       ],
       "createdAt": "2026-08-15T17:24:19.000Z",
-      "updatedAt": "2026-08-16T14:55:58.000Z"
+      "updatedAt": "2026-08-16T14:55:58.000Z",
+      "height": 420
     },
     {
       "name": "isometric-pan-zoom",
@@ -747,7 +778,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-11-17T05:51:36.000Z"
+      "updatedAt": "2026-11-17T05:51:36.000Z",
+      "height": 464
     },
     {
       "name": "isometric-playground",
@@ -781,7 +813,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 522
     },
     {
       "name": "isometric-scatter",
@@ -795,7 +828,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 400
     },
     {
       "name": "lazy",
@@ -809,7 +843,8 @@
         }
       ],
       "createdAt": "2026-12-03T17:01:58.000Z",
-      "updatedAt": "2026-12-03T17:01:58.000Z"
+      "updatedAt": "2026-12-03T17:01:58.000Z",
+      "height": 400
     },
     {
       "name": "mixed-marks-with-stack",
@@ -848,7 +883,8 @@
         }
       ],
       "createdAt": "2026-08-20T03:04:59.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 300
     },
     {
       "name": "mixed-marks-with-stack-long-data",
@@ -887,7 +923,8 @@
         }
       ],
       "createdAt": "2026-08-20T03:04:59.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "padding-auto",
@@ -901,7 +938,8 @@
         }
       ],
       "createdAt": "2026-11-24T00:32:44.000Z",
-      "updatedAt": "2026-11-24T00:32:44.000Z"
+      "updatedAt": "2026-11-24T00:32:44.000Z",
+      "height": 332
     }
   ],
   "usage": [
@@ -5918,5 +5956,5 @@
       "line": "<Chart"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:18.611Z"
+  "updatedAt": "2026-12-06T05:44:47.637Z"
 }
