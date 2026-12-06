@@ -16,6 +16,7 @@
     type VectorTileDecode,
   } from '$lib/utils/vectorTile.js';
   import GeoTileLayer from '../GeoTileLayer/GeoTileLayer.svelte';
+  import GeoTileLabels from '../GeoTileLabels/GeoTileLabels.svelte';
   import Rect from '../../Rect/Rect.svelte';
   import { setGeoTileContext, type GeoTileDraw } from './GeoTileContext.js';
 
@@ -81,6 +82,8 @@
 
   /** Layers placing labels (OpenMapTiles' `*_name`, Shortbread's `*_labels`), not drawn by default */
   const labelLayer = /(_name|label)s?$/;
+  /** Places' layers, whose names label the default look */
+  const placeLayers = ['place', 'place_labels'];
   /** Water's layers: OpenMapTiles' (and Mapbox's) `water`, Shortbread's `ocean` and `water_polygons` */
   const waterLayers = ['water', 'ocean', 'water_polygons'];
 
@@ -127,7 +130,13 @@
       if (data) {
         // Its square, in the map's tiles
         const n = 2 ** (z - tiles[0][2]);
-        result.push({ key, data, box: boxOf(x / n, y / n, 1 / n), view: [0, 0, 1] });
+        result.push({
+          key,
+          tile: [x, y, z],
+          data,
+          box: boxOf(x / n, y / n, 1 / n),
+          view: [0, 0, 1],
+        });
         return true;
       }
       if (!depth) {
@@ -174,6 +183,7 @@
           const k = 2 ** (bz - z);
           result.push({
             key: `${ancestorKey}#${view.join(',')}`,
+            tile: [ax, ay, z - d],
             data: ancestor,
             box: boxOf(bx / k, by / k, 1 / k),
             view,
@@ -221,6 +231,8 @@
     class="lc-geo-tile-water"
   />
   <GeoTileLayer filter={(f) => f.type === 'LineString' && !labelLayer.test(f.layer)} />
+  <!-- Places' names over all: OpenMapTiles' `place`, Shortbread's `place_labels` -->
+  <GeoTileLabels layer={placeLayers} />
 {/if}
 
 <style>

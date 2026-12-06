@@ -31,10 +31,7 @@ export type VectorTileLayer = {
 /** A vector tile's layers, by name */
 export type VectorTileData = Record<string, VectorTileLayer>;
 
-/**
- * Turns a tile's bytes into its layers, for a format other than MVT (ex. MapLibre Tiles, or a
- * PMTiles archive's tiles).
- */
+/** Turns a tile's bytes into its layers, for a format other than MVT (ex. MapLibre Tiles) */
 export type VectorTileDecode = (
   data: Uint8Array,
   tile: VectorTileCoords

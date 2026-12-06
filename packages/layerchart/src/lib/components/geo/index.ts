@@ -22,6 +22,8 @@ export { default as GeoTile } from './GeoTile/GeoTile.svelte';
 export * from './GeoTile/GeoTile.svelte';
 export { default as GeoTileLayer } from './GeoTileLayer/GeoTileLayer.svelte';
 export * from './GeoTileLayer/GeoTileLayer.svelte';
+export { default as GeoTileLabels } from './GeoTileLabels/GeoTileLabels.svelte';
+export * from './GeoTileLabels/GeoTileLabels.svelte';
 export { default as GeoVisible } from './GeoVisible/GeoVisible.svelte';
 export * from './GeoVisible/GeoVisible.svelte';
 export { default as Graticule } from './Graticule/Graticule.svelte';

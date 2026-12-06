@@ -5,6 +5,8 @@ import type { VectorTileData } from '$lib/utils/vectorTile.js';
 export type GeoTileDraw = {
   /** Its URL, and (when drawn in place of another tile) which part of it */
   key: string;
+  /** The tile it is, `[x, y, z]` (an ancestor, when drawn in place of a tile still loading) */
+  tile: [x: number, y: number, z: number];
   data: VectorTileData;
   /** The pixels it fills (of the chart's plot area, whole pixels so tiles meet without seams) */
   box: { x: number; y: number; width: number; height: number };

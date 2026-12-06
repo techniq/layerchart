@@ -4,6 +4,8 @@
   import Chart from '$lib/components/Chart/Chart.svelte';
   import Layer from '$lib/components/layers/Layer.svelte';
   import GeoTile from '$lib/components/geo/GeoTile/GeoTile.svelte';
+  import GeoTileLabels from '$lib/components/geo/GeoTileLabels/GeoTileLabels.svelte';
+  import type { GeoTileLabelsProps } from '$lib/components/geo/GeoTileLabels/GeoTileLabels.svelte';
   import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
 
   let {
@@ -12,12 +14,15 @@
     layer = 'svg',
     format,
     background,
+    labels,
   }: {
     url: (x: number, y: number, z: number) => string;
     zoomDelta?: number;
     layer?: 'svg' | 'canvas';
     format?: 'image' | 'mvt' | VectorTileDecode;
     background?: string;
+    /** Draws the tiles' labels with these props (and nothing else) */
+    labels?: GeoTileLabelsProps;
   } = $props();
 
   const area = {
@@ -37,6 +42,12 @@
 <Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300}>
   <Layer type={layer}>
     <!-- (`debug` outlines each tile, for the test to count them) -->
-    <GeoTile {url} {zoomDelta} {format} {background} debug={layer === 'svg'} />
+    {#if labels}
+      <GeoTile {url} {zoomDelta} {format} {background}>
+        <GeoTileLabels {...labels} />
+      </GeoTile>
+    {:else}
+      <GeoTile {url} {zoomDelta} {format} {background} debug={layer === 'svg'} />
+    {/if}
   </Layer>
 </Chart>
