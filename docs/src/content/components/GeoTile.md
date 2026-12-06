@@ -2,7 +2,7 @@
 description: Geographic component which renders map tiles in a grid supporting efficient zooming and panning for larger scale maps.
 category: geo
 layers: [svg, canvas]
-related: []
+related: [GeoTileLayer]
 components:
   - { name: GeoTile }
   - { name: webgl/GeoTile, label: GeoTile (WebGL) }
@@ -21,6 +21,26 @@ See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fit
 Tiles come from an XYZ tile service (`url`), picked for the chart's Web Mercator projection. A `projection` transform zooms the map, and sharper tiles load as it does. `zoomDelta` loads tiles a zoom level or more deeper for a crisper map.
 
 :example{ name="zoomable" }
+
+## Vector tiles
+
+With `format="mvt"`, `GeoTile` draws Mapbox Vector Tiles: a default look without children, or [GeoTileLayer](/docs/components/GeoTileLayer)s styling each source layer. Paths stay sharp at any zoom, and past the service's deepest zoom (`maxZoom`, or its TileJSON's `maxzoom` when `url` is a TileJSON URL) its deepest tiles are enlarged. Vector tile services usually expect `tileSize={512}`. In a `WebGL` layer, they drape over terrain too (see [Vector tiles over terrain](#vector-tiles-over-terrain)).
+
+:example{ name="vector" }
+
+Services name their source layers by a schema (ex. [OpenMapTiles](https://openmaptiles.org/schema/)' `water` and `transportation`, or [Shortbread](https://shortbread-tiles.org/schema/)'s `ocean`, `water_polygons`, and `streets`), so `GeoTileLayer`s name the layers of the service they draw. The default look draws any of them: every area, water over them (in either schema), then every line. Most services ask to be credited on the map, as their attribution (or their TileJSON's `attribution`) says.
+
+`background` fills each tile beneath its layers (ex. `background="var(--color-surface-100)"`), where the chart would otherwise show through.
+
+### Serving PMTiles
+
+A [PMTiles](https://docs.protomaps.com/pmtiles/) archive is a single file holding a whole tileset, read a tile at a time with HTTP range requests through a client library. `GeoTile` requests a URL per tile, so serve the archive as one: [Protomaps' Cloudflare Worker](https://docs.protomaps.com/deploy/cloudflare) or [AWS Lambda](https://docs.protomaps.com/deploy/aws) decode it at the edge, cache the tiles there, and keep the archive in a private bucket. Each serves the tiles at `/{name}/{z}/{x}/{y}.mvt` (or `.png` for raster archives), and their TileJSON at `/{name}.json`, which `url` takes as is:
+
+```svelte
+<GeoTile url="https://tiles.example.com/my-tiles.json" format="mvt" tileSize={512} />
+```
+
+As Protomaps notes, a Z/X/Y API works with more map clients, can respond faster, and caches at the edge, so it suits production. While developing, `pmtiles serve` (from the [`pmtiles` CLI](https://docs.protomaps.com/pmtiles/cli)) serves a local archive the same way (`http://localhost:8080/{name}/{z}/{x}/{y}.mvt`, its TileJSON with `--public-url`, and `--cors` to allow your dev server's origin).
 
 ## WebGL
 
@@ -42,6 +62,12 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 ```
 
 :example{ name="terrain-3d" }
+
+### Vector tiles over terrain
+
+Vector tiles (`format="mvt"`) are drawn onto each tile's image, so they drape over `elevation` terrain (and wrap the `globe`) as image tiles do, styled by [GeoTileLayer](/docs/components/GeoTileLayer)s. Up close, tiles past the service's `maxZoom` are drawn again from its deepest tiles' data rather than enlarged, so roads and shorelines stay sharp. Over terrain, `background` defaults to `var(--color-surface-100)`, so the ground is solid where no layer draws. To stand buildings up from the tiles instead, see [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
+
+:example{ name="vector-terrain-3d" }
 
 ### Detail that follows the camera
 
