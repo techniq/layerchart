@@ -151,7 +151,7 @@
   import { quadtreeRects } from '$lib/utils/quadtree.js';
   import { raise } from '$lib/utils/chart.js';
   import { TooltipState, type TooltipShowOptions } from '$lib/states/tooltip.svelte.js';
-  import { dataCoords, findDatumByValue } from '$lib/utils/tooltip.js';
+  import { dataCoords, findDatumByValue, isKeyboardNavigable } from '$lib/utils/tooltip.js';
   import { applyMatrix, invertMatrix } from '$lib/utils/isometric.js';
   // `TooltipKeyboard` is imported on first focus, so charts pay nothing for keyboard navigation
   // until a keyboard user arrives
@@ -987,15 +987,7 @@
     hideTooltip();
   }
 
-  /**
-   * Keyboard navigation places the tooltip from the position scales, which only describe a point's
-   * position on cartesian charts — a radial chart's (or a pie's) is the arc geometry its marks
-   * compute.  An `isometric` view is still flat (`dataCoords` applies it), but a `perspective` or
-   * `orthographic` camera places points where only the renderer can find them.
-   */
-  const keyboardEnabled = $derived(
-    keyboard && !ctx.radial && (ctx.view == null || ctx.view.type === 'isometric')
-  );
+  const keyboardEnabled = $derived(keyboard && isKeyboardNavigable(ctx));
 
   const uid = $props.id();
   const keyboardHelpId = createId('lc-tooltip-keyboard-help', uid);
