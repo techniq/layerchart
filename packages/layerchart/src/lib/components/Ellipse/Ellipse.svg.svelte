@@ -5,6 +5,7 @@
 <script lang="ts">
   import { clsx } from 'clsx';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { EllipseState, ellipseMarkInfo, type EllipseProps } from './Ellipse.shared.svelte.js';
 
   let {
@@ -35,6 +36,8 @@
     markInfo: () =>
       ellipseMarkInfo({ cx, cy, rx: rxProp, ry: ryProp, ...rest } as EllipseProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -46,7 +49,7 @@
     {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
     {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
     <ellipse
-      {...rest as any}
+      {...attributes}
       cx={item.cx}
       cy={item.cy}
       rx={item.rx}
@@ -62,7 +65,7 @@
   {/each}
 {:else}
   <ellipse
-    {...rest as any}
+    {...attributes}
     bind:this={ref}
     cx={c.motionCx}
     cy={c.motionCy}

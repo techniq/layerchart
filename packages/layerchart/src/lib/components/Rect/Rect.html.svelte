@@ -6,6 +6,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { clsx } from 'clsx';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { RectState, rectMarkInfo, type RectProps } from './Rect.shared.svelte.js';
 
   let { children, ref: refProp = $bindable(), ...rest }: RectProps = $props();
@@ -17,10 +18,10 @@
 
   const c = new RectState(() => rest as RectProps, 'html');
 
-  // `z` and `shade` are read by `RectState`, not HTML attributes
+  // `fill`, `stroke` and `opacity` paint the `<div>` through its style, not as attributes
   const htmlRest = $derived.by(() => {
-    const { z: _z, shade: _shade, ...attrs } = rest;
-    return attrs as unknown as HTMLAttributes<HTMLDivElement>;
+    const { fill: _fill, stroke: _stroke, opacity: _opacity, ...attrs } = rest;
+    return elementAttributes(attrs) as HTMLAttributes<HTMLDivElement>;
   });
 
   c.chartCtx.registerComponent({

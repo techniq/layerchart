@@ -815,7 +815,14 @@ describe('facets', () => {
 
       // clip geometry is a path: `M0,0 h<width> v<height> ...`
       const widths = Array.from(document.querySelectorAll('clipPath'))
-        .map((clip) => Number(clip.getAttribute('path')?.match(/h(-?[\d.]+)/)?.[1]))
+        .map((clip) =>
+          Number(
+            clip
+              .querySelector('path')
+              ?.getAttribute('d')
+              ?.match(/h(-?[\d.]+)/)?.[1]
+          )
+        )
         .filter((width) => width > 0);
       const counts = new Map<number, number>();
       for (const width of widths) counts.set(width, (counts.get(width) ?? 0) + 1);
