@@ -1,5 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { GroupProps } from 'layerchart';
+import type { TileUrl } from 'layerchart/utils/tile.svelte';
+import type { VectorTileDecode } from 'layerchart/utils/vectorTile';
 import type { ElevationEncoding, Tile } from '../../utils/tiles.js';
 
 /**
@@ -7,8 +9,11 @@ import type { ElevationEncoding, Tile } from '../../utils/tiles.js';
  * with its own encoding and zoom limit
  */
 export type GeoTileElevation = {
-  /** An elevation tile's URL from its column, row, and zoom (ex. AWS's open terrain tiles) */
-  url: (x: number, y: number, z: number) => string;
+  /**
+   * The elevation tiles' URLs (ex. AWS's open terrain tiles): an XYZ template, a TileJSON URL,
+   * or a function of a tile's column, row, and zoom returning one
+   */
+  url: TileUrl;
   /**
    * How the tiles pack meters into their colors: `'terrarium'` (ex. AWS, Mapterhorn) or
    * `'mapbox'` (Terrain-RGB).
@@ -25,8 +30,28 @@ export type GeoTileElevation = {
  * layer's own (`maxZoom`, `elevation`, `segments`, ...)
  */
 export type GeoTileProps = {
-  /** A tile's image URL, from its column, row, and zoom (an XYZ tile service, as the core `GeoTile` takes) */
-  url: (x: number, y: number, z: number) => string;
+  /**
+   * The tiles' image URLs, as the core `GeoTile` takes them: an XYZ template (ex.
+   * `https://tile.openstreetmap.org/{z}/{x}/{y}.png`), a TileJSON URL (its `maxzoom` the
+   * default `maxZoom`), or a function of a tile's column, row, and zoom returning one
+   */
+  url: TileUrl;
+  /**
+   * What the tiles are: `'image'` (ex. PNG), `'mvt'` (Mapbox Vector Tiles, drawn with
+   * `GeoTileLayer` children, or a default look without them), or a function decoding another
+   * vector format's bytes into layers.  In a `WebGL` scene, vector tiles are drawn onto each
+   * tile's image, as sharp past the service's `maxZoom`.
+   *
+   * @default 'image'
+   */
+  format?: 'image' | 'mvt' | VectorTileDecode;
+  /**
+   * With a vector `format`, a color filling each tile beneath its layers (ex.
+   * `var(--color-surface-100)`), as a style's `background` layer does.  Without one, the map shows
+   * through where no layer draws; over `elevation` terrain, it defaults to
+   * `var(--color-surface-100)`, so the ground is solid.
+   */
+  background?: string;
   /**
    * Zoom levels to add to (or take from) the one picked for the view, for sharper (or fewer)
    * tiles.
@@ -58,14 +83,16 @@ export type GeoTileProps = {
    */
   debug?: boolean;
   /**
-   * Draw in place of the tiles, given those covering the view (each `[x, y, z]`): none of their
-   * images load
+   * Draw in place of the image tiles, given those covering the view (each `[x, y, z]`) and the
+   * map's zoom (for `tileSize`): none of their images load.  With a vector `format`, the layers
+   * to draw them with (ex. `GeoTileLayer`s).
    */
-  children?: Snippet<[{ tiles: Tile[] }]>;
+  children?: Snippet<[{ tiles: Tile[]; zoom: number }]>;
 
   /**
    * The deepest zoom the image tiles go to: deeper tiles show part of their ancestor's image,
-   * enlarged (ex. imagery that stops at zoom 12 under terrain that doesn't)
+   * enlarged (ex. imagery that stops at zoom 12 under terrain that doesn't).  With a TileJSON
+   * `url`, its `maxzoom` unless given.
    */
   maxZoom?: number;
   /**

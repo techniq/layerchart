@@ -122,6 +122,8 @@ export { default as Vector } from './components/Vector/Vector.svelte';
 export type { VectorProps } from './components/Vector/Vector.svelte';
 export { default as GeoTile } from './components/GeoTile/GeoTile.svelte';
 export type { GeoTileElevation, GeoTileProps } from './components/GeoTile/GeoTile.svelte';
+export { default as GeoTileLayer } from './components/GeoTileLayer/GeoTileLayer.svelte';
+export type { GeoTileLayerProps } from './components/GeoTileLayer/GeoTileLayer.svelte';
 export { default as GeoRaster } from './components/GeoRaster/GeoRaster.svelte';
 export type { GeoRasterProps } from './components/GeoRaster/GeoRaster.svelte';
 
