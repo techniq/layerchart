@@ -75,6 +75,12 @@ Vector tiles (`format="mvt"`) are drawn onto each tile's image, so they drape ov
 
 :example{ name="vector-terrain-3d" }
 
+### Map styles in 3D
+
+A `style` draws in a `WebGL` layer too: its areas and lines onto each tile's image (at that tile's zoom, so distant tiles show what the style shows zoomed out), and its names as [GeoTileLabels](/docs/components/GeoTileLabels). In a 3D `view` of a flat map, its `fill-extrusion` layers stand up (as a [GeoTileLayer](/docs/components/GeoTileLayer#3d-buildings)'s `z` does), their meters through the chart's `z` scale; elsewhere their tops are drawn onto the tiles.
+
+:example{ name="style-3d" }
+
 ### Detail that follows the camera
 
 In a 3D view, tiles are picked for the camera: each is loaded at the depth that makes it about `tileSize` pixels across on screen, so tiles are sharp up close and coarse in the distance. While sharper tiles load, the coarser ones already loaded stand in, so moving the camera never opens a hole. This also works on the `globe`.

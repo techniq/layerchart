@@ -2,6 +2,7 @@ import type { Snippet } from 'svelte';
 import type { GroupProps } from 'layerchart';
 import type { TileUrl } from 'layerchart/utils/tile.svelte';
 import type { VectorTileDecode } from 'layerchart/utils/vectorTile';
+import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { ElevationEncoding, Tile } from '../../utils/tiles.js';
 
 /**
@@ -33,16 +34,23 @@ export type GeoTileProps = {
   /**
    * The tiles' image URLs, as the core `GeoTile` takes them: an XYZ template (ex.
    * `https://tile.openstreetmap.org/{z}/{x}/{y}.png`), a TileJSON URL (its `maxzoom` the
-   * default `maxZoom`), or a function of a tile's column, row, and zoom returning one
+   * default `maxZoom`), or a function of a tile's column, row, and zoom returning one.  With a
+   * `style`, its vector source's unless given.
    */
-  url: TileUrl;
+  url?: TileUrl;
+  /**
+   * A MapLibre style (or its URL), as the core `GeoTile` draws it: its areas and lines drawn onto
+   * each tile's image (at the tile's zoom), its names as `GeoTileLabels`, and in a 3D `view` on a
+   * flat map, its `fill-extrusion` layers stood up (through the chart's `z` scale, as meters)
+   */
+  style?: string | MapStyle;
   /**
    * What the tiles are: `'image'` (ex. PNG), `'mvt'` (Mapbox Vector Tiles, drawn with
    * `GeoTileLayer` children, or a default look without them), or a function decoding another
    * vector format's bytes into layers.  In a `WebGL` scene, vector tiles are drawn onto each
    * tile's image, as sharp past the service's `maxZoom`.
    *
-   * @default 'image'
+   * @default 'image' (`'mvt'` with a `style`)
    */
   format?: 'image' | 'mvt' | VectorTileDecode;
   /**
@@ -62,7 +70,7 @@ export type GeoTileProps = {
   /**
    * Pixels across a tile, for picking the zoom.
    *
-   * @default 256
+   * @default 256 (512 with a `style`, as its zooms are)
    */
   tileSize?: number;
   /**

@@ -318,7 +318,7 @@
 <style>
   @layer components {
     /* As the core `GeoTileLabels` draws them: small text, a halo of the background around it */
-    :global(:where(.lc-geo-tile-labels-text)) {
+    :global(:where(.lc-geo-tile-labels-text):not([font-size])) {
       font-size: 12px;
     }
     :global(:where(.lc-webgl-label.lc-geo-tile-labels-text)) {

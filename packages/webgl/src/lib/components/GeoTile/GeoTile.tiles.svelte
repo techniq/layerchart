@@ -48,16 +48,18 @@
     tileLongitude,
     type ElevationTile,
   } from '../../utils/tiles.js';
-  import type { VectorTileStyle } from '../../utils/vectorTileImage.js';
+  import type { VectorTileLook, VectorTileStyle } from '../../utils/vectorTileImage.js';
+  import type { LoadedMapStyle } from 'layerchart/utils/mapStyle';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import { setGeoTileLayers, type GeoTileData } from './GeoTileLayers.js';
 
   let {
     url: urlProp,
-    format = 'image',
+    style,
+    format: formatProp,
     background: backgroundProp,
     zoomDelta = 0,
-    tileSize = 256,
+    tileSize: tileSizeProp,
     maxZoom: maxZoomProp,
     elevation: elevationProp,
     segments,
@@ -73,12 +75,39 @@
   const inGroup = groupOpacity();
   const opacity = $derived(opacityProp * inGroup());
 
-  /** A tile's image URL, from a template or as the function given */
-  const source = new TileSource(() => urlProp);
+  /** A style's vector tiles by default */
+  const format = $derived(formatProp ?? (style ? 'mvt' : 'image'));
+  const tileSize = $derived(tileSizeProp ?? (style ? 512 : 256));
+
+  /** The style, once loaded, with what reads it (only for charts drawing one) */
+  let loaded = $state.raw<
+    {
+      from: GeoTileProps['style'];
+      reader: typeof import('layerchart/utils/mapStyle');
+    } & LoadedMapStyle
+  >();
+  $effect(() => {
+    const from = style;
+    if (!from) return;
+    let current = true;
+    import('layerchart/utils/mapStyle')
+      .then(async (reader) => {
+        const result = await reader.loadMapStyle(from);
+        if (current) loaded = { from, reader, ...result };
+      })
+      .catch((e) => console.warn(e));
+    return () => {
+      current = false;
+    };
+  });
+  const styled = $derived(style && loaded?.from === style ? loaded : undefined);
+
+  /** A tile's image URL, from a template or as the function given (or the style's source's) */
+  const source = new TileSource(() => urlProp ?? styled?.url);
   /** Until a TileJSON `url`'s document arrives, no tiles are drawn (see `tiles`) */
   const url = $derived(source.url ?? (() => ''));
-  /** As deep as the image tiles go: as `maxZoom` says, else their TileJSON */
-  const maxZoom = $derived(maxZoomProp ?? source.maxZoom ?? Infinity);
+  /** As deep as the image tiles go: as `maxZoom` says, else their style's source or TileJSON */
+  const maxZoom = $derived(maxZoomProp ?? styled?.maxZoom ?? source.maxZoom ?? Infinity);
   /** Vector tiles, drawn onto each tile's image (see `imageUrl`) */
   const vector = $derived(format !== 'image');
 
@@ -180,49 +209,81 @@
     backgroundProp ?? (elevationProp ? 'var(--color-surface-100, white)' : undefined)
   );
 
-  /** How each layer draws onto the vector tiles' images: its props, and what its `class` sets */
-  const vectorStyles = $derived.by((): VectorTileStyle[] | null => {
-    if (!vector) return null;
+  /** How a layer draws onto the vector tiles' images: its props, and what its `class` sets */
+  function toStyle(props: GeoTileLayerProps, cScale: typeof ctx.cScale): VectorTileStyle {
+    const { layer, filter, fill, stroke } = props;
+    // As CSS does in core's layers: a fill or stroke its classes set over its props', and a
+    // `--fill-color` / `--stroke-color` they set under them
+    const style = scene.style(props.class);
+    const color = (prop: typeof fill, f: VectorTileFeature) =>
+      prop == null ? null : resolveColorProp(prop, f, cScale);
+    const opacity = (props.opacity ?? 1) * (style?.opacity ?? 1);
+    return {
+      layers: layer == null ? null : Array.isArray(layer) ? layer : [layer],
+      filter,
+      paint: (f, kind) => ({
+        fill:
+          kind === 'line'
+            ? null
+            : canvasColor(
+                style?.fillSet ? style.fill : (color(fill, f) ?? style?.fill ?? areaFill)
+              ),
+        stroke: style?.strokeNone
+          ? null
+          : canvasColor(
+              style?.strokeSet
+                ? style.stroke
+                : (color(stroke, f) ?? style?.stroke ?? (kind === 'line' ? lineStroke : null))
+            ),
+      }),
+      strokeWidth: props.strokeWidth ?? style?.strokeWidth ?? 1,
+      dash: (props.strokeDasharray ?? style?.strokeDasharray)?.split(/[\s,]+/).map(Number) ?? null,
+      fillOpacity: (props.fillOpacity ?? 1) * opacity,
+      strokeOpacity: (props.strokeOpacity ?? 1) * opacity,
+    };
+  }
+
+  /** A style's areas stood up, in a 3D view of a flat map (else drawn onto the tiles, their tops) */
+  const standStyle = $derived(!!ctx.view && !elevationProp && !sphere);
+
+  /**
+   * How the vector tiles' images are drawn, at a tile's zoom (as a style's 512 pixel tiles' zoom):
+   * the style's layers (at that zoom), then each `GeoTileLayer`'s, or the default look
+   */
+  const vectorLook = $derived.by((): ((zoom: number) => VectorTileLook) | null => {
+    if (!vector || (style && !styled)) return null;
     const cScale = ctx.cScale;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     scene.themeVersion;
-    const drawn = layerProps.length ? layerProps.map((p) => p()) : defaultLayers;
+    const drawn = layerProps.length || styled ? layerProps.map((p) => p()) : defaultLayers;
     // (Those standing their areas up draw them themselves)
-    return drawn
-      .filter((props) => props.z == null)
-      .map((props) => {
-        const { layer, filter, fill, stroke } = props;
-        // As CSS does in core's layers: a fill or stroke its classes set over its props', and a
-        // `--fill-color` / `--stroke-color` they set under them
-        const style = scene.style(props.class);
-        const color = (prop: typeof fill, f: VectorTileFeature) =>
-          prop == null ? null : resolveColorProp(prop, f, cScale);
-        const opacity = (props.opacity ?? 1) * (style?.opacity ?? 1);
-        return {
-          layers: layer == null ? null : Array.isArray(layer) ? layer : [layer],
-          filter,
-          paint: (f, kind) => ({
-            fill:
-              kind === 'line'
-                ? null
-                : canvasColor(
-                    style?.fillSet ? style.fill : (color(fill, f) ?? style?.fill ?? areaFill)
-                  ),
-            stroke: style?.strokeNone
-              ? null
-              : canvasColor(
-                  style?.strokeSet
-                    ? style.stroke
-                    : (color(stroke, f) ?? style?.stroke ?? (kind === 'line' ? lineStroke : null))
-                ),
-          }),
-          strokeWidth: props.strokeWidth ?? style?.strokeWidth ?? 1,
-          dash:
-            (props.strokeDasharray ?? style?.strokeDasharray)?.split(/[\s,]+/).map(Number) ?? null,
-          fillOpacity: (props.fillOpacity ?? 1) * opacity,
-          strokeOpacity: (props.strokeOpacity ?? 1) * opacity,
-        };
-      });
+    const own = drawn.filter((props) => props.z == null).map((props) => toStyle(props, cScale));
+    const from = styled;
+    const stand = standStyle;
+    const under = background;
+    const byZoom = new Map<number, VectorTileLook>();
+    return (zoom) => {
+      let look = byZoom.get(zoom);
+      if (look) return look;
+      const styles: VectorTileStyle[] = [];
+      for (const l of from ? from.reader.styleLayers(from.style, from.source, zoom) : []) {
+        if (!l.drawn || l.kind === 'labels' || (l.kind === 'extrusion' && stand)) continue;
+        if (l.kind === 'extrusion') {
+          // Their tops
+          const { layer, filter, fill, opacity } = l.props;
+          styles.push(
+            toStyle({ layer, filter, fill, fillOpacity: opacity, stroke: 'none' }, cScale)
+          );
+        } else {
+          styles.push(toStyle(l.props, cScale));
+        }
+      }
+      styles.push(...own);
+      const color = under ?? (from ? from.reader.styleBackground(from.style, zoom) : undefined);
+      look = { styles, background: canvasColor(color) };
+      byZoom.set(zoom, look);
+      return look;
+    };
   });
 
   /**
@@ -230,16 +291,75 @@
    * source or layers change, so each tile's image is drawn again (the last few kept for images
    * still loading)
    */
-  const looks = new Map<number, { styles: VectorTileStyle[]; background: string | null }>();
+  const looks = new Map<number, (zoom: number) => VectorTileLook>();
   let looksMade = 0;
   const look = $derived.by(() => {
-    if (!vectorStyles) return 0;
+    if (!vectorLook) return 0;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     [url, maxZoom, format, standing];
     const id = ++looksMade;
-    looks.set(id, { styles: vectorStyles, background: canvasColor(background) });
+    looks.set(id, vectorLook);
     for (const old of looks.keys()) if (old <= id - 4) looks.delete(old);
     return id;
+  });
+
+  /**
+   * The style's zoom, for its names and areas stood up: as its 512 pixel tiles', at the middle of
+   * the view (in a 3D view, as near or far as the camera sees the ground there)
+   */
+  const styleZoom = $derived.by(() => {
+    const projection = ctx.geo.projection;
+    if (!projection) return 0;
+    const flat = Math.log2((projection.scale() * 2 * Math.PI) / 512);
+    const camera = scene.camera;
+    if (!ctx.view || !camera || !scene.fitted) return flat;
+    // Follows the camera as it moves, a few times a second (as the tiles do)
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    looked;
+    // Screen pixels a scene pixel spans there (as `viewTiles` measures tiles)
+    const area = untrack(() => ctx.box.height) || scene.height;
+    if (!(camera instanceof PerspectiveCamera)) {
+      const ortho = camera as OrthographicCamera;
+      return flat + Math.log2((area * ortho.zoom) / (ortho.top - ortho.bottom));
+    }
+    const focal = area / 2 / Math.tan(MathUtils.degToRad(camera.fov) / 2);
+    const origin = scene.root.position;
+    let distance: number;
+    if (sphere) {
+      const center = new Vector3(...sphere.center).add(origin);
+      distance = camera.position.distanceTo(center) - sphere.radius;
+    } else {
+      // Along the line of sight to the ground
+      const direction = camera.getWorldDirection(new Vector3());
+      distance = (origin.y - camera.position.y) / direction.y;
+      if (!(distance > 0)) distance = camera.position.distanceTo(origin);
+    }
+    return flat + Math.log2(focal / Math.max(distance, 1e-6));
+  });
+  /** The style's layers at the map's zoom */
+  const styleLayers = $derived(
+    styled ? styled.reader.styleLayers(styled.style, styled.source, styleZoom) : []
+  );
+  /**
+   * The style's areas to stand up, as `GeoTileLayer`s' props: the same as long as they read the
+   * same (so their tiles' images aren't drawn again as the zoom changes within a level)
+   */
+  const standingCache = new Map<string, { id: string; props: GeoTileLayerProps }>();
+  const standingLayers = $derived.by(() => {
+    const result: { id: string; props: GeoTileLayerProps }[] = [];
+    if (!standStyle) return result;
+    for (const l of styleLayers) {
+      if (l.kind !== 'extrusion' || !l.drawn) continue;
+      const { layer, filter, fill, z, opacity } = l.props;
+      const props = { layer, filter, fill, z, opacity };
+      const before = standingCache.get(l.id);
+      const same =
+        before &&
+        Object.entries(props).every(([k, v]) => before.props[k as keyof typeof props] === v);
+      if (!same) standingCache.set(l.id, { id: l.id, props });
+      result.push(standingCache.get(l.id)!);
+    }
+    return result;
   });
 
   /**
@@ -272,7 +392,8 @@
     if (promise) return promise;
     const [id, coords] = key.split(' ');
     const [z, x, y] = coords.split('/').map(Number);
-    const drawn = looks.get(Number(id));
+    // At the style's zoom for a tile `tileSize` pixels across
+    const drawn = looks.get(Number(id))?.(z + Math.log2(tileSize / 512));
     if (!drawn) return Promise.reject(new Error(`No longer drawn: ${key}`));
     const part = ancestor([x, y, z], maxZoom);
     // Sharp on screen: about `tileSize` pixels across there
@@ -1355,9 +1476,26 @@
   });
 </script>
 
+{#if styled}
+  <!-- The style's names, and areas standing up: loaded with the vector tiles' code -->
+  {#await Promise.all( [import('../GeoTileLabels/GeoTileLabels.webgl.svelte'), import('../GeoTileLayer/GeoTileLayer.webgl.svelte')] ) then [{ default: GeoTileLabels }, { default: GeoTileLayer }]}
+    {#each standingLayers as standingLayer (standingLayer.id)}
+      <GeoTileLayer {...standingLayer.props} />
+    {/each}
+    {#each styleLayers as styleLayer (styleLayer.id)}
+      {#if styleLayer.kind === 'labels'}
+        <!-- (Those off at the zoom kept in their place, labeling nothing, so their order holds) -->
+        <GeoTileLabels
+          {...styleLayer.props}
+          layer={styleLayer.drawn ? styleLayer.props.layer : []}
+        />
+      {/if}
+    {/each}
+  {/await}
+{/if}
 {#if children}
   {@render children({ tiles, zoom })}
-{:else if vector}
+{:else if vector && !style}
   <!-- Places' and streets' names over all, as the core `GeoTile`'s look: loaded with the vector tiles' code -->
   {#await import('../GeoTileLabels/GeoTileLabels.webgl.svelte') then { default: GeoTileLabels }}
     <GeoTileLabels layer={labelLayers} />
