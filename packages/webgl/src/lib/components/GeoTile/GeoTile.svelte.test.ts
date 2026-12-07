@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { geoMercator } from 'd3-geo';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
-import type { VectorTileData } from 'layerchart/utils/vectorTile';
+import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 import type { SceneState } from '../../contexts/scene.svelte.js';
 import { perspective } from '../../index.js';
 import GeoTileStyle from '../__fixtures__/GeoTileStyle.svelte';
@@ -94,5 +94,60 @@ describe('GeoTile style', () => {
 
     const tilted = renderStyle({ view: perspective({ tilt: 40 }) });
     await expect.poll(tilted.standing, { timeout: 5000 }).toBe(1);
+  });
+
+  it("calls a `GeoTileLayer`'s `onclick` with the feature clicked in", async () => {
+    test++;
+    // Each tile with an area in its top left quarter
+    const quarter: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: { name: 'Quarter' },
+            geometry: [[0, 0, 2048, 0, 2048, 2048, 0, 2048, 0, 0]],
+          },
+        ],
+      },
+    };
+    const clicked: VectorTileFeature[] = [];
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#pick-${test}-${z}/${x}/${y}`,
+        format: () => quarter,
+      },
+      layers: [{ onclick: (_, feature) => clicked.push(feature) }],
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    // From the chart's middle, where four tiles meet (a synthetic click: the cursor is shared)
+    const canvas = document.querySelector('.lc-layout-webgl canvas')!;
+    const click = (dx: number, dy: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const init = {
+        clientX: rect.left + rect.width / 2 + dx,
+        clientY: rect.top + rect.height / 2 + dy,
+        bubbles: true,
+      };
+      canvas.dispatchEvent(new PointerEvent('pointermove', init));
+      canvas.dispatchEvent(new MouseEvent('click', init));
+    };
+    // In the top left quarter of the tile below and right of the middle
+    click(10, 10);
+    await expect.poll(() => clicked.length).toBe(1);
+    expect(clicked[0].properties.name).toBe('Quarter');
+    // In the bottom right quarter of the tile above and left: nothing there
+    click(-10, -10);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(clicked).toHaveLength(1);
   });
 });

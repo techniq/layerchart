@@ -3,6 +3,7 @@ import {
   getCachedVectorTile,
   loadVectorTile,
   setCachedVectorTile,
+  vectorTileFeatureAt,
   vectorTilePath,
   type VectorTileCoords,
   type VectorTileData,
@@ -10,6 +11,9 @@ import {
   type VectorTileFeature,
   type VectorTileLayer,
 } from 'layerchart/utils/vectorTile';
+
+// For the pointer to pick a tile's features (loaded with the code drawing them)
+export { getCachedVectorTile, vectorTileFeatureAt };
 
 /**
  * How a `GeoTileLayer` draws its features onto a vector tile's image, its colors already

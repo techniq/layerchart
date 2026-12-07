@@ -2,6 +2,7 @@ import { localPoint } from '@layerstack/utils';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { isCSSColor, resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
 import {
+  vectorTileFeatureAt,
   vectorTilePath,
   type VectorTileFeature,
   type VectorTileLayer,
@@ -62,35 +63,6 @@ export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'view'> & {
 /** A color prop's CSS color, when it's one (rather than a function, or a property to read) */
 function literal(color: ColorProp<VectorTileFeature> | undefined) {
   return typeof color === 'string' && isCSSColor(color) ? color : undefined;
-}
-
-/** Whether a point is inside a feature's rings (holes and all, by the even-odd rule) */
-function insideRings(rings: number[][], x: number, y: number) {
-  let inside = false;
-  for (const ring of rings) {
-    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-      const [xi, yi, xj, yj] = [ring[i], ring[i + 1], ring[j], ring[j + 1]];
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-  }
-  return inside;
-}
-
-/** Whether a point is within `reach` of a feature's lines (or rings) */
-function nearLines(parts: number[][], x: number, y: number, reach: number) {
-  for (const part of parts) {
-    for (let i = 2; i < part.length; i += 2) {
-      const [ax, ay, bx, by] = [part[i - 2], part[i - 1], part[i], part[i + 1]];
-      const dx = bx - ax;
-      const dy = by - ay;
-      const t = Math.max(
-        0,
-        Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))
-      );
-      if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= reach) return true;
-    }
-  }
-  return false;
 }
 
 /** A `GeoTileLayer`'s paths in each tile drawn, built once per tile (and again as its props change) */
@@ -216,18 +188,14 @@ export class GeoTileLayerState {
       for (let l = layers.length - 1; l >= 0; l--) {
         const tileLayer = data[layers[l]];
         if (!tileLayer) continue;
-        const { extent, features } = tileLayer;
+        const { extent } = tileLayer;
         // The pointer in the tile's units, and a line's reach (half its width, a few pixels at
         // least) in them
         const tx = (u + ((x - box.x) / box.width) * size) * extent;
         const ty = (v + ((y - box.y) / box.height) * size) * extent;
         const reach = Math.max(strokeWidth / 2, 3) * ((size * extent) / box.width);
-        for (let i = features.length - 1; i >= 0; i--) {
-          const f = features[i];
-          if (f.type === 'Point' || (filter && !filter(f))) continue;
-          if (f.type === 'Polygon' && insideRings(f.geometry, tx, ty)) return f;
-          if (f.type === 'LineString' && nearLines(f.geometry, tx, ty, reach)) return f;
-        }
+        const feature = vectorTileFeatureAt(tileLayer, tx, ty, reach, filter);
+        if (feature) return feature;
       }
     }
     return undefined;

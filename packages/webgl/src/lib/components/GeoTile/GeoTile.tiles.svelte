@@ -402,6 +402,10 @@
     const vectorFormat = format as Exclude<typeof format, 'image'>;
     // Only charts drawing vector tiles load what draws them
     promise = import('../../utils/vectorTileImage.js')
+      .then((code) => {
+        vectorCode = code;
+        return code;
+      })
       .then(({ loadVectorTileImage }) =>
         loadVectorTileImage(
           dataUrl,
@@ -1021,7 +1025,7 @@
       entry.mesh.castShadow = entry.mesh.receiveShadow = lit;
       group.add(entry.mesh);
       entry.mesh.userData.backdrop = entry.backdrop;
-      if (untrack(() => tooltip) && !entry.backdrop) entry.unpick = pick(entry);
+      if (untrack(() => pickable) && !entry.backdrop) entry.unpick = pick(entry);
       // Over terrain, swapped in at once: fading in over ground of another shape (finer or coarser
       // than what's beneath) shows its peaks through it, translucent
       if (fade && !entry.elevation) fadeIn(entry);
@@ -1432,16 +1436,82 @@
     return scene.addLabels(labels);
   });
 
-  /** Let the pointer pick a tile for the tooltip: the longitude / latitude under it, and its elevation */
+  /** The vector tiles' code, once loaded (for the pointer to pick their features) */
+  let vectorCode: typeof import('../../utils/vectorTileImage.js') | undefined;
+
+  /** Its `GeoTileLayer`s showing the tooltip for, or clicked on, the feature under the pointer */
+  const pointedLayers = $derived(
+    vector ? layerProps.map((p) => p()).filter((p) => (p.tooltip || p.onclick) && p.z == null) : []
+  );
+  /** Whether the pointer picks the tiles: for `tooltip`, or a layer's features */
+  const pickable = $derived(tooltip || pointedLayers.length > 0);
+  /** Each feature picked, and the layer it was picked from */
+  const pickedFrom = new WeakMap<VectorTileFeature, GeoTileLayerProps>();
+
+  /**
+   * The feature of a `GeoTileLayer` (with `tooltip` or `onclick`) drawn at a longitude / latitude
+   * on a tile, the top layer's first: an area it's in, or a line within a few pixels
+   */
+  function featureAt([x, y, z]: Tile, longitude: number, latitude: number) {
+    if (!vectorCode) return undefined;
+    const part = ancestor([x, y, z], maxZoom);
+    const data = vectorCode.getCachedVectorTile(url(...part.tile));
+    if (!data) return undefined;
+    const [px, py, pz] = part.tile;
+    // Where in the data's tile, as a share of it across
+    const sin = Math.sin((latitude * Math.PI) / 180);
+    const u = ((longitude + 180) / 360) * 2 ** pz - px;
+    const v = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * 2 ** pz - py;
+    for (let i = pointedLayers.length - 1; i >= 0; i--) {
+      const props = pointedLayers[i];
+      const { layer } = props;
+      const names = layer == null ? Object.keys(data) : Array.isArray(layer) ? layer : [layer];
+      for (let n = names.length - 1; n >= 0; n--) {
+        const tileLayer = data[names[n]];
+        if (!tileLayer) continue;
+        const { extent } = tileLayer;
+        // A line's reach, half its width (a few pixels at least), the tile about `tileSize` across
+        const reach =
+          (Math.max((props.strokeWidth ?? 1) / 2, 3) * extent) / (tileSize * 2 ** (z - pz));
+        const feature = vectorCode.vectorTileFeatureAt(
+          tileLayer,
+          u * extent,
+          v * extent,
+          reach,
+          props.filter
+        );
+        if (feature) return { feature, props };
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Let the pointer pick a tile: for the tooltip, the longitude / latitude under it, and its
+   * elevation, or a `GeoTileLayer`'s feature there
+   */
   function pick(entry: Entry) {
     return scene.addPickable({
       object: entry.mesh!,
+      tooltip: () => tooltip || pointedLayers.some((props) => props.tooltip),
+      events: () =>
+        pointedLayers.length
+          ? {
+              onclick: (e, { data }) => pickedFrom.get(data)?.onclick?.(e, data),
+            }
+          : undefined,
       datum: (hit) => {
         const point = scene.toChart(hit.point);
         const [longitude, latitude] = sphere
           ? sphere.fromScene([point.x, point.z, point.y])
           : (ctx.geo.projection?.invert?.([point.x, point.y]) ?? [NaN, NaN]);
         if (!Number.isFinite(longitude)) return undefined;
+        const found = pointedLayers.length ? featureAt(entry.tile, longitude, latitude) : undefined;
+        if (found) {
+          pickedFrom.set(found.feature, found.props);
+          return found.feature;
+        }
+        if (!tooltip) return undefined;
         let meters: number | undefined;
         if (entry.elevation && hit.uv) {
           // Where in the tile it hit, from its image coordinates
@@ -1456,9 +1526,9 @@
     });
   }
 
-  // Tiles drawn before `tooltip` was turned on (or off)
+  // Tiles drawn before `tooltip` (or a layer's) was turned on (or off)
   $effect(() => {
-    const on = tooltip;
+    const on = pickable;
     untrack(() => {
       for (const entry of entries.values()) {
         entry.unpick?.();

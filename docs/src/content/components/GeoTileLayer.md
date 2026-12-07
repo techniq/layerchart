@@ -24,7 +24,7 @@ The `GeoTile`'s `children` snippet gives the map's `zoom`, to style by it (ex. `
 
 ## Tooltips
 
-`tooltip` shows the chart's tooltip for the feature under the pointer: an area it's in, or a line within a few pixels, the one drawn on top where several are. Its data is the vector tile feature (its `layer`, `type`, and `properties`). `onclick` is called with the feature clicked. Here, another `GeoTileLayer` highlights the hovered park or street (matched by name, as a feature crossing tiles is a piece in each). Not yet in a `WebGL` layer.
+`tooltip` shows the chart's tooltip for the feature under the pointer: an area it's in, or a line within a few pixels, the one drawn on top where several are. Its data is the vector tile feature (its `layer`, `type`, and `properties`). `onclick` is called with the feature clicked. Here, another `GeoTileLayer` highlights the hovered park or street (matched by name, as a feature crossing tiles is a piece in each). In a `WebGL` layer, the pointer picks features from the tiles it hits too.
 
 :example{ name="tooltip" }
 
