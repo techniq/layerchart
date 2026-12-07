@@ -26,6 +26,6 @@ Which labels win where they'd overlap is up to `priority`, higher first: a prope
 
 ## WebGL
 
-In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), labels face the viewer at their points as the camera turns, sitting on `elevation` terrain, and those on the far side of a `globe` are left out. A line's name follows the line as it runs on screen, letter by letter.
+In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), labels face the viewer at their points as the camera turns, sitting on `elevation` terrain. Those behind a ridge, or on the far side of a `globe`, are left out. A line's name follows the line as it runs on screen, letter by letter.
 
 :example{ component="GeoTile" name="vector-terrain-3d" }

@@ -7,6 +7,8 @@ import type { SceneState } from '../../contexts/scene.svelte.js';
 import { globe } from '../../utils/globe.js';
 import { perspective } from '../../index.js';
 import GeoTileLabels from '../__fixtures__/GeoTileLabels.svelte';
+import GeoTileGround from '../__fixtures__/GeoTileGround.svelte';
+import type { GeoTileLayers } from '../GeoTile/GeoTileLayers.js';
 
 let test = 0;
 
@@ -154,5 +156,41 @@ describe('GeoTileLabels', () => {
     // Beneath them, their halos
     const halos = scene!.labelSets.flat().filter((label) => label.fillOpacity === 0);
     expect(halos.length).toBe(letters().length);
+  });
+});
+
+describe('GeoTile terrain, for labels', () => {
+  /** A tile filled with one color, as a data URL (so nothing is fetched) */
+  const solid = (color: string) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = color;
+    context.fillRect(0, 0, 256, 256);
+    return canvas.toDataURL();
+  };
+  // Terrarium: 1000m is (131, 232, 0)
+  const thousandMeters = solid('rgb(131, 232, 0)');
+
+  it('tells how high the ground is, and hides what lies beneath it from the camera', async () => {
+    test++;
+    let layers: GeoTileLayers | undefined;
+    render(GeoTileGround, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area }, view: perspective },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#ground-${test}-${z}/${x}/${y}`,
+        format: () => ({}),
+        elevation: { url: () => thousandMeters },
+      },
+      onScene: () => {},
+      onLayers: (l: GeoTileLayers) => (layers = l),
+    });
+    await expect.poll(() => layers?.ground(0, 0) ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+    const ground = layers!.ground(0, 0);
+    // Over the middle of the map (as high everywhere), under the ground and just over it
+    const middle = { x: 200, y: 150 };
+    expect(layers!.hidden(middle.x, middle.y, ground - 20)).toBe(true);
+    expect(layers!.hidden(middle.x, middle.y, ground + 1)).toBe(false);
   });
 });

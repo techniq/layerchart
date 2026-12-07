@@ -23,6 +23,11 @@ export type GeoTileLayers = {
    * terrain of the sharpest tile drawn there with elevation, else `0`
    */
   ground(longitude: number, latitude: number): number;
+  /**
+   * Whether the terrain hides a point of the chart (`x` across, `y` down, `z` up) from the camera,
+   * on a flat map (ex. a label behind a ridge)
+   */
+  hidden(x: number, y: number, z: number): boolean;
 };
 
 const KEY = Symbol('GeoTileLayers');

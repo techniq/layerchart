@@ -188,6 +188,8 @@
         toCamera.copy(eye).sub(point);
         if (toCamera.dot(point.set(x - center[0], z - center[1], y - center[2])) <= 0) return null;
       }
+      // Behind a ridge
+      if (layers?.hidden(x, y, z)) return null;
       return scene.project(x, y, z);
     };
 

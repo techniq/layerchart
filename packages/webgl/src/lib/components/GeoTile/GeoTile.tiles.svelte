@@ -135,6 +135,7 @@
       return () => untrack(() => dataWanters--);
     },
     ground,
+    hidden,
   });
   /** How many want the vector tiles' data (ex. `GeoTileLabels`), besides layers standing up */
   let dataWanters = $state(0);
@@ -748,28 +749,70 @@
     };
   }
 
-  /** The ground's height at a longitude / latitude: the sharpest tile drawn there with elevation's */
-  function ground(longitude: number, latitude: number) {
+  /** The tiles drawn with elevation, by their `z/x/y`, and their zooms, deepest first */
+  const groundTiles = $derived.by(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     version;
-    if (!elevation) return 0;
+    const byKey = new Map<string, Entry>();
+    const zooms = new Set<number>();
+    if (!elevation) return { byKey, zooms: [] };
+    for (const entry of entries.values()) {
+      if (!entry.elevation || !entry.mesh || entry.backdrop) continue;
+      const [x, y, z] = entry.tile;
+      byKey.set(`${z}/${x}/${y}`, entry);
+      zooms.add(z);
+    }
+    return { byKey, zooms: [...zooms].sort((a, b) => b - a) };
+  });
+
+  /** The ground's height at a longitude / latitude: the sharpest tile drawn there with elevation's */
+  function ground(longitude: number, latitude: number) {
+    const { byKey, zooms } = groundTiles;
+    if (!zooms.length) return 0;
     // Where it is in the world, as a share of it across and down
     const sin = Math.sin((latitude * Math.PI) / 180);
     const wx = (longitude + 180) / 360;
     const wy = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
-    let found: { entry: Entry; u: number; v: number } | null = null;
-    for (const entry of entries.values()) {
-      if (!entry.elevation || !entry.mesh || entry.backdrop) continue;
-      const [x, y, z] = entry.tile;
-      if (found && found.entry.tile[2] >= z) continue;
-      const u = wx * 2 ** z - x;
-      const v = wy * 2 ** z - y;
-      if (u >= 0 && u < 1 && v >= 0 && v < 1) found = { entry, u, v };
+    for (const z of zooms) {
+      const fx = wx * 2 ** z;
+      const fy = wy * 2 ** z;
+      const x = Math.floor(fx);
+      const y = Math.floor(fy);
+      const entry = byKey.get(`${z}/${x}/${y}`);
+      if (!entry) continue;
+      const height = heights(entry)(fx - x, fy - y);
+      // (Built in meters, scaled as each mesh is)
+      return inMeters ? Number(ctx.zScale(height)) : height;
     }
-    if (!found) return 0;
-    const height = heights(found.entry)(found.u, found.v);
-    // (Built in meters, scaled as each mesh is)
-    return inMeters ? Number(ctx.zScale(height)) : height;
+    return 0;
+  }
+
+  /** How many points along a line of sight `hidden` samples the ground at */
+  const hiddenSteps = 32;
+
+  /**
+   * Whether the terrain hides a point of the chart (`x` across, `y` down, `z` up) from the camera:
+   * the ground rising above the line of sight somewhere along it, on a flat map
+   */
+  function hidden(x: number, y: number, z: number) {
+    const camera = scene.camera;
+    const invert = ctx.geo.projection?.invert;
+    if (!groundTiles.zooms.length || sphere || !camera || !invert) return false;
+    // The camera in the chart's coordinates
+    const ex = camera.position.x - scene.root.position.x;
+    const ey = camera.position.z - scene.root.position.z;
+    const ez = camera.position.y - scene.root.position.y;
+    // Along the line of sight, more often nearer the point (where the ground is near it), and
+    // short of the point itself (just above the ground)
+    for (let k = 1; k < hiddenSteps; k++) {
+      const t = 0.98 * (1 - ((hiddenSteps - k) / hiddenSteps) ** 2);
+      const px = ex + (x - ex) * t;
+      const py = ey + (y - ey) * t;
+      const pz = ez + (z - ez) * t;
+      const at = invert([px, py]);
+      if (at && ground(at[0], at[1]) > pz + 1) return true;
+    }
+    return false;
   }
 
   /**
