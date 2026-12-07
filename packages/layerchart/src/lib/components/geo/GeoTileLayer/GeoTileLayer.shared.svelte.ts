@@ -1,5 +1,5 @@
 import { getChartContext } from '$lib/contexts/chart.js';
-import { resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
+import { isCSSColor, resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
 import {
   vectorTilePath,
   type VectorTileFeature,
@@ -52,6 +52,11 @@ export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'view'> & {
 };
 
 /** A `GeoTileLayer`'s paths in each tile drawn, built once per tile (and again as its props change) */
+/** A color prop's CSS color, when it's one (rather than a function, or a property to read) */
+function literal(color: ColorProp<VectorTileFeature> | undefined) {
+  return typeof color === 'string' && isCSSColor(color) ? color : undefined;
+}
+
 export class GeoTileLayerState {
   #props: () => GeoTileLayerProps;
   #ctx = getChartContext();
@@ -64,15 +69,25 @@ export class GeoTileLayerState {
     }
   }
 
-  /** Paths by tile layer, anew as the props they're built from change */
+  /** `fill` as one color for every feature (not grouping them), if it's a CSS color */
+  readonly fill = $derived.by(() => literal(this.#props().fill));
+  /** `stroke` as one color for every feature (not grouping them), if it's a CSS color */
+  readonly stroke = $derived.by(() => literal(this.#props().stroke));
+
+  /**
+   * Paths by tile layer, anew as the props they're built from change (but not a CSS color's,
+   * applied to them as drawn: ex. a style's, changing with the zoom)
+   */
   #cache = $derived.by(() => {
     const { filter, fill, stroke } = this.#props();
-    void [filter, fill, stroke, this.#ctx.cScale];
+    void [filter, this.fill ? null : fill, this.stroke ? null : stroke, this.#ctx.cScale];
     return new WeakMap<VectorTileLayer, GeoTileLayerPath[]>();
   });
 
   #pathsOf(layer: VectorTileLayer): GeoTileLayerPath[] {
-    const { filter, fill, stroke } = this.#props();
+    const { filter } = this.#props();
+    const fill = this.fill ? undefined : this.#props().fill;
+    const stroke = this.stroke ? undefined : this.#props().stroke;
     const cScale = this.#ctx.cScale;
     const groups = new Map<
       string,

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
+import type { MapStyle } from '$lib/utils/mapStyle.js';
 import { loadedTiles } from '../TileImage/TileImage.shared.svelte.js';
 import type { VectorTileCoords, VectorTileData } from '$lib/utils/vectorTile.js';
 
@@ -184,5 +185,71 @@ describe('GeoTile', () => {
       expect(getComputedStyle(rect).fill).toBe('rgb(1, 2, 3)');
       expect(Number(rect.getAttribute('width'))).toBeGreaterThan(0);
     }
+  });
+
+  it("draws a map style's background, areas, and names, from its source's tiles", async () => {
+    test++;
+    // Each tile wholly land, with a place's name near its corner (the chart's middle, where four
+    // tiles meet), decoded from a byte at a data URL, so nothing is fetched
+    const data: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: { kind: 'park' },
+            geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+          },
+        ],
+      },
+      place: {
+        name: 'place',
+        extent: 4096,
+        features: [
+          { layer: 'place', type: 'Point', properties: { name: 'Here' }, geometry: [[200, 200]] },
+        ],
+      },
+    };
+    const style: MapStyle = {
+      version: 8,
+      sources: {
+        tiles: {
+          type: 'vector',
+          tiles: [`data:application/octet-stream;base64,AA==#style-${test}-{z}/{x}/{y}`],
+        },
+      },
+      layers: [
+        { id: 'background', type: 'background', paint: { 'background-color': 'rgb(1, 2, 3)' } },
+        {
+          id: 'parks',
+          type: 'fill',
+          source: 'tiles',
+          'source-layer': 'land',
+          filter: ['==', ['get', 'kind'], 'park'],
+          paint: { 'fill-color': 'rgb(4, 5, 6)' },
+        },
+        {
+          id: 'places',
+          type: 'symbol',
+          source: 'tiles',
+          'source-layer': 'place',
+          layout: { 'text-field': '{name}', 'text-size': 20, 'text-transform': 'uppercase' },
+        },
+      ],
+    };
+    render(GeoTileHarness, { style, format: () => data });
+
+    const backgrounds = () => [...document.querySelectorAll('.lc-geo-tile-background')];
+    await expect.poll(() => backgrounds().length).toBeGreaterThan(0);
+    expect(getComputedStyle(backgrounds()[0]).fill).toBe('rgb(1, 2, 3)');
+    await expect
+      .poll(() => document.querySelector('.lc-geo-tile-layer-fill')?.getAttribute('fill'))
+      .toBe('rgb(4, 5, 6)');
+    const name = () => document.querySelector('.lc-geo-tile-labels-text');
+    await expect.poll(() => name()?.textContent).toBe('HERE');
+    // Its size, over the labels' own
+    expect(getComputedStyle(name()!).fontSize).toBe('20px');
   });
 });

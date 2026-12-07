@@ -32,6 +32,12 @@ Services name their source layers by a schema (ex. [OpenMapTiles](https://openma
 
 `background` fills each tile beneath its layers (ex. `background="var(--color-surface-100)"`), where the chart would otherwise show through.
 
+### Map styles
+
+`style` draws the tiles as a [MapLibre style](https://maplibre.org/maplibre-style-spec/) does: given its URL (or the style itself), `GeoTile` reads its vector source's tiles (`url` not needed) and draws its layers in order, in its colors: areas (`fill`), lines (`line`, dashed or not), and names (`symbol` layers' text, as [GeoTileLabels](/docs/components/GeoTileLabels)), with their expressions and filters, and its `background`. With a style, `format` is `"mvt"` and `tileSize` 512 unless given. Icons, patterns, fonts, and raster or hillshade layers aren't drawn. Children draw over the style's layers.
+
+:example{ name="style" }
+
 ### Serving PMTiles
 
 A [PMTiles](https://docs.protomaps.com/pmtiles/) archive is a single file holding a whole tileset, read a tile at a time with HTTP range requests through a client library. `GeoTile` requests a URL per tile, so serve the archive as one: [Protomaps' Cloudflare Worker](https://docs.protomaps.com/deploy/cloudflare) or [AWS Lambda](https://docs.protomaps.com/deploy/aws) decode it at the edge, cache the tiles there, and keep the archive in a private bucket. Each serves the tiles at `/{name}/{z}/{x}/{y}.mvt` (or `.png` for raster archives), and their TileJSON at `/{name}.json`, which `url` takes as is:

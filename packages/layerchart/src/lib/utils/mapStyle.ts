@@ -4,12 +4,22 @@
  */
 import { interpolateHcl, interpolateLab, interpolateNumber, interpolateRgb } from 'd3-interpolate';
 import type { VectorTileFeature } from './vectorTile.js';
+import { resolveTemplate, type TileUrl } from './tile.svelte.js';
 
 /** What an expression is read for: the map's zoom, and the feature (for data expressions) */
 export type StyleContext = { zoom: number; feature?: VectorTileFeature };
 
+/** Each feature's geometry type, read once (styles' filters ask it of every feature) */
+const geometryTypes = new WeakMap<VectorTileFeature, ReturnType<typeof readGeometryType>>();
+
 /** A feature's geometry type as a style reads it (`'MultiPolygon'` for more than one area, …) */
 export function styleGeometryType(feature: VectorTileFeature) {
+  let type = geometryTypes.get(feature);
+  if (!type) geometryTypes.set(feature, (type = readGeometryType(feature)));
+  return type;
+}
+
+function readGeometryType(feature: VectorTileFeature) {
   const parts = feature.geometry.length;
   if (feature.type === 'Point') {
     const points = feature.geometry.reduce((sum, part) => sum + part.length / 2, 0);
@@ -147,6 +157,17 @@ function progress(type: unknown[], input: number, lower: number, upper: number) 
   return t;
 }
 
+/** Bound by no `let` */
+const noScope: Record<string, unknown> = Object.freeze({});
+
+/** Each expression's arguments, split off once (expressions are read for every feature) */
+const expressionArgs = new WeakMap<unknown[], unknown[]>();
+function argsOf(expression: unknown[]) {
+  let args = expressionArgs.get(expression);
+  if (!args) expressionArgs.set(expression, (args = expression.slice(1)));
+  return args;
+}
+
 /**
  * A style expression's value: for the map's zoom and (data expressions) a feature.  Values that
  * aren't expressions are returned as they are, and what isn't read (ex. `image`) as `null`.
@@ -154,11 +175,12 @@ function progress(type: unknown[], input: number, lower: number, upper: number) 
 export function evaluateStyle(
   expression: unknown,
   context: StyleContext,
-  scope: Record<string, unknown> = {}
+  scope: Record<string, unknown> = noScope
 ): unknown {
   if (!Array.isArray(expression)) return expression;
   if (!isStyleExpression(expression)) return expression;
-  const [op, ...args] = expression;
+  const op = expression[0];
+  const args = argsOf(expression);
   const value = (i: number) => evaluateStyle(args[i], context, scope);
   const feature = context.feature;
   switch (op) {
@@ -399,8 +421,17 @@ function legacyValue(feature: VectorTileFeature, key: string) {
   return feature.properties[key] ?? null;
 }
 
+/** Whether each filter (or part of one) is the legacy kind, read once */
+const legacyFilters = new WeakMap<unknown[], boolean>();
+
 /** Whether a filter is the legacy kind (ex. `['==', 'class', 'motorway']`) */
 function isLegacyFilter(filter: unknown[]): boolean {
+  let legacy = legacyFilters.get(filter);
+  if (legacy == null) legacyFilters.set(filter, (legacy = readLegacyFilter(filter)));
+  return legacy;
+}
+
+function readLegacyFilter(filter: unknown[]): boolean {
   const [op, a, b] = filter;
   switch (op) {
     case 'has':
@@ -561,6 +592,8 @@ type Feature = VectorTileFeature;
 export type StyledLayer =
   | {
       id: string;
+      /** Whether it draws at the zoom (those that don't are kept, in their place, drawing nothing) */
+      drawn: boolean;
       /** Its areas (`fill`) or lines (`line`), drawn as a `GeoTileLayer` */
       kind: 'fill' | 'line';
       props: {
@@ -576,6 +609,8 @@ export type StyledLayer =
     }
   | {
       id: string;
+      /** Whether it draws at the zoom (those that don't are kept, in their place, drawing nothing) */
+      drawn: boolean;
       /** Its names, drawn as a `GeoTileLabels` */
       kind: 'labels';
       props: {
@@ -592,7 +627,9 @@ export type StyledLayer =
     }
   | {
       id: string;
-      /** Its areas stood up (`fill-extrusion`), for a `WebGL` scene to draw */
+      /** Whether it draws at the zoom (those that don't are kept, in their place, drawing nothing) */
+      drawn: boolean;
+      /** Its areas stood up (`fill-extrusion`): in a `WebGL` scene, else seen from above */
       kind: 'extrusion';
       props: {
         layer?: string;
@@ -615,10 +652,28 @@ function once<T>(layer: MapStyleLayer, key: string, make: () => T): T {
   return cache.get(key) as T;
 }
 
+/**
+ * A function of a feature made from style values: once, or once a whole zoom level when they read
+ * the zoom (given the level to read them at)
+ */
+function byLevel<T>(
+  layer: MapStyleLayer,
+  key: string,
+  values: unknown[],
+  zoom: number,
+  make: (level: number) => T
+): T {
+  const level = Math.floor(zoom);
+  return values.some(readsZoom)
+    ? once(layer, `${key}@${level}`, () => make(level))
+    : once(layer, key, () => make(level));
+}
+
 /** Whether a style value reads the zoom */
 function readsZoom(value: unknown): boolean {
   if (Array.isArray(value)) return value[0] === 'zoom' || value.some(readsZoom);
-  return false;
+  // A legacy function (by zoom, or a property: taken as reading it either way)
+  return value != null && typeof value === 'object' && 'stops' in value;
 }
 
 /** A paint property: its value at the zoom, or for one reading features, a function of them */
@@ -660,19 +715,22 @@ function filterOf(layer: MapStyleLayer, zoom: number, types: Feature['type'][]) 
 
 /**
  * The layers of a style drawn from `source`, as `GeoTile` draws them at a zoom: areas, lines,
- * and names in order (areas stood up for a `WebGL` scene too).  What isn't drawn: layers off at
- * the zoom, icons, patterns, raster and hillshade layers, and line casings' gaps.
+ * and names in order (and areas stood up, as a `WebGL` scene can), those off at the zoom kept in
+ * their place as not `drawn`.  What isn't drawn: icons, patterns, raster and hillshade layers, and
+ * line casings' gaps.
  */
 export function styleLayers(style: MapStyle, source: string, zoom: number): StyledLayer[] {
   const layers: StyledLayer[] = [];
   for (const layer of style.layers) {
-    if (layer.source !== source || !drawnAt(layer, zoom)) continue;
+    if (layer.source !== source || layer.layout?.visibility === 'none') continue;
+    const drawn = drawnAt(layer, zoom);
     const sourceLayer = layer['source-layer'];
     if (layer.type === 'fill') {
       if (layer.paint?.['fill-pattern'] != null && layer.paint?.['fill-color'] == null) continue;
       const outline = color(layer, 'fill-outline-color', zoom);
       layers.push({
         id: layer.id,
+        drawn,
         kind: 'fill',
         props: {
           layer: sourceLayer,
@@ -690,6 +748,7 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
       const dashes = paint(layer, 'line-dasharray', zoom);
       layers.push({
         id: layer.id,
+        drawn,
         kind: 'line',
         props: {
           layer: sourceLayer,
@@ -714,24 +773,31 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
       const halo = number(layer, 'text-halo-width', zoom, 0);
       layers.push({
         id: layer.id,
+        drawn,
         kind: 'labels',
         props: {
           layer: sourceLayer,
           filter: filterOf(layer, zoom, onLines ? ['LineString'] : ['Point']),
-          value: once(layer, 'value', () => (feature: Feature) => {
-            const text = styleText(field, { zoom, feature });
-            const how = styleValue(transform, { zoom, feature });
-            return how === 'uppercase'
-              ? text.toUpperCase()
-              : how === 'lowercase'
-                ? text.toLowerCase()
-                : text;
-          }),
+          value: byLevel(
+            layer,
+            'value',
+            [field, transform],
+            zoom,
+            (level) => (feature: Feature) => {
+              const text = styleText(field, { zoom: level, feature });
+              const how = styleValue(transform, { zoom: level, feature });
+              return how === 'uppercase'
+                ? text.toUpperCase()
+                : how === 'lowercase'
+                  ? text.toLowerCase()
+                  : text;
+            }
+          ),
           // A lower sort key first, else as the tiles list them
-          priority: once(layer, 'priority', () =>
+          priority: byLevel(layer, 'priority', [sortKey], zoom, (level) =>
             sortKey == null
               ? () => 0
-              : (feature: Feature) => -Number(styleValue(sortKey, { zoom, feature }) ?? 0)
+              : (feature: Feature) => -Number(styleValue(sortKey, { zoom: level, feature }) ?? 0)
           ),
           fill: color(layer, 'text-color', zoom, '#000'),
           stroke: halo > 0 ? color(layer, 'text-halo-color', zoom, 'rgba(0, 0, 0, 0)') : 'none',
@@ -745,15 +811,19 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
       const height = layer.paint?.['fill-extrusion-height'];
       layers.push({
         id: layer.id,
+        drawn,
         kind: 'extrusion',
         props: {
           layer: sourceLayer,
           filter: filterOf(layer, zoom, ['Polygon']),
           fill: color(layer, 'fill-extrusion-color', zoom, '#000'),
-          z: once(
+          z: byLevel(
             layer,
             'z',
-            () => (feature: Feature) => Number(styleValue(height, { zoom, feature }) ?? 0)
+            [height],
+            zoom,
+            (level) => (feature: Feature) =>
+              Number(styleValue(height, { zoom: level, feature }) ?? 0)
           ),
           opacity: number(layer, 'fill-extrusion-opacity', zoom, 1),
         },
@@ -761,4 +831,61 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
     }
   }
   return layers;
+}
+
+/** Style documents by URL, fetched once across the page */
+const styleCache = new Map<string, Promise<MapStyle>>();
+
+/** A style ready to draw: it, the vector source drawn, and that source's tiles */
+export type LoadedMapStyle = {
+  style: MapStyle;
+  /** The vector source drawn (the one most of its layers draw from) */
+  source: string;
+  /** Its tiles: a template, or a TileJSON URL describing them */
+  url: TileUrl;
+  /** The deepest zoom the source states, if any */
+  maxZoom?: number;
+};
+
+/**
+ * A style (or its URL, fetched once) with its vector source's tiles, resolved against where the
+ * style is.  Mapbox-hosted ones (`mapbox://`) aren't read: they need Mapbox's own access.
+ */
+export async function loadMapStyle(style: string | MapStyle): Promise<LoadedMapStyle> {
+  const styleUrl = typeof style === 'string' ? style : globalThis.location?.href;
+  let doc: MapStyle;
+  if (typeof style === 'string') {
+    let promise = styleCache.get(style);
+    if (!promise) {
+      promise = fetch(style).then((response) => {
+        if (!response.ok) throw new Error(`Unable to load map style ${style} (${response.status})`);
+        return response.json();
+      });
+      // Tried again by the next to ask, rather than failing for good
+      promise.catch(() => styleCache.delete(style));
+      styleCache.set(style, promise);
+    }
+    doc = await promise;
+  } else {
+    doc = style;
+  }
+
+  const source = styleVectorSource(doc);
+  if (!source) throw new Error('Map style has no vector source to draw');
+  const resolve = (url: string) => {
+    if (url.startsWith('mapbox://')) {
+      throw new Error(`Map style source ${url} needs Mapbox's access: give GeoTile its \`url\``);
+    }
+    return styleUrl ? resolveTemplate(url, styleUrl) : url;
+  };
+  let url: TileUrl;
+  if (source.tiles?.[0]) {
+    const template = resolve(source.tiles[0]);
+    url = source.scheme === 'tms' ? template.replace('{y}', '{-y}') : template;
+  } else if (source.url) {
+    url = resolve(source.url);
+  } else {
+    throw new Error(`Map style source ${source.id} has no \`url\` or \`tiles\``);
+  }
+  return { style: doc, source: source.id, url, maxZoom: source.maxzoom };
 }

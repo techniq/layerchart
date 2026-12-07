@@ -28,8 +28,8 @@
       {#each item.paths as path}
         <path
           d={path.d}
-          fill={path.kind === 'line' ? 'none' : path.fill}
-          stroke={path.stroke}
+          fill={path.kind === 'line' ? 'none' : (path.fill ?? s.fill)}
+          stroke={path.stroke ?? s.stroke}
           stroke-width={props.strokeWidth}
           stroke-dasharray={props.strokeDasharray}
           fill-opacity={props.fillOpacity}

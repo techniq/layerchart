@@ -250,6 +250,7 @@ describe('styleLayers', () => {
       ['names', 'labels'],
     ]);
     const [water, roads, , names] = layers;
+    if (water.kind !== 'fill' || roads.kind !== 'line') throw new Error();
     expect(water.props).toMatchObject({ layer: 'water', fill: 'blue', fillOpacity: 0.5 });
     expect(water.props.stroke).toBe('none');
 
@@ -269,14 +270,17 @@ describe('styleLayers', () => {
     expect(names.props.filter({ ...name, type: 'Point' })).toBe(false);
   });
 
-  it('leaves out layers off at the zoom', () => {
-    expect(styleLayers(style, 'land', 10).map((l) => l.id)).not.toContain('paths');
+  it('keeps layers off at the zoom in their place, not drawn', () => {
+    const layers = styleLayers(style, 'land', 10);
+    expect(layers.map((l) => l.id)).toEqual(['water', 'roads', 'paths', 'names']);
+    expect(layers.find((l) => l.id === 'paths')?.drawn).toBe(false);
+    expect(layers.find((l) => l.id === 'roads')?.drawn).toBe(true);
   });
 
   it('keeps the functions it makes as the zoom changes', () => {
-    const a = styleLayers(style, 'land', 15.2)[1].props;
-    const b = styleLayers(style, 'land', 15.7)[1].props;
-    expect(a.filter).toBe(b.filter);
-    expect(a.stroke).toBe(b.stroke);
+    const [a, b] = [15.2, 15.7].map((zoom) => styleLayers(style, 'land', zoom)[1]);
+    if (a.kind !== 'line' || b.kind !== 'line') throw new Error();
+    expect(a.props.filter).toBe(b.props.filter);
+    expect(a.props.stroke).toBe(b.props.stroke);
   });
 });

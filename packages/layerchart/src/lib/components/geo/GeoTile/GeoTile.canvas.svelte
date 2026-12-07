@@ -12,6 +12,6 @@
 </script>
 
 <!-- Images and vector tiles register on the canvas differently -->
-{#key (props.format ?? 'image') === 'image'}
+{#key (props.format ?? (props.style ? 'mvt' : 'image')) === 'image'}
   <GeoTileBase {Group} {TileImage} {...props} />
 {/key}

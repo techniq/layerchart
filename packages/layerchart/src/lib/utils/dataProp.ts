@@ -181,7 +181,7 @@ export type DataDrivenStyleProps<T = any> = {
  * Matches: `#hex`, and functional notation like `rgb(...)`, `hsl(...)`, `var(...)`,
  * `url(...)`, `color-mix(...)`, etc.
  */
-function isCSSColor(value: string): boolean {
+export function isCSSColor(value: string): boolean {
   return value.startsWith('#') || value.includes('(');
 }
 

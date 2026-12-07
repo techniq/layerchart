@@ -20,13 +20,16 @@
   import Rect from '../../Rect/Rect.svelte';
   import { setGeoTileContext, type GeoTileDraw } from './GeoTileContext.js';
   import { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
+  import { getGeoContext } from '$lib/contexts/geo.js';
+  import type { LoadedMapStyle } from '$lib/utils/mapStyle.js';
 
   let {
     tiles,
     url,
     format,
     zoom,
-    background,
+    background: backgroundProp,
+    styled,
     children,
   }: {
     /** As `d3-tile` lays them out: `[x, y, z]`s, their `translate` and `scale` */
@@ -35,10 +38,31 @@
     format: 'mvt' | VectorTileDecode;
     zoom: number;
     background?: string;
+    /** A style to draw the tiles with, loaded */
+    styled?: LoadedMapStyle;
     children?: Snippet<[{ tiles: any[]; zoom: number }]>;
   } = $props();
 
   const ctx = getChartContext();
+  const geo = getGeoContext();
+
+  /** What reads a style, loaded with it (only by charts drawing one) */
+  let reader = $state.raw<typeof import('$lib/utils/mapStyle.js')>();
+  $effect(() => {
+    if (styled && !reader) import('$lib/utils/mapStyle.js').then((m) => (reader = m));
+  });
+  /** The style's zoom: as its 512 pixel tiles are, whatever size these are drawn */
+  const styleZoom = $derived(
+    geo.projection ? Math.log2((geo.projection.scale() * 2 * Math.PI) / 512) : 0
+  );
+  /** Its layers, as drawn at the zoom */
+  const styleLayers = $derived(
+    styled && reader ? reader.styleLayers(styled.style, styled.source, styleZoom) : []
+  );
+  const background = $derived(
+    backgroundProp ??
+      (styled && reader ? reader.styleBackground(styled.style, styleZoom) : undefined)
+  );
 
   const decode = $derived(typeof format === 'function' ? format : decodeMvt);
 
@@ -221,9 +245,28 @@
     />
   {/each}
 {/if}
+{#each styleLayers as styleLayer (styleLayer.id)}
+  {@const { props } = styleLayer}
+  <!-- (Those off at the zoom kept in their place, drawing nothing, so their order holds) -->
+  {@const layer = styleLayer.drawn ? props.layer : []}
+  {#if styleLayer.kind === 'labels'}
+    <GeoTileLabels {...props} {layer} />
+  {:else if styleLayer.kind === 'extrusion'}
+    <!-- Areas stood up, as seen from above: their tops -->
+    <GeoTileLayer
+      {layer}
+      filter={styleLayer.props.filter}
+      fill={styleLayer.props.fill}
+      fillOpacity={styleLayer.props.opacity}
+      stroke="none"
+    />
+  {:else}
+    <GeoTileLayer {...props} {layer} />
+  {/if}
+{/each}
 {#if children}
   {@render children({ tiles, zoom })}
-{:else}
+{:else if !styled}
   <!-- A look for any tiles: every layer's areas, then water over them, then every line (but those
   only placing labels, ex. `transportation_name`, repeating roads) -->
   <GeoTileLayer filter={(f) => f.type === 'Polygon' && !waterLayers.includes(f.layer)} />

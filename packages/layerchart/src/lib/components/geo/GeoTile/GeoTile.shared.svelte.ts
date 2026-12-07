@@ -2,21 +2,30 @@ import type { ComponentProps, Snippet } from 'svelte';
 import type Group from '../../Group/Group.svelte';
 import type { TileUrl } from '$lib/utils/tile.svelte.js';
 import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
+import type { MapStyle } from '$lib/utils/mapStyle.js';
 
 export type GeoTilePropsWithoutHTML = {
   /**
    * The tiles' URLs: an XYZ template (ex. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, with
    * `{-y}` for TMS rows), a TileJSON URL describing them (ex. `https://tiles.openfreemap.org/planet`,
    * its `maxzoom` the default `maxZoom`), or a function of a tile's column, row, and zoom
-   * returning one
+   * returning one.  With a `style`, its vector source's unless given.
    */
-  url: TileUrl;
+  url?: TileUrl;
+  /**
+   * A MapLibre style (or its URL, ex. `https://tiles.openfreemap.org/styles/liberty`) to draw its
+   * vector source's tiles with: its areas, lines, and names, in its colors, beneath any children.
+   * A subset of the style spec (https://maplibre.org/maplibre-style-spec/) is read: `fill`, `line`,
+   * and `symbol` layers' text, with their expressions and filters (in a `WebGL` scene, its
+   * `fill-extrusion` layers stood up too).  Icons, patterns, and fonts aren't.
+   */
+  style?: string | MapStyle;
   /**
    * What the tiles are: `'image'` (ex. PNG), `'mvt'` (Mapbox Vector Tiles, drawn with
    * `GeoTileLayer` children, or a default look without them), or a function decoding another
    * vector format's bytes into layers.
    *
-   * @default 'image'
+   * @default 'image' (`'mvt'` with a `style`)
    */
   format?: 'image' | 'mvt' | VectorTileDecode;
   /**
@@ -32,7 +41,7 @@ export type GeoTilePropsWithoutHTML = {
    * tiles it doesn't have.  With a TileJSON `url`, its `maxzoom` unless given.
    */
   maxZoom?: number;
-  /** @default 256 */
+  /** @default 256 (512 with a `style`, as its zooms are) */
   tileSize?: number;
   /** @default false */
   disableCache?: boolean;

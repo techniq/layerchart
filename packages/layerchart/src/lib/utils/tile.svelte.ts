@@ -36,7 +36,7 @@ export function tileUrl(url: TileUrl): (x: number, y: number, z: number) => stri
  * A TileJSON's tile template as an absolute URL: one relative to the document (as the spec allows,
  * ex. `/tiles/{z}/{x}/{y}`) resolved against where the document is, its placeholders kept as they are
  */
-function resolveTemplate(template: string, documentUrl: string) {
+export function resolveTemplate(template: string, documentUrl: string) {
   try {
     const base = new URL(documentUrl, globalThis.location?.href);
     const escaped = template.replace(/\{/g, '%7B').replace(/\}/g, '%7D');

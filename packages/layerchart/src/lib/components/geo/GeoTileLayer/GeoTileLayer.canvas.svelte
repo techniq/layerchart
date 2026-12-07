@@ -39,8 +39,8 @@
         placed.addPath(path.path2d, matrix);
         renderPath2D(ctx, placed, {
           styles: {
-            fill: path.kind === 'line' ? 'none' : path.fill,
-            stroke: path.stroke,
+            fill: path.kind === 'line' ? 'none' : (path.fill ?? s.fill),
+            stroke: path.stroke ?? s.stroke,
             strokeWidth: props.strokeWidth,
             strokeDasharray: props.strokeDasharray,
             fillOpacity: props.fillOpacity,
@@ -64,6 +64,8 @@
       render,
       deps: () => [
         s.items,
+        s.fill,
+        s.stroke,
         props.strokeWidth,
         props.strokeDasharray,
         props.fillOpacity,

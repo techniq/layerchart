@@ -25,16 +25,18 @@
     loadTileWithAncestor,
   } from '../TileImage/TileImage.shared.svelte.js';
   import { TileSource } from '$lib/utils/tile.svelte.js';
+  import type { LoadedMapStyle } from '$lib/utils/mapStyle.js';
 
   let {
     Group,
     TileImage,
     url: urlProp,
-    format = 'image',
+    style,
+    format: formatProp,
     background,
     zoomDelta = 0,
     maxZoom: maxZoomProp,
-    tileSize = 256,
+    tileSize: tileSizeProp,
     disableCache = false,
     debug = false,
     group,
@@ -45,11 +47,33 @@
   const geo = getGeoContext();
   const layerCtx = getLayerContext();
 
+  /** A style's vector tiles by default */
+  const format = $derived(formatProp ?? (style ? 'mvt' : 'image'));
+  const tileSize = $derived(tileSizeProp ?? (style ? 512 : 256));
+
+  /** The style, once loaded (with what reads it: only for charts drawing one) */
+  let loaded = $state.raw<{ from: GeoTileBaseProps['style'] } & LoadedMapStyle>();
+  $effect(() => {
+    const from = style;
+    if (!from) return;
+    let current = true;
+    import('$lib/utils/mapStyle.js')
+      .then((m) => m.loadMapStyle(from))
+      .then((result) => {
+        if (current) loaded = { from, ...result };
+      })
+      .catch((e) => console.warn(e));
+    return () => {
+      current = false;
+    };
+  });
+  const styled = $derived(style && loaded?.from === style ? loaded : undefined);
+
   /** A tile's URL: from a template (a TileJSON's, once loaded) or as the function given */
-  const source = new TileSource(() => urlProp);
+  const source = new TileSource(() => urlProp ?? styled?.url);
   const url = $derived(source.url);
-  /** As deep as the service goes: as `maxZoom` says, else its TileJSON */
-  const maxZoom = $derived(maxZoomProp ?? source.maxZoom ?? Infinity);
+  /** As deep as the service goes: as `maxZoom` says, else its style's source or TileJSON */
+  const maxZoom = $derived(maxZoomProp ?? styled?.maxZoom ?? source.maxZoom ?? Infinity);
 
   const center = $derived(geo.projection?.([0, 0]) ?? [0, 0]);
 
@@ -138,10 +162,11 @@
 </script>
 
 {#if format !== 'image'}
-  {#if layerCtx !== 'html' && url}
+  <!-- (With a style, once it's loaded) -->
+  {#if layerCtx !== 'html' && url && (!style || styled)}
     <!-- Only charts drawing vector tiles load what draws them -->
     {#await import('./GeoTileVector.svelte') then { default: GeoTileVector }}
-      <GeoTileVector {tiles} {url} {format} {zoom} {background} {children} />
+      <GeoTileVector {tiles} {url} {format} {zoom} {background} {styled} {children} />
     {/await}
   {/if}
 {:else if layerCtx === 'svg' && url}

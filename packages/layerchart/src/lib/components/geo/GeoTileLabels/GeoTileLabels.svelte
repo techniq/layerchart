@@ -42,9 +42,14 @@
 <style>
   @layer components {
     /* Small text with a halo of the background around it, to read over roads and water */
-    :global(:where(.lc-geo-tile-labels-text)) {
+    /* (Beneath a given `fontSize` / `strokeWidth`: an Svg attribute yields to any CSS) */
+    :global(:where(.lc-geo-tile-labels-text):not([font-size])) {
       font-size: 12px;
+    }
+    :global(:where(.lc-geo-tile-labels-text):not([stroke-width])) {
       stroke-width: 3px;
+    }
+    :global(:where(.lc-geo-tile-labels-text)) {
       stroke-linejoin: round;
       --fill-color: color-mix(
         in oklab,
