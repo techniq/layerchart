@@ -42,6 +42,7 @@
             fill: path.kind === 'line' ? 'none' : path.fill,
             stroke: path.stroke,
             strokeWidth: props.strokeWidth,
+            strokeDasharray: props.strokeDasharray,
             fillOpacity: props.fillOpacity,
             strokeOpacity: props.strokeOpacity,
             opacity: props.opacity,
@@ -64,6 +65,7 @@
       deps: () => [
         s.items,
         props.strokeWidth,
+        props.strokeDasharray,
         props.fillOpacity,
         props.strokeOpacity,
         props.opacity,

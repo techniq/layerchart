@@ -23,6 +23,8 @@ export type GeoTileLayerPropsWithoutHTML = {
   stroke?: ColorProp<VectorTileFeature>;
   /** Outline width in pixels, the same at any zoom */
   strokeWidth?: number;
+  /** Dashes along lines and outlines, in pixels (ex. `'4 2'`), as SVG's `stroke-dasharray` */
+  strokeDasharray?: string;
   fillOpacity?: number;
   strokeOpacity?: number;
   opacity?: number;

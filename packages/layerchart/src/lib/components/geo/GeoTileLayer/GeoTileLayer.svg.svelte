@@ -31,6 +31,7 @@
           fill={path.kind === 'line' ? 'none' : path.fill}
           stroke={path.stroke}
           stroke-width={props.strokeWidth}
+          stroke-dasharray={props.strokeDasharray}
           fill-opacity={props.fillOpacity}
           stroke-opacity={props.strokeOpacity}
           opacity={props.opacity}
