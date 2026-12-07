@@ -10,14 +10,8 @@
   those overlapping a higher `priority` one on screen left out.
 -->
 <script lang="ts">
-  import {
-    getChartContext,
-    getTextRect,
-    getTextStyle,
-    occlude,
-    resolveColorProp,
-    type OcclusionRect,
-  } from 'layerchart';
+  import { getChartContext, getTextRect, getTextStyle, resolveColorProp } from 'layerchart';
+  import { LabelCollisions, type LabelCandidate } from 'layerchart/utils/labelCollisions.svelte';
   import { fontsLoaded } from 'layerchart/utils/fonts.svelte';
   import { boxesAlongLine, clipLine, linePath, placeAlongLine } from 'layerchart/utils/lineLabel';
   import { glyphsAlongPath } from 'layerchart/utils/path';
@@ -158,18 +152,25 @@
 
   type Shown = {
     candidate: (typeof placed)[number];
-    boxes: OcclusionRect | OcclusionRect[];
     /** Where its middle is on screen */
     at: { x: number; y: number };
     /** A line's, on screen: the stretch its label lies along */
     along?: number[];
     /** A point's, in the chart */
     point?: [number, number, number];
+    /** Where it would be on screen, to be kept from overlapping others */
+    collision: LabelCandidate;
   };
 
-  /** Those on screen (and facing it on a globe), those overlapping one placed before left out */
-  const labels = $derived.by((): SceneLabel[] => {
-    const { priority, occlude: occludeProp = true, fill, stroke, strokeWidth = 3 } = props;
+  /** Those on screen (and facing it on a globe), and where */
+  const shown = $derived.by((): Shown[] => {
+    const { priority } = props;
+    const rank =
+      priority == null
+        ? vectorTileLabelPriority
+        : typeof priority === 'function'
+          ? priority
+          : (f: VectorTileFeature) => Number(f.properties[priority]) || 0;
     const sizeOf = sizes;
     const width = scene.width;
     const height = scene.height;
@@ -193,8 +194,9 @@
       return scene.project(x, y, z);
     };
 
-    const shown: Shown[] = [];
+    const found: Shown[] = [];
     for (const candidate of placed) {
+      const priority = rank(candidate.feature);
       const { points } = candidate;
       const size = sizeOf(candidate.text);
       if (!candidate.line) {
@@ -210,7 +212,7 @@
           rect.y + rect.height > height
         )
           continue;
-        shown.push({ candidate, boxes: rect, at, point: [x, y, z] });
+        found.push({ candidate, at, point: [x, y, z], collision: { boxes: rect, priority } });
         continue;
       }
       // Along a line: each run of it on screen, where the label fits
@@ -224,43 +226,39 @@
       for (const line of runs) {
         const along = placeAlongLine(line, size.width, size.height, bounds);
         if (!along) continue;
-        shown.push({
+        found.push({
           candidate,
-          boxes: boxesAlongLine(along.points, size.height),
           at: { x: along.x, y: along.y },
           along: along.points,
+          collision: {
+            boxes: boxesAlongLine(along.points, size.height),
+            priority,
+            // A line's name once in a while along it (as each tile it crosses would have it)
+            repeat: { key: candidate.text, x: along.x, y: along.y, spacing: lineSpacing },
+          },
         });
         break;
       }
     }
 
-    let kept = shown;
-    if (occludeProp) {
-      const { padding = 2 } = occludeProp === true ? {} : occludeProp;
-      const rank =
-        priority == null
-          ? vectorTileLabelPriority
-          : typeof priority === 'function'
-            ? priority
-            : (f: VectorTileFeature) => Number(f.properties[priority]) || 0;
-      const order = new Map(shown.map((item, i) => [item, i]));
-      const lines = new Map<string, Shown[]>();
-      kept = occlude(shown, (item) => item.boxes, {
-        priority: (item) => rank(item.candidate.feature),
-        padding,
-      })
-        // A line's name once in a while along it (as each tile it crosses would have it)
-        .filter((item) => {
-          if (!item.along) return true;
-          const same = lines.get(item.candidate.text) ?? [];
-          if (same.some((o) => Math.hypot(o.at.x - item.at.x, o.at.y - item.at.y) < lineSpacing))
-            return false;
-          lines.set(item.candidate.text, [...same, item]);
-          return true;
-        })
-        .sort((a, b) => order.get(a)! - order.get(b)!);
-    }
+    return found;
+  });
 
+  /** Where labels are kept from overlapping: its `GeoTile`'s, with its other `GeoTileLabels`' */
+  const collisions = layers ? (layers.collisions ??= new LabelCollisions()) : new LabelCollisions();
+  const occludes = $derived(props.occlude !== false);
+  // Placed among them now (in the order declared), until it's gone
+  const remove = collisions.add(
+    () => (occludes ? shown.map((item) => item.collision) : []),
+    () => (typeof props.occlude === 'object' ? props.occlude.padding : undefined) ?? 2
+  );
+  $effect(() => remove);
+
+  /** Those placed (unless `occlude` is off), drawn over the scene */
+  const labels = $derived.by((): SceneLabel[] => {
+    const { fill, stroke, strokeWidth = 3 } = props;
+    const placedLabels = occludes ? collisions.placed : null;
+    const kept = placedLabels ? shown.filter((item) => placedLabels.has(item.collision)) : shown;
     const cScale = ctx.cScale;
     const font = style as CSSStyleDeclaration | undefined;
     // (Spaces as non-breaking, which SVG text measuring doesn't drop from the end)

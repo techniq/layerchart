@@ -1,4 +1,5 @@
 import { getContext, setContext } from 'svelte';
+import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
 import type { VectorTileData } from 'layerchart/utils/vectorTile';
 import type { Tile } from '../../utils/tiles.js';
 import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
@@ -28,6 +29,11 @@ export type GeoTileLayers = {
    * on a flat map (ex. a label behind a ridge)
    */
   hidden(x: number, y: number, z: number): boolean;
+  /**
+   * Its `GeoTileLabels`' labels, kept from overlapping one another's: made by the first of them
+   * (so a `GeoTile` without labels doesn't load it)
+   */
+  collisions?: LabelCollisions;
 };
 
 const KEY = Symbol('GeoTileLayers');

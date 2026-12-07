@@ -3,7 +3,8 @@ import { clsx } from 'clsx';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
 import { fontsLoaded } from '$lib/utils/fonts.svelte.js';
-import { occlude, type OcclusionRect } from '$lib/utils/occlusion.js';
+import { LabelCollisions, type LabelCandidate } from '$lib/utils/labelCollisions.svelte.js';
+import type { OcclusionRect } from '$lib/utils/occlusion.js';
 import { boxesAlongLine, clipLine, linePath, placeAlongLine } from '$lib/utils/lineLabel.js';
 import { getTextRect, getTextStyle } from '$lib/utils/string.js';
 import { vectorTileLabelPriority, type VectorTileFeature } from '$lib/utils/vectorTile.js';
@@ -35,8 +36,10 @@ export type GeoTileLabelsPropsWithoutHTML = {
    */
   priority?: string | ((feature: VectorTileFeature) => number);
   /**
-   * Leave out labels overlapping one placed before (by `priority`).  Pass an object to keep more
-   * room between them (ex. `{ padding: 8 }`).
+   * Leave out labels overlapping one placed before: its own (by `priority`), or those of a
+   * `GeoTileLabels` declared after it in the same `GeoTile` (placed first, as a map style's label
+   * layers on top are).  Pass an object to keep more room around them (ex. `{ padding: 8 }`).
+   * Off, its labels are all drawn, and keep none of the others out.
    *
    * @default true
    */
@@ -86,11 +89,24 @@ export class GeoTileLabelsState {
   #ctx = getChartContext();
   #geoTile = getGeoTileContext();
 
+  /** Where labels are kept from overlapping: its `GeoTile`'s, with its other `GeoTileLabels`' */
+  #collisions: LabelCollisions;
+
   constructor(props: () => GeoTileLabelsProps) {
     this.#props = props;
     if (!this.#geoTile) {
       console.warn('GeoTileLabels: draw it in a `GeoTile` with a vector `format` (ex. `"mvt"`)');
     }
+    this.#collisions = this.#geoTile?.collisions ?? new LabelCollisions();
+    // Placed among them now (in the order declared), until it's gone
+    const remove = this.#collisions.add(
+      () => (this.#occludes ? this.#candidates.map(({ candidate }) => candidate) : []),
+      () => {
+        const occlude = this.#props().occlude;
+        return (typeof occlude === 'object' ? occlude.padding : undefined) ?? 2;
+      }
+    );
+    $effect(() => remove);
   }
 
   /** The class the labels draw with (and are measured in) */
@@ -110,8 +126,9 @@ export class GeoTileLabelsState {
     );
   });
 
-  readonly labels = $derived.by((): GeoTileLabel[] => {
-    const { layer, filter, value = 'name', priority, occlude: occludeProp = true } = this.#props();
+  /** Its labels that fit, each with where it would be on screen */
+  #candidates = $derived.by((): { label: GeoTileLabel; candidate: LabelCandidate }[] => {
+    const { layer, filter, value = 'name', priority } = this.#props();
     const { fill, stroke } = this.#props();
     const cScale = this.#ctx.cScale;
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
@@ -222,35 +239,38 @@ export class GeoTileLabelsState {
       }
     }
 
-    const found = [...labels.values()];
-    if (!occludeProp) return found;
-
-    const { padding = 2 } = occludeProp === true ? {} : occludeProp;
     const rank =
       priority == null
         ? vectorTileLabelPriority
         : typeof priority === 'function'
           ? priority
           : (f: VectorTileFeature) => Number(f.properties[priority]) || 0;
-    const order = new Map(found.map((label, i) => [label, i]));
-    // (Ties as the tiles list them)
-    const kept = occlude(found, (label) => boxes.get(label)!, {
-      priority: (label) => rank(label.feature),
-      padding,
-    });
-    // A line's name once in a while along it (as each tile it crosses would have it)
-    const shown = new Map<string, GeoTileLabel[]>();
-    const spaced = kept.filter((label) => {
-      if (!label.path) return true;
-      const same = shown.get(label.value) ?? [];
-      if (same.some((other) => Math.hypot(other.x - label.x, other.y - label.y) < lineSpacing))
-        return false;
-      shown.set(label.value, [...same, label]);
-      return true;
-    });
-    // In the order found (so the labels drawn keep their order as the map moves)
-    return spaced.sort((a, b) => order.get(a)! - order.get(b)!);
+    return [...labels.values()].map((label) => ({
+      label,
+      candidate: {
+        boxes: boxes.get(label)!,
+        priority: rank(label.feature),
+        // A line's name once in a while along it (as each tile it crosses would have it)
+        repeat: label.path
+          ? { key: label.value, x: label.x, y: label.y, spacing: lineSpacing }
+          : undefined,
+      },
+    }));
   });
+
+  /**
+   * Those placed: where they'd overlap a label placed before them (of its own, or another
+   * `GeoTileLabels`' of its `GeoTile`) left out, unless `occlude` is off.  In the order found, so
+   * the labels drawn keep their order as the map moves.
+   */
+  readonly labels = $derived.by((): GeoTileLabel[] => {
+    const candidates = this.#candidates;
+    if (!this.#occludes) return candidates.map(({ label }) => label);
+    const placed = this.#collisions.placed;
+    return candidates.filter(({ candidate }) => placed.has(candidate)).map(({ label }) => label);
+  });
+
+  #occludes = $derived.by(() => this.#props().occlude !== false);
 
   get chartCtx() {
     return this.#ctx;

@@ -187,4 +187,22 @@ describe('GeoTileLabels', () => {
     };
     await expect.poll(red, { timeout: 5000 }).toBeGreaterThan(20);
   });
+
+  it("keeps one GeoTileLabels' labels from overlapping another's, the later placed first", async () => {
+    // A town under a city at the middle of each tile, labeled by two `GeoTileLabels`
+    render(GeoTileHarness, {
+      url: urlOf(),
+      zoomDelta,
+      format: tiles(([x, y]) => [
+        point(`town ${x}/${y}`, 2048, 2048, { class: 'town' }),
+        point(`city ${x}/${y}`, 2060, 2048, { class: 'city' }),
+      ]),
+      labels: [
+        { layer: 'place', filter: (f) => f.properties.class === 'city' },
+        { layer: 'place', filter: (f) => f.properties.class === 'town' },
+      ],
+    });
+    await expect.poll(() => labels().length).toBeGreaterThan(0);
+    for (const label of labels()) expect(label.textContent).toMatch(/^town /);
+  });
 });

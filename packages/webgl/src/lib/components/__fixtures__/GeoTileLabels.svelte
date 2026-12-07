@@ -14,7 +14,8 @@
   }: {
     chart: Record<string, unknown>;
     geotile: ComponentProps<typeof GeoTile>;
-    labels?: ComponentProps<typeof GeoTileLabels>;
+    /** A `GeoTileLabels`' props, or several's */
+    labels?: ComponentProps<typeof GeoTileLabels> | ComponentProps<typeof GeoTileLabels>[];
     onScene: (scene: SceneState, chart: ChartState<any>) => void;
   } = $props();
 </script>
@@ -23,7 +24,9 @@
   <Chart {...chart as any}>
     <WebGL>
       <GeoTile {...geotile}>
-        <GeoTileLabels {...labels} />
+        {#each Array.isArray(labels) ? labels : [labels] as props, i (i)}
+          <GeoTileLabels {...props} />
+        {/each}
       </GeoTile>
       <Probe {onScene} />
     </WebGL>

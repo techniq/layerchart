@@ -19,6 +19,7 @@
   import GeoTileLabels from '../GeoTileLabels/GeoTileLabels.svelte';
   import Rect from '../../Rect/Rect.svelte';
   import { setGeoTileContext, type GeoTileDraw } from './GeoTileContext.js';
+  import { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
 
   let {
     tiles,
@@ -202,6 +203,7 @@
     get zoom() {
       return zoom;
     },
+    collisions: new LabelCollisions(),
   });
 </script>
 

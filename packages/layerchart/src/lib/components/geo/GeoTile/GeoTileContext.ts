@@ -1,4 +1,5 @@
 import { createContext } from 'svelte';
+import type { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
 import type { VectorTileData } from '$lib/utils/vectorTile.js';
 
 /** A loaded vector tile to draw, and where */
@@ -22,6 +23,8 @@ export type GeoTileContext = {
   readonly draws: GeoTileDraw[];
   /** The map's zoom (for the `GeoTile`'s `tileSize`) */
   readonly zoom: number;
+  /** Its `GeoTileLabels`' labels, kept from overlapping one another's */
+  readonly collisions: LabelCollisions;
 };
 
 const [_getGeoTile, _setGeoTile, _hasGeoTile] = createContext<GeoTileContext>();

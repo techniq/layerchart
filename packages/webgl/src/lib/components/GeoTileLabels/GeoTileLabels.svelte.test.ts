@@ -112,6 +112,23 @@ describe('GeoTileLabels', () => {
     await expect.poll(() => both().sort(), { timeout: 5000 }).toEqual(['Capital', 'Minor town']);
   });
 
+  it("keeps one GeoTileLabels' labels from overlapping another's, the later placed first", async () => {
+    const texts = await renderLabels({
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      places: [
+        { name: 'City', at: [0, 0], rank: 1 },
+        { name: 'Town', at: [0.2, 0.1], rank: 9 },
+      ],
+      labels: [
+        { filter: (f) => f.properties.name === 'City' },
+        { filter: (f) => f.properties.name === 'Town' },
+      ],
+    });
+    await expect.poll(texts, { timeout: 5000 }).toContain('Town');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(texts()).toEqual(['Town']);
+  });
+
   it('leaves out points on the far side of a globe', async () => {
     const texts = await renderLabels({
       chart: { geo: { projection: globe, fitGeojson: { type: 'Sphere' } }, view: perspective },

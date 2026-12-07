@@ -21,8 +21,8 @@
     layer?: 'svg' | 'canvas';
     format?: 'image' | 'mvt' | VectorTileDecode;
     background?: string;
-    /** Draws the tiles' labels with these props (and nothing else) */
-    labels?: GeoTileLabelsProps;
+    /** Draws the tiles' labels with these props (and nothing else), or a `GeoTileLabels` each */
+    labels?: GeoTileLabelsProps | GeoTileLabelsProps[];
   } = $props();
 
   const area = {
@@ -44,7 +44,9 @@
     <!-- (`debug` outlines each tile, for the test to count them) -->
     {#if labels}
       <GeoTile {url} {zoomDelta} {format} {background}>
-        <GeoTileLabels {...labels} />
+        {#each Array.isArray(labels) ? labels : [labels] as props, i (i)}
+          <GeoTileLabels {...props} />
+        {/each}
       </GeoTile>
     {:else}
       <GeoTile {url} {zoomDelta} {format} {background} debug={layer === 'svg'} />
