@@ -8,6 +8,7 @@ import { createMotion, createDataMotionMap, type MotionProp } from '$lib/utils/m
 import { get } from '@layerstack/utils';
 import { format as formatValue, type FormatType, type FormatConfig } from '@layerstack/utils';
 import { getStringWidth, truncateText, type TruncateTextOptions } from '$lib/utils/string.js';
+import { pathDataLength } from '$lib/utils/path.js';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { getMarkData } from '$lib/contexts/facet.js';
 import { getGeoContext } from '$lib/contexts/geo.js';
@@ -474,8 +475,15 @@ export class TextState {
     return this.#raise(this.#motionX.current, this.#motionY.current).y;
   }
 
-  // Resolved width: for path text, defer to the (SVG-bound) pathRef length
-  resolvedWidth = $derived(this.#props.path ? getPathLength(this.pathRef) : this.#props.width);
+  // Resolved width: for path text, the path's length (its SVG element's, else its data's, as a
+  // canvas lays text along it)
+  resolvedWidth = $derived(
+    this.#props.path
+      ? this.pathRef
+        ? getPathLength(this.pathRef)
+        : pathDataLength(this.#props.path)
+      : this.#props.width
+  );
 
   #defaultTruncateOptions: TruncateTextOptions = $derived({
     maxChars: undefined,

@@ -412,6 +412,43 @@ export function renderText(
   }
 }
 
+/** A letter of text laid along a path: where its middle is, and the way it's turned (radians) */
+export type TextGlyph = { text: string; x: number; y: number; angle: number };
+
+/**
+ * Text laid letter by letter along a path (as an SVG `textPath`): each centered at its point and
+ * turned, on `baseline`.  Every letter's halo (stroke) is drawn before any letter, so one doesn't
+ * cut into the next.
+ */
+export function renderTextAlong(
+  ctx: CanvasRenderingContext2D,
+  glyphs: TextGlyph[],
+  baseline: CanvasTextBaseline,
+  styleOptions: ComputedStylesOptions = {}
+) {
+  if (!glyphs.length) return;
+  const each = (draw: (text: string) => void) => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = baseline;
+    for (const glyph of glyphs) {
+      ctx.save();
+      ctx.translate(glyph.x, glyph.y);
+      ctx.rotate(glyph.angle);
+      draw(glyph.text);
+      ctx.restore();
+    }
+  };
+  render(
+    ctx,
+    {
+      fill: (ctx) => each((text) => ctx.fillText(text, 0, 0)),
+      stroke: (ctx) => each((text) => ctx.strokeText(text, 0, 0)),
+    },
+    styleOptions,
+    { applyText: true }
+  );
+}
+
 export function renderRect(
   ctx: CanvasRenderingContext2D,
   coords: {

@@ -5,7 +5,13 @@
 <script lang="ts">
   import { clsx } from 'clsx';
   import { merge } from '@layerstack/utils';
-  import { getComputedStyles, renderText, type ComputedStylesOptions } from '$lib/utils/canvas.js';
+  import {
+    getComputedStyles,
+    renderText,
+    renderTextAlong,
+    type ComputedStylesOptions,
+  } from '$lib/utils/canvas.js';
+  import { glyphsAlongPath } from '$lib/utils/path.js';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
   import { createKey } from '$lib/utils/key.svelte.js';
   import { degreesToRadians } from '$lib/utils/math.js';
@@ -63,6 +69,25 @@
     ctx.translate(-x, -y);
   }
 
+  /** A canvas text baseline for an SVG `dominant-baseline` */
+  function canvasBaseline(baseline: TextProps['dominantBaseline']): CanvasTextBaseline {
+    switch (baseline) {
+      case 'middle':
+      case 'mathematical':
+        return 'middle';
+      case 'hanging':
+        return 'hanging';
+      case 'text-before-edge':
+        return 'top';
+      case 'text-after-edge':
+        return 'bottom';
+      case 'ideographic':
+        return 'ideographic';
+      default:
+        return 'alphabetic';
+    }
+  }
+
   function render(
     ctx: CanvasRenderingContext2D,
     styleOverrides: ComputedStylesOptions | undefined
@@ -114,6 +139,26 @@
         );
         ctx.restore();
       }
+    } else if (rest.path) {
+      // Letter by letter along the path, as an SVG layer's `textPath` lays it
+      const styles = getTextStyles(styleOverrides);
+      const computedStyles = getComputedStyles(ctx.canvas, styles);
+      ctx.save();
+      ctx.font =
+        `${computedStyles.fontWeight || ''} ${computedStyles.fontSize} ${computedStyles.fontFamily}`.trim();
+      ctx.translate(getPixelValue(dx), getPixelValue(dy));
+      const glyphs = glyphsAlongPath(
+        rest.path,
+        c.wordsByLines.map((line) => line.words.join(' ')).join(' '),
+        {
+          offset: rest.startOffset,
+          anchor: textAnchor === 'inherit' ? 'start' : textAnchor,
+          dy: getPixelValue(dy),
+          measure: (text) => ctx.measureText(text).width,
+        }
+      );
+      renderTextAlong(ctx, glyphs, canvasBaseline(rest.dominantBaseline), styles);
+      ctx.restore();
     } else {
       const styles = getTextStyles(styleOverrides);
       const effectiveLineHeight = getPixelValue(lineHeight);
@@ -203,6 +248,9 @@
         rest.lineHeight,
         rest.textAnchor,
         rest.verticalAnchor,
+        rest.path,
+        rest.startOffset,
+        rest.dominantBaseline,
       ],
     },
   });
