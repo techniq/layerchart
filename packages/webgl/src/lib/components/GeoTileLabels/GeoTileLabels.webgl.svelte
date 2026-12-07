@@ -182,8 +182,9 @@
     // Where the camera is in the chart's coordinates, for which side of the globe faces it
     const eye = camera && center ? camera.position.clone().sub(scene.root.position) : null;
     /** A point of the chart on screen: `null` behind the camera, or the globe */
+    const { clipped, project } = scene.projector();
     const toScreen = (x: number, y: number, z: number) => {
-      if (scene.clipped(x, y)) return null;
+      if (clipped(x, y)) return null;
       if (eye && center) {
         point.set(x, z, y);
         toCamera.copy(eye).sub(point);
@@ -191,7 +192,7 @@
       }
       // Behind a ridge
       if (layers?.hidden(x, y, z)) return null;
-      return scene.project(x, y, z);
+      return project(x, y, z);
     };
 
     const found: Shown[] = [];

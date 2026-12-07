@@ -402,6 +402,30 @@ export class SceneState {
   }
 
   /** Where a point in chart coordinates lands on the layer, in CSS pixels; `null` behind the camera */
+  /**
+   * `clipped` and `project` for many points at once (ex. each frame's labels): the scene read once,
+   * so as reactive as calling them, without reading it again for each point
+   */
+  projector() {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    this.cameraVersion;
+    const camera = this.camera;
+    const { width, height, clip } = this;
+    const { width: plotWidth, height: plotHeight } = this.plot;
+    const offset = this.root.position.clone();
+    const v = new Vector3();
+    return {
+      clipped: (x: number, y: number) =>
+        clip && (x < -0.5 || x > plotWidth + 0.5 || y < -0.5 || y > plotHeight + 0.5),
+      project: (x: number, y: number, z: number): { x: number; y: number } | null => {
+        if (!camera || !width || !height) return null;
+        v.set(x, z, y).add(offset).project(camera);
+        if (v.z > 1) return null;
+        return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
+      },
+    };
+  }
+
   project(x: number, y: number, z: number): { x: number; y: number } | null {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     this.cameraVersion;

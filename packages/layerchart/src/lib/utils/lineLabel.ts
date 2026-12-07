@@ -73,21 +73,30 @@ function lengthsAlong(points: ArrayLike<number>) {
   return lengths;
 }
 
+/** The point `distance` along a line, and the index of the point it comes before */
+function pointAlong(points: ArrayLike<number>, lengths: number[], distance: number) {
+  // The first point at least that far along (but the first), by halves
+  let lo = 1;
+  let hi = lengths.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (lengths[mid] < distance) lo = mid + 1;
+    else hi = mid;
+  }
+  const i = lo;
+  const span = lengths[i] - lengths[i - 1] || 1;
+  const t = (distance - lengths[i - 1]) / span;
+  return {
+    i,
+    x: points[2 * i - 2] + t * (points[2 * i] - points[2 * i - 2]),
+    y: points[2 * i - 1] + t * (points[2 * i + 1] - points[2 * i - 1]),
+  };
+}
+
 /** The part of a line from `from` to `to` along it */
 function stretchOf(points: ArrayLike<number>, lengths: number[], from: number, to: number) {
-  const at = (distance: number) => {
-    let i = 1;
-    while (i < lengths.length - 1 && lengths[i] < distance) i++;
-    const span = lengths[i] - lengths[i - 1] || 1;
-    const t = (distance - lengths[i - 1]) / span;
-    return {
-      i,
-      x: points[2 * i - 2] + t * (points[2 * i] - points[2 * i - 2]),
-      y: points[2 * i - 1] + t * (points[2 * i + 1] - points[2 * i - 1]),
-    };
-  };
-  const start = at(from);
-  const end = at(to);
+  const start = pointAlong(points, lengths, from);
+  const end = pointAlong(points, lengths, to);
   const stretch = [start.x, start.y];
   for (let i = start.i; i < end.i; i++) stretch.push(points[2 * i], points[2 * i + 1]);
   stretch.push(end.x, end.y);
@@ -136,17 +145,38 @@ export function placeAlongLine(
   { maxTurn = Math.PI / 6 }: { maxTurn?: number } = {}
 ): LineLabelPlacement | null {
   if (points.length < 4) return null;
+  const margin = height / 2;
+  // None of it on screen
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let i = 0; i < points.length; i += 2) {
+    x0 = Math.min(x0, points[i]);
+    x1 = Math.max(x1, points[i]);
+    y0 = Math.min(y0, points[i + 1]);
+    y1 = Math.max(y1, points[i + 1]);
+  }
+  if (x1 < margin || x0 > bounds.width - margin || y1 < margin || y0 > bounds.height - margin)
+    return null;
   const lengths = lengthsAlong(points);
   const total = lengths[lengths.length - 1];
   const half = (width + height) / 2;
   if (total < half * 2) return null;
-  const margin = height / 2;
   const step = Math.max(4, height / 2);
   // From the middle out, either way in turn
   const steps = Math.ceil((total / 2 - half) / step);
   for (let k = 0; k <= 2 * steps; k++) {
     const middle = total / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
     if (middle - half < 0 || middle + half > total) continue;
+    // Its ends first (where most out of bounds are)
+    const outside = (p: { x: number; y: number }) =>
+      p.x < margin || p.x > bounds.width - margin || p.y < margin || p.y > bounds.height - margin;
+    if (
+      outside(pointAlong(points, lengths, middle - half)) ||
+      outside(pointAlong(points, lengths, middle + half))
+    )
+      continue;
     const stretch = stretchOf(points, lengths, middle - half, middle + half);
     let inBounds = true;
     for (let i = 0; i < stretch.length; i += 2) {

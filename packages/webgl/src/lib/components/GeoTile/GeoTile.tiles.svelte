@@ -917,9 +917,11 @@
    * the ground rising above the line of sight somewhere along it, on a flat map
    */
   function hidden(x: number, y: number, z: number) {
+    // (Without terrain, before reading the camera: called for each label's points)
+    if (!groundTiles.zooms.length || sphere) return false;
     const camera = scene.camera;
     const invert = ctx.geo.projection?.invert;
-    if (!groundTiles.zooms.length || sphere || !camera || !invert) return false;
+    if (!camera || !invert) return false;
     // The camera in the chart's coordinates
     const ex = camera.position.x - scene.root.position.x;
     const ey = camera.position.z - scene.root.position.z;
