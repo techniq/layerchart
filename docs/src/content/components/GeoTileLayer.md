@@ -22,6 +22,12 @@ The `GeoTile`'s `children` snippet gives the map's `zoom`, to style by it (ex. `
 
 :example{ name="basic" }
 
+## Tooltips
+
+`tooltip` shows the chart's tooltip for the feature under the pointer: an area it's in, or a line within a few pixels, the one drawn on top where several are. Its data is the vector tile feature (its `layer`, `type`, and `properties`). `onclick` is called with the feature clicked. Here, another `GeoTileLayer` highlights the hovered park or street (matched by name, as a feature crossing tiles is a piece in each). Not yet in a `WebGL` layer.
+
+:example{ name="tooltip" }
+
 ## 3D buildings
 
 In a [`WebGL`](/docs/components/WebGL) layer, `z` stands a layer's areas up as tall as it says, as [`GeoPath`](/docs/components/GeoPath)'s `z` extrudes shapes: a property key (ex. `z="render_height"`, OpenMapTiles' building heights in meters) or function of the feature through the chart's `z` scale, or a number of pixels. They're lit, cast and take shadows from a [`Light`](/docs/components/Light), and are seen from the side as the camera turns, while the layers without `z` stay on the tiles beneath. Give the chart a `zDomain` in meters and a `zRange` at the map's scale, so towers stand as tall as they are wide. Areas stand from the ground up on flat maps (not over `elevation` terrain or on a `globe`, yet).

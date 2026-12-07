@@ -11,7 +11,12 @@
   const s = new GeoTileLayerState(() => props);
 </script>
 
-<g class="lc-geo-tile-layer">
+<g
+  class="lc-geo-tile-layer"
+  onpointermove={s.pointed ? s.onpointermove : undefined}
+  onpointerleave={s.pointed ? s.onpointerleave : undefined}
+  onclick={s.pointed ? s.onclick : undefined}
+>
   {#each s.items as item (item.key)}
     {@const e = item.extent}
     {@const [u, v, size] = item.view}

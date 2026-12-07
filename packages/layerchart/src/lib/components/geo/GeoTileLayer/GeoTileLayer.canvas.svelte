@@ -12,8 +12,8 @@
   const s = new GeoTileLayerState(() => props);
 
   function render(ctx: CanvasRenderingContext2D, styleOverrides?: ComputedStylesOptions) {
-    // Not picked by the pointer (yet)
-    if (styleOverrides) return;
+    // Picked by the pointer: drawn in the color it's picked by (lines a little wider, to reach)
+    const hit = styleOverrides?.styles?.fill;
     for (const item of s.items) {
       const { box, extent } = item;
       const [u, v, size] = item.view;
@@ -37,6 +37,17 @@
         path.path2d ??= new Path2D(path.d);
         const placed = new Path2D();
         placed.addPath(path.path2d, matrix);
+        if (hit) {
+          if (path.kind === 'fill') {
+            ctx.fillStyle = hit;
+            ctx.fill(placed);
+          } else {
+            ctx.strokeStyle = hit;
+            ctx.lineWidth = Math.max(props.strokeWidth ?? 1, 6);
+            ctx.stroke(placed);
+          }
+          continue;
+        }
         renderPath2D(ctx, placed, {
           styles: {
             fill: path.kind === 'line' ? 'none' : (path.fill ?? s.fill),
@@ -62,6 +73,18 @@
     kind: 'mark',
     canvasRender: {
       render,
+      // (Only with `tooltip` or `onclick`: otherwise not drawn for the pointer to pick)
+      events: {
+        get pointermove() {
+          return s.pointed ? s.onpointermove : undefined;
+        },
+        get pointerleave() {
+          return s.pointed ? s.onpointerleave : undefined;
+        },
+        get click() {
+          return s.pointed ? s.onclick : undefined;
+        },
+      },
       deps: () => [
         s.items,
         s.fill,

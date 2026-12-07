@@ -1,3 +1,4 @@
+import { localPoint } from '@layerstack/utils';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { isCSSColor, resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
 import {
@@ -30,6 +31,13 @@ export type GeoTileLayerPropsWithoutHTML = {
   opacity?: number;
   /** CSS classes to style it by (ex. `fill-blue-200 stroke-blue-400`), where its props don't say */
   class?: string;
+  /**
+   * Show the chart's tooltip for the feature under the pointer (an area it's in, or a line near
+   * it), with its `layer`, `type`, and `properties`
+   */
+  tooltip?: boolean;
+  /** Called with the feature clicked (an area clicked in, or a line clicked near) */
+  onclick?: (e: MouseEvent, feature: VectorTileFeature) => void;
 };
 
 export type GeoTileLayerProps = GeoTileLayerPropsWithoutHTML;
@@ -51,12 +59,41 @@ export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'view'> & {
   paths: GeoTileLayerPath[];
 };
 
-/** A `GeoTileLayer`'s paths in each tile drawn, built once per tile (and again as its props change) */
 /** A color prop's CSS color, when it's one (rather than a function, or a property to read) */
 function literal(color: ColorProp<VectorTileFeature> | undefined) {
   return typeof color === 'string' && isCSSColor(color) ? color : undefined;
 }
 
+/** Whether a point is inside a feature's rings (holes and all, by the even-odd rule) */
+function insideRings(rings: number[][], x: number, y: number) {
+  let inside = false;
+  for (const ring of rings) {
+    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      const [xi, yi, xj, yj] = [ring[i], ring[i + 1], ring[j], ring[j + 1]];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** Whether a point is within `reach` of a feature's lines (or rings) */
+function nearLines(parts: number[][], x: number, y: number, reach: number) {
+  for (const part of parts) {
+    for (let i = 2; i < part.length; i += 2) {
+      const [ax, ay, bx, by] = [part[i - 2], part[i - 1], part[i], part[i + 1]];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = Math.max(
+        0,
+        Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))
+      );
+      if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= reach) return true;
+    }
+  }
+  return false;
+}
+
+/** A `GeoTileLayer`'s paths in each tile drawn, built once per tile (and again as its props change) */
 export class GeoTileLayerState {
   #props: () => GeoTileLayerProps;
   #ctx = getChartContext();
@@ -150,4 +187,68 @@ export class GeoTileLayerState {
   get chartCtx() {
     return this.#ctx;
   }
+
+  /** Whether it answers the pointer (with `tooltip` or `onclick`) */
+  get pointed() {
+    const { tooltip, onclick } = this.#props();
+    return !!(tooltip || onclick);
+  }
+
+  /**
+   * The feature drawn under the pointer, if any: the one drawn last there (on top), an area it's
+   * inside, or a line within a few pixels
+   */
+  featureAt(e: MouseEvent): VectorTileFeature | undefined {
+    const container = this.#ctx.containerRef;
+    if (!container) return undefined;
+    const point = localPoint(e, container);
+    if (!point) return undefined;
+    const x = point.x - this.#ctx.padding.left;
+    const y = point.y - this.#ctx.padding.top;
+    const { layer, filter, strokeWidth = 1 } = this.#props();
+    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
+    const draws = this.#geoTile?.draws ?? [];
+    for (let d = draws.length - 1; d >= 0; d--) {
+      const { box, view, data } = draws[d];
+      if (x < box.x || x >= box.x + box.width || y < box.y || y >= box.y + box.height) continue;
+      const [u, v, size] = view;
+      const layers = names ?? Object.keys(data);
+      for (let l = layers.length - 1; l >= 0; l--) {
+        const tileLayer = data[layers[l]];
+        if (!tileLayer) continue;
+        const { extent, features } = tileLayer;
+        // The pointer in the tile's units, and a line's reach (half its width, a few pixels at
+        // least) in them
+        const tx = (u + ((x - box.x) / box.width) * size) * extent;
+        const ty = (v + ((y - box.y) / box.height) * size) * extent;
+        const reach = Math.max(strokeWidth / 2, 3) * ((size * extent) / box.width);
+        for (let i = features.length - 1; i >= 0; i--) {
+          const f = features[i];
+          if (f.type === 'Point' || (filter && !filter(f))) continue;
+          if (f.type === 'Polygon' && insideRings(f.geometry, tx, ty)) return f;
+          if (f.type === 'LineString' && nearLines(f.geometry, tx, ty, reach)) return f;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  /** The tooltip and `onclick`, for the feature under the pointer */
+  onpointermove = (e: PointerEvent) => {
+    if (!this.#props().tooltip) return;
+    const feature = this.featureAt(e);
+    if (feature) this.#ctx.tooltip.show(e, feature);
+    else this.#ctx.tooltip.hide();
+  };
+
+  onpointerleave = () => {
+    if (this.#props().tooltip) this.#ctx.tooltip.hide();
+  };
+
+  onclick = (e: MouseEvent) => {
+    const { onclick } = this.#props();
+    if (!onclick) return;
+    const feature = this.featureAt(e);
+    if (feature) onclick(e, feature);
+  };
 }

@@ -5,6 +5,8 @@
   import Layer from '$lib/components/layers/Layer.svelte';
   import GeoTile from '$lib/components/geo/GeoTile/GeoTile.svelte';
   import GeoTileLabels from '$lib/components/geo/GeoTileLabels/GeoTileLabels.svelte';
+  import GeoTileLayer from '$lib/components/geo/GeoTileLayer/GeoTileLayer.svelte';
+  import type { GeoTileLayerProps } from '$lib/components/geo/GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import type { GeoTileLabelsProps } from '$lib/components/geo/GeoTileLabels/GeoTileLabels.svelte';
   import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
   import type { MapStyle } from '$lib/utils/mapStyle.js';
@@ -17,6 +19,7 @@
     background,
     style,
     labels,
+    layers,
   }: {
     url?: (x: number, y: number, z: number) => string;
     zoomDelta?: number;
@@ -26,6 +29,8 @@
     style?: MapStyle;
     /** Draws the tiles' labels with these props (and nothing else), or a `GeoTileLabels` each */
     labels?: GeoTileLabelsProps | GeoTileLabelsProps[];
+    /** Draws the tiles with a `GeoTileLayer` each */
+    layers?: GeoTileLayerProps[];
   } = $props();
 
   const area = {
@@ -45,7 +50,13 @@
 <Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300}>
   <Layer type={layer}>
     <!-- (`debug` outlines each tile, for the test to count them) -->
-    {#if labels}
+    {#if layers}
+      <GeoTile {url} {zoomDelta} {format}>
+        {#each layers as props, i (i)}
+          <GeoTileLayer {...props} />
+        {/each}
+      </GeoTile>
+    {:else if labels}
       <GeoTile {url} {zoomDelta} {format} {background}>
         {#each Array.isArray(labels) ? labels : [labels] as props, i (i)}
           <GeoTileLabels {...props} />
