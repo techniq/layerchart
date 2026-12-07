@@ -304,3 +304,24 @@ export function vectorTilePath(features: VectorTileFeature[]) {
   }
   return d;
 }
+
+/** Roads' classes (OpenMapTiles' `class`, Shortbread's `kind`), the most important first */
+const roadClasses = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
+
+/**
+ * How much a feature's label matters, to place it before others where they'd overlap (as
+ * `GeoTileLabels` does by default): points before lines.  Points by OpenMapTiles' `rank` (lower
+ * first), else Shortbread's `population` (larger first); lines by their road class (major roads
+ * first).
+ */
+export function vectorTileLabelPriority(feature: VectorTileFeature) {
+  const { rank, population } = feature.properties;
+  if (feature.type !== 'Point') {
+    const kind = feature.properties.class ?? feature.properties.kind;
+    const index = roadClasses.indexOf(kind as string);
+    return -1e12 - (index < 0 ? roadClasses.length : index);
+  }
+  if (typeof rank === 'number') return -rank;
+  if (typeof population === 'number') return population;
+  return 0;
+}

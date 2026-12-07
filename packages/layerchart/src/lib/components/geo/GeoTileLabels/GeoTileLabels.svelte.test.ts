@@ -25,6 +25,14 @@ const point = (
   geometry: [[x, y]],
 });
 
+const line = (name: string, coords: number[], properties: Record<string, unknown> = {}) =>
+  ({
+    layer: 'place',
+    type: 'LineString',
+    properties: { name, ...properties },
+    geometry: [coords],
+  }) as VectorTileFeature;
+
 /** Each tile's `place` layer, from its features */
 const tiles =
   (features: (tile: VectorTileCoords) => VectorTileFeature[]) =>
@@ -111,5 +119,72 @@ describe('GeoTileLabels', () => {
     });
     await expect.poll(() => labels().length).toBeGreaterThan(0);
     for (const label of labels()) expect(label.textContent).toMatch(/^city \(\d+\)$/);
+  });
+
+  it("lays a line's name along it, left to right, once per tile's part of it", async () => {
+    // Across each tile's middle (and past its edges, into its neighbors'), running right to left
+    render(GeoTileHarness, {
+      url: urlOf(),
+      zoomDelta,
+      format: tiles(([x, y]) => [line(`${x}/${y}`, [4096 + 300, 2048, 2048, 2100, -300, 2048])]),
+      labels: { layer: 'place' },
+    });
+    const paths = () => [...document.querySelectorAll('.lc-text-svg path')] as SVGPathElement[];
+    await expect.poll(() => labels().length).toBeGreaterThan(0);
+    const names = labels().map((label) => label.textContent?.trim());
+    expect(new Set(names).size).toBe(names.length);
+    for (const name of names) expect(name).toMatch(/^\d+\/\d+$/);
+    expect(paths().length).toBe(labels().length);
+    for (const path of paths()) {
+      const length = path.getTotalLength();
+      const start = path.getPointAtLength(0);
+      const end = path.getPointAtLength(length);
+      // Left to right, and within the chart
+      expect(end.x).toBeGreaterThan(start.x);
+      for (const p of [start, end]) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThanOrEqual(400);
+      }
+    }
+  });
+
+  it("labels a long line's name only so often along it", async () => {
+    // One road across every tile, by the same name
+    render(GeoTileHarness, {
+      url: urlOf(),
+      zoomDelta,
+      format: tiles(() => [line('Long Road', [-300, 2048, 4096 + 300, 2048])]),
+      labels: { layer: 'place' },
+    });
+    await expect.poll(() => labels().length).toBeGreaterThan(0);
+    const middles = labels().map((label) => {
+      const box = label.getBBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    // Those along the same row far enough apart
+    for (const a of middles)
+      for (const b of middles)
+        if (a !== b && Math.abs(a.y - b.y) < 1) expect(Math.abs(a.x - b.x)).toBeGreaterThan(200);
+  });
+
+  it('lays a line label along its path on Canvas, as on Svg', async () => {
+    render(GeoTileHarness, {
+      url: urlOf(),
+      zoomDelta,
+      layer: 'canvas',
+      format: tiles(([x, y]) => [line(`${x}/${y}`, [-300, 2048, 4096 + 300, 2048])]),
+      labels: { layer: 'place', fill: 'rgb(255, 0, 0)', stroke: 'none' },
+    });
+    // Red letters drawn onto the canvas
+    const red = () => {
+      const canvas = document.querySelector('canvas')!;
+      const context = canvas.getContext('2d')!;
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] > 200 && data[i + 1] < 60 && data[i + 2] < 60 && data[i + 3] > 200) count++;
+      return count;
+    };
+    await expect.poll(red, { timeout: 5000 }).toBeGreaterThan(20);
   });
 });

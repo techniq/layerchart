@@ -82,8 +82,8 @@
 
   /** Layers placing labels (OpenMapTiles' `*_name`, Shortbread's `*_labels`), not drawn by default */
   const labelLayer = /(_name|label)s?$/;
-  /** Places' layers, whose names label the default look */
-  const placeLayers = ['place', 'place_labels'];
+  /** Places' and streets' names: OpenMapTiles' layers, and Shortbread's */
+  const labelLayers = ['place', 'transportation_name', 'place_labels', 'street_labels'];
   /** Water's layers: OpenMapTiles' (and Mapbox's) `water`, Shortbread's `ocean` and `water_polygons` */
   const waterLayers = ['water', 'ocean', 'water_polygons'];
 
@@ -231,8 +231,8 @@
     class="lc-geo-tile-water"
   />
   <GeoTileLayer filter={(f) => f.type === 'LineString' && !labelLayer.test(f.layer)} />
-  <!-- Places' names over all: OpenMapTiles' `place`, Shortbread's `place_labels` -->
-  <GeoTileLabels layer={placeLayers} />
+  <!-- Places' and streets' names over all -->
+  <GeoTileLabels layer={labelLayers} />
 {/if}
 
 <style>

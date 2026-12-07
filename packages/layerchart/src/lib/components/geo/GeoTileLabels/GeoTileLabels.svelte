@@ -8,8 +8,8 @@
 
 <!--
   @component
-  Labels a `GeoTile`'s vector tile points (ex. places, peaks), on screen above the tiles: their
-  `name` (or `value`), those overlapping a higher `priority` one left out.
+  Labels a `GeoTile`'s vector tile points (ex. places, peaks) and lines (ex. streets), on screen
+  above the tiles: their `name` (or `value`), those overlapping a higher `priority` one left out.
 -->
 <script lang="ts">
   import Text from '../../Text/Text.svelte';
@@ -22,9 +22,12 @@
 
 {#each s.labels as label (label.key)}
   <Text
-    x={label.x}
-    y={label.y}
+    x={label.path ? undefined : label.x}
+    y={label.path ? undefined : label.y}
     value={label.value}
+    path={label.path}
+    startOffset={label.path ? '50%' : undefined}
+    dominantBaseline={label.path ? 'middle' : undefined}
     textAnchor="middle"
     verticalAnchor="middle"
     fill={label.fill}
