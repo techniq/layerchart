@@ -42,9 +42,9 @@
 				class="stroke-surface-content/20"
 			/>
 			<GeoTileLayer layer="transportation" filter={isMajorRoad} stroke="#f59e0b" />
-			<!-- Places, and water's names in blue -->
+			<!-- Places and streets, and water's names in blue -->
 			<GeoTileLabels
-				layer={['place', 'water_name']}
+				layer={['place', 'transportation_name', 'water_name']}
 				fill={(f) => (f.layer === 'water_name' ? '#0284c7' : undefined)}
 				class="font-medium"
 			/>

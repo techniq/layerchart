@@ -28,7 +28,7 @@ With `format="mvt"`, `GeoTile` draws Mapbox Vector Tiles: a default look without
 
 :example{ name="vector" }
 
-Services name their source layers by a schema (ex. [OpenMapTiles](https://openmaptiles.org/schema/)' `water` and `transportation`, or [Shortbread](https://shortbread-tiles.org/schema/)'s `ocean`, `water_polygons`, and `streets`), so `GeoTileLayer`s name the layers of the service they draw. The default look draws any of them: every area, water over them (in either schema), then every line, and places' names over all (see [GeoTileLabels](/docs/components/GeoTileLabels)). Most services ask to be credited on the map, as their attribution (or their TileJSON's `attribution`) says.
+Services name their source layers by a schema (ex. [OpenMapTiles](https://openmaptiles.org/schema/)' `water` and `transportation`, or [Shortbread](https://shortbread-tiles.org/schema/)'s `ocean`, `water_polygons`, and `streets`), so `GeoTileLayer`s name the layers of the service they draw. The default look draws any of them: every area, water over them (in either schema), then every line, and places' and streets' names over all (see [GeoTileLabels](/docs/components/GeoTileLabels)). Most services ask to be credited on the map, as their attribution (or their TileJSON's `attribution`) says.
 
 `background` fills each tile beneath its layers (ex. `background="var(--color-surface-100)"`), where the chart would otherwise show through.
 

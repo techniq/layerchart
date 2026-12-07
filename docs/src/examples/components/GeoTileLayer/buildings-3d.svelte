@@ -2,6 +2,7 @@
 	import {
 		Chart,
 		GeoTile,
+		GeoTileLabels,
 		GeoTileLayer,
 		Light,
 		WebGL,
@@ -76,6 +77,8 @@
 				z="render_height"
 				fill="color-mix(in oklab, var(--color-surface-content) 12%, var(--color-surface-100))"
 			/>
+			<!-- Places' and streets' names, over the buildings -->
+			<GeoTileLabels layer={['place', 'transportation_name']} />
 		</GeoTile>
 	</WebGL>
 	<TransformContextControls />
