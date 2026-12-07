@@ -31,6 +31,7 @@
 	} from 'svelte-ux';
 
 	import TilesetField from '$lib/components/controls/GeoTileControls.svelte';
+	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import { Json } from '@layerstack/docs/components';
 
 	let topojsonStr = $state('');
@@ -69,6 +70,7 @@
 	];
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>();
+	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
 	let zoomDelta = $state(0);
 
 	const colorScale = scaleOrdinal<string>().range(
@@ -89,7 +91,7 @@
 			clearable={false}
 		/>
 
-		<TilesetField bind:serviceUrl />
+		<TilesetField bind:serviceUrl bind:credits />
 		<RangeField label="Zoom delta" bind:value={zoomDelta} min={-5} max={5} />
 	</div>
 
@@ -131,6 +133,7 @@
 					{/if}
 				</Layer>
 
+				<MapAttribution {credits} />
 				<Tooltip.Root>
 					{#snippet children({ data })}
 						<Tooltip.List>

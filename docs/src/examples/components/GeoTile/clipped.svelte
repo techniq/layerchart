@@ -11,6 +11,7 @@
 	import { Chart, Layer, Tooltip } from 'layerchart';
 	import { GeoClipPath, GeoPath, GeoTile } from 'layerchart/geo';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
+	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	const states = feature(topology, topology.objects.states);
 
 	const filteredStates = {
@@ -27,11 +28,12 @@
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(
 		(x: number, y: number, z: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
 	);
+	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
 
 	let zoomDelta = $state(0);
 </script>
 
-<GeoTileControls bind:serviceUrl bind:doubleScale={zoomDelta} />
+<GeoTileControls bind:serviceUrl bind:credits bind:doubleScale={zoomDelta} />
 
 <Chart
 	geo={{
@@ -55,6 +57,7 @@
 			{/each}
 		</Layer>
 
+		<MapAttribution {credits} />
 		<Tooltip.Root>
 			{#snippet children({ data })}
 				{@const [longitude, latitude] =

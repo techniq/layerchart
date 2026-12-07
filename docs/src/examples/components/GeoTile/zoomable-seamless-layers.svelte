@@ -13,6 +13,7 @@
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
+	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	let settings = getSettings();
 
@@ -27,6 +28,7 @@
 	});
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(null!);
+	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
 	let zoomDelta = $state(0);
 
 	const data = { geojson, states, filteredStates };
@@ -34,7 +36,7 @@
 	export { data };
 </script>
 
-<GeoTileControls bind:serviceUrl bind:doubleScale={zoomDelta} class="mb-4" />
+<GeoTileControls bind:serviceUrl bind:credits bind:doubleScale={zoomDelta} class="mb-4" />
 
 {#if serviceUrl}
 	<Chart
@@ -86,6 +88,7 @@
 				{/each}
 			</Layer>
 
+			<MapAttribution {credits} />
 			<Tooltip.Root>
 				{#snippet children({ data })}
 					{@const [longitude, latitude] =

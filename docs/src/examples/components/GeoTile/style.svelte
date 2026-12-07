@@ -64,9 +64,5 @@
 	<Layer>
 		<GeoTile style={style.url} />
 	</Layer>
-	<MapAttribution>
-		{#each style.credits as { label, href }, i}
-			{i ? ', ' : ''}<a {href}>{label}</a>
-		{/each}
-	</MapAttribution>
+	<MapAttribution credits={style.credits} />
 </Chart>

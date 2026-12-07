@@ -11,6 +11,7 @@
 		placement = 'bottom-right',
 		open = $bindable(false),
 		class: className,
+		credits,
 		children
 	}: {
 		/** @default 'bottom-right' */
@@ -18,8 +19,10 @@
 		/** Whether the credits are showing */
 		open?: boolean;
 		class?: string;
+		/** The credits, as links (ex. a `GeoTileControls`' `credits`), in place of `children` */
+		credits?: { label: string; href: string }[];
 		/** The credits (ex. `Map: <a href="…">© OpenStreetMap contributors</a>`) */
-		children: Snippet;
+		children?: Snippet;
 	} = $props();
 
 	const id = $props.id();
@@ -47,7 +50,13 @@
 	</button>
 	{#if open}
 		<div {id} class="credits">
-			{@render children()}
+			{#if children}
+				{@render children()}
+			{:else}
+				{#each credits ?? [] as { label, href }, i}
+					{i ? ', ' : ''}<a {href}>{label}</a>
+				{/each}
+			{/if}
 		</div>
 	{/if}
 </div>

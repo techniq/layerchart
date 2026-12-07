@@ -4,6 +4,8 @@
 	let {
 		doubleScale = $bindable(devicePixelRatio > 1),
 		serviceUrl = $bindable(),
+		/** The chosen service's credits, for a `MapAttribution` */
+		credits = $bindable([]),
 		...restProps
 	} = $props();
 
@@ -66,8 +68,8 @@
 			'light-v10': mapboxv1('light-v10'),
 			'dark-v10': mapboxv1('dark-v10'),
 			'outdoors-v12': mapboxv1('outdoors-v12'),
-			'satelllite-v9': mapboxv1('satellite-v9'),
-			'satelllite-streets-v12': mapboxv1('satellite-streets-v12'),
+			'satellite-v9': mapboxv1('satellite-v9'),
+			'satellite-streets-v12': mapboxv1('satellite-streets-v12'),
 			'navigation-day-v1': mapboxv1('navigation-day-v1'),
 			'navigation-night-v1': mapboxv1('navigation-night-v1')
 		},
@@ -81,10 +83,10 @@
 			// 'transit (mapbox v4)': mapboxv4('mapbox.transit-v2'),
 		},
 		OpenStreetMap: {
-			Stardard: openStreetMap('')
+			Standard: openStreetMap('')
 		},
 		OpenTopoMap: {
-			Stardard: openTopoMap('')
+			Standard: openTopoMap('')
 		},
 		'National Map Services': {
 			Hydrography: nationalmap('USGSHydroCached'),
@@ -97,7 +99,7 @@
 			'USA Topo Map': arcgis('USA_Topo_Maps'),
 			'National Geographic World Map': arcgis('NatGeo_World_Map'),
 			'World Imagery': arcgis('World_Imagery'),
-			'World Physicial Map': arcgis('World_Physical_Map'),
+			'World Physical Map': arcgis('World_Physical_Map'),
 			'World Shaded Relief': arcgis('World_Shaded_Relief'),
 			'World Street Map': arcgis('World_Street_Map'),
 			'World Terrain Base': arcgis('World_Terrain_Base'),
@@ -107,6 +109,36 @@
 		// 	 'Community Map', url: arcgisVector('World_Basemap_v2'),
 		// }
 	});
+
+	const openStreetMapCredit = {
+		label: '© OpenStreetMap contributors',
+		href: 'https://www.openstreetmap.org/copyright'
+	};
+
+	// What each service asks to be credited with
+	const serviceCredits: Record<string, { label: string; href: string }[]> = {
+		'mapbox v1': [
+			{ label: '© Mapbox', href: 'https://www.mapbox.com/about/maps/' },
+			openStreetMapCredit
+		],
+		'mapbox v4': [
+			{ label: '© Mapbox', href: 'https://www.mapbox.com/about/maps/' },
+			openStreetMapCredit
+		],
+		OpenStreetMap: [openStreetMapCredit],
+		OpenTopoMap: [
+			{ label: '© OpenTopoMap (CC-BY-SA)', href: 'https://opentopomap.org/about' },
+			openStreetMapCredit,
+			{ label: 'SRTM', href: 'https://www.earthdata.nasa.gov/data/instruments/srtm' }
+		],
+		'National Map Services': [
+			{
+				label: 'USGS The National Map',
+				href: 'https://www.usgs.gov/programs/national-geospatial-program/national-map'
+			}
+		],
+		ArcGIS: [{ label: 'Powered by Esri', href: 'https://www.esri.com/' }]
+	};
 
 	const serviceOptions = $derived(
 		Object.entries(services).flatMap(([group, service]) => {
@@ -124,6 +156,7 @@
 	let selected = $state('mapbox v1:streets-v11');
 	$effect(() => {
 		serviceUrl = getServiceUrl(selected);
+		credits = serviceCredits[selected.split(':')[0]] ?? [];
 	});
 </script>
 
