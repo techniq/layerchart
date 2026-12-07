@@ -18,7 +18,7 @@ function inTile([longitude, latitude]: [number, number], [x, y, z]: VectorTileCo
   return [Math.round((wx * 2 ** z - x) * 4096), Math.round((wy * 2 ** z - y) * 4096)];
 }
 
-type Place = { name: string; at: [number, number]; rank?: number };
+type Place = { name: string; at: [number, number]; rank?: number; to?: [number, number] };
 
 /**
  * Tiles each with the places in or near them (as services repeat those near a tile's edge in its
@@ -27,15 +27,21 @@ type Place = { name: string; at: [number, number]; rank?: number };
 function tilesOf(places: Place[]) {
   return (_: Uint8Array, tile: VectorTileCoords) => {
     const features: VectorTileFeature[] = [];
-    for (const { name, at, rank } of places) {
+    for (const { name, at, rank, to } of places) {
       const [px, py] = inTile(at, tile);
+      const properties = { name, ...(rank == null ? {} : { rank }) };
+      // A line from `at` to `to` (in every tile, clipped to its own square when labeled)
+      if (to) {
+        features.push({
+          layer: 'place',
+          type: 'LineString',
+          properties,
+          geometry: [[px, py, ...inTile(to, tile)]],
+        });
+        continue;
+      }
       if (px < -256 || px > 4096 + 256 || py < -256 || py > 4096 + 256) continue;
-      features.push({
-        layer: 'place',
-        type: 'Point',
-        properties: { name, ...(rank == null ? {} : { rank }) },
-        geometry: [[px, py]],
-      });
+      features.push({ layer: 'place', type: 'Point', properties, geometry: [[px, py]] });
     }
     return { place: { name: 'place', extent: 4096, features } };
   };
@@ -118,5 +124,35 @@ describe('GeoTileLabels', () => {
     // Once every tile has loaded
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(texts()).toEqual(['Near']);
+  });
+
+  it("lays a line's name along it on screen, letter by letter, left to right", async () => {
+    test++;
+    let scene: SceneState | undefined;
+    render(GeoTileLabels, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#labels-${test}-${z}/${x}/${y}`,
+        // Running right to left, rising a little (so falling a little, left to right)
+        format: tilesOf([{ name: 'Main', at: [8, -1], to: [-8, 1] }]),
+      },
+      onScene: (s: SceneState) => (scene = s),
+    });
+    const letters = () =>
+      scene?.labelSets.flat().filter((label) => label.screen && label.fillOpacity !== 0) ?? [];
+    await expect.poll(() => letters().length, { timeout: 5000 }).toBeGreaterThanOrEqual(4);
+    // Each label's letters in order, left to right, turned a little down to the right
+    const main = letters().slice(0, 4);
+    expect(main.map((label) => label.text).join('')).toBe('Main');
+    for (let i = 1; i < main.length; i++)
+      expect(main[i].screen!.x).toBeGreaterThan(main[i - 1].screen!.x);
+    for (const label of main) {
+      expect(label.rotate).toBeGreaterThan(0);
+      expect(label.rotate).toBeLessThan(20);
+    }
+    // Beneath them, their halos
+    const halos = scene!.labelSets.flat().filter((label) => label.fillOpacity === 0);
+    expect(halos.length).toBe(letters().length);
   });
 });

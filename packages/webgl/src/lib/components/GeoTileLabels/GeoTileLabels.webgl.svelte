@@ -4,9 +4,10 @@
 
 <!--
   @component
-  Labels a `GeoTile`'s vector tile points (ex. places, peaks) over a `WebGL` scene, as the core
-  `GeoTileLabels` does: facing the viewer at their points (on the terrain, or the globe), the same
-  size however near, those overlapping a higher `priority` one on screen left out.
+  Labels a `GeoTile`'s vector tile points (ex. places, peaks) and lines (ex. streets) over a
+  `WebGL` scene, as the core `GeoTileLabels` does: facing the viewer at their points (on the
+  terrain, or the globe), a line's name along it as it runs on screen, the same size however near,
+  those overlapping a higher `priority` one on screen left out.
 -->
 <script lang="ts">
   import {
@@ -15,9 +16,13 @@
     getTextStyle,
     occlude,
     resolveColorProp,
+    type OcclusionRect,
   } from 'layerchart';
   import { fontsLoaded } from 'layerchart/utils/fonts.svelte';
-  import type { VectorTileFeature } from 'layerchart/utils/vectorTile';
+  import { boxesAlongLine, clipLine, linePath, placeAlongLine } from 'layerchart/utils/lineLabel';
+  import { glyphsAlongPath } from 'layerchart/utils/path';
+  import { getStringWidth } from 'layerchart/utils/string';
+  import { vectorTileLabelPriority, type VectorTileFeature } from 'layerchart/utils/vectorTile';
   import { Vector3 } from 'three';
   import { getSceneContext, type SceneLabel } from '../../contexts/scene.svelte.js';
   import { getGeoTileLayers } from '../GeoTile/GeoTileLayers.js';
@@ -39,25 +44,21 @@
   const sphere = $derived(getSphere(ctx));
   const className = $derived(['lc-geo-tile-labels-text', props.class].filter(Boolean).join(' '));
 
-  /** OpenMapTiles' `rank` (lower first), else Shortbread's `population` (larger first) */
-  function defaultPriority(feature: VectorTileFeature) {
-    const { rank, population } = feature.properties;
-    if (typeof rank === 'number') return -rank;
-    if (typeof population === 'number') return population;
-    return 0;
-  }
+  /** Pixels between labels of the same line's name, at least (as the core `GeoTileLabels`) */
+  const lineSpacing = 250;
 
   type Candidate = {
     key: string;
     text: string;
-    longitude: number;
-    latitude: number;
     feature: VectorTileFeature;
+    /** Its point, or its line's points: longitude / latitude pairs */
+    coordinates: number[];
+    line: boolean;
   };
 
   /**
-   * The tiles' points to label: each in its own tile's square (as neighbors repeat those near their
-   * edges), once however many tiles have it, with where it is on Earth
+   * The tiles' points and lines to label: each in its own tile's square (as neighbors repeat those
+   * near their edges), once however many tiles have it, with where it is on Earth
    */
   const candidates = $derived.by((): Candidate[] => {
     const { layer, filter, value = 'name' } = props;
@@ -67,31 +68,38 @@
     const found = new Map<string, Candidate>();
     for (const { tile, data } of layers?.data ?? []) {
       const [tx, ty, tz] = tile;
+      // (Keyed as the core `GeoTileLabels` keys them: where they are as a share of the world)
+      const world = (px: number, py: number) =>
+        `${((tx + px) / 2 ** tz).toFixed(6)},${((ty + py) / 2 ** tz).toFixed(6)}`;
+      const lonLat = (shares: number[]) =>
+        shares.map((n, i) => (i % 2 ? tileLatitude(ty + n, tz) : tileLongitude(tx + n, tz)));
       for (const name of names ?? Object.keys(data)) {
         const tileLayer = data[name];
         if (!tileLayer) continue;
         const extent = tileLayer.extent;
         for (const feature of tileLayer.features) {
-          if (feature.type !== 'Point') continue;
+          if (feature.type === 'Polygon') continue;
           if (filter && !filter(feature)) continue;
-          const text = textOf(feature);
-          if (text == null || text === '') continue;
+          const raw = textOf(feature);
+          if (raw == null || raw === '') continue;
+          const text = String(raw);
           for (const part of feature.geometry) {
-            for (let i = 0; i < part.length; i += 2) {
-              const px = part[i] / extent;
-              const py = part[i + 1] / extent;
-              if (px < 0 || px >= 1 || py < 0 || py >= 1) continue;
-              // (Keyed as the core `GeoTileLabels` keys it: where it is as a share of the world)
-              const scale = 2 ** tz;
-              const key = `${name}|${text}|${((tx + px) / scale).toFixed(6)},${((ty + py) / scale).toFixed(6)}`;
-              if (found.has(key)) continue;
-              found.set(key, {
-                key,
-                text: String(text),
-                longitude: tileLongitude(tx + px, tz),
-                latitude: tileLatitude(ty + py, tz),
-                feature,
-              });
+            if (feature.type === 'Point') {
+              for (let i = 0; i < part.length; i += 2) {
+                const px = part[i] / extent;
+                const py = part[i + 1] / extent;
+                if (px < 0 || px >= 1 || py < 0 || py >= 1) continue;
+                const key = `${name}|${text}|${world(px, py)}`;
+                if (found.has(key)) continue;
+                found.set(key, { key, text, feature, coordinates: lonLat([px, py]), line: false });
+              }
+            } else {
+              const shares = Array.from(part, (n) => n / extent);
+              for (const piece of clipLine(shares, 0, 0, 1, 1)) {
+                const key = `${name}|${text}|${world(piece[0], piece[1])}`;
+                if (found.has(key)) continue;
+                found.set(key, { key, text, feature, coordinates: lonLat(piece), line: true });
+              }
             }
           }
         }
@@ -100,36 +108,64 @@
     return [...found.values()];
   });
 
-  /** Each text's box about its point, measured once in the labels' font */
-  const sizes = $derived.by(() => {
+  /** The labels' font, to measure them in */
+  const style = $derived.by(() => {
     fontsLoaded();
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     [ctx.containerWidth, scene.themeVersion];
-    const style = getTextStyle(ctx.containerRef, `lc-text ${className}`, props.fontSize);
+    return getTextStyle(ctx.containerRef, `lc-text ${className}`, props.fontSize);
+  });
+
+  /** Each text's box about its middle, measured once */
+  const sizes = $derived.by(() => {
+    const font = style;
     const cache = new Map<string, ReturnType<typeof getTextRect>>();
     return (text: string) => {
       let rect = cache.get(text);
       if (!rect) {
-        rect = getTextRect(text, 0, 0, { style, textAnchor: 'middle', verticalAnchor: 'middle' });
+        rect = getTextRect(text, 0, 0, {
+          style: font,
+          textAnchor: 'middle',
+          verticalAnchor: 'middle',
+        });
         cache.set(text, rect);
       }
       return rect;
     };
   });
 
-  /** Where each sits in the chart: at its point, on the ground (or the globe), just above it */
+  /**
+   * Where each is in the chart: its points on the ground (or the globe), just above it, as `x`,
+   * `y`, `z` triples
+   */
   const placed = $derived.by(() => {
     const place = placer(ctx, sphere);
     const ground = layers?.ground ?? (() => 0);
-    return candidates.flatMap((candidate) => {
-      const { longitude, latitude } = candidate;
-      const [x, z, y] = place(longitude, latitude, ground(longitude, latitude) + 1);
-      return Number.isFinite(x) && Number.isFinite(y) ? [{ ...candidate, x, y, z }] : [];
+    return candidates.map((candidate) => {
+      const { coordinates } = candidate;
+      const points: number[] = [];
+      for (let i = 0; i < coordinates.length; i += 2) {
+        const [longitude, latitude] = [coordinates[i], coordinates[i + 1]];
+        const [x, z, y] = place(longitude, latitude, ground(longitude, latitude) + 1);
+        points.push(x, y, z);
+      }
+      return { ...candidate, points };
     });
   });
 
   const point = new Vector3();
   const toCamera = new Vector3();
+
+  type Shown = {
+    candidate: (typeof placed)[number];
+    boxes: OcclusionRect | OcclusionRect[];
+    /** Where its middle is on screen */
+    at: { x: number; y: number };
+    /** A line's, on screen: the stretch its label lies along */
+    along?: number[];
+    /** A point's, in the chart */
+    point?: [number, number, number];
+  };
 
   /** Those on screen (and facing it on a globe), those overlapping one placed before left out */
   const labels = $derived.by((): SceneLabel[] => {
@@ -137,31 +173,63 @@
     const sizeOf = sizes;
     const width = scene.width;
     const height = scene.height;
+    const bounds = { width, height };
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     scene.cameraVersion;
     const camera = scene.camera;
     const center = sphere?.center;
     // Where the camera is in the chart's coordinates, for which side of the globe faces it
     const eye = camera && center ? camera.position.clone().sub(scene.root.position) : null;
-
-    const shown: { candidate: (typeof placed)[number]; rect: ReturnType<typeof getTextRect> }[] =
-      [];
-    for (const candidate of placed) {
-      const { x, y, z } = candidate;
-      if (scene.clipped(x, y)) continue;
+    /** A point of the chart on screen: `null` behind the camera, or the globe */
+    const toScreen = (x: number, y: number, z: number) => {
+      if (scene.clipped(x, y)) return null;
       if (eye && center) {
         point.set(x, z, y);
         toCamera.copy(eye).sub(point);
-        if (toCamera.dot(point.set(x - center[0], z - center[1], y - center[2])) <= 0) continue;
+        if (toCamera.dot(point.set(x - center[0], z - center[1], y - center[2])) <= 0) return null;
       }
-      const at = scene.project(x, y, z);
-      if (!at) continue;
+      return scene.project(x, y, z);
+    };
+
+    const shown: Shown[] = [];
+    for (const candidate of placed) {
+      const { points } = candidate;
       const size = sizeOf(candidate.text);
-      const rect = { ...size, x: at.x + size.x, y: at.y + size.y };
-      // Wholly on screen (not cut off at its edge)
-      if (rect.x < 0 || rect.y < 0 || rect.x + rect.width > width || rect.y + rect.height > height)
+      if (!candidate.line) {
+        const [x, y, z] = points;
+        const at = toScreen(x, y, z);
+        if (!at) continue;
+        const rect = { ...size, x: at.x + size.x, y: at.y + size.y };
+        // Wholly on screen (not cut off at its edge)
+        if (
+          rect.x < 0 ||
+          rect.y < 0 ||
+          rect.x + rect.width > width ||
+          rect.y + rect.height > height
+        )
+          continue;
+        shown.push({ candidate, boxes: rect, at, point: [x, y, z] });
         continue;
-      shown.push({ candidate, rect });
+      }
+      // Along a line: each run of it on screen, where the label fits
+      let run: number[] = [];
+      const runs = [run];
+      for (let i = 0; i < points.length; i += 3) {
+        const at = toScreen(points[i], points[i + 1], points[i + 2]);
+        if (at) run.push(at.x, at.y);
+        else if (run.length) runs.push((run = []));
+      }
+      for (const line of runs) {
+        const along = placeAlongLine(line, size.width, size.height, bounds);
+        if (!along) continue;
+        shown.push({
+          candidate,
+          boxes: boxesAlongLine(along.points, size.height),
+          at: { x: along.x, y: along.y },
+          along: along.points,
+        });
+        break;
+      }
     }
 
     let kept = shown;
@@ -169,39 +237,79 @@
       const { padding = 2 } = occludeProp === true ? {} : occludeProp;
       const rank =
         priority == null
-          ? defaultPriority
+          ? vectorTileLabelPriority
           : typeof priority === 'function'
             ? priority
             : (f: VectorTileFeature) => Number(f.properties[priority]) || 0;
       const order = new Map(shown.map((item, i) => [item, i]));
-      kept = occlude(shown, (item) => item.rect, {
+      const lines = new Map<string, Shown[]>();
+      kept = occlude(shown, (item) => item.boxes, {
         priority: (item) => rank(item.candidate.feature),
         padding,
-      }).sort((a, b) => order.get(a)! - order.get(b)!);
+      })
+        // A line's name once in a while along it (as each tile it crosses would have it)
+        .filter((item) => {
+          if (!item.along) return true;
+          const same = lines.get(item.candidate.text) ?? [];
+          if (same.some((o) => Math.hypot(o.at.x - item.at.x, o.at.y - item.at.y) < lineSpacing))
+            return false;
+          lines.set(item.candidate.text, [...same, item]);
+          return true;
+        })
+        .sort((a, b) => order.get(a)! - order.get(b)!);
     }
 
     const cScale = ctx.cScale;
-    return kept.map(({ candidate }): SceneLabel => {
+    const font = style as CSSStyleDeclaration | undefined;
+    // (Spaces as non-breaking, which SVG text measuring doesn't drop from the end)
+    const measure = (text: string) => getStringWidth(text.replace(/ /g, '\u00a0'), font) ?? 0;
+    const halos: SceneLabel[] = [];
+    const letters: SceneLabel[] = [];
+    for (const { candidate, along, point: at } of kept) {
       const { feature } = candidate;
-      return {
-        key: candidate.key,
-        x: candidate.x,
-        y: candidate.y,
-        z: candidate.z,
-        text: candidate.text,
+      const look = {
         class: className,
-        textAnchor: 'middle',
-        verticalAnchor: 'middle',
+        textAnchor: 'middle' as const,
+        verticalAnchor: 'middle' as const,
         fontSize: props.fontSize,
         // Else the color its class gives it
         color: fill == null ? undefined : resolveColorProp(fill, feature, cScale),
+        opacity: props.opacity,
+      };
+      const halo = {
         stroke:
           (stroke == null ? undefined : resolveColorProp(stroke, feature, cScale)) ??
           'var(--color-surface-100, light-dark(white, black))',
         strokeWidth,
-        opacity: props.opacity,
       };
-    });
+      if (at) {
+        const [x, y, z] = at;
+        letters.push({ ...look, ...halo, key: candidate.key, x, y, z, text: candidate.text });
+        continue;
+      }
+      // Letter by letter along the line on screen, each turned the way it runs; all the halos
+      // beneath all the letters, so one's halo doesn't cut into the next
+      const glyphs = glyphsAlongPath(linePath(along!), candidate.text, {
+        offset: '50%',
+        anchor: 'middle',
+        measure,
+      });
+      glyphs.forEach((glyph, i) => {
+        const placement = {
+          ...look,
+          key: `${candidate.key}:${i}`,
+          x: 0,
+          y: 0,
+          z: 0,
+          screen: { x: glyph.x, y: glyph.y },
+          rotate: (glyph.angle * 180) / Math.PI,
+          text: glyph.text,
+        };
+        halos.push({ ...placement, ...halo, key: `${placement.key}:halo`, fillOpacity: 0 });
+        letters.push(placement);
+      });
+    }
+    return [...halos, ...letters];
   });
 
   $effect(() => scene.addLabels(labels));

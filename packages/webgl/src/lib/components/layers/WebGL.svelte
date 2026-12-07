@@ -236,8 +236,8 @@
   <div class="lc-webgl-labels">
     {#each sceneState.labelSets as labels}
       {#each labels as label (label.key)}
-        {@const point = sceneState.project(label.x, label.y, label.z)}
-        {#if point && !(label.clip && sceneState.clipped(label.x, label.y))}
+        {@const point = label.screen ?? sceneState.project(label.x, label.y, label.z)}
+        {#if point && (label.screen || !(label.clip && sceneState.clipped(label.x, label.y)))}
           {@const anchors = { start: 0, middle: -50, end: -100 }}
           {@const shift = sceneState.outwardShift(label) ?? {
             x: anchors[label.textAnchor ?? 'middle'],
@@ -251,8 +251,8 @@
             class={['lc-webgl-label', label.class]}
             style:transform="translate({point.x}px, {point.y}px){scale === 1
               ? ''
-              : ` scale(${scale})`} translate({(label.dx ?? 0) + shift.dx}px, {(label.dy ?? 0) +
-              shift.dy}px) translate({shift.x}%, {shift.y}%)"
+              : ` scale(${scale})`}{label.rotate ? ` rotate(${label.rotate}deg)` : ''} translate({(label.dx ??
+              0) + shift.dx}px, {(label.dy ?? 0) + shift.dy}px) translate({shift.x}%, {shift.y}%)"
             style:max-width={label.width ? `${label.width}px` : undefined}
             style:font-size={typeof label.fontSize === 'number'
               ? `${label.fontSize}px`

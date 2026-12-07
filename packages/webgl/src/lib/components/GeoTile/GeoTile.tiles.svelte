@@ -142,8 +142,8 @@
   /** Whether a `GeoTileLayer` stands its areas up (by `z`), from the vector tiles' data */
   const standing = $derived(vector && layerProps.some((props) => props().z != null));
 
-  /** Places' names, labeled without children: OpenMapTiles' `place`, Shortbread's `place_labels` */
-  const placeLayers = ['place', 'place_labels'];
+  /** Places' and streets' names, labeled without children: OpenMapTiles' layers, and Shortbread's */
+  const labelLayers = ['place', 'transportation_name', 'place_labels', 'street_labels'];
 
   /** Vector tiles' look without `GeoTileLayer` children, as the core `GeoTile`'s */
   const labelLayer = /(_name|label)s?$/;
@@ -1314,8 +1314,8 @@
 {#if children}
   {@render children({ tiles, zoom })}
 {:else if vector}
-  <!-- Places' names over all, as the core `GeoTile`'s look: loaded with the vector tiles' code -->
+  <!-- Places' and streets' names over all, as the core `GeoTile`'s look: loaded with the vector tiles' code -->
   {#await import('../GeoTileLabels/GeoTileLabels.webgl.svelte') then { default: GeoTileLabels }}
-    <GeoTileLabels layer={placeLayers} />
+    <GeoTileLabels layer={labelLayers} />
   {/await}
 {/if}

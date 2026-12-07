@@ -36,6 +36,13 @@ export type SceneLabel = {
   width?: number;
   /** Its font size (pixels, or a CSS size), in place of what `class` gives it */
   fontSize?: number | string;
+  /**
+   * Where it is on the layer, in CSS pixels, in place of where its point projects to (ex. a letter
+   * of a label laid along a line on screen)
+   */
+  screen?: { x: number; y: number };
+  /** Degrees to turn it about its anchor, clockwise on screen */
+  rotate?: number;
   /** The letters' CSS color, in place of what `class` gives them */
   color?: string;
   /** A halo around the letters, behind them (a CSS color), and its width in pixels */
