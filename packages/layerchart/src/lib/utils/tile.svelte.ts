@@ -5,6 +5,46 @@
  */
 export type TileUrl = string | ((x: number, y: number, z: number) => string);
 
+/**
+ * Loads a tile's bytes in place of fetching a URL (ex. from a PMTiles archive), given its column,
+ * row, and zoom: `null` (or nothing) where there's no tile
+ */
+export type TileLoad = (
+  x: number,
+  y: number,
+  z: number,
+  options: { signal?: AbortSignal }
+) => Promise<ArrayBuffer | Uint8Array | Blob | null | undefined>;
+
+/** Each `load` function, by the id in its tiles' keys */
+export const tileLoaders = new Map<string, TileLoad>();
+const loaderIds = new WeakMap<TileLoad, string>();
+export const loadScheme = 'lc-tile-load:';
+
+/**
+ * A key for each tile `load` loads, standing in for its URL (in caches, and for the tile loaders
+ * to call `load` by): `lc-tile-load:{id}/{z}/{x}/{y}`
+ */
+export function tileLoadUrl(load: TileLoad): (x: number, y: number, z: number) => string {
+  let id = loaderIds.get(load);
+  if (!id) {
+    id = String(tileLoaders.size + 1);
+    loaderIds.set(load, id);
+    tileLoaders.set(id, load);
+  }
+  return (x, y, z) => `${loadScheme}${id}/${z}/${x}/${y}`;
+}
+
+/**
+ * An image's `src` for a tile: its URL, or for a key from `tileLoadUrl`, its `load`ed bytes as an
+ * object URL (to revoke once loaded), with what loads them (only for charts using `load`)
+ */
+export async function tileImageSrc(url: string): Promise<{ src: string; revoke?: () => void }> {
+  return url.startsWith(loadScheme)
+    ? (await import('./tileLoad.js')).loadedImageSrc(url)
+    : { src: url };
+}
+
 /** The parts of a TileJSON document (https://github.com/mapbox/tilejson-spec) a tile layer uses */
 export type TileJSON = {
   tiles: string[];

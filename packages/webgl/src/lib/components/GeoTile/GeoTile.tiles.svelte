@@ -28,7 +28,7 @@
     Vector3,
   } from 'three';
   import { getChartContext, isScaleLinear } from 'layerchart';
-  import { TileSource } from 'layerchart/utils/tile.svelte';
+  import { TileSource, tileLoadUrl } from 'layerchart/utils/tile.svelte';
   import { resolveColorProp } from 'layerchart/utils/dataProp';
   import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 
@@ -55,6 +55,7 @@
 
   let {
     url: urlProp,
+    load,
     style,
     format: formatProp,
     background: backgroundProp,
@@ -105,7 +106,7 @@
   /** A tile's image URL, from a template or as the function given (or the style's source's) */
   const source = new TileSource(() => urlProp ?? styled?.url);
   /** Until a TileJSON `url`'s document arrives, no tiles are drawn (see `tiles`) */
-  const url = $derived(source.url ?? (() => ''));
+  const url = $derived((load ? tileLoadUrl(load) : source.url) ?? (() => ''));
   /** As deep as the image tiles go: as `maxZoom` says, else their style's source or TileJSON */
   const maxZoom = $derived(maxZoomProp ?? styled?.maxZoom ?? source.maxZoom ?? Infinity);
   /** Vector tiles, drawn onto each tile's image (see `imageUrl`) */
@@ -644,7 +645,7 @@
   });
 
   /** The tiles drawn: those the camera sees in a 3D view, else those covering the chart */
-  const tiles = $derived(source.url ? (viewTiles ?? coverTiles) : []);
+  const tiles = $derived(load || source.url ? (viewTiles ?? coverTiles) : []);
 
   $effect(() => onTilesChange?.(tiles));
 

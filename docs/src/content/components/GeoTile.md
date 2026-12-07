@@ -38,9 +38,22 @@ Services name their source layers by a schema (ex. [OpenMapTiles](https://openma
 
 :example{ name="style" }
 
-### Serving PMTiles
+### PMTiles and other sources
 
-A [PMTiles](https://docs.protomaps.com/pmtiles/) archive is a single file holding a whole tileset, read a tile at a time with HTTP range requests through a client library. `GeoTile` requests a URL per tile, so serve the archive as one: [Protomaps' Cloudflare Worker](https://docs.protomaps.com/deploy/cloudflare) or [AWS Lambda](https://docs.protomaps.com/deploy/aws) decode it at the edge, cache the tiles there, and keep the archive in a private bucket. Each serves the tiles at `/{name}/{z}/{x}/{y}.mvt` (or `.png` for raster archives), and their TileJSON at `/{name}.json`, which `url` takes as is:
+A [PMTiles](https://docs.protomaps.com/pmtiles/) archive is a single file holding a whole tileset, read a tile at a time with HTTP range requests. `load` reads each tile's bytes yourself, in place of fetching `url`: here with the [`pmtiles`](https://www.npmjs.com/package/pmtiles) library, straight from the archive (give `maxZoom` too, as there's no TileJSON to state it; the archive's header has it). `load` works the same for image tiles, or any other source of tiles' bytes (ex. an IndexedDB cache for offline maps).
+
+```svelte
+<script>
+	import { PMTiles } from 'pmtiles';
+
+	const archive = new PMTiles('https://example.com/my-tiles.pmtiles');
+	const load = (x, y, z, { signal }) => archive.getZxy(z, x, y, signal).then((tile) => tile?.data);
+</script>
+
+<GeoTile {load} format="mvt" tileSize={512} maxZoom={15} />
+```
+
+Or serve the archive as Z/X/Y tiles: [Protomaps' Cloudflare Worker](https://docs.protomaps.com/deploy/cloudflare) or [AWS Lambda](https://docs.protomaps.com/deploy/aws) decode it at the edge, cache the tiles there, and keep the archive in a private bucket. Each serves the tiles at `/{name}/{z}/{x}/{y}.mvt` (or `.png` for raster archives), and their TileJSON at `/{name}.json`, which `url` takes as is:
 
 ```svelte
 <GeoTile url="https://tiles.example.com/my-tiles.json" format="mvt" tileSize={512} />

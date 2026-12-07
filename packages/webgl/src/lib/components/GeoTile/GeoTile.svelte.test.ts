@@ -150,4 +150,26 @@ describe('GeoTile style', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(clicked).toHaveLength(1);
   });
+
+  it('loads vector tiles with `load`, in place of fetching a URL', async () => {
+    test++;
+    const asked: string[] = [];
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        load: async (x: number, y: number, z: number) => {
+          asked.push(`${z}/${x}/${y}`);
+          return new Uint8Array([test]);
+        },
+        format: () => data,
+      },
+      // (Picking its features, once they're drawn)
+      layers: [{ layer: 'building', onclick: () => {} }],
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+    await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+  });
 });

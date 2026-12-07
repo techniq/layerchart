@@ -2,6 +2,7 @@
  * Web Mercator map tiles (`z` / `x` / `y`, as XYZ tile services serve them): which cover a view,
  * where they are on Earth, and loading their images and elevations, cached across the page.
  */
+import { tileImageSrc } from 'layerchart/utils/tile.svelte';
 
 /** A tile, as `[x, y, z]` */
 export type Tile = [x: number, y: number, z: number];
@@ -122,9 +123,15 @@ export function loadTileImage(url: string, { cache = true } = {}): Promise<HTMLI
     new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.crossOrigin = 'anonymous';
-      image.onload = () => resolve(image);
       image.onerror = reject;
-      image.src = url;
+      // Its URL, or its `load`ed bytes
+      tileImageSrc(url).then(({ src, revoke }) => {
+        image.onload = () => {
+          revoke?.();
+          resolve(image);
+        };
+        image.src = src;
+      }, reject);
     });
   return cache ? images.get(url, load) : load();
 }

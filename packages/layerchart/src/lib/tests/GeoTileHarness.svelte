@@ -10,6 +10,7 @@
   import type { GeoTileLabelsProps } from '$lib/components/geo/GeoTileLabels/GeoTileLabels.svelte';
   import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
   import type { MapStyle } from '$lib/utils/mapStyle.js';
+  import type { TileLoad } from '$lib/utils/tile.svelte.js';
 
   let {
     url,
@@ -18,6 +19,7 @@
     format,
     background,
     style,
+    load,
     labels,
     layers,
   }: {
@@ -27,6 +29,7 @@
     format?: 'image' | 'mvt' | VectorTileDecode;
     background?: string;
     style?: MapStyle;
+    load?: TileLoad;
     /** Draws the tiles' labels with these props (and nothing else), or a `GeoTileLabels` each */
     labels?: GeoTileLabelsProps | GeoTileLabelsProps[];
     /** Draws the tiles with a `GeoTileLayer` each */
@@ -63,7 +66,7 @@
         {/each}
       </GeoTile>
     {:else}
-      <GeoTile {url} {zoomDelta} {format} {background} {style} debug={layer === 'svg'} />
+      <GeoTile {url} {load} {zoomDelta} {format} {background} {style} debug={layer === 'svg'} />
     {/if}
   </Layer>
 </Chart>

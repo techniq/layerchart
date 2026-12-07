@@ -2,6 +2,7 @@
  * Vector tiles: reading Mapbox Vector Tiles (MVT, spec 2.x), loading and caching them, and
  * turning their features into paths.  Loaded only by charts drawing vector tiles.
  */
+import { loadTileBytes } from './tileLoad.js';
 
 /** A tile, as `[x, y, z]` */
 export type VectorTileCoords = [x: number, y: number, z: number];
@@ -233,20 +234,18 @@ async function gunzip(buf: Uint8Array) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** Fetch a tile and decode it; an empty tile where the service has none (ex. `404`) */
+/**
+ * Fetch a tile (or `load` it, for a key from `tileLoadUrl`) and decode it; an empty tile where the
+ * service has none (ex. `404`)
+ */
 export async function loadVectorTile(
   url: string,
   tile: VectorTileCoords,
   decode: VectorTileDecode = decodeMvt,
   { signal }: { signal?: AbortSignal } = {}
 ): Promise<VectorTileData> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) {
-    if (response.status === 404 || response.status === 204) return {};
-    throw new Error(`Unable to load vector tile ${url} (${response.status})`);
-  }
-  let buf = new Uint8Array(await response.arrayBuffer());
-  if (!buf.length) return {};
+  let buf = await loadTileBytes(url, { signal });
+  if (!buf?.length) return {};
   if (isGzip(buf)) buf = await gunzip(buf);
   const data = await decode(buf, tile);
   // Decoders other than ours may leave out which layer a feature is from

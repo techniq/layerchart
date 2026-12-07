@@ -1,6 +1,6 @@
 import type { ComponentProps, Snippet } from 'svelte';
 import type Group from '../../Group/Group.svelte';
-import type { TileUrl } from '$lib/utils/tile.svelte.js';
+import type { TileLoad, TileUrl } from '$lib/utils/tile.svelte.js';
 import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
 import type { MapStyle } from '$lib/utils/mapStyle.js';
 
@@ -12,6 +12,13 @@ export type GeoTilePropsWithoutHTML = {
    * returning one.  With a `style`, its vector source's unless given.
    */
   url?: TileUrl;
+  /**
+   * Load each tile's bytes yourself, in place of fetching `url` (ex. from a PMTiles archive, read
+   * with range requests by the `pmtiles` library): given its column, row, zoom, and an abort
+   * `signal`, its bytes (an image's, or a vector tile's), or `null` where there's none.  Give
+   * `maxZoom` too, as there's no TileJSON to read it from.
+   */
+  load?: TileLoad;
   /**
    * A MapLibre style (or its URL, ex. `https://tiles.openfreemap.org/styles/liberty`) to draw its
    * vector source's tiles with: its areas, lines, and names, in its colors, beneath any children.

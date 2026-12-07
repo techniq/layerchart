@@ -252,4 +252,53 @@ describe('GeoTile', () => {
     // Its size, over the labels' own
     expect(getComputedStyle(name()!).fontSize).toBe('20px');
   });
+
+  it('loads image tiles with `load`, in place of fetching a URL', async () => {
+    test++;
+    const asked: string[] = [];
+    const bytes = new Map<number, Promise<ArrayBuffer>>();
+    render(GeoTileHarness, {
+      load: (x, y, z) => {
+        asked.push(`${z}/${x}/${y}`);
+        if (!bytes.has(z))
+          bytes.set(
+            z,
+            fetch(tint(z)).then((r) => r.arrayBuffer())
+          );
+        return bytes.get(z)!;
+      },
+    });
+    await expect.poll(() => own().length).toBeGreaterThan(0);
+    expect(asked.length).toBeGreaterThan(0);
+  });
+
+  it('loads vector tiles with `load`', async () => {
+    test++;
+    const whole: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: {},
+            geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+          },
+        ],
+      },
+    };
+    const asked: string[] = [];
+    render(GeoTileHarness, {
+      load: async (x, y, z) => {
+        asked.push(`${z}/${x}/${y}`);
+        return new Uint8Array([test]);
+      },
+      format: () => whole,
+    });
+    await expect
+      .poll(() => document.querySelectorAll('.lc-geo-tile-layer-fill').length)
+      .toBeGreaterThan(0);
+    expect(asked.length).toBeGreaterThan(0);
+  });
 });

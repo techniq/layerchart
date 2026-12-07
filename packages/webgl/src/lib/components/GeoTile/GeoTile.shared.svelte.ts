@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { GroupProps } from 'layerchart';
-import type { TileUrl } from 'layerchart/utils/tile.svelte';
+import type { TileLoad, TileUrl } from 'layerchart/utils/tile.svelte';
 import type { VectorTileDecode } from 'layerchart/utils/vectorTile';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { ElevationEncoding, Tile } from '../../utils/tiles.js';
@@ -38,6 +38,11 @@ export type GeoTileProps = {
    * `style`, its vector source's unless given.
    */
   url?: TileUrl;
+  /**
+   * Load each tile's bytes yourself, in place of fetching `url` (ex. from a PMTiles archive), as
+   * the core `GeoTile` does
+   */
+  load?: TileLoad;
   /**
    * A MapLibre style (or its URL), as the core `GeoTile` draws it: its areas and lines drawn onto
    * each tile's image (at the tile's zoom), its names as `GeoTileLabels`, and in a 3D `view` on a

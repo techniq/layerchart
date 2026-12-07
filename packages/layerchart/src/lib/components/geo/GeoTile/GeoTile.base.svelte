@@ -24,13 +24,14 @@
     loadedTiles,
     loadTileWithAncestor,
   } from '../TileImage/TileImage.shared.svelte.js';
-  import { TileSource } from '$lib/utils/tile.svelte.js';
+  import { TileSource, tileLoadUrl } from '$lib/utils/tile.svelte.js';
   import type { LoadedMapStyle } from '$lib/utils/mapStyle.js';
 
   let {
     Group,
     TileImage,
     url: urlProp,
+    load,
     style,
     format: formatProp,
     background,
@@ -71,7 +72,10 @@
 
   /** A tile's URL: from a template (a TileJSON's, once loaded) or as the function given */
   const source = new TileSource(() => urlProp ?? styled?.url);
-  const url = $derived(source.url);
+  /** Or with `load`, a key for each tile it loads (keying caches as a URL does) */
+  const url = $derived(load ? tileLoadUrl(load) : source.url);
+  /** (`load`ed tiles are always kept: they have no URL to draw from again) */
+  const noCache = $derived(disableCache && !load);
   /** As deep as the service goes: as `maxZoom` says, else its style's source or TileJSON */
   const maxZoom = $derived(maxZoomProp ?? styled?.maxZoom ?? source.maxZoom ?? Infinity);
 
@@ -105,7 +109,7 @@
     for (const [x, y, z] of tiles) {
       const dx = (x + translate[0]) * scale;
       const dy = (y + translate[1]) * scale;
-      if (disableCache) {
+      if (noCache) {
         const image = new Image();
         image.onload = () => ctx.drawImage(image, dx, dy, scale, scale);
         image.src = url(x, y, z);
@@ -187,7 +191,7 @@
           tx={translate[0]}
           ty={translate[1]}
           {scale}
-          {disableCache}
+          disableCache={noCache}
           {debug}
         />
       {/each}
