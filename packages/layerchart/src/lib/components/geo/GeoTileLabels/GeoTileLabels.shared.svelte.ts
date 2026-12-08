@@ -3,12 +3,23 @@ import { clsx } from 'clsx';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
 import { fontsLoaded } from '$lib/utils/fonts.svelte.js';
-import { LabelCollisions, type LabelCandidate } from '$lib/utils/labelCollisions.svelte.js';
+import {
+  LabelCollisions,
+  offscreenMargin,
+  type LabelCandidate,
+} from '$lib/utils/labelCollisions.svelte.js';
 import type { OcclusionRect } from '$lib/utils/occlusion.js';
-import { boxesAlongLine, clipLine, linePath, placeAlongLine } from '$lib/utils/lineLabel.js';
+import {
+  anchorsAlongLine,
+  boxesAlongLine,
+  clipLine,
+  linePath,
+  placeAtAnchors,
+  spaceAnchors,
+} from '$lib/utils/lineLabel.js';
 import { getTextRect, getTextStyle } from '$lib/utils/string.js';
 import { vectorTileLabelPriority, type VectorTileFeature } from '$lib/utils/vectorTile.js';
-import { getGeoTileContext } from '../GeoTile/GeoTileContext.js';
+import { getGeoTileContext, type GeoTileDraw } from '../GeoTile/GeoTileContext.js';
 
 export type { VectorTileFeature };
 
@@ -76,8 +87,24 @@ export type GeoTileLabel = {
   feature: VectorTileFeature;
 };
 
-/** Pixels between labels of the same line's name, at least */
+/**
+ * Pixels between the spots along a line its label is tried at, and between those of the same name
+ * in a tile, at least (on a tile at its own zoom)
+ */
 const lineSpacing = 250;
+
+/** A tile's line to label: a part of it in the tile's square drawn, as shares of the tile */
+type TileLine = {
+  name: string;
+  text: string;
+  feature: VectorTileFeature;
+  piece: number[];
+  /** The spots along it its label is tried at (see `spaceAnchors`) */
+  anchors: number[];
+};
+
+/** A label that may be placed, and whether it's drawn if it is (else it's past the plot area) */
+type Candidate = { label: GeoTileLabel; candidate: LabelCandidate; drawn: boolean };
 
 /**
  * A `GeoTileLabels`' labels: the points of the tiles drawn (each in its own tile's square, as
@@ -126,22 +153,19 @@ export class GeoTileLabelsState {
     );
   });
 
-  /** Its labels that fit, each with where it would be on screen */
-  #candidates = $derived.by((): { label: GeoTileLabel; candidate: LabelCandidate }[] => {
-    const { layer, filter, value = 'name', priority } = this.#props();
-    const { fill, stroke } = this.#props();
-    const cScale = this.#ctx.cScale;
-    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
-    const textOf =
-      typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
-    const width = this.#ctx.width;
-    const height = this.#ctx.height;
-    const bounds = { width, height };
+  /**
+   * What picks its labels, each its own: changing only as their values do (a map style's names get
+   * a new props object each time its zoom changes, most of them the same as before)
+   */
+  #layer = $derived.by(() => this.#props().layer);
+  #filter = $derived.by(() => this.#props().filter);
+  #value = $derived.by(() => this.#props().value ?? 'name');
 
-    /** Each label's text measured once, about its middle */
+  /** Each text's box about its middle, measured once (until the font changes) */
+  #sizes = $derived.by(() => {
     const style = this.#style;
     const sizes = new Map<string, ReturnType<typeof getTextRect>>();
-    const sizeOf = (text: string) => {
+    return (text: string) => {
       let size = sizes.get(text);
       if (!size) {
         size = getTextRect(text, 0, 0, { style, textAnchor: 'middle', verticalAnchor: 'middle' });
@@ -149,13 +173,141 @@ export class GeoTileLabelsState {
       }
       return size;
     };
+  });
+
+  /**
+   * Each tile's lines to label, by its data and the part of it drawn (and its size): found once,
+   * as the map moves, until what picks them (or their font) changes
+   */
+  #tileLines = $derived.by(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    [this.#layer, this.#filter, this.#value, this.#sizes];
+    return new WeakMap<object, Map<string, TileLine[]>>();
+  });
+
+  /**
+   * A tile's lines to label: each part of them in the square of it drawn, with the spots along it
+   * their labels fit at, those of a name no nearer than `lineSpacing` to another in the tile
+   */
+  #linesOf(draw: GeoTileDraw, tileSize: number): TileLine[] {
+    const cache = this.#tileLines;
+    let byView = cache.get(draw.data);
+    if (!byView) cache.set(draw.data, (byView = new Map()));
+    const id = `${draw.key}|${tileSize}`;
+    const cached = byView.get(id);
+    if (cached) return cached;
+
+    const layer = this.#layer;
+    const filter = this.#filter;
+    const value = this.#value;
+    const sizeOf = this.#sizes;
+    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
+    const textOf =
+      typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
+    const [u, v, size] = draw.view;
+    // `lineSpacing` apart on the tile at its own zoom (`tileSize` across), as a share of it: so
+    // fixed as the map zooms
+    const spacing = lineSpacing / tileSize;
+    const lines: TileLine[] = [];
+    for (const name of names ?? Object.keys(draw.data)) {
+      const tileLayer = draw.data[name];
+      if (!tileLayer) continue;
+      const extent = tileLayer.extent;
+      for (const feature of tileLayer.features) {
+        if (feature.type !== 'LineString') continue;
+        if (filter && !filter(feature)) continue;
+        const raw = textOf(feature);
+        if (raw == null || raw === '') continue;
+        const text = String(raw);
+        for (const part of feature.geometry) {
+          const shares = Array.from(part, (n) => n / extent);
+          for (const piece of clipLine(shares, u, v, u + size, v + size)) {
+            lines.push({ name, text, feature, piece, anchors: anchorsAlongLine(piece, spacing) });
+          }
+        }
+      }
+    }
+    const spaced = spaceAnchors(
+      lines.map(({ text, piece, anchors }) => {
+        const rect = sizeOf(text);
+        return {
+          text,
+          points: piece,
+          anchors,
+          width: rect.width / tileSize,
+          height: rect.height / tileSize,
+        };
+      }),
+      spacing
+    );
+    const kept = lines
+      .map((line, i) => ({ ...line, anchors: spaced[i] }))
+      .filter((line) => line.anchors.length);
+    byView.set(id, kept);
+    return kept;
+  }
+
+  /** Its labels that fit, each with where it would be on screen */
+  #candidates = $derived.by((): Candidate[] => {
+    const { priority, fill, stroke } = this.#props();
+    const layer = this.#layer;
+    const filter = this.#filter;
+    const value = this.#value;
+    const cScale = this.#ctx.cScale;
+    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
+    const textOf =
+      typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
+    const width = this.#ctx.width;
+    const height = this.#ctx.height;
+    const bounds = { width, height };
+    // (Lines' labels placed a while past it too, as points' are)
+    const near = { margin: offscreenMargin };
+    const sizeOf = this.#sizes;
 
     const labels = new Map<string, GeoTileLabel>();
     const boxes = new Map<GeoTileLabel, OcclusionRect | OcclusionRect[]>();
-    for (const draw of this.#geoTile?.draws ?? []) {
+    // Those placed though past the plot area (see `offscreenMargin`)
+    const offscreen = new Set<GeoTileLabel>();
+    const draws = this.#geoTile?.draws ?? [];
+    // Each tile's square drawn, as shares of the world across and down (its corner and size)
+    const squares = draws.map(({ tile: [tx, ty, tz], view: [u, v, size] }) => {
+      const k = 2 ** tz;
+      return [(tx + u) / k, (ty + v) / k, size / k];
+    });
+    /** Whether a tile drawn covers a spot of the world (as shares of it) */
+    const drawnAt = (wx: number, wy: number) =>
+      squares.some(([x, y, size]) => wx >= x && wx < x + size && wy >= y && wy < y + size);
+    const add = (
+      key: string,
+      text: string,
+      feature: VectorTileFeature,
+      x: number,
+      y: number,
+      bounds: GeoTileLabelBounds,
+      path?: string,
+      drawn = true
+    ) => {
+      const label: GeoTileLabel = {
+        key,
+        value: text,
+        x,
+        y,
+        path,
+        fill: resolveColorProp(fill, feature, cScale),
+        stroke: resolveColorProp(stroke, feature, cScale),
+        feature,
+      };
+      labels.set(key, label);
+      boxes.set(label, bounds);
+      if (!drawn) offscreen.add(label);
+    };
+    for (const draw of draws) {
       const [u, v, size] = draw.view;
       const [tx, ty, tz] = draw.tile;
       const { box } = draw;
+      // The tile's size at its own zoom (the `GeoTile`'s `tileSize` across)
+      const tileSize =
+        2 ** Math.round(Math.log2(box.width / size / 2 ** ((this.#geoTile?.zoom ?? tz) - tz)));
       // From a share of the tile to the plot area, and to a share of the world (the same from any
       // tile's data, to key a label by)
       const toX = (px: number) => box.x + ((px - u) / size) * box.width;
@@ -167,74 +319,70 @@ export class GeoTileLabelsState {
         if (!tileLayer) continue;
         const extent = tileLayer.extent;
         for (const feature of tileLayer.features) {
-          if (feature.type === 'Polygon') continue;
+          if (feature.type !== 'Point') continue;
           if (filter && !filter(feature)) continue;
           const raw = textOf(feature);
           if (raw == null || raw === '') continue;
           const text = String(raw);
-          const add = (
-            key: string,
-            x: number,
-            y: number,
-            bounds: GeoTileLabelBounds,
-            path?: string
-          ) => {
-            const label: GeoTileLabel = {
-              key,
-              value: text,
-              x,
-              y,
-              path,
-              fill: resolveColorProp(fill, feature, cScale),
-              stroke: resolveColorProp(stroke, feature, cScale),
-              feature,
-            };
-            labels.set(key, label);
-            boxes.set(label, bounds);
-          };
           for (const part of feature.geometry) {
-            if (feature.type === 'Point') {
-              for (let i = 0; i < part.length; i += 2) {
-                // As a share of the tile: only those in its own square (the part of it drawn)
-                const px = part[i] / extent;
-                const py = part[i + 1] / extent;
-                if (px < u || px >= u + size || py < v || py >= v + size) continue;
-                const key = `${name}|${text}|${world(px, py)}`;
-                if (labels.has(key)) continue;
-                const x = toX(px);
-                const y = toY(py);
-                // Wholly in the plot area (not cut off at its edge)
-                const rect = sizeOf(text);
-                const placed = { ...rect, x: x + rect.x, y: y + rect.y };
-                if (
-                  placed.x < 0 ||
-                  placed.y < 0 ||
-                  placed.x + placed.width > width ||
-                  placed.y + placed.height > height
-                )
-                  continue;
-                add(key, x, y, placed);
-              }
-            } else {
-              // Along a line: each part of it in the tile's own square, where the label fits
-              const shares = Array.from(part, (n) => n / extent);
-              for (const piece of clipLine(shares, u, v, u + size, v + size)) {
-                const key = `${name}|${text}|${world(piece[0], piece[1])}`;
-                if (labels.has(key)) continue;
-                const points = piece.map((n, i) => (i % 2 ? toY(n) : toX(n)));
-                const rect = sizeOf(text);
-                const placed = placeAlongLine(points, rect.width, rect.height, bounds);
-                if (!placed) continue;
-                add(
-                  key,
-                  placed.x,
-                  placed.y,
-                  boxesAlongLine(placed.points, rect.height),
-                  linePath(placed.points)
-                );
-              }
+            for (let i = 0; i < part.length; i += 2) {
+              // As a share of the tile: those in its own square (the part of it drawn), and those
+              // past it (as services repeat their neighbors' places near a tile's edge) where no
+              // tile drawn has them, so a place just past the map's edge is labeled as its name
+              // reaches onto it
+              const px = part[i] / extent;
+              const py = part[i + 1] / extent;
+              const wx = (tx + px) / 2 ** tz;
+              const wy = (ty + py) / 2 ** tz;
+              // (Not one past the world's edge: the other side's, as a tile there repeats it)
+              if (wx < 0 || wx >= 1 || wy < 0 || wy >= 1) continue;
+              if ((px < u || px >= u + size || py < v || py >= v + size) && drawnAt(wx, wy))
+                continue;
+              const key = `${name}|${text}|${world(px, py)}`;
+              if (labels.has(key)) continue;
+              const x = toX(px);
+              const y = toY(py);
+              // Drawn while any of it is in the plot area: cut off at its edge as the map moves,
+              // as the tiles are, rather than gone as soon as it reaches it.  Placed (to keep
+              // others from it) a while past it too.
+              const rect = sizeOf(text);
+              const placed = { ...rect, x: x + rect.x, y: y + rect.y };
+              const past = (margin: number) =>
+                placed.x + placed.width <= -margin ||
+                placed.y + placed.height <= -margin ||
+                placed.x >= width + margin ||
+                placed.y >= height + margin;
+              if (past(offscreenMargin)) continue;
+              add(key, text, feature, x, y, placed, undefined, !past(0));
             }
           }
+        }
+      }
+      // Along a line: each part of it in the tile's square drawn, at the spots its label fits
+      for (const { name, text, feature, piece, anchors } of this.#linesOf(draw, tileSize)) {
+        const points = piece.map((n, i) => (i % 2 ? toY(n) : toX(n)));
+        const rect = sizeOf(text);
+        for (const placed of placeAtAnchors(
+          points,
+          anchors,
+          rect.width,
+          rect.height,
+          bounds,
+          near
+        )) {
+          // (Keyed by where on the line, the same as the map moves)
+          const key = `${name}|${text}|${world(piece[0], piece[1])}|${placed.anchor.toFixed(4)}`;
+          if (labels.has(key)) continue;
+          add(
+            key,
+            text,
+            feature,
+            placed.x,
+            placed.y,
+            boxesAlongLine(placed.points, rect.height),
+            linePath(placed.points),
+            placed.drawn
+          );
         }
       }
     }
@@ -250,25 +398,38 @@ export class GeoTileLabelsState {
       candidate: {
         boxes: boxes.get(label)!,
         priority: rank(label.feature),
-        // A line's name once in a while along it (as each tile it crosses would have it)
-        repeat: label.path
-          ? { key: label.value, x: label.x, y: label.y, spacing: lineSpacing }
-          : undefined,
+        // (Ties placed the same however the map moves, not by which tiles are drawn first)
+        id: label.key,
       },
+      drawn: !offscreen.has(label),
     }));
   });
 
   /**
-   * Those placed: where they'd overlap a label placed before them (of its own, or another
-   * `GeoTileLabels`' of its `GeoTile`) left out, unless `occlude` is off.  In the order found, so
-   * the labels drawn keep their order as the map moves.
+   * Those placed (and those fading out): where they'd overlap a label placed before them (of its
+   * own, or another `GeoTileLabels`' of its `GeoTile`) left out, unless `occlude` is off.  In the
+   * order found, so the labels drawn keep their order as the map moves.
    */
-  readonly labels = $derived.by((): GeoTileLabel[] => {
+  #shown = $derived.by(() => {
     const candidates = this.#candidates;
-    if (!this.#occludes) return candidates.map(({ label }) => label);
-    const placed = this.#collisions.placed;
-    return candidates.filter(({ candidate }) => placed.has(candidate)).map(({ label }) => label);
+    const collisions = this.#occludes ? this.#collisions : null;
+    const placed = collisions?.placed;
+    const labels: GeoTileLabel[] = [];
+    const opacity = new Map<GeoTileLabel, number>();
+    for (const { label, candidate, drawn } of candidates) {
+      if (!drawn || (placed && !placed.has(candidate))) continue;
+      labels.push(label);
+      if (collisions) opacity.set(label, collisions.opacity(candidate));
+    }
+    return { labels, opacity };
   });
+
+  readonly labels = $derived.by((): GeoTileLabel[] => this.#shown.labels);
+
+  /** How shown a label is, from 0 to 1: less while fading in or out (as which are placed changes) */
+  opacityOf(label: GeoTileLabel) {
+    return this.#shown.opacity.get(label) ?? 1;
+  }
 
   #occludes = $derived.by(() => this.#props().occlude !== false);
 

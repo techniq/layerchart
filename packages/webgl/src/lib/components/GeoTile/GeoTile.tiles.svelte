@@ -38,6 +38,7 @@
   import { TileSource, tileLoadUrl } from 'layerchart/utils/tile.svelte';
   import { resolveColorProp } from 'layerchart/utils/dataProp';
   import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
+  import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
 
   import { getSceneContext, groupOpacity, type SceneLabel } from '../../contexts/scene.svelte.js';
   import { getSphere } from '../../utils/globe.js';
@@ -167,6 +168,9 @@
     get data() {
       return tileData;
     },
+    get tileSize() {
+      return tileSize;
+    },
     // (Called from an effect, which mustn't come to depend on the count)
     want() {
       untrack(() => dataWanters++);
@@ -174,7 +178,18 @@
     },
     ground,
     hidden,
+    collisions(make) {
+      if (!collisions && !makingCollisions) {
+        makingCollisions = true;
+        // Made outside the label asking, so it outlives it (what a component makes goes with it)
+        queueMicrotask(() => (collisions = make()));
+      }
+      return collisions;
+    },
   });
+  /** Its labels' collisions, once one asks (see `GeoTileLayers.collisions`) */
+  let collisions = $state.raw<LabelCollisions>();
+  let makingCollisions = false;
   /** How many want the vector tiles' data (ex. `GeoTileLabels`), besides layers standing up */
   let dataWanters = $state(0);
 
@@ -357,6 +372,8 @@
     }
     return flat + Math.log2(focal / Math.max(distance, 1e-6));
   });
+  /** No source layers (the same each time, for a style's names off at the zoom) */
+  const none: string[] = [];
   /** The style's layers at the map's zoom */
   const styleLayers = $derived(
     styled ? styled.reader.styleLayers(styled.style, styled.source, styleZoom) : []
@@ -788,13 +805,48 @@
         .catch(() => {});
     }
   });
+  /**
+   * Each tile's data under the view, or until it arrives (as the core `GeoTile` draws them), that
+   * of a loaded ancestor (zoomed in), else of those it holds a zoom down (zoomed out): so labels
+   * and areas standing up stay as the map zooms past a tile's zoom, rather than leaving as their
+   * tiles do and coming back as the next zoom's arrive
+   */
   const tileData = $derived.by((): GeoTileData[] => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dataVersion;
-    return [...dataWanted].flatMap(([key, tile]) => {
+    const result = new Map<string, GeoTileData>();
+    const cached = (tile: Tile) => {
+      const key = url(...tile);
+      const data = dataLoaded.get(key) ?? vectorCode?.getCachedVectorTile(key);
+      return data ? { key, tile, data } : null;
+    };
+    for (const [key, tile] of dataWanted) {
       const data = dataLoaded.get(key);
-      return data ? [{ key, tile, data }] : [];
-    });
+      if (data) {
+        result.set(key, { key, tile, data });
+        continue;
+      }
+      const [x, y, z] = tile;
+      let found = false;
+      for (let d = 1; d <= Math.min(4, z) && !found; d++) {
+        const from = cached([x >> d, y >> d, z - d]);
+        if (from) {
+          result.set(from.key, from);
+          found = true;
+        }
+      }
+      if (found || z >= maxZoom) continue;
+      for (const [dx, dy] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ]) {
+        const from = cached([x * 2 + dx, y * 2 + dy, z + 1]);
+        if (from) result.set(from.key, from);
+      }
+    }
+    return [...result.values()];
   });
 
   /** A tile once loaded: its mesh, and the image and elevation it's made from */
@@ -2023,7 +2075,7 @@
         <!-- (Those off at the zoom kept in their place, labeling nothing, so their order holds) -->
         <GeoTileLabels
           {...styleLayer.props}
-          layer={styleLayer.drawn ? styleLayer.props.layer : []}
+          layer={styleLayer.drawn ? styleLayer.props.layer : none}
         />
       {/if}
     {/each}

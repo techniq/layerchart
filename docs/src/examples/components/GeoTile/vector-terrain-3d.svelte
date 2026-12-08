@@ -64,6 +64,11 @@
 	const isMajorRoad = (f: VectorTileFeature) => majorRoads.includes(f.properties.class as string);
 	const isTrail = (f: VectorTileFeature) =>
 		['path', 'track'].includes(f.properties.class as string);
+	// Only the most prominent: each tile's top peak (ranked from 1) and towns, not every hamlet
+	const isTopPeak = (f: VectorTileFeature) =>
+		['peak', 'volcano'].includes(f.properties.class as string) && Number(f.properties.rank) === 1;
+	const isTown = (f: VectorTileFeature) =>
+		['city', 'town', 'village'].includes(f.properties.class as string);
 
 	let placeLabel = $state('Mt. Rainier');
 	let exaggeration = $state(1.5);
@@ -169,8 +174,14 @@
 				class="stroke-surface-content/40"
 			/>
 			<GeoTileLayer layer="transportation" filter={isMajorRoad} stroke="#f59e0b" strokeWidth={2} />
-			<!-- Towns and peaks, on the terrain -->
-			<GeoTileLabels layer={['place', 'mountain_peak']} />
+			<!-- Towns and peaks, the highest first, on the terrain and spaced apart -->
+			<GeoTileLabels layer="place" filter={isTown} occlude={{ padding: 24 }} />
+			<GeoTileLabels
+				layer="mountain_peak"
+				filter={isTopPeak}
+				priority="ele"
+				occlude={{ padding: 24 }}
+			/>
 		</GeoTile>
 	</WebGL>
 	<TransformContextControls />

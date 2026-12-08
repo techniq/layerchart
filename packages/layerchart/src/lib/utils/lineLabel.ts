@@ -130,23 +130,57 @@ export type LineLabelPlacement = {
   /** Its middle */
   x: number;
   y: number;
+  /** The anchor it's at (of those given `placeAtAnchors`) */
+  anchor: number;
+  /** Whether any of it is within the bounds (else only within their `margin` past them) */
+  drawn: boolean;
 };
 
 /**
- * Where along a line a `width` × `height` label fits: a stretch of it that long (and `height` more,
- * for room at its ends) that bends little and lies wholly within `bounds`, as near the line's
- * middle as can be found.  `null` where none does.
+ * Where along a line to try its label: its middle, then every `spacing` (in the line's own units)
+ * out from it either way in turn, as fractional point indices (`i + t`: `t` of the way from point
+ * `i` to the next).  Found in the units it's stored in (ex. a tile's), they stay on the same spots
+ * however the line is then drawn, so its labels don't slide along it as the map moves.
  */
-export function placeAlongLine(
+export function anchorsAlongLine(points: ArrayLike<number>, spacing: number): number[] {
+  if (points.length < 4) return [];
+  const lengths = lengthsAlong(points);
+  const total = lengths[lengths.length - 1];
+  const middle = total / 2;
+  const anchors: number[] = [];
+  const count = spacing > 0 ? Math.floor(middle / spacing) : 0;
+  for (let k = 0; k <= 2 * count; k++) {
+    const distance = middle + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * spacing;
+    const { i } = pointAlong(points, lengths, distance);
+    const span = lengths[i] - lengths[i - 1];
+    anchors.push(i - 1 + (span ? (distance - lengths[i - 1]) / span : 0));
+  }
+  return anchors;
+}
+
+/**
+ * Where a `width` × `height` label lies along a line at each of its `anchors` (fractional point
+ * indices, from `anchorsAlongLine`): the stretch of it that long (and `height` more, for room at its
+ * ends) about each, where it bends little and some of it is within `bounds` (the rest cut off at
+ * their edge), or within `margin` pixels past them (ex. to keep others from it before it's drawn).
+ * Those that don't fit are left out, rather than moved, so a label stays put.
+ */
+export function placeAtAnchors(
   points: ArrayLike<number>,
+  anchors: number[],
   width: number,
   height: number,
   bounds: { width: number; height: number },
-  { maxTurn = Math.PI / 6 }: { maxTurn?: number } = {}
-): LineLabelPlacement | null {
-  if (points.length < 4) return null;
-  const margin = height / 2;
-  // None of it on screen
+  { maxTurn = Math.PI / 6, margin = 0 }: { maxTurn?: number; margin?: number } = {}
+): LineLabelPlacement[] {
+  const placements: LineLabelPlacement[] = [];
+  const count = points.length / 2;
+  if (count < 2 || !anchors.length) return placements;
+  const half = (width + height) / 2;
+  /** Whether a box reaches within `pad` pixels of the bounds */
+  const within = (x0: number, y0: number, x1: number, y1: number, pad: number) =>
+    x1 >= -pad && x0 <= bounds.width + pad && y1 >= -pad && y0 <= bounds.height + pad;
+  // None of it near
   let x0 = Infinity;
   let y0 = Infinity;
   let x1 = -Infinity;
@@ -157,47 +191,81 @@ export function placeAlongLine(
     y0 = Math.min(y0, points[i + 1]);
     y1 = Math.max(y1, points[i + 1]);
   }
-  if (x1 < margin || x0 > bounds.width - margin || y1 < margin || y0 > bounds.height - margin)
-    return null;
+  if (!within(x0, y0, x1, y1, margin + half)) return placements;
   const lengths = lengthsAlong(points);
   const total = lengths[lengths.length - 1];
-  const half = (width + height) / 2;
-  if (total < half * 2) return null;
-  const step = Math.max(4, height / 2);
-  // From the middle out, either way in turn
-  const steps = Math.ceil((total / 2 - half) / step);
-  for (let k = 0; k <= 2 * steps; k++) {
-    const middle = total / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
-    if (middle - half < 0 || middle + half > total) continue;
-    // Its ends first (where most out of bounds are)
-    const outside = (p: { x: number; y: number }) =>
-      p.x < margin || p.x > bounds.width - margin || p.y < margin || p.y > bounds.height - margin;
-    if (
-      outside(pointAlong(points, lengths, middle - half)) ||
-      outside(pointAlong(points, lengths, middle + half))
-    )
-      continue;
-    const stretch = stretchOf(points, lengths, middle - half, middle + half);
-    let inBounds = true;
-    for (let i = 0; i < stretch.length; i += 2) {
-      const x = stretch[i];
-      const y = stretch[i + 1];
-      if (x < margin || x > bounds.width - margin || y < margin || y > bounds.height - margin) {
-        inBounds = false;
-        break;
-      }
+  if (total < half * 2) return placements;
+  for (const anchor of anchors) {
+    const i = Math.min(Math.max(Math.floor(anchor), 0), count - 2);
+    const at = lengths[i] + (anchor - i) * (lengths[i + 1] - lengths[i]);
+    if (at - half < 0 || at + half > total) continue;
+    const stretch = stretchOf(points, lengths, at - half, at + half);
+    // Some of it on screen (or near)
+    let sx0 = Infinity;
+    let sy0 = Infinity;
+    let sx1 = -Infinity;
+    let sy1 = -Infinity;
+    for (let j = 0; j < stretch.length; j += 2) {
+      sx0 = Math.min(sx0, stretch[j]);
+      sx1 = Math.max(sx1, stretch[j]);
+      sy0 = Math.min(sy0, stretch[j + 1]);
+      sy1 = Math.max(sy1, stretch[j + 1]);
     }
-    if (!inBounds || !straightEnough(stretch, maxTurn)) continue;
+    if (!within(sx0, sy0, sx1, sy1, margin) || !straightEnough(stretch, maxTurn)) continue;
+    const drawn = within(sx0, sy0, sx1, sy1, 0);
     // Read left to right
     if (stretch[stretch.length - 2] < stretch[0]) {
       const reversed: number[] = [];
-      for (let i = stretch.length - 2; i >= 0; i -= 2) reversed.push(stretch[i], stretch[i + 1]);
+      for (let j = stretch.length - 2; j >= 0; j -= 2) reversed.push(stretch[j], stretch[j + 1]);
       stretch.splice(0, stretch.length, ...reversed);
     }
     const center = stretchOf(stretch, lengthsAlong(stretch), half, half);
-    return { points: stretch, x: center[0], y: center[1] };
+    placements.push({ points: stretch, x: center[0], y: center[1], anchor, drawn });
   }
-  return null;
+  return placements;
+}
+
+/** A line to label, in a tile's own units: its points, its spots to try (`anchorsAlongLine`), its label's size */
+export type TileLine = {
+  text: string;
+  points: ArrayLike<number>;
+  anchors: number[];
+  width: number;
+  height: number;
+};
+
+/**
+ * Of a tile's lines' `anchors`, those their labels fit at (as `placeAtAnchors` finds, on any
+ * screen), and no nearer than `spacing` to one of the same text kept before them (the lines taken
+ * in turn): found from the tile alone (in its own units), so which are tried doesn't change as the
+ * map moves.  For each line, the anchors kept.
+ */
+export function spaceAnchors(
+  lines: TileLine[],
+  spacing: number,
+  { maxTurn = Math.PI / 6 }: { maxTurn?: number } = {}
+): number[][] {
+  const kept = new Map<string, number[]>();
+  const anywhere = { width: 0, height: 0 };
+  return lines.map(({ text, points, anchors, width, height }) => {
+    const fits = placeAtAnchors(points, anchors, width, height, anywhere, {
+      maxTurn,
+      margin: Infinity,
+    });
+    let same = kept.get(text);
+    if (!same) kept.set(text, (same = []));
+    const spaced: number[] = [];
+    for (const { x, y, anchor } of fits) {
+      let near = false;
+      for (let i = 0; i < same.length && !near; i += 2) {
+        near = Math.hypot(same[i] - x, same[i + 1] - y) < spacing;
+      }
+      if (near) continue;
+      same.push(x, y);
+      spaced.push(anchor);
+    }
+    return spaced;
+  });
 }
 
 /** Squares `size` across down a line every half `size`, covering a label of that height along it */

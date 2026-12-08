@@ -17,6 +17,8 @@ export type GeoTileLayers = {
    * while one `want`s them), each once
    */
   readonly data: GeoTileData[];
+  /** How many pixels across a tile is at its own zoom (the `GeoTile`'s `tileSize`) */
+  readonly tileSize: number;
   /** Load the vector tiles' `data` (ex. for `GeoTileLabels`), until the returned cleanup runs */
   want(): () => void;
   /**
@@ -30,10 +32,12 @@ export type GeoTileLayers = {
    */
   hidden(x: number, y: number, z: number): boolean;
   /**
-   * Its `GeoTileLabels`' labels, kept from overlapping one another's: made by the first of them
-   * (so a `GeoTile` without labels doesn't load it)
+   * Where its `GeoTileLabels`' labels are kept from overlapping one another's: made with `make` for
+   * the first of them to ask (so a `GeoTile` without labels doesn't load it), and kept as long as
+   * the `GeoTile` is, however its labels come and go (ex. as its `style` changes).  `undefined`
+   * until it's made, a moment later.
    */
-  collisions?: LabelCollisions;
+  collisions(make: () => LabelCollisions): LabelCollisions | undefined;
 };
 
 const KEY = Symbol('GeoTileLayers');

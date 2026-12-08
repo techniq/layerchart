@@ -11,15 +11,30 @@
 -->
 <script lang="ts">
   import { getChartContext, getTextRect, getTextStyle, resolveColorProp } from 'layerchart';
-  import { LabelCollisions, type LabelCandidate } from 'layerchart/utils/labelCollisions.svelte';
+  import {
+    LabelCollisions,
+    offscreenMargin,
+    type LabelCandidate,
+  } from 'layerchart/utils/labelCollisions.svelte';
   import { fontsLoaded } from 'layerchart/utils/fonts.svelte';
-  import { boxesAlongLine, clipLine, linePath, placeAlongLine } from 'layerchart/utils/lineLabel';
+  import {
+    anchorsAlongLine,
+    boxesAlongLine,
+    clipLine,
+    linePath,
+    placeAtAnchors,
+    spaceAnchors,
+  } from 'layerchart/utils/lineLabel';
   import { glyphsAlongPath } from 'layerchart/utils/path';
   import { getStringWidth } from 'layerchart/utils/string';
-  import { vectorTileLabelPriority, type VectorTileFeature } from 'layerchart/utils/vectorTile';
+  import {
+    vectorTileLabelPriority,
+    type VectorTileData,
+    type VectorTileFeature,
+  } from 'layerchart/utils/vectorTile';
   import { Vector3 } from 'three';
   import { getSceneContext, type SceneLabel } from '../../contexts/scene.svelte.js';
-  import { getGeoTileLayers } from '../GeoTile/GeoTileLayers.js';
+  import { getGeoTileLayers, type GeoTileData } from '../GeoTile/GeoTileLayers.js';
   import { getSphere } from '../../utils/globe.js';
   import { placer } from '../../utils/marks.js';
   import { tileLatitude, tileLongitude } from '../../utils/tiles.js';
@@ -37,8 +52,24 @@
 
   const sphere = $derived(getSphere(ctx));
   const className = $derived(['lc-geo-tile-labels-text', props.class].filter(Boolean).join(' '));
+  /**
+   * Its props, each its own: changing only as their values do (a map style's names get a new props
+   * object each time its zoom changes, as the camera moves, most of them the same as before)
+   */
+  const layer = $derived(props.layer);
+  const filter = $derived(props.filter);
+  const value = $derived(props.value ?? 'name');
+  const priority = $derived(props.priority);
+  const fontSize = $derived(props.fontSize);
+  const fill = $derived(props.fill);
+  const stroke = $derived(props.stroke);
+  const strokeWidth = $derived(props.strokeWidth ?? 3);
+  const opacity = $derived(props.opacity);
 
-  /** Pixels between labels of the same line's name, at least (as the core `GeoTileLabels`) */
+  /**
+   * Pixels between the spots along a line its label is tried at, and between those of the same name
+   * in a tile, at least, on a tile at its own zoom (as the core `GeoTileLabels`)
+   */
   const lineSpacing = 250;
 
   type Candidate = {
@@ -48,55 +79,149 @@
     /** Its point, or its line's points: longitude / latitude pairs */
     coordinates: number[];
     line: boolean;
+    /** A line's spots to try its label at, fixed on it as the map moves (from `anchorsAlongLine`) */
+    anchors?: number[];
+    /**
+     * A point past the tile's own square (as services repeat their neighbors' near a tile's
+     * edge): where it is, as shares of the world across and down, labeled from this tile only
+     * where no tile under the view has it
+     */
+    past?: [number, number];
   };
 
   /**
-   * The tiles' points and lines to label: each in its own tile's square (as neighbors repeat those
-   * near their edges), once however many tiles have it, with where it is on Earth
+   * A tile's points and lines to label: each in its own square (as neighbors repeat those near
+   * their edges), and points past it (see `past`), once, with where it is on Earth.  A line's
+   * label is tried only at the spots along it it fits at, those of a name no nearer than
+   * `lineSpacing` to another in the tile (see `spaceAnchors`).
    */
-  const candidates = $derived.by((): Candidate[] => {
-    const { layer, filter, value = 'name' } = props;
+  function tileCandidates(tile: GeoTileData['tile'], data: VectorTileData): Candidate[] {
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
     const textOf =
       typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
     const found = new Map<string, Candidate>();
-    for (const { tile, data } of layers?.data ?? []) {
-      const [tx, ty, tz] = tile;
-      // (Keyed as the core `GeoTileLabels` keys them: where they are as a share of the world)
-      const world = (px: number, py: number) =>
-        `${((tx + px) / 2 ** tz).toFixed(6)},${((ty + py) / 2 ** tz).toFixed(6)}`;
-      const lonLat = (shares: number[]) =>
-        shares.map((n, i) => (i % 2 ? tileLatitude(ty + n, tz) : tileLongitude(tx + n, tz)));
-      for (const name of names ?? Object.keys(data)) {
-        const tileLayer = data[name];
-        if (!tileLayer) continue;
-        const extent = tileLayer.extent;
-        for (const feature of tileLayer.features) {
-          if (feature.type === 'Polygon') continue;
-          if (filter && !filter(feature)) continue;
-          const raw = textOf(feature);
-          if (raw == null || raw === '') continue;
-          const text = String(raw);
-          for (const part of feature.geometry) {
-            if (feature.type === 'Point') {
-              for (let i = 0; i < part.length; i += 2) {
-                const px = part[i] / extent;
-                const py = part[i + 1] / extent;
-                if (px < 0 || px >= 1 || py < 0 || py >= 1) continue;
-                const key = `${name}|${text}|${world(px, py)}`;
-                if (found.has(key)) continue;
-                found.set(key, { key, text, feature, coordinates: lonLat([px, py]), line: false });
-              }
-            } else {
-              const shares = Array.from(part, (n) => n / extent);
-              for (const piece of clipLine(shares, 0, 0, 1, 1)) {
-                const key = `${name}|${text}|${world(piece[0], piece[1])}`;
-                if (found.has(key)) continue;
-                found.set(key, { key, text, feature, coordinates: lonLat(piece), line: true });
-              }
+    // `lineSpacing` apart on a tile at its own zoom, as a share of it
+    const tileSize = layers?.tileSize ?? 512;
+    const anchorSpacing = lineSpacing / tileSize;
+    const lines: { candidate: Candidate; piece: number[] }[] = [];
+    const [tx, ty, tz] = tile;
+    // (Keyed as the core `GeoTileLabels` keys them: where they are as a share of the world)
+    const world = (px: number, py: number) =>
+      `${((tx + px) / 2 ** tz).toFixed(6)},${((ty + py) / 2 ** tz).toFixed(6)}`;
+    const lonLat = (shares: number[]) =>
+      shares.map((n, i) => (i % 2 ? tileLatitude(ty + n, tz) : tileLongitude(tx + n, tz)));
+    for (const name of names ?? Object.keys(data)) {
+      const tileLayer = data[name];
+      if (!tileLayer) continue;
+      const extent = tileLayer.extent;
+      for (const feature of tileLayer.features) {
+        if (feature.type === 'Polygon') continue;
+        if (filter && !filter(feature)) continue;
+        const raw = textOf(feature);
+        if (raw == null || raw === '') continue;
+        const text = String(raw);
+        for (const part of feature.geometry) {
+          if (feature.type === 'Point') {
+            for (let i = 0; i < part.length; i += 2) {
+              const px = part[i] / extent;
+              const py = part[i + 1] / extent;
+              const past = px < 0 || px >= 1 || py < 0 || py >= 1;
+              const [wx, wy] = [(tx + px) / 2 ** tz, (ty + py) / 2 ** tz];
+              // (Not one past the world's edge: the other side's, as a tile there repeats it)
+              if (wx < 0 || wx >= 1 || wy < 0 || wy >= 1) continue;
+              const key = `${name}|${text}|${world(px, py)}`;
+              if (found.has(key)) continue;
+              found.set(key, {
+                key,
+                text,
+                feature,
+                coordinates: lonLat([px, py]),
+                line: false,
+                past: past ? [wx, wy] : undefined,
+              });
+            }
+          } else {
+            const shares = Array.from(part, (n) => n / extent);
+            for (const piece of clipLine(shares, 0, 0, 1, 1)) {
+              const key = `${name}|${text}|${world(piece[0], piece[1])}`;
+              if (found.has(key)) continue;
+              const candidate: Candidate = {
+                key,
+                text,
+                feature,
+                coordinates: lonLat(piece),
+                line: true,
+                anchors: anchorsAlongLine(piece, anchorSpacing),
+              };
+              found.set(key, candidate);
+              lines.push({ candidate, piece });
             }
           }
         }
+      }
+    }
+    const spaced = spaceAnchors(
+      lines.map(({ candidate, piece }) => {
+        const rect = sizes(candidate.text);
+        return {
+          text: candidate.text,
+          points: piece,
+          anchors: candidate.anchors!,
+          width: rect.width / tileSize,
+          height: rect.height / tileSize,
+        };
+      }),
+      anchorSpacing
+    );
+    lines.forEach(({ candidate }, i) => (candidate.anchors = spaced[i]));
+    return [...found.values()].filter((candidate) => !candidate.line || candidate.anchors!.length);
+  }
+
+  /** Each tile's (by its data), found once while what picks them stays the same */
+  const byTile = $derived.by(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    [layer, filter, value, layers?.tileSize, sizes];
+    // (By the tile too: one data may be several tiles', ex. a `format` giving the same for each)
+    return new WeakMap<VectorTileData, Map<string, Candidate[]>>();
+  });
+
+  /**
+   * The tiles' points and lines to label, once however many tiles have them (found again only for
+   * tiles new to the view, as it moves)
+   */
+  const candidates = $derived.by((): Candidate[] => {
+    const cache = byTile;
+    const found = new Map<string, Candidate>();
+    const tiles = layers?.data ?? [];
+    // The tiles under the view, by zoom (each keyed by a number, quick to find), to tell whether
+    // one has a spot of the world
+    const byZoom = new Map<number, Set<number>>();
+    for (const {
+      tile: [x, y, z],
+    } of tiles) {
+      let set = byZoom.get(z);
+      if (!set) byZoom.set(z, (set = new Set()));
+      set.add(y * 2 ** z + x);
+    }
+    const covered = ([wx, wy]: [number, number]) => {
+      for (const [z, set] of byZoom) {
+        const k = 2 ** z;
+        const [x, y] = [Math.floor(wx * k), Math.floor(wy * k)];
+        if (x >= 0 && x < k && y >= 0 && y < k && set.has(y * k + x)) return true;
+      }
+      return false;
+    };
+    for (const { tile, data } of tiles) {
+      let byId = cache.get(data);
+      if (!byId) cache.set(data, (byId = new Map()));
+      const id = tile.join('/');
+      let list = byId.get(id);
+      if (!list) byId.set(id, (list = tileCandidates(tile, data)));
+      for (const candidate of list) {
+        if (found.has(candidate.key)) continue;
+        // (A place past its tile from the tile that has it, where one does)
+        if (candidate.past && covered(candidate.past)) continue;
+        found.set(candidate.key, candidate);
       }
     }
     return [...found.values()];
@@ -107,7 +232,7 @@
     fontsLoaded();
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     [ctx.containerWidth, scene.themeVersion];
-    return getTextStyle(ctx.containerRef, `lc-text ${className}`, props.fontSize);
+    return getTextStyle(ctx.containerRef, `lc-text ${className}`, fontSize);
   });
 
   /** Each text's box about its middle, measured once */
@@ -152,6 +277,8 @@
 
   type Shown = {
     candidate: (typeof placed)[number];
+    /** Its candidate's, and (along a line) which spot on it */
+    key: string;
     /** Where its middle is on screen */
     at: { x: number; y: number };
     /** A line's, on screen: the stretch its label lies along */
@@ -160,11 +287,15 @@
     point?: [number, number, number];
     /** Where it would be on screen, to be kept from overlapping others */
     collision: LabelCandidate;
+    /** Whether it's drawn if placed (else it's past the screen: see `offscreenMargin`) */
+    drawn: boolean;
   };
 
-  /** Those on screen (and facing it on a globe), and where */
+  /**
+   * Those on screen, or near it (and facing it on a globe), and where: a line's stretches not
+   * behind terrain, and points whether or not they are (see `collision.hidden`)
+   */
   const shown = $derived.by((): Shown[] => {
-    const { priority } = props;
     const rank =
       priority == null
         ? vectorTileLabelPriority
@@ -181,9 +312,12 @@
     const center = sphere?.center;
     // Where the camera is in the chart's coordinates, for which side of the globe faces it
     const eye = camera && center ? camera.position.clone().sub(scene.root.position) : null;
-    /** A point of the chart on screen: `null` behind the camera, or the globe */
+    /**
+     * A point of the chart on screen: `null` behind the camera, or the globe (or the terrain, unless
+     * `terrain` is false, to find that only if it'd be placed)
+     */
     const { clipped, project } = scene.projector();
-    const toScreen = (x: number, y: number, z: number) => {
+    const toScreen = (x: number, y: number, z: number, terrain = true) => {
       if (clipped(x, y)) return null;
       if (eye && center) {
         point.set(x, z, y);
@@ -191,7 +325,7 @@
         if (toCamera.dot(point.set(x - center[0], z - center[1], y - center[2])) <= 0) return null;
       }
       // Behind a ridge
-      if (layers?.hidden(x, y, z)) return null;
+      if (terrain && layers?.hidden(x, y, z)) return null;
       return project(x, y, z);
     };
 
@@ -202,43 +336,67 @@
       const size = sizeOf(candidate.text);
       if (!candidate.line) {
         const [x, y, z] = points;
-        const at = toScreen(x, y, z);
+        const at = toScreen(x, y, z, false);
         if (!at) continue;
         const rect = { ...size, x: at.x + size.x, y: at.y + size.y };
-        // Wholly on screen (not cut off at its edge)
-        if (
-          rect.x < 0 ||
-          rect.y < 0 ||
-          rect.x + rect.width > width ||
-          rect.y + rect.height > height
-        )
-          continue;
-        found.push({ candidate, at, point: [x, y, z], collision: { boxes: rect, priority } });
+        // Drawn while any of it is on screen: cut off at its edge as the map moves, as the tiles
+        // are, rather than gone as soon as it reaches it.  Placed (to keep others from it) a while
+        // past it too.
+        const past = (margin: number) =>
+          rect.x + rect.width <= -margin ||
+          rect.y + rect.height <= -margin ||
+          rect.x >= width + margin ||
+          rect.y >= height + margin;
+        if (past(offscreenMargin)) continue;
+        found.push({
+          candidate,
+          key: candidate.key,
+          at,
+          point: [x, y, z],
+          // (Ties placed the same however the map moves, not by which tiles come first)
+          collision: {
+            boxes: rect,
+            priority,
+            id: candidate.key,
+            // Behind a ridge (found only for those placed otherwise: many are left out anyway)
+            hidden: layers ? () => layers.hidden(x, y, z) : undefined,
+          },
+          drawn: !past(0),
+        });
         continue;
       }
-      // Along a line: each run of it on screen, where the label fits
-      let run: number[] = [];
+      // Along a line: each run of it on screen (from its point `start`), at the spots of the line
+      // in it where the label fits
+      let run = { start: 0, points: [] as number[] };
       const runs = [run];
       for (let i = 0; i < points.length; i += 3) {
         const at = toScreen(points[i], points[i + 1], points[i + 2]);
-        if (at) run.push(at.x, at.y);
-        else if (run.length) runs.push((run = []));
+        if (at) run.points.push(at.x, at.y);
+        else runs.push((run = { start: i / 3 + 1, points: [] }));
       }
-      for (const line of runs) {
-        const along = placeAlongLine(line, size.width, size.height, bounds);
-        if (!along) continue;
-        found.push({
-          candidate,
-          at: { x: along.x, y: along.y },
-          along: along.points,
-          collision: {
-            boxes: boxesAlongLine(along.points, size.height),
-            priority,
-            // A line's name once in a while along it (as each tile it crosses would have it)
-            repeat: { key: candidate.text, x: along.x, y: along.y, spacing: lineSpacing },
-          },
+      const anchors = candidate.anchors ?? [];
+      for (const { start, points: line } of runs) {
+        const end = start + line.length / 2 - 1;
+        const inRun = anchors.filter((a) => a >= start && a <= end).map((a) => a - start);
+        // (Placed a while past the screen too, as points are)
+        const placements = placeAtAnchors(line, inRun, size.width, size.height, bounds, {
+          margin: offscreenMargin,
         });
-        break;
+        for (const along of placements) {
+          const key = `${candidate.key}|${(along.anchor + start).toFixed(4)}`;
+          found.push({
+            candidate,
+            key,
+            at: { x: along.x, y: along.y },
+            along: along.points,
+            collision: {
+              boxes: boxesAlongLine(along.points, size.height),
+              priority,
+              id: key,
+            },
+            drawn: along.drawn,
+          });
+        }
       }
     }
 
@@ -246,36 +404,43 @@
   });
 
   /** Where labels are kept from overlapping: its `GeoTile`'s, with its other `GeoTileLabels`' */
-  const collisions = layers ? (layers.collisions ??= new LabelCollisions()) : new LabelCollisions();
+  const own = layers ? undefined : new LabelCollisions();
+  const collisions = $derived(own ?? layers?.collisions(() => new LabelCollisions()));
   const occludes = $derived(props.occlude !== false);
-  // Placed among them now (in the order declared), until it's gone
-  const remove = collisions.add(
-    () => (occludes ? shown.map((item) => item.collision) : []),
-    () => (typeof props.occlude === 'object' ? props.occlude.padding : undefined) ?? 2
+  // Placed among them (in the order declared, as each's effect runs), until it's gone
+  $effect(() =>
+    collisions?.add(
+      () => (occludes ? shown.map((item) => item.collision) : []),
+      () => (typeof props.occlude === 'object' ? props.occlude.padding : undefined) ?? 2
+    )
   );
-  $effect(() => remove);
 
   /** Those placed (unless `occlude` is off), drawn over the scene */
   const labels = $derived.by((): SceneLabel[] => {
-    const { fill, stroke, strokeWidth = 3 } = props;
-    const placedLabels = occludes ? collisions.placed : null;
-    const kept = placedLabels ? shown.filter((item) => placedLabels.has(item.collision)) : shown;
+    // (None until where they're placed is made, rather than all of them at once)
+    if (occludes && !collisions) return [];
+    const placedLabels = occludes ? collisions!.placed : null;
+    const kept = shown.filter(
+      (item) =>
+        item.drawn && (placedLabels ? placedLabels.has(item.collision) : !item.collision.hidden?.())
+    );
     const cScale = ctx.cScale;
     const font = style as CSSStyleDeclaration | undefined;
     // (Spaces as non-breaking, which SVG text measuring doesn't drop from the end)
     const measure = (text: string) => getStringWidth(text.replace(/ /g, '\u00a0'), font) ?? 0;
     const halos: SceneLabel[] = [];
     const letters: SceneLabel[] = [];
-    for (const { candidate, along, point: at } of kept) {
+    for (const { candidate, key, along, point: at, collision } of kept) {
       const { feature } = candidate;
       const look = {
         class: className,
         textAnchor: 'middle' as const,
         verticalAnchor: 'middle' as const,
-        fontSize: props.fontSize,
+        fontSize,
         // Else the color its class gives it
         color: fill == null ? undefined : resolveColorProp(fill, feature, cScale),
-        opacity: props.opacity,
+        // (Less while fading in or out, as which are placed changes)
+        opacity: (opacity ?? 1) * (placedLabels ? collisions!.opacity(collision) : 1),
       };
       const halo = {
         stroke:
@@ -298,7 +463,7 @@
       glyphs.forEach((glyph, i) => {
         const placement = {
           ...look,
-          key: `${candidate.key}:${i}`,
+          key: `${key}:${i}`,
           x: 0,
           y: 0,
           z: 0,

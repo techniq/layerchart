@@ -22,6 +22,18 @@
     load,
     labels,
     layers,
+    area = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-10, -10],
+          [-10, 10],
+          [10, 10],
+          [10, -10],
+          [-10, -10],
+        ],
+      ],
+    },
   }: {
     url?: (x: number, y: number, z: number) => string;
     zoomDelta?: number;
@@ -34,20 +46,9 @@
     labels?: GeoTileLabelsProps | GeoTileLabelsProps[];
     /** Draws the tiles with a `GeoTileLayer` each */
     layers?: GeoTileLayerProps[];
+    /** What the chart fits (else 10° about the middle of the world) */
+    area?: GeoJSON.Geometry;
   } = $props();
-
-  const area = {
-    type: 'Polygon' as const,
-    coordinates: [
-      [
-        [-10, -10],
-        [-10, 10],
-        [10, 10],
-        [10, -10],
-        [-10, -10],
-      ],
-    ],
-  };
 </script>
 
 <Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300}>

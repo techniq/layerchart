@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-svelte';
+import { cleanup, render } from 'vitest-browser-svelte';
 import { geoMercator } from 'd3-geo';
 import type { ComponentProps } from 'svelte';
 import type { VectorTileCoords, VectorTileFeature } from 'layerchart/utils/vectorTile';
@@ -90,6 +90,136 @@ describe('GeoTileLabels', () => {
       ],
     });
     await expect.poll(() => texts().sort(), { timeout: 5000 }).toEqual(['Middle', 'West']);
+  });
+
+  it("keeps a point's label reaching the chart's edge, cut off there", async () => {
+    // (The chart's right edge about 3° past the area's)
+    const texts = await renderLabels({
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      places: [
+        { name: 'Middle', at: [0.01, 0.01] },
+        { name: 'On the edge', at: [13.4, 0] },
+      ],
+    });
+    await expect.poll(() => texts().sort(), { timeout: 5000 }).toEqual(['Middle', 'On the edge']);
+    // Cut off at the chart's right edge, by the labels' layer
+    const label = [...document.querySelectorAll('.lc-webgl-label')].find(
+      (l) => l.textContent?.trim() === 'On the edge'
+    )!;
+    const box = label.getBoundingClientRect();
+    const chart = label.closest('.lc-layout-webgl')!.getBoundingClientRect();
+    expect(box.left).toBeLessThan(chart.right);
+    expect(box.right).toBeGreaterThan(chart.right);
+  });
+
+  it("leaves out a label overlapping a higher priority one just past the chart's edge", async () => {
+    // (The chart's right edge at about 13.4°, 15 pixels a degree)
+    const places: Place[] = [
+      { name: 'Middle', at: [0.01, 0.01] },
+      { name: 'B', at: [14.5, 0], rank: 1 },
+      { name: 'A long name reaching onto the chart', at: [13, 0], rank: 9 },
+    ];
+    const chart = { geo: { projection: geoMercator, fitGeojson: area } };
+    const texts = await renderLabels({ chart, places, labels: { occlude: false } });
+    // (On the chart, where nothing's left out)
+    await expect
+      .poll(() => texts().sort())
+      .toEqual(['A long name reaching onto the chart', 'Middle']);
+    cleanup();
+
+    // Not drawn, as the one it overlaps (wholly past the edge) isn't, but kept from it, so which
+    // is left out doesn't change as the map moves that onto the chart
+    const placed = await renderLabels({ chart, places });
+    await expect.poll(() => placed()).toEqual(['Middle']);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(placed()).toEqual(['Middle']);
+  });
+
+  it("leaves out the places a tile repeats past the world's edge (the other side's)", async () => {
+    test++;
+    // The whole world, narrower than the chart (with room past its left edge): the tiles along
+    // its left edge each with a place just inside it, and one just past it, as services repeat
+    // those across the antimeridian
+    const point = (name: string, px: number): VectorTileFeature => ({
+      layer: 'place',
+      type: 'Point',
+      properties: { name },
+      geometry: [[px, 2048]],
+    });
+    let scene: SceneState | undefined;
+    render(GeoTileLabels, {
+      chart: {
+        geo: {
+          projection: geoMercator,
+          fitGeojson: {
+            type: 'MultiPoint',
+            coordinates: [
+              [-180, -85],
+              [180, 85],
+            ],
+          },
+        },
+      },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#labels-${test}-${z}/${x}/${y}`,
+        format: (_: Uint8Array, [x]: VectorTileCoords) => ({
+          place: {
+            name: 'place',
+            extent: 4096,
+            features: x === 0 ? [point('inside', 200), point('wrapped', -200)] : [],
+          },
+        }),
+      },
+      labels: { occlude: false },
+      onScene: (s: SceneState) => (scene = s),
+    });
+    const texts = () => scene?.labelSets.flat().map((label) => label.text) ?? [];
+    await expect.poll(texts, { timeout: 5000 }).toContain('inside');
+    expect(texts()).not.toContain('wrapped');
+  });
+
+  it("labels a place past the map's edge from the tile beside it, as its name reaches on", async () => {
+    test++;
+    // Each tile's place near its left edge, repeated by its left neighbor (as services repeat
+    // their neighbors' places near a tile's edge): long names, so the place just past the last
+    // tile under the view reaches onto the chart
+    const loaded = new Set<string>();
+    const name = (x: number, y: number) => `${x}/${y} ${'with a long name '.repeat(4)}`;
+    const point = (text: string, px: number): VectorTileFeature => ({
+      layer: 'place',
+      type: 'Point',
+      properties: { name: text },
+      // (Near the bottom of its tile: those just north of the equator on the chart)
+      geometry: [[px, 3900]],
+    });
+    let scene: SceneState | undefined;
+    render(GeoTileLabels, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#past-${test}-${z}/${x}/${y}`,
+        format: (_: Uint8Array, [x, y, z]: VectorTileCoords) => {
+          loaded.add(`${x}/${y}/${z}`);
+          const features = [point(name(x, y), 100), point(name(x + 1, y), 4096 + 100)];
+          return { place: { name: 'place', extent: 4096, features } };
+        },
+      },
+      labels: { occlude: false },
+      onScene: (s: SceneState) => (scene = s),
+    });
+    const tilesOf = () =>
+      (scene?.labelSets.flat() ?? []).map((label) => label.text.split(' ')[0].split('/'));
+    await expect.poll(() => tilesOf().length, { timeout: 5000 }).toBeGreaterThan(0);
+    // (The tiles' zoom: the deepest loaded, past the backdrop's)
+    const z = Math.max(...[...loaded].map((key) => Number(key.split('/')[2])));
+    // A place in a tile not loaded (beside the last loaded), labeled from its neighbor
+    await expect
+      .poll(() => tilesOf().some(([x, y]) => !loaded.has(`${x}/${y}/${z}`)), { timeout: 5000 })
+      .toBe(true);
+    // Each once
+    const names = tilesOf().map((parts) => parts.join('/'));
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it('leaves out a lower priority label overlapping one, unless `occlude` is off', async () => {

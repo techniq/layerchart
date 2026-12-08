@@ -97,6 +97,24 @@ describe('GeoTile style', () => {
     await expect.poll(tilted.standing, { timeout: 5000 }).toBe(1);
   });
 
+  it('labels the names again once its `style` changes', async () => {
+    let scene: SceneState | undefined;
+    const props = () => ({
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: { style: styleOf(), format: () => data },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    const texts = () => scene?.labelSets.flat().map((label) => label.text) ?? [];
+    const { rerender } = render(GeoTileStyle, props());
+    await expect.poll(texts, { timeout: 5000 }).toContain('HERE');
+    // Its labels made again for the new style, placed among the others as before (rather than
+    // where the first of the old ones had them, gone with it)
+    await rerender(props());
+    await expect.poll(texts, { timeout: 5000 }).not.toContain('HERE');
+    await expect.poll(texts, { timeout: 5000 }).toContain('HERE');
+  });
+
   it("calls a `GeoTileLayer`'s `onclick` with the feature clicked in", async () => {
     test++;
     // Each tile with an area in its top left quarter

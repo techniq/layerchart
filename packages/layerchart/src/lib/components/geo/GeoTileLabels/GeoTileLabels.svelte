@@ -34,7 +34,7 @@
     stroke={label.stroke}
     strokeWidth={props.strokeWidth}
     fontSize={props.fontSize}
-    opacity={props.opacity}
+    opacity={(props.opacity ?? 1) * s.opacityOf(label)}
     class={s.className}
   />
 {/each}
