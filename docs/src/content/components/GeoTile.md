@@ -84,7 +84,7 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 
 ### Vector tiles over terrain
 
-Vector tiles (`format="mvt"`) are drawn onto each tile's image, so they drape over `elevation` terrain (and wrap the `globe`) as image tiles do, styled by [GeoTileLayer](/docs/components/GeoTileLayer)s. Up close, tiles past the service's `maxZoom` are drawn again from its deepest tiles' data rather than enlarged, so roads and shorelines stay sharp. Over terrain, `background` defaults to `var(--color-surface-100)`, so the ground is solid where no layer draws. To stand buildings up from the tiles instead, see [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
+Vector tiles (`format="mvt"`) are drawn onto each tile's image, so they drape over `elevation` terrain (and wrap the `globe`) as image tiles do, styled by [GeoTileLayer](/docs/components/GeoTileLayer)s. (On a flat Web Mercator map, with no areas standing up, `WebGL` draws their lines over the images as lines instead, so they keep their width on screen as the map zooms, as `Svg` and `Canvas` draw them.) Up close, tiles past the service's `maxZoom` are drawn again from its deepest tiles' data rather than enlarged, so roads and shorelines stay sharp. Over terrain, `background` defaults to `var(--color-surface-100)`, so the ground is solid where no layer draws. To stand buildings up from the tiles instead, see [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
 
 :example{ name="vector-terrain-3d" }
 

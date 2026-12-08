@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { geoMercator } from 'd3-geo';
+import { geoAlbers, geoMercator } from 'd3-geo';
+import type { Object3D } from 'three';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 import type { SceneState } from '../../contexts/scene.svelte.js';
@@ -149,6 +150,62 @@ describe('GeoTile style', () => {
     click(-10, -10);
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(clicked).toHaveLength(1);
+  });
+
+  it("draws a flat map's lines as lines over its tiles, where its projection keeps them straight", async () => {
+    /** Each tile a road across it */
+    const roads: VectorTileData = {
+      roads: {
+        name: 'roads',
+        extent: 4096,
+        features: [
+          { layer: 'roads', type: 'LineString', properties: {}, geometry: [[0, 2048, 4096, 2048]] },
+        ],
+      },
+    };
+    const linesIn = (projection: () => unknown) => {
+      test++;
+      let scene: SceneState | undefined;
+      render(GeoTileStyle, {
+        chart: { geo: { projection, fitGeojson: area } },
+        geotile: {
+          url: (x: number, y: number, z: number) =>
+            `data:application/octet-stream;base64,AA==#lines-${test}-${z}/${x}/${y}`,
+          format: () => roads,
+        },
+        layers: [{ stroke: 'red', strokeWidth: 3 }],
+        onScene: (s: SceneState) => (scene = s),
+        onLayers: () => {},
+      });
+      return {
+        tiles: () => {
+          let count = 0;
+          scene?.root.traverse((o) => {
+            if ((o as any).isMesh && (o as any).material?.map) count++;
+          });
+          return count;
+        },
+        lines: () => {
+          const found: Object3D[] = [];
+          scene?.root.traverse((o) => {
+            if ((o as any).isLineSegments2 && o.parent?.parent && (o.parent.parent as any).isMesh)
+              found.push(o);
+          });
+          return found as any[];
+        },
+      };
+    };
+
+    // Web Mercator's tiles, enlarged as the map zooms: their lines as lines, as wide on screen
+    const flat = linesIn(geoMercator);
+    await expect.poll(() => flat.lines().length, { timeout: 5000 }).toBeGreaterThan(0);
+    expect(flat.lines()[0].material.linewidth).toBe(3);
+    document.body.innerHTML = '';
+
+    // Bent by another projection: drawn onto the tiles, as they bend with them
+    const bent = linesIn(geoAlbers);
+    await expect.poll(bent.tiles, { timeout: 5000 }).toBeGreaterThan(0);
+    expect(bent.lines()).toHaveLength(0);
   });
 
   it('loads vector tiles with `load`, in place of fetching a URL', async () => {

@@ -20,6 +20,13 @@ export { getCachedVectorTile, vectorTileFeatureAt };
  * resolved for a 2D canvas
  */
 export type VectorTileStyle = {
+  /**
+   * The map style's layer it's drawn as, its look at other zooms (ex. its width as the map zooms,
+   * for lines drawn as lines: see `vectorTileLines`)
+   */
+  id?: string;
+  /** Where it's drawn among a look's styles, at any zoom (ex. a map style's layer's index) */
+  order: number;
   /** The source layers it draws, else all of them */
   layers: string[] | null;
   filter?: (feature: VectorTileFeature) => boolean;
@@ -46,7 +53,9 @@ type StylePath = {
   kind: 'fill' | 'line';
   fill: string | null;
   stroke: string | null;
-  path: Path2D;
+  features: VectorTileFeature[];
+  /** Made as first drawn */
+  path?: Path2D;
 };
 
 /** Paths built for a tile's layer, by style: kept while the layer is (ex. for its overzoomed parts) */
@@ -70,11 +79,7 @@ function pathsOf(layer: VectorTileLayer, style: VectorTileStyle) {
     if (!group) groups.set(key, (group = { kind, fill, stroke, features: [] }));
     group.features.push(f);
   }
-  paths = [];
-  for (const { kind, fill, stroke, features } of groups.values()) {
-    const d = vectorTilePath(features);
-    if (d) paths.push({ kind, fill, stroke, path: new Path2D(d) });
-  }
+  paths = [...groups.values()];
   byStyle.set(style, paths);
   return paths;
 }
@@ -82,14 +87,16 @@ function pathsOf(layer: VectorTileLayer, style: VectorTileStyle) {
 /**
  * Draw `part` of a vector tile (all of it, or a deeper tile's share of it, as sharp) onto a
  * canvas `pixels` across: its look's `background`, then each of its `styles` in order.
- * `lineScale` is the canvas pixels to a screen pixel, for strokes' widths and dashes.
+ * `lineScale` is the canvas pixels to a screen pixel, for strokes' widths and dashes.  Without
+ * `strokes`, only its areas' fills (its lines drawn as lines over it, by `vectorTileLines`).
  */
 export function drawVectorTile(
   data: VectorTileData,
   { styles, background }: VectorTileLook,
   part: TilePart,
   pixels: number,
-  lineScale: number
+  lineScale: number,
+  strokes = true
 ) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = pixels;
@@ -119,13 +126,18 @@ export function drawVectorTile(
       );
       context.lineWidth = (style.strokeWidth * lineScale) / scale;
       context.setLineDash(style.dash ? style.dash.map((d) => (d * lineScale) / scale) : []);
-      for (const { kind, fill, stroke, path } of paths) {
-        if (kind === 'fill' && fill) {
+      for (const group of paths) {
+        const { kind, fill, stroke } = group;
+        const filled = kind === 'fill' && !!fill;
+        const stroked = strokes && !!stroke && style.strokeWidth > 0;
+        if (!filled && !stroked) continue;
+        const path = (group.path ??= new Path2D(vectorTilePath(group.features)));
+        if (filled) {
           context.globalAlpha = style.fillOpacity;
           context.fillStyle = fill;
           context.fill(path);
         }
-        if (stroke && style.strokeWidth > 0) {
+        if (stroked) {
           context.globalAlpha = style.strokeOpacity;
           context.strokeStyle = stroke;
           context.stroke(path);
@@ -168,8 +180,128 @@ export async function loadVectorTileImage(
   look: VectorTileLook,
   part: TilePart,
   pixels: number,
-  lineScale: number
+  lineScale: number,
+  strokes = true
 ) {
   const data = await loadVectorTileData(url, tile, format);
-  return drawVectorTile(data, look, part, pixels, lineScale);
+  return drawVectorTile(data, look, part, pixels, lineScale, strokes);
+}
+
+/**
+ * A style's strokes across part of a tile, as line segments: each segment's ends as `[u, v]`
+ * shares of the part across and down (`[u0, v0, u1, v1, ...]`), and their colors (linear RGB) and
+ * alphas at each end
+ */
+export type VectorTileLines = {
+  style: VectorTileStyle;
+  segments: Float32Array;
+  colors: Float32Array;
+  alphas: Float32Array;
+};
+
+/** Lines built for a tile, by style and part: kept while the tile is */
+const linesBuilt = new WeakMap<
+  VectorTileData,
+  WeakMap<VectorTileStyle, Map<string, VectorTileLines | null>>
+>();
+
+/** An sRGB channel (0 to 1) as linear */
+const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+/** A canvas color as `paint` gives it (`rgb(R G B / a)`, as `GeoTile` resolves them) */
+function parseColor(value: string): [number, number, number, number] | null {
+  const m = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[/,]\s*([\d.]+%?))?\s*\)/.exec(
+    value
+  );
+  if (!m) return null;
+  const alpha = m[4] == null ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : Number(m[4]);
+  return [linear(+m[1] / 255), linear(+m[2] / 255), linear(+m[3] / 255), alpha];
+}
+
+/**
+ * A style's strokes across `part` of a vector tile (its lines, and its areas' outlines), as line
+ * segments to draw over its image drawn without them (`drawVectorTile` without `strokes`): so they
+ * stay their width in pixels as the tile is enlarged, rather than growing with its image.  Their
+ * alphas are their colors' (the style's `strokeOpacity` left to the lines' material).  `null`
+ * without any.
+ */
+export function vectorTileLines(
+  data: VectorTileData,
+  style: VectorTileStyle,
+  part: TilePart
+): VectorTileLines | null {
+  let byStyle = linesBuilt.get(data);
+  if (!byStyle) linesBuilt.set(data, (byStyle = new WeakMap()));
+  let byPart = byStyle.get(style);
+  if (!byPart) byStyle.set(style, (byPart = new Map()));
+  const partKey = `${part.u0}/${part.v0}/${part.size}`;
+  const found = byPart.get(partKey);
+  if (found !== undefined) return found;
+
+  const { u0, v0, size } = part;
+  const segments: number[] = [];
+  const colors: number[] = [];
+  const alphas: number[] = [];
+  for (const name of style.layers ?? Object.keys(data)) {
+    const layer = data[name];
+    if (!layer) continue;
+    const extent = layer.extent;
+    // Features stroked alike, as drawn onto the image (each feature painted once)
+    for (const { kind, stroke, features } of pathsOf(layer, style)) {
+      const color = stroke ? parseColor(stroke) : null;
+      if (!color || color[3] <= 0) continue;
+      const [r, g, b, alpha] = color;
+      // Each segment, as much of it as is in the part, as shares of the part
+      const add = (ax: number, ay: number, bx: number, by: number) => {
+        const x0 = (ax / extent - u0) / size;
+        const y0 = (ay / extent - v0) / size;
+        const dx = (bx / extent - u0) / size - x0;
+        const dy = (by / extent - v0) / size - y0;
+        let t0 = 0;
+        let t1 = 1;
+        for (const [p, q] of [
+          [-dx, x0],
+          [dx, 1 - x0],
+          [-dy, y0],
+          [dy, 1 - y0],
+        ]) {
+          if (p === 0) {
+            if (q < 0) return;
+          } else {
+            const t = q / p;
+            if (p < 0) t0 = Math.max(t0, t);
+            else t1 = Math.min(t1, t);
+          }
+        }
+        if (t0 >= t1) return;
+        segments.push(x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy);
+        colors.push(r, g, b, r, g, b);
+        alphas.push(alpha, alpha);
+      };
+      for (const f of features) {
+        for (const points of f.geometry) {
+          const n = points.length;
+          for (let i = 0; i + 3 < n; i += 2)
+            add(points[i], points[i + 1], points[i + 2], points[i + 3]);
+          // An area's ring, closed
+          if (
+            kind === 'fill' &&
+            n >= 6 &&
+            (points[0] !== points[n - 2] || points[1] !== points[n - 1])
+          )
+            add(points[n - 2], points[n - 1], points[0], points[1]);
+        }
+      }
+    }
+  }
+  const result = segments.length
+    ? {
+        style,
+        segments: new Float32Array(segments),
+        colors: new Float32Array(colors),
+        alphas: new Float32Array(alphas),
+      }
+    : null;
+  byPart.set(partKey, result);
+  return result;
 }

@@ -8,10 +8,13 @@
   import {
     BufferGeometry,
     DoubleSide,
+    EqualStencilFunc,
     Float32BufferAttribute,
     Box3,
     Frustum,
     Group,
+    KeepStencilOp,
+    LessDepth,
     LinearFilter,
     LinearMipmapLinearFilter,
     LineBasicMaterial,
@@ -20,6 +23,7 @@
     Matrix4,
     Mesh,
     MeshBasicMaterial,
+    type Object3D,
     MeshLambertMaterial,
     OrthographicCamera,
     PerspectiveCamera,
@@ -27,6 +31,9 @@
     Texture,
     Vector3,
   } from 'three';
+  import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+  import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+  import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
   import { getChartContext, isScaleLinear } from 'layerchart';
   import { TileSource, tileLoadUrl } from 'layerchart/utils/tile.svelte';
   import { resolveColorProp } from 'layerchart/utils/dataProp';
@@ -36,6 +43,7 @@
   import { getSphere } from '../../utils/globe.js';
   import { rankLayer } from '../../utils/layering.js';
   import { placer } from '../../utils/marks.js';
+  import { setLineAlphas, useLineAlphas } from '../../utils/paint.svelte.js';
   import {
     ancestor,
     loadElevationTile,
@@ -48,7 +56,7 @@
     tileLongitude,
     type ElevationTile,
   } from '../../utils/tiles.js';
-  import type { VectorTileLook, VectorTileStyle } from '../../utils/vectorTileImage.js';
+  import type { TilePart, VectorTileLook, VectorTileStyle } from '../../utils/vectorTileImage.js';
   import type { LoadedMapStyle } from 'layerchart/utils/mapStyle';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import { setGeoTileLayers, type GeoTileData } from './GeoTileLayers.js';
@@ -211,7 +219,12 @@
   );
 
   /** How a layer draws onto the vector tiles' images: its props, and what its `class` sets */
-  function toStyle(props: GeoTileLayerProps, cScale: typeof ctx.cScale): VectorTileStyle {
+  function toStyle(
+    props: GeoTileLayerProps,
+    cScale: typeof ctx.cScale,
+    order: number,
+    id?: string
+  ): VectorTileStyle {
     const { layer, filter, fill, stroke } = props;
     // As CSS does in core's layers: a fill or stroke its classes set over its props', and a
     // `--fill-color` / `--stroke-color` they set under them
@@ -220,6 +233,8 @@
       prop == null ? null : resolveColorProp(prop, f, cScale);
     const opacity = (props.opacity ?? 1) * (style?.opacity ?? 1);
     return {
+      id,
+      order,
       layers: layer == null ? null : Array.isArray(layer) ? layer : [layer],
       filter,
       paint: (f, kind) => ({
@@ -258,7 +273,10 @@
     scene.themeVersion;
     const drawn = layerProps.length || styled ? layerProps.map((p) => p()) : defaultLayers;
     // (Those standing their areas up draw them themselves)
-    const own = drawn.filter((props) => props.z == null).map((props) => toStyle(props, cScale));
+    // (After the style's, however many it has at a zoom)
+    const own = drawn
+      .filter((props) => props.z == null)
+      .map((props, i) => toStyle(props, cScale, 1e6 + i));
     const from = styled;
     const stand = standStyle;
     const under = background;
@@ -267,16 +285,18 @@
       let look = byZoom.get(zoom);
       if (look) return look;
       const styles: VectorTileStyle[] = [];
-      for (const l of from ? from.reader.styleLayers(from.style, from.source, zoom) : []) {
+      // (Each in its place at every zoom, drawn or not: `order`)
+      const layers = from ? from.reader.styleLayers(from.style, from.source, zoom) : [];
+      for (const [order, l] of layers.entries()) {
         if (!l.drawn || l.kind === 'labels' || (l.kind === 'extrusion' && stand)) continue;
         if (l.kind === 'extrusion') {
           // Their tops
           const { layer, filter, fill, opacity } = l.props;
           styles.push(
-            toStyle({ layer, filter, fill, fillOpacity: opacity, stroke: 'none' }, cScale)
+            toStyle({ layer, filter, fill, fillOpacity: opacity, stroke: 'none' }, cScale, order)
           );
         } else {
-          styles.push(toStyle(l.props, cScale));
+          styles.push(toStyle(l.props, cScale, order, l.id));
         }
       }
       styles.push(...own);
@@ -363,15 +383,95 @@
     return result;
   });
 
+  /** Whether the chart's projection places tiles whole, on a flat map (see `placesTilesWhole`) */
+  const wholeTiles = $derived(!sphere && placesTilesWhole(ctx.geo.projection));
+
+  /**
+   * Whether a projection places a tile's image as a whole, its parts where Web Mercator puts them
+   * (scaled, turned and moved, as Web Mercator itself does, but not bent), around the map's middle
+   */
+  function placesTilesWhole(projection: typeof ctx.geo.projection) {
+    const invert = projection?.invert;
+    const middle = invert?.(projection!.translate());
+    if (!middle) return false;
+    const [lon, lat] = middle;
+    // Points about the middle, from Web Mercator (shares of the world across and down) to the chart
+    const toWorld = (longitude: number, latitude: number) => {
+      const sin = Math.sin((Math.max(-80, Math.min(80, latitude)) * Math.PI) / 180);
+      return [(longitude + 180) / 360, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)];
+    };
+    const points = [
+      [lon, lat],
+      [lon + 4, lat],
+      [lon, lat + 4],
+      [lon + 4, lat + 4],
+      [lon - 3, lat - 2],
+    ].map(([longitude, latitude]) => ({
+      world: toWorld(longitude, latitude),
+      chart: projection!([longitude, latitude]),
+    }));
+    if (points.some(({ chart }) => !chart || !chart.every(Number.isFinite))) return false;
+    // Where the first three place the others, as Web Mercator would (as shares of them apart)
+    const [a, b, c] = points;
+    const ex = [b.chart![0] - a.chart![0], b.chart![1] - a.chart![1]];
+    const ey = [c.chart![0] - a.chart![0], c.chart![1] - a.chart![1]];
+    const du = [b.world[0] - a.world[0], c.world[0] - a.world[0]];
+    const dv = [b.world[1] - a.world[1], c.world[1] - a.world[1]];
+    const det = du[0] * dv[1] - du[1] * dv[0];
+    const across = Math.hypot(...ex) + Math.hypot(...ey);
+    if (!det || !across) return false;
+    return points.slice(3).every(({ world, chart }) => {
+      const wu = world[0] - a.world[0];
+      const wv = world[1] - a.world[1];
+      // Shares of the steps to b and to c
+      const s = (wu * dv[1] - du[1] * wv) / det;
+      const t = (du[0] * wv - wu * dv[0]) / det;
+      const x = a.chart![0] + s * ex[0] + t * ey[0];
+      const y = a.chart![1] + s * ex[1] + t * ey[1];
+      return Math.hypot(x - chart![0], y - chart![1]) < across * 1e-4;
+    });
+  }
+
+  /**
+   * Vector tiles' lines (and areas' outlines) drawn as lines over their images, their widths in
+   * pixels on screen however enlarged their tiles are, as SVG's are: drawn onto the images, they'd
+   * widen as the map zooms in on them, to twice as wide, then narrow at once as the next zoom's
+   * tiles take their place.  On a flat map whose projection places tiles' images whole (as Web
+   * Mercator does), rather than bent (ex. over terrain, or on a globe), and unlit: beneath areas
+   * standing up in a 3D view, lines drawn as lines would show through their shadows
+   */
+  const vectorLines = $derived(vector && !elevationProp && !(ctx.view && standing) && wholeTiles);
+
   /**
    * A tile's image key: its image's URL, or for vector tiles, the tile (drawn from its own vector
-   * tile, or part of an ancestor's past `maxZoom`, as sharp) in the look it's drawn with
+   * tile, or part of an ancestor's past `maxZoom`, as sharp) in the look it's drawn with (its
+   * lines drawn as lines, `l`)
    */
   const imageUrl = $derived(
-    vector ? (x: number, y: number, z: number) => `${look} ${z}/${x}/${y}` : url
+    vector
+      ? (x: number, y: number, z: number) => `${look}${vectorLines ? 'l' : ''} ${z}/${x}/${y}`
+      : url
   );
   /** As deep as tiles' images go: vector tiles' are drawn for any tile */
   const imageMaxZoom = $derived(vector ? Infinity : maxZoom);
+
+  /**
+   * The vector tiles' code, once loaded (for the tiles loaded before, the pointer to pick their
+   * features, and their lines)
+   */
+  let vectorCode: typeof import('../../utils/vectorTileImage.js') | undefined;
+
+  /**
+   * What each vector tile's image drawn without its lines draws them from (see `linesOf`): its
+   * data, and the styles drawn at any zoom from its own to the next (as their widths change)
+   */
+  const imageLines = new WeakMap<
+    HTMLCanvasElement,
+    { data: VectorTileData; styles: VectorTileStyle[]; part: TilePart }
+  >();
+
+  /** Vector tiles' images drawn without a background, so see-through */
+  const seeThrough = new WeakSet<HTMLCanvasElement | HTMLImageElement>();
 
   /** Vector tiles' images drawn, by key: the most recently used kept, the least dropped */
   const vectorImages = new Map<string, HTMLCanvasElement>();
@@ -393,8 +493,10 @@
     if (promise) return promise;
     const [id, coords] = key.split(' ');
     const [z, x, y] = coords.split('/').map(Number);
+    const withLines = id.endsWith('l');
     // At the style's zoom for a tile `tileSize` pixels across
-    const drawn = looks.get(Number(id))?.(z + Math.log2(tileSize / 512));
+    const lookAt = looks.get(parseInt(id));
+    const drawn = lookAt?.(z + Math.log2(tileSize / 512));
     if (!drawn) return Promise.reject(new Error(`No longer drawn: ${key}`));
     const part = ancestor([x, y, z], maxZoom);
     // Sharp on screen: about `tileSize` pixels across there
@@ -403,21 +505,29 @@
     const vectorFormat = format as Exclude<typeof format, 'image'>;
     // Only charts drawing vector tiles load what draws them
     promise = import('../../utils/vectorTileImage.js')
-      .then((code) => {
+      .then(async (code) => {
         vectorCode = code;
-        return code;
-      })
-      .then(({ loadVectorTileImage }) =>
-        loadVectorTileImage(
-          dataUrl,
-          part.tile,
-          vectorFormat,
+        const data = await code.loadVectorTileData(dataUrl, part.tile, vectorFormat);
+        const canvas = code.drawVectorTile(
+          data,
           drawn,
           part,
           pixels,
-          pixels / tileSize
-        )
-      )
+          pixels / tileSize,
+          !withLines
+        );
+        if (withLines) {
+          // Those drawn from its zoom to the next, once each (ex. minor streets as they appear)
+          const styles = new Map<unknown, VectorTileStyle>();
+          const upTo = lookAt?.(z + Math.log2(tileSize / 512) + 0.999)?.styles ?? [];
+          for (const style of [...drawn.styles, ...upTo])
+            if (!styles.has(style.id ?? style)) styles.set(style.id ?? style, style);
+          const ordered = [...styles.values()].sort((a, b) => a.order - b.order);
+          imageLines.set(canvas, { data, styles: ordered, part });
+        }
+        if (!drawn.background) seeThrough.add(canvas);
+        return canvas;
+      })
       .then((canvas) => {
         vectorImages.set(key, canvas);
         // Those drawn now (held by their textures anyway), and as many again of those the view
@@ -669,7 +779,7 @@
     for (const [key, tile] of wanted) {
       if (dataLoaded.has(key)) continue;
       import('../../utils/vectorTileImage.js')
-        .then(({ loadVectorTileData }) => loadVectorTileData(key, tile, decode))
+        .then((code) => (vectorCode = code).loadVectorTileData(key, tile, decode))
         .then((data) => {
           if (!dataWanted.has(key)) return;
           dataLoaded.set(key, data);
@@ -700,6 +810,8 @@
       range: [number, number];
     } | null;
     mesh: Mesh<BufferGeometry, MeshBasicMaterial | MeshLambertMaterial> | null;
+    /** Its vector tile's lines, drawn as lines over it (see `vectorLines`) */
+    lines: Group | null;
     outline: LineSegments | null;
     /** Stops the pointer picking it for the tooltip */
     unpick: (() => void) | null;
@@ -974,6 +1086,14 @@
     // same zoom
     const rank = back ? 1 + 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0) : 255;
     rankLayer(mesh, rank, entry.fading != null);
+    // Its lines only where it's drawn, over all ranked so (not where a sharper tile hides it)
+    for (const object of entry.lines?.children ?? []) {
+      const material = (object as LineSegments2).material;
+      material.stencilWrite = true;
+      material.stencilRef = rank;
+      material.stencilFunc = EqualStencilFunc;
+      material.stencilZPass = material.stencilFail = material.stencilZFail = KeepStencilOp;
+    }
     if (inMeters) {
       mesh.scale.set(1, heightScale.k, 1);
       mesh.position.set(0, heightScale.b, 0);
@@ -1009,6 +1129,154 @@
   }
   const outlineMaterial = new LineBasicMaterial({ color: 0xff3366 });
 
+  /**
+   * A vector tile's lines over a tile drawn from it (see `vectorLines`): a style's lines each, in
+   * the tile's own coordinates (`[0, 1]` across and down), placed by `placeLines`.  In front of its
+   * image, drawn after every tile's (where theirs show), a style's over those before it.  Where a
+   * style's lines cross or meet, each pixel blended once (as a canvas strokes a path), so a
+   * translucent line doesn't darken where its segments overlap.
+   */
+  function linesOf(entry: Entry) {
+    const from = entry.image instanceof HTMLCanvasElement ? imageLines.get(entry.image) : undefined;
+    if (!from || !vectorCode) return null;
+    // The tile's part of its image's part of the vector tile
+    const { u0, v0, size } = entry.imagePart;
+    const part = {
+      u0: from.part.u0 + u0 * from.part.size,
+      v0: from.part.v0 + v0 * from.part.size,
+      size: from.part.size * size,
+    };
+    const result = new Group();
+    result.matrixAutoUpdate = false;
+    let position = 0;
+    for (const style of from.styles) {
+      const lines = vectorCode.vectorTileLines(from.data, style, part);
+      if (!lines) continue;
+      position++;
+      const { segments } = lines;
+      const positions = new Float32Array((segments.length / 2) * 3);
+      for (let i = 0, j = 0; i < segments.length; i += 2, j += 3) {
+        positions[j] = segments[i];
+        positions[j + 2] = segments[i + 1];
+      }
+      const geometry = new LineSegmentsGeometry();
+      geometry.setPositions(positions);
+      geometry.setColors(lines.colors);
+      setLineAlphas(geometry, lines.alphas);
+      const material = new LineMaterial({
+        vertexColors: true,
+        transparent: true,
+        // Each pixel once: a style's lines at one depth, its later ones failing where it's drawn
+        depthWrite: true,
+        depthFunc: LessDepth,
+        // In front of the tile, and of the styles before it
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -2 * position,
+      });
+      useLineAlphas(material);
+      const object = new LineSegments2(geometry, material);
+      object.userData.style = style;
+      if (style.dash) {
+        material.dashed = true;
+        object.computeLineDistances();
+      }
+      // After every tile (fading in or not), so each tile's lines show only where it does, and
+      // in their styles' order across tiles (a map style's, then its `GeoTileLayer`s')
+      const slot = style.order >= 1e6 ? 5000 + (style.order - 1e6) : style.order;
+      object.renderOrder = -0.4 + Math.min(slot, 30000) * 1e-5;
+      // (The tile's picked rather than its lines)
+      object.raycast = () => {};
+      lookLines(object);
+      result.add(object);
+    }
+    return result;
+  }
+
+  /**
+   * A map style's lines' widths and opacities at its zoom now (as the core `GeoTile` draws them),
+   * by its layers' ids: so they widen as the map zooms in, as its own tiles' don't
+   */
+  const lineLooks = $derived.by(() => {
+    const result = new Map<string, { width: number; opacity: number }>();
+    if (!vectorLines) return result;
+    for (const l of styleLayers) {
+      if (l.kind !== 'line' && l.kind !== 'fill') continue;
+      const props = l.props as GeoTileLayerProps;
+      result.set(l.id, {
+        width: l.drawn ? (props.strokeWidth ?? 1) : 0,
+        opacity: (props.strokeOpacity ?? 1) * (props.opacity ?? 1),
+      });
+    }
+    return result;
+  });
+
+  /** A style's lines at their width and opacity now (see `lineLooks`), and `opacity` */
+  function lookLines(object: Object3D) {
+    const lines = object as LineSegments2;
+    const style = lines.userData.style as VectorTileStyle;
+    const now = style.id ? untrack(() => lineLooks).get(style.id) : undefined;
+    const width = now?.width ?? style.strokeWidth;
+    const alpha = (now?.opacity ?? style.strokeOpacity) * untrack(() => opacity);
+    const material = lines.material;
+    material.linewidth = width;
+    material.opacity = alpha;
+    lines.visible = width > 0 && alpha > 0;
+    if (style.dash) {
+      // A map style's dashes are in its lines' widths
+      const k = now ? Math.max(width, 1) / Math.max(style.strokeWidth, 1) : 1;
+      material.dashSize = style.dash[0] * k;
+      material.gapSize = (style.dash[1] ?? style.dash[0]) * k;
+    }
+  }
+
+  $effect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    [lineLooks, opacity];
+    untrack(() => {
+      for (const entry of entries.values()) entry.lines?.children.forEach(lookLines);
+    });
+    scene.invalidate();
+  });
+
+  /** A tile's lines placed with it: its corners where the projection puts them */
+  function placeLines(entry: Entry) {
+    const lines = entry.lines;
+    if (!lines) return;
+    const [x, y, z] = entry.tile;
+    const place = placer(ctx, sphere);
+    const at = (u: number, v: number) => place(tileLongitude(x + u, z), tileLatitude(y + v, z), 0);
+    const [ax, ay, az] = at(0, 0);
+    const [bx, by, bz] = at(1, 0);
+    const [cx, cy, cz] = at(0, 1);
+    // From `[u, 0, v]` to the scene (as the mesh's own coordinates)
+    lines.matrix.set(
+      bx - ax,
+      0,
+      cx - ax,
+      ax,
+      by - ay,
+      1,
+      cy - ay,
+      ay,
+      bz - az,
+      0,
+      cz - az,
+      az,
+      0,
+      0,
+      0,
+      1
+    );
+    lines.matrixWorldNeedsUpdate = true;
+    // Dashes in screen pixels: the pixels across the tile on screen (where the view's fitted)
+    const pixels = Math.hypot(bx - ax, bz - az) / (scene.unit || 1);
+    for (const object of lines.children) {
+      const material = (object as LineSegments2).material;
+      if (material.dashed) material.dashScale = pixels;
+    }
+  }
+
   /** Draw a loaded tile (again, after something it's placed by changed) */
   function draw(entry: Entry, fade = true) {
     if (!entry.image) return;
@@ -1028,8 +1296,19 @@
       entry.mesh.userData.backdrop = entry.backdrop;
       if (untrack(() => pickable) && !entry.backdrop) entry.unpick = pick(entry);
       // Over terrain, swapped in at once: fading in over ground of another shape (finer or coarser
-      // than what's beneath) shows its peaks through it, translucent
-      if (fade && !entry.elevation) fadeIn(entry);
+      // than what's beneath) shows its peaks through it, translucent.  And a vector tile's image
+      // without a background: what it takes the place of, as see-through, would show through it
+      // as it fades in, its areas twice as dark until it's gone
+      if (fade && !entry.elevation && !(entry.image && seeThrough.has(entry.image))) fadeIn(entry);
+    }
+    // (Not the backdrop's: it shows only where a tile is yet to be, its lines over theirs)
+    if (vectorLines && !entry.backdrop) {
+      // On the mesh, so it's scaled with it
+      entry.lines ??= linesOf(entry);
+      if (entry.lines) {
+        entry.mesh.add(entry.lines);
+        placeLines(entry);
+      }
     }
     if (entry.outline) {
       entry.outline.removeFromParent();
@@ -1057,6 +1336,11 @@
     if (entry.outline) {
       entry.outline.removeFromParent();
       entry.outline.geometry.dispose();
+    }
+    for (const object of entry.lines?.children ?? []) {
+      const lines = object as LineSegments2;
+      lines.geometry.dispose();
+      lines.material.dispose();
     }
   }
 
@@ -1210,6 +1494,7 @@
       imagePart,
       elevation: null,
       mesh: null,
+      lines: null,
       outline: null,
       unpick: null,
       loaded: false,
@@ -1436,9 +1721,6 @@
     });
     return scene.addLabels(labels);
   });
-
-  /** The vector tiles' code, once loaded (for the pointer to pick their features) */
-  let vectorCode: typeof import('../../utils/vectorTileImage.js') | undefined;
 
   /** Its `GeoTileLayer`s showing the tooltip for, or clicked on, the feature under the pointer */
   const pointedLayers = $derived(
