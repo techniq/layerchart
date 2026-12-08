@@ -2,7 +2,8 @@
 	import { SelectField, Switch } from 'svelte-ux';
 
 	let {
-		doubleScale = $bindable(devicePixelRatio > 1),
+		/** Request `@2x` images of the same tiles (sharper on high-DPI screens) */
+		doubleScale = $bindable(typeof devicePixelRatio !== 'undefined' && devicePixelRatio > 1),
 		serviceUrl = $bindable(),
 		/** The chosen service's credits, for a `MapAttribution` */
 		credits = $bindable([]),
@@ -15,9 +16,10 @@
 	const ACCESS_TOKEN =
 		'pk.eyJ1IjoidGVjaG5pcTM1IiwiYSI6ImNsZTR5cDd0ZjAyNm8zdnFvczhzdnFpcXkifQ.-LAr8sl5BZ3y-H0pDyD1qA';
 
-	// https://docs.mapbox.com/api/maps/styles/
+	// https://docs.mapbox.com/api/maps/static-tiles/
+	// 256px tiles, as `GeoTile` assumes (the service sends 512px tiles otherwise)
 	const mapboxv1 = $derived((style: string) => (x: number, y: number, z: number) => {
-		return `https://api.mapbox.com/styles/v1/mapbox/${style}/tiles/${z}/${x}/${y}${
+		return `https://api.mapbox.com/styles/v1/mapbox/${style}/tiles/256/${z}/${x}/${y}${
 			doubleScale ? '@2x' : ''
 		}?access_token=${ACCESS_TOKEN}`;
 	});

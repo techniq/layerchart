@@ -30,10 +30,9 @@
 	);
 	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
 
-	let zoomDelta = $state(0);
 </script>
 
-<GeoTileControls bind:serviceUrl bind:credits bind:doubleScale={zoomDelta} />
+<GeoTileControls bind:serviceUrl bind:credits />
 
 <Chart
 	geo={{
@@ -45,7 +44,7 @@
 	{#snippet children({ context })}
 		<Layer>
 			<GeoClipPath geojson={selectedFeature}>
-				<GeoTile url={serviceUrl} {zoomDelta} />
+				<GeoTile url={serviceUrl} />
 			</GeoClipPath>
 			{#each filteredStates.features as feature}
 				<GeoPath

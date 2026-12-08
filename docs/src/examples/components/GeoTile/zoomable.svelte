@@ -28,14 +28,13 @@
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(null!);
 	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
-	let zoomDelta = $state(0);
 
 	const data = { geojson, states, filteredStates };
 
 	export { data };
 </script>
 
-<GeoTileControls bind:serviceUrl bind:credits bind:doubleScale={zoomDelta} class="mb-4" />
+<GeoTileControls bind:serviceUrl bind:credits class="mb-4" />
 
 {#if serviceUrl}
 	<Chart
@@ -60,7 +59,7 @@
 			<TransformControls />
 
 			<Layer>
-				<GeoTile url={serviceUrl} {zoomDelta} debug={settings.debug} />
+				<GeoTile url={serviceUrl} debug={settings.debug} />
 
 				{#each filteredStates.features as feature}
 					<GeoPath

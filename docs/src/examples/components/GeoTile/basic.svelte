@@ -30,11 +30,10 @@
 	);
 	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
 
-	let zoomDelta = $state(0);
 	let settings = getSettings();
 </script>
 
-<GeoTileControls bind:serviceUrl bind:credits bind:doubleScale={zoomDelta} class="mb-4" />
+<GeoTileControls bind:serviceUrl bind:credits class="mb-4" />
 <Chart
 	geo={{
 		projection: geoMercator,
@@ -46,7 +45,7 @@
 >
 	{#snippet children({ context })}
 		<Layer>
-			<GeoTile url={serviceUrl} {zoomDelta} debug={settings.debug} />
+			<GeoTile url={serviceUrl} debug={settings.debug} />
 			{#each filteredStates.features as feature}
 				<!-- TODO: Renders on canvas if put on separate Layer  -->
 				<GeoPath
