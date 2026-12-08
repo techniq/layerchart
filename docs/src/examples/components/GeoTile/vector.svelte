@@ -6,11 +6,12 @@
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
-	const sanFrancisco = {
+	// The contiguous United States, by its corners
+	const unitedStates = {
 		type: 'MultiPoint' as const,
 		coordinates: [
-			[-122.52, 37.7],
-			[-122.36, 37.82]
+			[-124.8, 24.5],
+			[-66.9, 49.4]
 		]
 	};
 
@@ -72,7 +73,7 @@
 />
 
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: sanFrancisco }}
+	geo={{ projection: geoMercator, fitGeojson: unitedStates }}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 	clip
 	height={600}
