@@ -881,13 +881,31 @@
     const positions: number[] = [];
     const uvs: number[] = [];
     const valid: boolean[] = [];
+    // Each point's on the grid (a skirt's its edge's), to light it as that
+    const onGrid: number[] = [];
+    // On a flat map placing tiles whole, a point's place across and down from the tile's corners'
+    // (as the projection would place it, without projecting each)
+    const corner = (i: number, j: number) =>
+      place(tileLongitude(x + i, z), tileLatitude(y + j, z), 0);
+    const corners = wholeTiles ? [corner(0, 0), corner(1, 0), corner(0, 1)] : null;
     const vertex = (i: number, j: number, drop = 0) => {
-      const [px, up, py] = place(
-        tileLongitude(x + i / n, z),
-        tileLatitude(y + j / n, z),
-        heightOf(i, j) - drop
-      );
+      let px: number, up: number, py: number;
+      if (corners) {
+        const a = corners[0];
+        const s = i / n;
+        const t = j / n;
+        px = a[0] + s * (corners[1][0] - a[0]) + t * (corners[2][0] - a[0]);
+        py = a[2] + s * (corners[1][2] - a[2]) + t * (corners[2][2] - a[2]);
+        up = heightOf(i, j) - drop;
+      } else {
+        [px, up, py] = place(
+          tileLongitude(x + i / n, z),
+          tileLatitude(y + j / n, z),
+          heightOf(i, j) - drop
+        );
+      }
       positions.push(px, up, py);
+      onGrid.push(j * (n + 1) + i);
       const { u0, v0, size } = entry.imagePart;
       uvs.push(u0 + (i / n) * size, 1 - (v0 + (j / n) * size));
       valid.push(Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up));
@@ -929,6 +947,7 @@
             edgeHeights[i] * (1 - t) + middle * t
           );
           positions.push(px, up, py);
+          onGrid.push(-1);
           uvs.push(u0 + (i / n) * size, v);
           valid.push(Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up));
         }
@@ -965,8 +984,70 @@
     geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
     geometry.setIndex(index);
-    if (entry.elevation || sphere || standing) geometry.computeVertexNormals();
+    if (sphere) geometry.computeVertexNormals();
+    else if (entry.elevation || standing) {
+      geometry.setAttribute(
+        'normal',
+        new Float32BufferAttribute(gridNormals(positions, valid, onGrid, n), 3)
+      );
+    }
     return geometry;
+  }
+
+  /**
+   * A flat map's tile's grid's normals, as `computeVertexNormals` finds them (quicker, knowing the
+   * grid): each point's the sum of its triangles' (those drawn), and a skirt's points' those of the
+   * edge they hang from
+   */
+  function gridNormals(positions: number[], valid: boolean[], onGrid: number[], n: number) {
+    const grid = new Float32Array(3 * (n + 1) * (n + 1));
+    const add = (o: number, x: number, y: number, z: number) => {
+      grid[o] += x;
+      grid[o + 1] += y;
+      grid[o + 2] += z;
+    };
+    // A triangle's normal, `(c - b) × (a - b)` as three.js finds it, added to each of its points
+    const face = (a: number, b: number, c: number) => {
+      const ia = 3 * a;
+      const ib = 3 * b;
+      const ic = 3 * c;
+      const ux = positions[ic] - positions[ib];
+      const uy = positions[ic + 1] - positions[ib + 1];
+      const uz = positions[ic + 2] - positions[ib + 2];
+      const vx = positions[ia] - positions[ib];
+      const vy = positions[ia + 1] - positions[ib + 1];
+      const vz = positions[ia + 2] - positions[ib + 2];
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      add(ia, nx, ny, nz);
+      add(ib, nx, ny, nz);
+      add(ic, nx, ny, nz);
+    };
+    // Each quad's two triangles, as the grid's index winds them
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const a = j * (n + 1) + i;
+        const b = a + 1;
+        const c = a + n + 1;
+        const d = a + n + 2;
+        if (!(valid[a] && valid[b] && valid[c] && valid[d])) continue;
+        face(a, c, b);
+        face(b, c, d);
+      }
+    }
+    const normals = new Float32Array(positions.length);
+    for (let v = 0; v < onGrid.length; v++) {
+      const o = 3 * onGrid[v];
+      const length = o < 0 ? 0 : Math.hypot(grid[o], grid[o + 1], grid[o + 2]);
+      if (!(length > 0)) normals[3 * v + 1] = 1;
+      else {
+        normals[3 * v] = grid[o] / length;
+        normals[3 * v + 1] = grid[o + 1] / length;
+        normals[3 * v + 2] = grid[o + 2] / length;
+      }
+    }
+    return normals;
   }
 
   /**
