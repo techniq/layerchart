@@ -1069,46 +1069,140 @@
     };
   }
 
-  /** The tiles drawn with elevation, by their `z/x/y`, and their zooms, deepest first */
+  /** A tile's key among `groundTiles` (a number, quicker to find than a string) */
+  const groundKey = (x: number, y: number, z: number) => (z * 2 ** 24 + y) * 2 ** 24 + x;
+
+  /**
+   * The tiles drawn with elevation, by their `groundKey`, and their zooms, deepest first, and the
+   * highest any reaches (in meters)
+   */
   const groundTiles = $derived.by(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     version;
-    const byKey = new Map<string, Entry>();
+    const byKey = new Map<number, Entry>();
     const zooms = new Set<number>();
-    if (!elevation) return { byKey, zooms: [] };
+    let top = -Infinity;
+    if (!elevation) return { byKey, zooms: [], top };
     for (const entry of entries.values()) {
       if (!entry.elevation || !entry.mesh || entry.backdrop) continue;
       const [x, y, z] = entry.tile;
-      byKey.set(`${z}/${x}/${y}`, entry);
+      byKey.set(groundKey(x, y, z), entry);
       zooms.add(z);
+      top = Math.max(top, entry.elevation.range[1]);
     }
-    return { byKey, zooms: [...zooms].sort((a, b) => b - a) };
+    return { byKey, zooms: [...zooms].sort((a, b) => b - a), top };
+  });
+
+  /** Where a longitude / latitude is in Web Mercator, as shares of the world across and down */
+  function mercatorWorld(longitude: number, latitude: number): [number, number] {
+    const sin = Math.sin((latitude * Math.PI) / 180);
+    return [(longitude + 180) / 360, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)];
+  }
+
+  /**
+   * The ground's height (in the chart's `z`) at a spot of the world (as shares of it across and
+   * down): the sharpest tile drawn there with elevation's, else `0`.  Made once for many spots.
+   */
+  const groundAt = $derived.by(() => {
+    const { byKey, zooms } = groundTiles;
+    const zScale = ctx.zScale;
+    // (Built in meters, scaled as each mesh is)
+    const zero = Number(zScale(0)) || 0;
+    const k = (Number(zScale(1)) || 0) - zero;
+    const toZ = isScaleLinear(zScale)
+      ? (m: number) => m * k + zero
+      : (m: number) => Number(zScale(m));
+    const sizes = zooms.map((z) => 2 ** z);
+    // Each zoom's tiles' bounds (as shares of the world), to pass over those far from a spot
+    const bounds = zooms.map(() => [Infinity, Infinity, -Infinity, -Infinity]);
+    for (const [, entry] of byKey) {
+      const [x, y, z] = entry.tile;
+      const b = bounds[zooms.indexOf(z)];
+      const size = 2 ** -z;
+      b[0] = Math.min(b[0], x * size);
+      b[1] = Math.min(b[1], y * size);
+      b[2] = Math.max(b[2], (x + 1) * size);
+      b[3] = Math.max(b[3], (y + 1) * size);
+    }
+    return (wx: number, wy: number) => {
+      for (let z = 0; z < zooms.length; z++) {
+        const b = bounds[z];
+        if (wx < b[0] || wy < b[1] || wx >= b[2] || wy >= b[3]) continue;
+        const fx = wx * sizes[z];
+        const fy = wy * sizes[z];
+        const x = Math.floor(fx);
+        const y = Math.floor(fy);
+        const elevation = byKey.get(groundKey(x, y, zooms[z]))?.elevation;
+        if (!elevation) continue;
+        const { data, part } = elevation;
+        return toZ(
+          sampleElevation(data, part.u0 + (fx - x) * part.size, part.v0 + (fy - y) * part.size)
+        );
+      }
+      return 0;
+    };
   });
 
   /** The ground's height at a longitude / latitude: the sharpest tile drawn there with elevation's */
   function ground(longitude: number, latitude: number) {
-    const { byKey, zooms } = groundTiles;
-    if (!zooms.length) return 0;
-    // Where it is in the world, as a share of it across and down
-    const sin = Math.sin((latitude * Math.PI) / 180);
-    const wx = (longitude + 180) / 360;
-    const wy = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
-    for (const z of zooms) {
-      const fx = wx * 2 ** z;
-      const fy = wy * 2 ** z;
-      const x = Math.floor(fx);
-      const y = Math.floor(fy);
-      const entry = byKey.get(`${z}/${x}/${y}`);
-      if (!entry) continue;
-      const height = heights(entry)(fx - x, fy - y);
-      // (Built in meters, scaled as each mesh is)
-      return inMeters ? Number(ctx.zScale(height)) : height;
-    }
-    return 0;
+    if (!groundTiles.zooms.length) return 0;
+    return groundAt(...mercatorWorld(longitude, latitude));
   }
 
-  /** How many points along a line of sight `hidden` samples the ground at */
-  const hiddenSteps = 32;
+  /**
+   * How steep the ground is taken to be at most (rising over running, true to the world, before
+   * the `z` scale exaggerates it): how far along a line of sight `hidden` skips where it's above
+   * the ground
+   */
+  const steepest = 2;
+  /** How many points along a line of sight `hidden` samples the ground at, at most */
+  const hiddenSteps = 200;
+
+  /**
+   * What `hidden` reads, once for each frame's labels: the ground's height at a spot of the chart
+   * (`x` across, `y` down: found in the world straight from there, on a flat map placing tiles
+   * whole), how steep it can be there in the chart's pixels, and its highest
+   */
+  const sight = $derived.by(() => {
+    const projection = ctx.geo.projection;
+    const invert = projection?.invert;
+    const { zooms, top } = groundTiles;
+    if (!projection || !invert || !zooms.length || sphere) return null;
+    const viaInvert = (x: number, y: number) => {
+      const at = invert([x, y]);
+      return at ? mercatorWorld(at[0], at[1]) : null;
+    };
+    // The middle of the plot, and spots a pixel across and down from it
+    const [mx, my] = [ctx.width / 2, ctx.height / 2];
+    const middle = invert([mx, my]);
+    const [o, across, down] = [viaInvert(mx, my), viaInvert(mx + 1, my), viaInvert(mx, my + 1)];
+    if (!middle || !o || !across || !down) return null;
+    const [ax, ay] = [across[0] - o[0], across[1] - o[1]];
+    const [bx, by] = [down[0] - o[0], down[1] - o[1]];
+    const ground = groundAt;
+    const heightAt = wholeTiles
+      ? (x: number, y: number) =>
+          ground(o[0] + (x - mx) * ax + (y - my) * bx, o[1] + (x - mx) * ay + (y - my) * by)
+      : (x: number, y: number) => {
+          const at = viaInvert(x, y);
+          return at ? ground(at[0], at[1]) : 0;
+        };
+    // Pixels across a meter there (a hundredth of a degree north being 1113 meters), and up one
+    const north = projection([middle[0], middle[1] + 0.01]);
+    const there = projection(middle);
+    if (!north || !there) return null;
+    const acrossMeter = Math.hypot(north[0] - there[0], north[1] - there[1]) / 1113.2;
+    const [low, high] = (ctx.zDomain ?? [0, 1]).map(Number);
+    const upMeter = Math.abs(
+      (Number(ctx.zScale(high)) - Number(ctx.zScale(low))) / (high - low || 1)
+    );
+    if (!(acrossMeter > 0)) return null;
+    return {
+      heightAt,
+      slope: (steepest * upMeter) / acrossMeter,
+      top: Number(ctx.zScale(top)),
+    };
+  });
 
   /**
    * Whether the terrain hides a point of the chart (`x` across, `y` down, `z` up) from the camera:
@@ -1118,21 +1212,27 @@
     // (Without terrain, before reading the camera: called for each label's points)
     if (!groundTiles.zooms.length || sphere) return false;
     const camera = scene.camera;
-    const invert = ctx.geo.projection?.invert;
-    if (!camera || !invert) return false;
-    // The camera in the chart's coordinates
+    const look = sight;
+    if (!camera || !look) return false;
+    const { heightAt, slope, top } = look;
+    // The camera in the chart's coordinates, and the line of sight from it
     const ex = camera.position.x - scene.root.position.x;
     const ey = camera.position.z - scene.root.position.z;
     const ez = camera.position.y - scene.root.position.y;
-    // Along the line of sight, more often nearer the point (where the ground is near it), and
-    // short of the point itself (just above the ground)
-    for (let k = 1; k < hiddenSteps; k++) {
-      const t = 0.98 * (1 - ((hiddenSteps - k) / hiddenSteps) ** 2);
-      const px = ex + (x - ex) * t;
-      const py = ey + (y - ey) * t;
-      const pz = ez + (z - ez) * t;
-      const at = invert([px, py]);
-      if (at && ground(at[0], at[1]) > pz + 1) return true;
+    const [dx, dy, dz] = [x - ex, y - ey, z - ez];
+    const run = Math.hypot(dx, dy);
+    if (!run) return false;
+    // Along it, short of the point itself (just above the ground), from where it comes down to
+    // the highest ground: at each spot, on as far as the ground could rise to it, so seldom where
+    // it's well above the ground and often where near (as a ridge it passes just over)
+    let t = ez <= top ? 0 : dz < 0 ? (ez - top) / -dz : 1;
+    const end = 0.98;
+    // How fast the ground could close in on it, a pixel across
+    const closing = Math.max(slope - dz / run, slope / 10);
+    while (t < end) {
+      const gap = ez + dz * t + 1 - heightAt(ex + dx * t, ey + dy * t);
+      if (gap < 0) return true;
+      t += Math.max(1 / hiddenSteps, gap / closing / run);
     }
     return false;
   }
