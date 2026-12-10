@@ -574,7 +574,7 @@
         vectorImages.set(key, canvas);
         // Those drawn now (held by their textures anyway), and as many again of those the view
         // left, so turning back to them draws none again
-        const keep = untrack(() => tiles.length + rootTiles.length) + 48;
+        const keep = untrack(() => tiles.length + backdropTiles.length) + 48;
         while (vectorImages.size > keep) vectorImages.delete(vectorImages.keys().next().value!);
         return canvas;
       })
@@ -779,7 +779,9 @@
           visit([x * 2 + dx, y * 2 + dy, z + 1]);
       } else result.push(tile);
     };
-    for (const root of rootTiles) visit(root);
+    // On a flat Web Mercator map, from the whole world: the map reaches as far as the camera
+    // sees, rather than ending a little past the chart
+    for (const root of wholeTiles ? [[0, 0, 0] as Tile] : rootTiles) visit(root);
 
     lastLeaves = new Set(result.map((tile) => tile.join('/')));
     lastSplit = new Set();
@@ -798,6 +800,25 @@
 
   /** The tiles drawn: those the camera sees in a 3D view, else those covering the chart */
   const tiles = $derived(load || source.url ? (viewTiles ?? coverTiles) : []);
+
+  /**
+   * Coarse tiles beneath those drawn, so one still loading never leaves a hole: `rootTiles`, or
+   * in a 3D view of a flat Web Mercator map (reaching as far as the camera sees), those a couple
+   * of zooms coarser than the coarsest in view, under all of them (no more than 32)
+   */
+  const backdropTiles = $derived.by((): Tile[] => {
+    if (!viewTiles?.length || !wholeTiles) return rootTiles;
+    let zoom = Math.max(0, Math.min(...viewTiles.map((tile) => tile[2])) - 2);
+    for (;;) {
+      const under = new Map<string, Tile>();
+      for (const tile of viewTiles) {
+        const { tile: parent } = ancestor(tile, zoom);
+        under.set(parent.join('/'), parent);
+      }
+      if (under.size <= 32 || zoom === 0) return [...under.values()];
+      zoom--;
+    }
+  });
 
   $effect(() => onTilesChange?.(tiles));
 
@@ -938,7 +959,7 @@
     /** No longer wanted, but shown until the tiles taking its place are drawn */
     stale: boolean;
     /**
-     * One of the coarse tiles beneath the map (see `rootTiles`), a little beneath the terrain, and
+     * One of the coarse tiles beneath the map (see `backdropTiles`), a little beneath the terrain, and
      * shown only while a tile over it has yet to be drawn
      */
     backdrop: boolean;
@@ -1666,7 +1687,7 @@
     }
     // The backdrop, none of it already wanted for itself
     const ownTiles = new Set(tiles.map((tile) => tile.join('/')));
-    for (const tile of none ? [] : rootTiles) {
+    for (const tile of none ? [] : backdropTiles) {
       if (ownTiles.has(tile.join('/'))) continue;
       const imageKey = imageUrl(...ancestor(tile, imageMaxZoom).tile);
       const elevationKey = elevation
