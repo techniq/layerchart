@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import { isServer } from './env.svelte.js';
 import { Spring, Tween } from 'svelte/motion';
 
 /**
@@ -168,7 +169,7 @@ function setupTracking<T>(
 
   // On the server (SSR), $effect won't run, so eagerly set the target value
   // to ensure render closures capture the actual computed state (not the initial/baseline value).
-  if (typeof window === 'undefined') {
+  if (isServer) {
     try {
       const value = getValue();
       if (value != null) {
