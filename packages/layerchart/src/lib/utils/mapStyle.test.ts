@@ -210,6 +210,7 @@ describe('styleLayers', () => {
         source: 'land',
         'source-layer': 'transportation',
         minzoom: 14,
+        paint: { 'line-gap-width': 4 },
       },
       {
         id: 'names',
@@ -248,9 +249,13 @@ describe('styleLayers', () => {
       ['roads', 'line'],
       ['paths', 'line'],
       ['names', 'labels'],
+      ['icons', 'labels'],
     ]);
-    const [water, roads, , names] = layers;
-    if (water.kind !== 'fill' || roads.kind !== 'line') throw new Error();
+    const [water, roads, paths, names] = layers;
+    if (water.kind !== 'fill' || roads.kind !== 'line' || paths.kind !== 'line') throw new Error();
+    // Its lines either side of a gap (ex. a tunnel's outline)
+    expect(paths.props).toMatchObject({ strokeWidth: 1, strokeGapWidth: 4 });
+    expect(roads.props.strokeGapWidth).toBeUndefined();
     expect(water.props).toMatchObject({ layer: 'water', fill: 'blue', fillOpacity: 0.5 });
     expect(water.props.stroke).toBe('none');
 
@@ -272,7 +277,7 @@ describe('styleLayers', () => {
 
   it('keeps layers off at the zoom in their place, not drawn', () => {
     const layers = styleLayers(style, 'land', 10);
-    expect(layers.map((l) => l.id)).toEqual(['water', 'roads', 'paths', 'names']);
+    expect(layers.map((l) => l.id)).toEqual(['water', 'roads', 'paths', 'names', 'icons']);
     expect(layers.find((l) => l.id === 'paths')?.drawn).toBe(false);
     expect(layers.find((l) => l.id === 'roads')?.drawn).toBe(true);
   });
@@ -282,5 +287,83 @@ describe('styleLayers', () => {
     if (a.kind !== 'line' || b.kind !== 'line') throw new Error();
     expect(a.props.filter).toBe(b.props.filter);
     expect(a.props.stroke).toBe(b.props.stroke);
+  });
+});
+
+describe('styleLayers icons and text placement', () => {
+  const style: MapStyle = {
+    version: 8,
+    sources: { land: { type: 'vector', tiles: ['https://tiles.test/{z}/{x}/{y}.pbf'] } },
+    layers: [
+      {
+        id: 'stops',
+        type: 'symbol',
+        source: 'land',
+        'source-layer': 'poi',
+        layout: {
+          'text-field': '{name}',
+          'text-size': 10,
+          'text-anchor': 'left',
+          'text-offset': [0.9, 0],
+          'icon-image': '{class}_11',
+          'icon-size': 2,
+          'icon-anchor': 'bottom',
+        },
+        paint: { 'icon-color': 'red', 'icon-opacity': 0.5 },
+      },
+    ],
+  };
+  const stop: VectorTileFeature = {
+    layer: 'poi',
+    type: 'Point',
+    properties: { name: 'Main St', class: 'bus' },
+    geometry: [[0, 0]],
+  };
+  const asked: unknown[][] = [];
+  const sprite = {
+    id: 'test',
+    icon: (name: string, size = 1, color?: string) => {
+      asked.push([name, size, color]);
+      return name === 'bus_11' ? { href: 'data:bus', width: 10 * size, height: 12 * size } : null;
+    },
+  };
+
+  it("names the side of the point its text is on (the style's anchor's other), in text sizes", () => {
+    const [stops] = styleLayers(style, 'land', 15);
+    if (stops.kind !== 'labels') throw new Error();
+    expect(stops.props).toMatchObject({ placement: 'right', dx: 9, dy: 0 });
+    // No icons till the sprite's loaded
+    expect(stops.props.icon).toBeUndefined();
+  });
+
+  it('draws icons from the sprite: named, sized, tinted, anchored and see-through as it says', () => {
+    const [stops] = styleLayers(style, 'land', 15, sprite);
+    if (stops.kind !== 'labels') throw new Error();
+    expect(stops.props.icon?.(stop)).toEqual({
+      href: 'data:bus',
+      width: 20,
+      height: 24,
+      // Its bottom at the point
+      dx: 0,
+      dy: -12,
+      opacity: 0.5,
+    });
+    expect(asked.at(-1)).toEqual(['bus_11', 2, 'red']);
+    expect(stops.props.icon?.({ ...stop, properties: { class: 'tram' } })).toBeNull();
+  });
+
+  it('labels icons without text', () => {
+    const [icons] = styleLayers(
+      {
+        ...style,
+        layers: [{ ...style.layers[0], layout: { 'icon-image': 'bus_11' } }],
+      },
+      'land',
+      15,
+      sprite
+    );
+    if (icons.kind !== 'labels') throw new Error();
+    expect(icons.props.value(stop)).toBe('');
+    expect(icons.props.icon?.(stop)?.href).toBe('data:bus');
   });
 });

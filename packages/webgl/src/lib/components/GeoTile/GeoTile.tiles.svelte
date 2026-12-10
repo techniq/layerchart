@@ -58,7 +58,7 @@
     type ElevationTile,
   } from '../../utils/tiles.js';
   import type { TilePart, VectorTileLook, VectorTileStyle } from '../../utils/vectorTileImage.js';
-  import type { LoadedMapStyle } from 'layerchart/utils/mapStyle';
+  import type { LoadedMapStyle, MapStyleSprite } from 'layerchart/utils/mapStyle';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import { setGeoTileLayers, type GeoTileData } from './GeoTileLayers.js';
 
@@ -380,9 +380,18 @@
   });
   /** No source layers (the same each time, for a style's names off at the zoom) */
   const none: string[] = [];
+  /** Its icons, once loaded (names are drawn without them till then) */
+  let sprite = $state.raw<MapStyleSprite | null>(null);
+  $effect(() => {
+    const from = styled;
+    sprite = null;
+    from?.sprite.then((icons) => {
+      if (styled === from) sprite = icons;
+    });
+  });
   /** The style's layers at the map's zoom */
   const styleLayers = $derived(
-    styled ? styled.reader.styleLayers(styled.style, styled.source, styleZoom) : []
+    styled ? styled.reader.styleLayers(styled.style, styled.source, styleZoom, sprite) : []
   );
   /**
    * The style's areas to stand up, as `GeoTileLayer`s' props: the same as long as they read the

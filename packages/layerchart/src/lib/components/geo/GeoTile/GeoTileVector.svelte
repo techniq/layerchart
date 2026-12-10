@@ -55,9 +55,18 @@
   const styleZoom = $derived(
     geo.projection ? Math.log2((geo.projection.scale() * 2 * Math.PI) / 512) : 0
   );
+  /** Its icons, once loaded (names are drawn without them till then) */
+  let sprite = $state.raw<import('$lib/utils/mapStyle.js').MapStyleSprite | null>(null);
+  $effect(() => {
+    const from = styled;
+    sprite = null;
+    from?.sprite.then((loaded) => {
+      if (styled === from) sprite = loaded;
+    });
+  });
   /** Its layers, as drawn at the zoom */
   const styleLayers = $derived(
-    styled && reader ? reader.styleLayers(styled.style, styled.source, styleZoom) : []
+    styled && reader ? reader.styleLayers(styled.style, styled.source, styleZoom, sprite) : []
   );
   const background = $derived(
     backgroundProp ??

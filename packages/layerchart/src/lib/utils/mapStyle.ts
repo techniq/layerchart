@@ -3,6 +3,8 @@
  * `GeoTile`'s `style` draws: https://maplibre.org/maplibre-style-spec/expressions/
  */
 import { interpolateHcl, interpolateLab, interpolateNumber, interpolateRgb } from 'd3-interpolate';
+import type { Placement } from '$lib/components/types.js';
+import type { PointLabelIcon } from './pointLabel.js';
 import type { VectorTileFeature } from './vectorTile.js';
 import { resolveTemplate, type TileUrl } from './tile.svelte.js';
 
@@ -160,12 +162,345 @@ function progress(type: unknown[], input: number, lower: number, upper: number) 
 /** Bound by no `let` */
 const noScope: Record<string, unknown> = Object.freeze({});
 
-/** Each expression's arguments, split off once (expressions are read for every feature) */
-const expressionArgs = new WeakMap<unknown[], unknown[]>();
-function argsOf(expression: unknown[]) {
-  let args = expressionArgs.get(expression);
-  if (!args) expressionArgs.set(expression, (args = expression.slice(1)));
-  return args;
+/** An expression made into a function of the zoom and feature (and what `let` binds) */
+type Compiled = (context: StyleContext, scope: Record<string, unknown>) => unknown;
+
+/**
+ * Each expression as a function, made once: expressions are read for every feature of every
+ * tile, so read once into functions rather than at each
+ */
+const compiledExpressions = new WeakMap<unknown[], Compiled>();
+
+function compile(expression: unknown): Compiled {
+  if (!isStyleExpression(expression)) return () => expression;
+  let compiled = compiledExpressions.get(expression);
+  if (!compiled) compiledExpressions.set(expression, (compiled = build(expression)));
+  return compiled;
+}
+
+/** Numbers' function: `f` of each argument read as a number */
+function numeric(args: Compiled[], f: (...n: number[]) => number): Compiled {
+  if (args.length === 1) {
+    const [a] = args;
+    return (c, s) => f(Number(a(c, s)));
+  }
+  const [a, b] = args;
+  return (c, s) => f(Number(a(c, s)), Number(b(c, s)));
+}
+
+/** The first of `args` not `null` (or `undefined`) */
+function firstOf(args: Compiled[]): Compiled {
+  return (c, s) => {
+    for (const arg of args) {
+      const v = arg(c, s);
+      if (v != null) return v;
+    }
+    return null;
+  };
+}
+
+function build(expression: unknown[]): Compiled {
+  const op = expression[0] as string;
+  const raw = expression.slice(1);
+  const arg = (i: number) => compile(raw[i]);
+  const args = () => raw.map(compile);
+  switch (op) {
+    case 'literal': {
+      const value = raw[0];
+      return () => value;
+    }
+    case 'get': {
+      const key = arg(0);
+      if (raw.length > 1) {
+        const object = arg(1);
+        return (c, s) =>
+          (object(c, s) as Record<string, unknown> | null)?.[key(c, s) as string] ?? null;
+      }
+      if (typeof raw[0] === 'string') {
+        const name = raw[0];
+        return (c) => c.feature?.properties[name] ?? null;
+      }
+      return (c, s) => c.feature?.properties[key(c, s) as string] ?? null;
+    }
+    case 'has': {
+      const key = arg(0);
+      return (c, s) => (c.feature ? (key(c, s) as string) in c.feature.properties : false);
+    }
+    case 'properties':
+      return (c) => c.feature?.properties ?? {};
+    case 'id':
+      return (c) => c.feature?.id ?? null;
+    case 'geometry-type':
+      return (c) => (c.feature ? styleGeometryType(c.feature) : null);
+    case 'zoom':
+      return (c) => c.zoom;
+    case 'at': {
+      const [index, array] = [arg(0), arg(1)];
+      return (c, s) => (array(c, s) as unknown[] | null)?.[index(c, s) as number] ?? null;
+    }
+    case 'length': {
+      const a = arg(0);
+      return (c, s) => {
+        const v = a(c, s);
+        return typeof v === 'string' || Array.isArray(v) ? v.length : 0;
+      };
+    }
+    case 'in': {
+      const [needle, haystack] = [arg(0), arg(1)];
+      return (c, s) => {
+        const h = haystack(c, s);
+        const n = needle(c, s);
+        if (typeof h === 'string') return h.includes(toString(n));
+        return Array.isArray(h) ? h.includes(n) : false;
+      };
+    }
+    case 'index-of': {
+      const [needle, haystack] = [arg(0), arg(1)];
+      return (c, s) => {
+        const h = haystack(c, s);
+        if (typeof h === 'string') return h.indexOf(toString(needle(c, s)));
+        return Array.isArray(h) ? h.indexOf(needle(c, s)) : -1;
+      };
+    }
+    case '!': {
+      const a = arg(0);
+      return (c, s) => !a(c, s);
+    }
+    case '==':
+    case '!=':
+    case '<':
+    case '<=':
+    case '>':
+    case '>=': {
+      const [a, b] = [arg(0), arg(1)];
+      // (A constant compared against, as a filter's mostly are, read once)
+      if (!isStyleExpression(raw[1])) {
+        const value = raw[1];
+        if (op === '==') return (c, s) => a(c, s) === value;
+        if (op === '!=') return (c, s) => a(c, s) !== value;
+        return (c, s) => compare(op, a(c, s), value);
+      }
+      return (c, s) => compare(op, a(c, s), b(c, s));
+    }
+    case 'all': {
+      const all = args();
+      return (c, s) => {
+        for (const a of all) if (!a(c, s)) return false;
+        return true;
+      };
+    }
+    case 'any': {
+      const any = args();
+      return (c, s) => {
+        for (const a of any) if (a(c, s)) return true;
+        return false;
+      };
+    }
+    case 'case': {
+      const all = args();
+      const fallback = all[all.length - 1];
+      return (c, s) => {
+        for (let i = 0; i + 1 < all.length; i += 2) if (all[i](c, s)) return all[i + 1](c, s);
+        return fallback(c, s);
+      };
+    }
+    case 'match': {
+      const input = arg(0);
+      // Each label's output (the first given it)
+      const outputs = new Map<unknown, Compiled>();
+      for (let i = 1; i + 1 < raw.length; i += 2) {
+        const output = arg(i + 1);
+        for (const label of Array.isArray(raw[i]) ? (raw[i] as unknown[]) : [raw[i]]) {
+          if (!outputs.has(label)) outputs.set(label, output);
+        }
+      }
+      const fallback = arg(raw.length - 1);
+      return (c, s) => (outputs.get(input(c, s)) ?? fallback)(c, s);
+    }
+    case 'coalesce':
+    case 'string':
+    case 'number':
+    case 'boolean':
+    case 'to-color':
+      return firstOf(args());
+    case 'step': {
+      const input = arg(0);
+      const first = arg(1);
+      const stops: [number, Compiled][] = [];
+      for (let i = 2; i + 1 < raw.length; i += 2) stops.push([Number(raw[i]), arg(i + 1)]);
+      return (c, s) => {
+        const n = Number(input(c, s));
+        let result = first;
+        for (const [stop, output] of stops) {
+          if (n >= stop) result = output;
+          else break;
+        }
+        return result(c, s);
+      };
+    }
+    case 'interpolate':
+    case 'interpolate-hcl':
+    case 'interpolate-lab': {
+      const type = raw[0] as unknown[];
+      const input = arg(1);
+      const stops: { at: number; output: Compiled; constant: boolean }[] = [];
+      for (let i = 2; i + 1 < raw.length; i += 2) {
+        stops.push({
+          at: Number(raw[i]),
+          output: arg(i + 1),
+          constant: !isStyleExpression(raw[i + 1]),
+        });
+      }
+      if (!stops.length) return () => null;
+      // Between two stops of values as they are, made once
+      const between = stops.map((stop, k) =>
+        k && stop.constant && stops[k - 1].constant
+          ? interpolator(op, raw[2 * k + 1], raw[2 * k + 3])
+          : null
+      );
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      return (c, s) => {
+        const n = Number(input(c, s));
+        if (n <= first.at) return first.output(c, s);
+        if (n >= last.at) return last.output(c, s);
+        for (let k = 1; k < stops.length; k++) {
+          const upper = stops[k];
+          if (n > upper.at) continue;
+          const lower = stops[k - 1];
+          const t = progress(type, n, lower.at, upper.at);
+          const f = between[k] ?? interpolator(op, lower.output(c, s), upper.output(c, s));
+          return f(t);
+        }
+        return last.output(c, s);
+      };
+    }
+    case 'concat': {
+      const all = args();
+      return (c, s) => {
+        let text = '';
+        for (const a of all) text += toString(a(c, s));
+        return text;
+      };
+    }
+    case 'format': {
+      // Its text sections, without their formatting
+      const sections = raw
+        .filter((a) => !(a && typeof a === 'object' && !Array.isArray(a)))
+        .map(compile);
+      return (c, s) => {
+        let text = '';
+        for (const a of sections) text += toString(a(c, s));
+        return text;
+      };
+    }
+    case 'upcase': {
+      const a = arg(0);
+      return (c, s) => toString(a(c, s)).toUpperCase();
+    }
+    case 'downcase': {
+      const a = arg(0);
+      return (c, s) => toString(a(c, s)).toLowerCase();
+    }
+    case 'to-string':
+    case 'number-format': {
+      const a = arg(0);
+      return (c, s) => toString(a(c, s));
+    }
+    case 'to-number': {
+      const all = args();
+      return (c, s) => {
+        for (const a of all) {
+          const n = Number(a(c, s));
+          if (!Number.isNaN(n)) return n;
+        }
+        return 0;
+      };
+    }
+    case 'to-boolean': {
+      const a = arg(0);
+      return (c, s) => {
+        const v = a(c, s);
+        return !!v && v !== '';
+      };
+    }
+    case 'typeof': {
+      const a = arg(0);
+      return (c, s) => {
+        const v = a(c, s);
+        if (v == null) return 'null';
+        if (Array.isArray(v)) return 'array';
+        return typeof v === 'object' ? 'object' : typeof v;
+      };
+    }
+    case 'image':
+      return () => null;
+    case 'rgb': {
+      const [r, g, b] = [arg(0), arg(1), arg(2)];
+      return (c, s) => `rgb(${r(c, s)}, ${g(c, s)}, ${b(c, s)})`;
+    }
+    case 'rgba': {
+      const [r, g, b, a] = [arg(0), arg(1), arg(2), arg(3)];
+      return (c, s) => `rgba(${r(c, s)}, ${g(c, s)}, ${b(c, s)}, ${a(c, s)})`;
+    }
+    case '+': {
+      const all = args();
+      return (c, s) => {
+        let sum = 0;
+        for (const a of all) sum += Number(a(c, s));
+        return sum;
+      };
+    }
+    case '*': {
+      const all = args();
+      return (c, s) => {
+        let product = 1;
+        for (const a of all) product *= Number(a(c, s));
+        return product;
+      };
+    }
+    case '-':
+      return raw.length === 1
+        ? numeric([arg(0)], (a) => -a)
+        : numeric([arg(0), arg(1)], (a, b) => a - b);
+    case '/':
+      return numeric([arg(0), arg(1)], (a, b) => a / b);
+    case '%':
+      return numeric([arg(0), arg(1)], (a, b) => a % b);
+    case '^':
+      return numeric([arg(0), arg(1)], Math.pow);
+    case 'min':
+    case 'max': {
+      const all = args();
+      const f = op === 'min' ? Math.min : Math.max;
+      return (c, s) => f(...all.map((a) => Number(a(c, s))));
+    }
+    case 'abs':
+      return numeric([arg(0)], Math.abs);
+    case 'round':
+      return numeric([arg(0)], Math.round);
+    case 'floor':
+      return numeric([arg(0)], Math.floor);
+    case 'ceil':
+      return numeric([arg(0)], Math.ceil);
+    case 'sqrt':
+      return numeric([arg(0)], Math.sqrt);
+    case 'let': {
+      const bindings: [string, Compiled][] = [];
+      for (let i = 0; i + 1 < raw.length - 1; i += 2) bindings.push([raw[i] as string, arg(i + 1)]);
+      const body = arg(raw.length - 1);
+      return (c, s) => {
+        const inner = { ...s };
+        for (const [name, value] of bindings) inner[name] = value(c, s);
+        return body(c, inner);
+      };
+    }
+    case 'var': {
+      const name = raw[0] as string;
+      return (_, s) => s[name] ?? null;
+    }
+  }
+  return () => null;
 }
 
 /**
@@ -177,199 +512,48 @@ export function evaluateStyle(
   context: StyleContext,
   scope: Record<string, unknown> = noScope
 ): unknown {
-  if (!Array.isArray(expression)) return expression;
-  if (!isStyleExpression(expression)) return expression;
-  const op = expression[0];
-  const args = argsOf(expression);
-  const value = (i: number) => evaluateStyle(args[i], context, scope);
-  const feature = context.feature;
-  switch (op) {
-    case 'literal':
-      return args[0];
-    case 'get': {
-      if (args.length > 1) {
-        const object = value(1) as Record<string, unknown> | null;
-        return object?.[value(0) as string] ?? null;
-      }
-      return feature?.properties[value(0) as string] ?? null;
+  return compile(expression)(context, scope);
+}
+
+/** A legacy function (`{ stops, base, property, type }`) */
+type LegacyFunction = {
+  stops: [unknown, unknown][];
+  base?: number;
+  property?: string;
+  type?: string;
+};
+
+/** Each legacy function as a function of the zoom and feature, made once */
+const compiledFunctions = new WeakMap<LegacyFunction, (context: StyleContext) => unknown>();
+
+function legacyFunction(fn: LegacyFunction): (context: StyleContext) => unknown {
+  let compiled = compiledFunctions.get(fn);
+  if (compiled) return compiled;
+  const { stops, base = 1, property, type } = fn;
+  // Zoom-and-property stops (`{ zoom, value }`) read by zoom
+  const ats = stops.map(([stop]) =>
+    typeof stop === 'object' && stop ? Number((stop as { zoom: number }).zoom) : Number(stop)
+  );
+  const curve = ['exponential', base];
+  const between = stops.map((stop, k) =>
+    k ? interpolator('interpolate', stops[k - 1][1], stop[1]) : null
+  );
+  compiled = (context) => {
+    const input = property ? context.feature?.properties[property] : context.zoom;
+    if (type === 'categorical' || (property && typeof input !== 'number')) {
+      return stops.find(([stop]) => stop === input)?.[1] ?? null;
     }
-    case 'has':
-      return feature ? (value(0) as string) in feature.properties : false;
-    case 'properties':
-      return feature?.properties ?? {};
-    case 'id':
-      return feature?.id ?? null;
-    case 'geometry-type':
-      return feature ? styleGeometryType(feature) : null;
-    case 'zoom':
-      return context.zoom;
-    case 'at':
-      return (value(1) as unknown[] | null)?.[value(0) as number] ?? null;
-    case 'length': {
-      const v = value(0);
-      return typeof v === 'string' || Array.isArray(v) ? v.length : 0;
+    const n = Number(input);
+    if (n <= ats[0]) return stops[0][1];
+    for (let k = 1; k < stops.length; k++) {
+      if (n > ats[k]) continue;
+      if (type === 'interval') return stops[k - 1][1];
+      return between[k]!(progress(curve, n, ats[k - 1], ats[k]));
     }
-    case 'in': {
-      const haystack = value(1);
-      const needle = value(0);
-      if (typeof haystack === 'string') return haystack.includes(toString(needle));
-      return Array.isArray(haystack) ? haystack.includes(needle) : false;
-    }
-    case 'index-of': {
-      const haystack = value(1);
-      if (typeof haystack === 'string') return haystack.indexOf(toString(value(0)));
-      return Array.isArray(haystack) ? haystack.indexOf(value(0)) : -1;
-    }
-    case '!':
-      return !value(0);
-    case '==':
-    case '!=':
-    case '<':
-    case '<=':
-    case '>':
-    case '>=':
-      return compare(op, value(0), value(1));
-    case 'all':
-      return args.every((_, i) => value(i));
-    case 'any':
-      return args.some((_, i) => value(i));
-    case 'case': {
-      for (let i = 0; i + 1 < args.length; i += 2) if (value(i)) return value(i + 1);
-      return value(args.length - 1);
-    }
-    case 'match': {
-      const input = value(0);
-      for (let i = 1; i + 1 < args.length; i += 2) {
-        const labels = args[i];
-        const hit = Array.isArray(labels) ? labels.includes(input) : labels === input;
-        if (hit) return value(i + 1);
-      }
-      return value(args.length - 1);
-    }
-    case 'coalesce': {
-      for (let i = 0; i < args.length; i++) {
-        const v = value(i);
-        if (v != null) return v;
-      }
-      return null;
-    }
-    case 'step': {
-      const input = Number(value(0));
-      let result = value(1);
-      for (let i = 2; i + 1 < args.length; i += 2) {
-        if (input >= Number(args[i])) result = value(i + 1);
-        else break;
-      }
-      return result;
-    }
-    case 'interpolate':
-    case 'interpolate-hcl':
-    case 'interpolate-lab': {
-      const type = args[0] as unknown[];
-      const input = Number(value(1));
-      const stops: [number, number][] = [];
-      for (let i = 2; i + 1 < args.length; i += 2) stops.push([Number(args[i]), i + 1]);
-      if (!stops.length) return null;
-      if (input <= stops[0][0]) return value(stops[0][1]);
-      const last = stops[stops.length - 1];
-      if (input >= last[0]) return value(last[1]);
-      for (let k = 1; k < stops.length; k++) {
-        const [upper, upperIndex] = stops[k];
-        if (input > upper) continue;
-        const [lower, lowerIndex] = stops[k - 1];
-        const t = progress(type, input, lower, upper);
-        return interpolator(op, value(lowerIndex), value(upperIndex))(t);
-      }
-      return value(last[1]);
-    }
-    case 'concat':
-      return args.map((_, i) => toString(value(i))).join('');
-    case 'format': {
-      // Its text sections, without their formatting
-      let text = '';
-      for (const arg of args) {
-        if (arg && typeof arg === 'object' && !Array.isArray(arg)) continue;
-        text += toString(evaluateStyle(arg, context, scope));
-      }
-      return text;
-    }
-    case 'upcase':
-      return toString(value(0)).toUpperCase();
-    case 'downcase':
-      return toString(value(0)).toLowerCase();
-    case 'to-string':
-      return toString(value(0));
-    case 'to-number': {
-      for (let i = 0; i < args.length; i++) {
-        const n = Number(value(i));
-        if (!Number.isNaN(n)) return n;
-      }
-      return 0;
-    }
-    case 'to-boolean': {
-      const v = value(0);
-      return !!v && v !== '';
-    }
-    case 'string':
-    case 'number':
-    case 'boolean':
-    case 'to-color': {
-      for (let i = 0; i < args.length; i++) {
-        const v = value(i);
-        if (v != null) return v;
-      }
-      return null;
-    }
-    case 'typeof': {
-      const v = value(0);
-      if (v == null) return 'null';
-      if (Array.isArray(v)) return 'array';
-      return typeof v === 'object' ? 'object' : typeof v;
-    }
-    case 'number-format':
-      return toString(value(0));
-    case 'image':
-      return null;
-    case 'rgb':
-      return `rgb(${value(0)}, ${value(1)}, ${value(2)})`;
-    case 'rgba':
-      return `rgba(${value(0)}, ${value(1)}, ${value(2)}, ${value(3)})`;
-    case '+':
-      return args.reduce<number>((sum, _, i) => sum + Number(value(i)), 0);
-    case '*':
-      return args.reduce<number>((product, _, i) => product * Number(value(i)), 1);
-    case '-':
-      return args.length === 1 ? -Number(value(0)) : Number(value(0)) - Number(value(1));
-    case '/':
-      return Number(value(0)) / Number(value(1));
-    case '%':
-      return Number(value(0)) % Number(value(1));
-    case '^':
-      return Math.pow(Number(value(0)), Number(value(1)));
-    case 'min':
-      return Math.min(...args.map((_, i) => Number(value(i))));
-    case 'max':
-      return Math.max(...args.map((_, i) => Number(value(i))));
-    case 'abs':
-      return Math.abs(Number(value(0)));
-    case 'round':
-      return Math.round(Number(value(0)));
-    case 'floor':
-      return Math.floor(Number(value(0)));
-    case 'ceil':
-      return Math.ceil(Number(value(0)));
-    case 'sqrt':
-      return Math.sqrt(Number(value(0)));
-    case 'let': {
-      const inner = { ...scope };
-      for (let i = 0; i + 1 < args.length - 1; i += 2)
-        inner[args[i] as string] = evaluateStyle(args[i + 1], context, scope);
-      return evaluateStyle(args[args.length - 1], context, inner);
-    }
-    case 'var':
-      return scope[args[0] as string] ?? null;
-  }
-  return null;
+    return stops[stops.length - 1][1];
+  };
+  compiledFunctions.set(fn, compiled);
+  return compiled;
 }
 
 /**
@@ -378,35 +562,7 @@ export function evaluateStyle(
  */
 export function styleValue(value: unknown, context: StyleContext): unknown {
   if (value && typeof value === 'object' && !Array.isArray(value) && 'stops' in value) {
-    const {
-      stops,
-      base = 1,
-      property,
-      type,
-    } = value as {
-      stops: [unknown, unknown][];
-      base?: number;
-      property?: string;
-      type?: string;
-    };
-    const input = property ? context.feature?.properties[property] : context.zoom;
-    if (type === 'categorical' || (property && typeof input !== 'number')) {
-      return stops.find(([stop]) => stop === input)?.[1] ?? null;
-    }
-    const n = Number(input);
-    // Zoom-and-property stops (`{ zoom, value }`) read by zoom
-    const stopOf = (stop: unknown) =>
-      typeof stop === 'object' && stop ? Number((stop as { zoom: number }).zoom) : Number(stop);
-    if (n <= stopOf(stops[0][0])) return stops[0][1];
-    for (let k = 1; k < stops.length; k++) {
-      const upper = stopOf(stops[k][0]);
-      if (n > upper) continue;
-      const lower = stopOf(stops[k - 1][0]);
-      if (type === 'interval') return stops[k - 1][1];
-      const t = progress(['exponential', base], n, lower, upper);
-      return interpolator('interpolate', stops[k - 1][1], stops[k][1])(t);
-    }
-    return stops[stops.length - 1][1];
+    return legacyFunction(value as LegacyFunction)(context);
   }
   return evaluateStyle(value, context);
 }
@@ -455,33 +611,46 @@ function readLegacyFilter(filter: unknown[]): boolean {
   return false;
 }
 
+type FilterTest = (feature: VectorTileFeature, zoom: number) => boolean;
+
 /** A legacy filter's test of a feature */
-function legacyFilter(filter: unknown[], feature: VectorTileFeature, zoom: number): boolean {
+function legacyFilter(filter: unknown[]): FilterTest {
   const [op, key, ...values] = filter as [string, string, ...unknown[]];
   switch (op) {
     case 'has':
-      return legacyValue(feature, key) != null;
+      return (f) => legacyValue(f, key) != null;
     case '!has':
-      return legacyValue(feature, key) == null;
-    case 'in':
-      return values.includes(legacyValue(feature, key));
-    case '!in':
-      return !values.includes(legacyValue(feature, key));
+      return (f) => legacyValue(f, key) == null;
+    case 'in': {
+      const set = new Set(values);
+      return (f) => set.has(legacyValue(f, key));
+    }
+    case '!in': {
+      const set = new Set(values);
+      return (f) => !set.has(legacyValue(f, key));
+    }
     case 'all':
-      return filter.slice(1).every((f) => styleFilterTest(f, feature, zoom));
     case 'any':
-      return filter.slice(1).some((f) => styleFilterTest(f, feature, zoom));
-    case 'none':
-      return !filter.slice(1).some((f) => styleFilterTest(f, feature, zoom));
+    case 'none': {
+      const tests = filter.slice(1).map(filterTest);
+      if (op === 'all') return (f, z) => tests.every((test) => test(f, z));
+      if (op === 'any') return (f, z) => tests.some((test) => test(f, z));
+      return (f, z) => !tests.some((test) => test(f, z));
+    }
   }
-  return compare(op, legacyValue(feature, key), values[0]);
+  const value = values[0];
+  return (f) => compare(op, legacyValue(f, key), value);
 }
 
-/** Whether a style layer's `filter` (an expression, or the legacy kind) keeps a feature */
-function styleFilterTest(filter: unknown, feature: VectorTileFeature, zoom: number): boolean {
-  if (!Array.isArray(filter)) return filter !== false;
-  if (isLegacyFilter(filter)) return legacyFilter(filter, feature, zoom);
-  return !!evaluateStyle(filter, { zoom, feature });
+/** A style layer's `filter` (an expression, or the legacy kind) as a test of a feature */
+function filterTest(filter: unknown): FilterTest {
+  if (!Array.isArray(filter)) {
+    const keep = filter !== false;
+    return () => keep;
+  }
+  if (isLegacyFilter(filter)) return legacyFilter(filter);
+  const test = compile(filter);
+  return (feature, zoom) => !!test({ zoom, feature }, noScope);
 }
 
 /** A style layer's `filter` as a test of a feature (at a zoom), all kept without one */
@@ -489,7 +658,8 @@ export function styleFilter(
   filter: unknown
 ): (feature: VectorTileFeature, zoom?: number) => boolean {
   if (filter == null) return () => true;
-  return (feature, zoom = 0) => styleFilterTest(filter, feature, zoom);
+  const test = filterTest(filter);
+  return (feature, zoom = 0) => test(feature, zoom);
 }
 
 /** A `text-field`: an expression, or a string with `{property}` tokens */
@@ -602,6 +772,7 @@ export type StyledLayer =
         fill?: string | ((feature: Feature) => string | undefined);
         stroke?: string | ((feature: Feature) => string | undefined);
         strokeWidth?: number;
+        strokeGapWidth?: number;
         strokeDasharray?: string;
         fillOpacity?: number;
         strokeOpacity?: number;
@@ -623,6 +794,10 @@ export type StyledLayer =
         strokeWidth?: number;
         fontSize?: number;
         opacity?: number;
+        placement?: Placement;
+        dx?: number;
+        dy?: number;
+        icon?: (feature: Feature) => PointLabelIcon | null;
       };
     }
   | {
@@ -716,10 +891,15 @@ function filterOf(layer: MapStyleLayer, zoom: number, types: Feature['type'][]) 
 /**
  * The layers of a style drawn from `source`, as `GeoTile` draws them at a zoom: areas, lines,
  * and names in order (and areas stood up, as a `WebGL` scene can), those off at the zoom kept in
- * their place as not `drawn`.  What isn't drawn: icons, patterns, raster and hillshade layers, and
- * line casings' gaps.
+ * their place as not `drawn`.  Names' icons are drawn from its `sprite` once loaded.  What isn't
+ * drawn: patterns, raster and hillshade layers.
  */
-export function styleLayers(style: MapStyle, source: string, zoom: number): StyledLayer[] {
+export function styleLayers(
+  style: MapStyle,
+  source: string,
+  zoom: number,
+  sprite?: MapStyleSprite | null
+): StyledLayer[] {
   const layers: StyledLayer[] = [];
   for (const layer of style.layers) {
     if (layer.source !== source || layer.layout?.visibility === 'none') continue;
@@ -745,6 +925,7 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
     } else if (layer.type === 'line') {
       if (layer.paint?.['line-pattern'] != null) continue;
       const width = number(layer, 'line-width', zoom, 1);
+      const gap = number(layer, 'line-gap-width', zoom, 0);
       const dashes = paint(layer, 'line-dasharray', zoom);
       layers.push({
         id: layer.id,
@@ -756,6 +937,8 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
           fill: 'none',
           stroke: color(layer, 'line-color', zoom, '#000'),
           strokeWidth: width,
+          // (Either side of it, `width` each)
+          strokeGapWidth: gap > 0 ? gap : undefined,
           // In line widths
           strokeDasharray: Array.isArray(dashes)
             ? dashes.map((d) => Number(d) * Math.max(width, 1)).join(' ')
@@ -765,12 +948,15 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
       });
     } else if (layer.type === 'symbol') {
       const field = layer.layout?.['text-field'];
-      if (field == null) continue;
+      const image = layer.layout?.['icon-image'];
+      if (field == null && image == null) continue;
       const placement = styleValue(layer.layout?.['symbol-placement'] ?? 'point', { zoom });
       const onLines = placement === 'line' || placement === 'line-center';
       const transform = layer.layout?.['text-transform'];
       const sortKey = layer.layout?.['symbol-sort-key'];
       const halo = number(layer, 'text-halo-width', zoom, 0);
+      const fontSize = number(layer, 'text-size', zoom, 16);
+      const offset = pair(constant(layer, 'text-offset', zoom, null));
       layers.push({
         id: layer.id,
         drawn,
@@ -784,6 +970,7 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
             [field, transform],
             zoom,
             (level) => (feature: Feature) => {
+              if (field == null) return '';
               const text = styleText(field, { zoom: level, feature });
               const how = styleValue(transform, { zoom: level, feature });
               return how === 'uppercase'
@@ -803,8 +990,13 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
           stroke: halo > 0 ? color(layer, 'text-halo-color', zoom, 'rgba(0, 0, 0, 0)') : 'none',
           // Its halo's width outside the letters, as half the stroke drawn under them
           strokeWidth: halo * 2,
-          fontSize: number(layer, 'text-size', zoom, 16),
+          fontSize,
           opacity: number(layer, 'text-opacity', zoom, 1),
+          // (The style names the side of the text at the point, as `placement` names the other)
+          placement: textPlacement[String(constant(layer, 'text-anchor', zoom, 'center'))],
+          dx: offset[0] * fontSize,
+          dy: offset[1] * fontSize,
+          icon: image == null || !sprite ? undefined : iconOf(layer, sprite, zoom),
         },
       });
     } else if (layer.type === 'fill-extrusion') {
@@ -833,6 +1025,217 @@ export function styleLayers(style: MapStyle, source: string, zoom: number): Styl
   return layers;
 }
 
+/** A layout property read without a feature (a feature's, read without one, as `fallback`) */
+function constant(layer: MapStyleLayer, name: string, zoom: number, fallback: unknown) {
+  const value = paint(layer, name, zoom, fallback);
+  return typeof value === 'function' ? fallback : value;
+}
+
+/** An `[x, y]` style value as numbers, else `[0, 0]` */
+function pair(value: unknown): [number, number] {
+  if (!Array.isArray(value)) return [0, 0];
+  const [x, y] = value.map(Number);
+  return [Number.isFinite(x) ? x : 0, Number.isFinite(y) ? y : 0];
+}
+
+/** A `text-anchor` (the side of the text at its point) as a `placement` (where the text is) */
+const textPlacement: Record<string, Placement> = {
+  center: 'center',
+  top: 'bottom',
+  bottom: 'top',
+  left: 'right',
+  right: 'left',
+  'top-left': 'bottom-right',
+  'top-right': 'bottom-left',
+  'bottom-left': 'top-right',
+  'bottom-right': 'top-left',
+};
+
+/** Where an icon's middle is from its point, for each `icon-anchor`, in its widths / heights */
+const iconAnchors: Record<string, [number, number]> = {
+  center: [0, 0],
+  top: [0, 0.5],
+  bottom: [0, -0.5],
+  left: [0.5, 0],
+  right: [-0.5, 0],
+  'top-left': [0.5, 0.5],
+  'top-right': [-0.5, 0.5],
+  'bottom-left': [0.5, -0.5],
+  'bottom-right': [-0.5, -0.5],
+};
+
+/** A symbol layer's icons from a sprite, as a function of a feature */
+function iconOf(layer: MapStyleLayer, sprite: MapStyleSprite, zoom: number) {
+  const layout = layer.layout ?? {};
+  const image = layout['icon-image'];
+  const size = layout['icon-size'];
+  const tint = layer.paint?.['icon-color'];
+  const anchor = layout['icon-anchor'];
+  const offset = layout['icon-offset'];
+  const opacity = layer.paint?.['icon-opacity'];
+  return byLevel(
+    layer,
+    `icon:${sprite.id}`,
+    [image, size, tint, anchor, offset, opacity],
+    zoom,
+    (level) =>
+      (feature: Feature): PointLabelIcon | null => {
+        const context = { zoom: level, feature };
+        const name = styleText(image, context);
+        if (!name) return null;
+        const scale = Number(styleValue(size, context) ?? 1) || 1;
+        const color = styleValue(tint, context);
+        const icon = sprite.icon(name, scale, typeof color === 'string' ? color : undefined);
+        if (!icon) return null;
+        const [ax, ay] = iconAnchors[String(styleValue(anchor, context) ?? 'center')] ?? [0, 0];
+        const [ox, oy] = pair(styleValue(offset, context));
+        const o = opacity == null ? undefined : Number(styleValue(opacity, context));
+        return {
+          ...icon,
+          opacity: o != null && Number.isFinite(o) ? o : undefined,
+          dx: ax * icon.width + ox * scale,
+          dy: ay * icon.height + oy * scale,
+        };
+      }
+  );
+}
+
+/** A style's icons (`sprite`), loaded */
+export type MapStyleSprite = {
+  /** Which sprite it is (its URLs), to tell one loaded from another */
+  id: string;
+  /**
+   * An icon by name (`id:name` for one of several sprites), `size` times its size: an image URL,
+   * and its size in pixels.  Tinted `color` if it's a signed-distance one (as `icon-color` does).
+   */
+  icon(name: string, size?: number, color?: string): PointLabelIcon | null;
+};
+
+type SpriteImage = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  pixelRatio?: number;
+  sdf?: boolean;
+};
+
+type SpriteSheet = { index: Record<string, SpriteImage>; image: CanvasImageSource };
+
+/** Sprite sheets by URL, loaded once across the page */
+const spriteCache = new Map<string, Promise<SpriteSheet>>();
+
+/** A sprite sheet's index and image, at `ratio` (`@2x` for 2) */
+function loadSpriteSheet(url: string, ratio: number): Promise<SpriteSheet> {
+  const [path, query] = url.split(/(?=\?)/);
+  const at = (ext: string) => `${path}${ratio > 1 ? '@2x' : ''}.${ext}${query ?? ''}`;
+  const key = at('json');
+  let promise = spriteCache.get(key);
+  if (!promise) {
+    const fetched = (ext: string) =>
+      fetch(at(ext)).then((response) => {
+        if (!response.ok) throw new Error(`Unable to load sprite ${at(ext)} (${response.status})`);
+        return response;
+      });
+    promise = Promise.all([
+      fetched('json').then((r) => r.json()),
+      fetched('png')
+        .then((r) => r.blob())
+        .then((blob) => createImageBitmap(blob)),
+    ]).then(([index, image]) => ({ index, image }));
+    promise.catch(() => spriteCache.delete(key));
+    spriteCache.set(key, promise);
+  }
+  return promise;
+}
+
+/**
+ * A style's `sprite` (a URL, or several, each `{ id, url }`), resolved against where the style is,
+ * loaded: at twice the size on a high density screen.  `null` without one, or a page to draw on.
+ */
+export async function loadMapStyleSprite(
+  style: MapStyle,
+  styleUrl = globalThis.location?.href
+): Promise<MapStyleSprite | null> {
+  const sprite = style.sprite;
+  if (sprite == null || typeof document === 'undefined') return null;
+  const entries = (
+    typeof sprite === 'string'
+      ? [{ id: '', url: sprite }]
+      : (sprite as { id: string; url: string }[])
+  ).filter((entry) => typeof entry?.url === 'string' && !entry.url.startsWith('mapbox://'));
+  if (!entries.length) return null;
+  const ratio = (globalThis.devicePixelRatio ?? 1) >= 1.5 ? 2 : 1;
+  const urls = entries.map(({ url }) => (styleUrl ? resolveTemplate(url, styleUrl) : url));
+  const sheets = await Promise.all(
+    urls.map((url) =>
+      // (At its own size where it has none at twice it)
+      loadSpriteSheet(url, ratio).catch((error) =>
+        ratio > 1 ? loadSpriteSheet(url, 1) : Promise.reject(error)
+      )
+    )
+  );
+  const prefixes = entries.map(({ id }) => (entries.length > 1 || id !== 'default' ? id : ''));
+  const images = new Map<string, string | null>();
+  return {
+    id: urls.join(' '),
+    icon(name, size = 1, color) {
+      const colon = name.indexOf(':');
+      let index = prefixes.indexOf(colon < 0 ? '' : name.slice(0, colon));
+      if (index < 0 || (colon >= 0 && prefixes[index] === '')) index = prefixes.indexOf('');
+      const sheet = sheets[index];
+      const own = colon >= 0 && prefixes[index] !== '' ? name.slice(colon + 1) : name;
+      const entry = sheet?.index[own];
+      if (!entry) return null;
+      const key = `${index}|${own}|${entry.sdf ? (color ?? '#000') : ''}`;
+      let href = images.get(key);
+      if (href === undefined) images.set(key, (href = cropIcon(sheet.image, entry, color)));
+      if (href == null) return null;
+      const pixelRatio = entry.pixelRatio ?? 1;
+      return {
+        href,
+        width: (entry.width / pixelRatio) * size,
+        height: (entry.height / pixelRatio) * size,
+      };
+    },
+  };
+}
+
+/** An icon cut from its sprite sheet, as an image URL: a signed-distance one tinted `color` */
+function cropIcon(image: CanvasImageSource, entry: SpriteImage, color = '#000') {
+  const canvas = document.createElement('canvas');
+  canvas.width = entry.width;
+  canvas.height = entry.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !entry.width || !entry.height) return null;
+  ctx.drawImage(
+    image,
+    entry.x,
+    entry.y,
+    entry.width,
+    entry.height,
+    0,
+    0,
+    entry.width,
+    entry.height
+  );
+  if (entry.sdf) {
+    // Its distance (in alpha) to its edge (at 0.75), as a shape with a smoothed edge, in `color`
+    const pixels = ctx.getImageData(0, 0, entry.width, entry.height);
+    const data = pixels.data;
+    const blur = 0.1 / (entry.pixelRatio ?? 1);
+    for (let i = 3; i < data.length; i += 4) {
+      const t = Math.min(Math.max((data[i] / 255 - (0.75 - blur)) / (2 * blur), 0), 1);
+      data[i] = t * t * (3 - 2 * t) * 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, entry.width, entry.height);
+  }
+  return canvas.toDataURL();
+}
+
 /** Style documents by URL, fetched once across the page */
 const styleCache = new Map<string, Promise<MapStyle>>();
 
@@ -845,6 +1248,8 @@ export type LoadedMapStyle = {
   url: TileUrl;
   /** The deepest zoom the source states, if any */
   maxZoom?: number;
+  /** Its icons, loading (`null` without them) */
+  sprite: Promise<MapStyleSprite | null>;
 };
 
 /**
@@ -887,5 +1292,7 @@ export async function loadMapStyle(style: string | MapStyle): Promise<LoadedMapS
   } else {
     throw new Error(`Map style source ${source.id} has no \`url\` or \`tiles\``);
   }
-  return { style: doc, source: source.id, url, maxZoom: source.maxzoom };
+  // (Started now, alongside the tiles, but not waited for: names are drawn without their icons)
+  const sprite = loadMapStyleSprite(doc, styleUrl).catch(() => null);
+  return { style: doc, source: source.id, url, maxZoom: source.maxzoom, sprite };
 }
