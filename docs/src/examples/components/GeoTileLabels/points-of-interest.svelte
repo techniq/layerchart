@@ -15,14 +15,14 @@
 	};
 
 	// OpenMapTiles' points of interest of these classes, by how each is shown
-	const looks: Record<string, { icon: string; fill: string }> = {
-		park: { icon: '🌳', fill: '#15803d' },
-		garden: { icon: '🌷', fill: '#15803d' },
-		museum: { icon: '🏛️', fill: '#7c3aed' },
-		attraction: { icon: '⭐', fill: '#c2410c' },
-		stadium: { icon: '🏟️', fill: '#c2410c' }
+	const fills: Record<string, string> = {
+		park: '#15803d',
+		garden: '#15803d',
+		museum: '#7c3aed',
+		attraction: '#c2410c',
+		stadium: '#c2410c'
 	};
-	const lookOf = (f: VectorTileFeature) => looks[f.properties.class as string];
+	const fillOf = (f: VectorTileFeature) => fills[f.properties.class as string];
 </script>
 
 <!-- OpenFreeMap's vector tiles (free, no key), from its TileJSON -->
@@ -46,10 +46,9 @@
 			<!-- Places over the points of interest: a lower `rank` first in each -->
 			<GeoTileLabels
 				layer={['place', 'poi']}
-				filter={(f) => !!f.properties.name && (f.layer === 'place' || !!lookOf(f))}
-				value={(f) => `${f.layer === 'poi' ? `${lookOf(f).icon} ` : ''}${f.properties.name}`}
+				filter={(f) => !!f.properties.name && (f.layer === 'place' || !!fillOf(f))}
 				priority={(f) => (f.layer === 'place' ? 1000 : 0) - Number(f.properties.rank ?? 0)}
-				fill={(f) => (f.layer === 'poi' ? lookOf(f).fill : undefined)}
+				fill={(f) => (f.layer === 'poi' ? fillOf(f) : undefined)}
 				fontSize={11}
 			/>
 		</GeoTile>

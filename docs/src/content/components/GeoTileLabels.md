@@ -1,5 +1,5 @@
 ---
-description: Labels a GeoTile's vector tile points (ex. places, peaks) and lines (ex. streets) on screen, those overlapping a more important one left out.
+description: Labels a GeoTile's vector tile points (ex. places, peaks) and lines (ex. streets), leaving out those that would overlap.
 category: geo
 layers: [svg, canvas]
 related: [GeoTile, GeoTileLayer]
@@ -12,7 +12,9 @@ components:
 See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fitting, rendering components, tooltips, and pan/zoom on maps.
 :::
 
-Use `GeoTileLabels` inside a `GeoTile` with a vector `format` (ex. `format="mvt"`), after its [`GeoTileLayer`](/docs/components/GeoTileLayer)s. It labels the points and lines of the source layers it names (`layer`) with their `name` (or `value`): places, peaks, and points of interest centered on their points, and streets and rivers along their lines (ex. OpenMapTiles' `transportation_name`, Shortbread's `street_labels`). A line's name lies along a stretch of it that bends little, reading left to right, at spots fixed along the line (so it stays put as the map moves), and repeats along a long one (no nearer than 250 pixels to another of the same name in a tile). Labels stay the same size as the map zooms. A label is left out where it would overlap one placed before it. As the map moves, which labels are placed is found again at most every 300 milliseconds (those shown moving along with it in between), and labels fade in and out as that changes. Labels reaching the chart's edge are cut off there, as the tiles are, until the map moves them wholly off it, and those just past it still keep others from overlapping them, so which of two is shown doesn't change as one crosses the edge. Without children, `GeoTile`'s default look labels places and streets.
+Place `GeoTileLabels` inside a vector `GeoTile` (ex. `format="mvt"`), after its [`GeoTileLayer`](/docs/components/GeoTileLayer)s. It labels the features of the source `layer` with their `name` (or `value`): points are labeled at the point, lines along the line (ex. street names), repeated along long ones.
+
+Labels keep their size as the map zooms. A label that would overlap one already placed is left out, and labels fade in and out as the map moves. Without children, `GeoTile` labels places and streets.
 
 ## Usage
 
@@ -20,12 +22,20 @@ Use `GeoTileLabels` inside a `GeoTile` with a vector `format` (ex. `format="mvt"
 
 ## Priority
 
-Which labels win where they'd overlap is up to `priority`, higher first: a property of the feature or a function of it. By default, points come before lines: a lower `rank` first ([OpenMapTiles](https://openmaptiles.org/schema/)' importance in its `place`, `poi`, and `mountain_peak` layers), else a larger `population` ([Shortbread](https://shortbread-tiles.org/schema/)'s `place_labels`), then streets by their road class, major roads first. Of labels with the same priority, those already shown are kept as the map moves, rather than trading places with those they overlap. Labels are kept apart from those of the other `GeoTileLabels` in the same `GeoTile` too: those declared later are placed first, as a map style's label layers on top are, so declare the most important (ex. places) last. Label several layers with one `GeoTileLabels` to weigh them by `priority` against one another, telling them apart by `fill` (a function of the feature), `value`, and `filter`. `occlude={false}` draws every label of a `GeoTileLabels`, keeping none of the others out, and `occlude={{ padding: 8 }}` keeps more room around its labels.
+Where labels would overlap, the higher `priority` wins (a property name, or a function of the feature). By default, points come first (a lower `rank`, else a larger `population`), then streets, major roads first.
+
+Labels also avoid those of other `GeoTileLabels` in the same `GeoTile`, and later ones are placed first, so declare the most important (ex. places) last. `occlude={false}` draws every label regardless, and `occlude={{ padding: 8 }}` keeps more room around each.
 
 :example{ name="points-of-interest" }
 
+## Icons
+
+`icon` draws an image at each point: a function of the feature returning `{ href, width, height }` (or nothing). `placement` puts the text beside the point (ex. `"right"`), and `dx` / `dy` nudge it. On a line, the icon repeats along it with the text on top (ex. a road shield). A `GeoTile` `style` draws its sprite icons this way.
+
+:example{ name="icons" }
+
 ## WebGL
 
-In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), labels face the viewer at their points as the camera turns, sitting on `elevation` terrain. Those behind a ridge, or on the far side of a `globe`, are left out. A line's name follows the line as it runs on screen, letter by letter.
+In a [`WebGL`](/docs/components/WebGL) layer, labels face the camera, sit on `elevation` terrain, and hide behind ridges or the far side of a `globe`.
 
 :example{ component="GeoTile" name="vector-terrain-3d" }

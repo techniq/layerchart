@@ -12,11 +12,9 @@ components:
 See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fitting, rendering components, tooltips, and pan/zoom on maps.
 :::
 
-Use `GeoTileLayer` inside a `GeoTile` with a vector `format` (ex. `format="mvt"`). Each one draws a source layer of the tiles (or several, or all of them) in the order declared. Pick features with `filter`, and style them with `fill`, `stroke`, and `class` as with other marks. `fill` colors areas, and `stroke` colors lines and area outlines. Stroke widths are in pixels at any zoom.
+Place `GeoTileLayer`s inside a vector `GeoTile` (ex. `format="mvt"`). Each draws one or more source `layer`s, in the order declared. Pick features with `filter`, and style them with `fill`, `stroke`, and `class` like other marks. Stroke widths stay constant in pixels as the map zooms, and `strokeGapWidth` leaves a gap down a line's middle (ex. a tunnel's casing).
 
-In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), the layers draw onto each tile's image, so they follow terrain and the globe as image tiles do.
-
-The `GeoTile`'s `children` snippet gives the map's `zoom`, to style by it (ex. `strokeWidth={zoom > 13 ? 3 : 1.5}`) or to show a layer only at some zooms.
+`GeoTile`'s `children` snippet provides the map's `zoom`, to style by it (ex. `strokeWidth={zoom > 13 ? 3 : 1.5}`).
 
 ## Usage
 
@@ -24,12 +22,12 @@ The `GeoTile`'s `children` snippet gives the map's `zoom`, to style by it (ex. `
 
 ## Tooltips
 
-`tooltip` shows the chart's tooltip for the feature under the pointer: an area it's in, or a line within a few pixels, the one drawn on top where several are. Its data is the vector tile feature (its `layer`, `type`, and `properties`). `onclick` is called with the feature clicked. Here, another `GeoTileLayer` highlights the hovered park or street (matched by name, as a feature crossing tiles is a piece in each). In a `WebGL` layer, the pointer picks features from the tiles it hits too.
+`tooltip` shows the chart's tooltip for the topmost feature under the pointer, with the feature (`layer`, `type`, `properties`) as its data. `onclick` receives the clicked feature. Here, a second `GeoTileLayer` highlights the hovered park or street by name.
 
 :example{ name="tooltip" }
 
 ## 3D buildings
 
-In a [`WebGL`](/docs/components/WebGL) layer, `z` stands a layer's areas up as tall as it says, as [`GeoPath`](/docs/components/GeoPath)'s `z` extrudes shapes: a property key (ex. `z="render_height"`, OpenMapTiles' building heights in meters) or function of the feature through the chart's `z` scale, or a number of pixels. They're lit, cast and take shadows from a [`Light`](/docs/components/Light), and are seen from the side as the camera turns, while the layers without `z` stay on the tiles beneath. Give the chart a `zDomain` in meters and a `zRange` at the map's scale, so towers stand as tall as they are wide. Areas stand from the ground up on flat maps (not over `elevation` terrain or on a `globe`, yet).
+In a [`WebGL`](/docs/components/WebGL) layer, `z` extrudes a layer's areas, like [`GeoPath`](/docs/components/GeoPath)'s `z`: a property (ex. `z="render_height"`, building heights in meters) or function through the chart's `z` scale. They're lit and cast shadows from a [`Light`](/docs/components/Light). Set the chart's `zDomain` in meters and `zRange` to the map's scale so buildings are proportional. Extrusion works on flat maps only (not over `elevation` terrain or the `globe`, yet).
 
 :example{ name="buildings-3d" }
