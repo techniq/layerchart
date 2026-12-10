@@ -318,13 +318,11 @@ export class SceneState {
    * labels replace the old.
    */
   addLabels(labels: SceneLabel[]) {
-    // Called from marks' effects, which mustn't come to depend on the list they add to
-    untrack(() => (this.#labels = [...this.#labels, labels]));
-    return () => {
-      // Not written in the teardown itself: Svelte (5.56) can lose a write made while an effect
-      // tears down, leaving the new labels that replace these undrawn until something else redraws
-      queueMicrotask(() => (this.#labels = this.#labels.filter((l) => l !== labels)));
-    };
+    return this.#add(
+      labels,
+      () => this.#labels,
+      (sets) => (this.#labels = sets)
+    );
   }
 
   get markerSets() {
@@ -333,10 +331,40 @@ export class SceneState {
 
   /** Draw `markers` over the scene until the returned cleanup runs (as `addLabels`) */
   addMarkers(markers: SceneMarker[]) {
-    untrack(() => (this.#markers = [...this.#markers, markers]));
+    return this.#add(
+      markers,
+      () => this.#markers,
+      (sets) => (this.#markers = sets)
+    );
+  }
+
+  /** A set whose cleanup just ran: its place kept for the set its effect adds next, in its stead */
+  #vacated: unknown[] | null = null;
+
+  /**
+   * Add a mark's set (of labels or markers) to `sets` until the returned cleanup runs: in the place
+   * of the set it replaces, as its effect runs again (so the sets keep their order, and those
+   * drawn aren't all made anew as each changes), else last
+   */
+  #add<T>(set: T[], sets: () => T[][], write: (sets: T[][]) => void) {
+    // Called from marks' effects, which mustn't come to depend on the list they add to
+    untrack(() => {
+      const current = sets();
+      const at = this.#vacated ? current.indexOf(this.#vacated as T[]) : -1;
+      this.#vacated = null;
+      if (at < 0) write([...current, set]);
+      else write(current.map((s, i) => (i === at ? set : s)));
+    });
     return () => {
-      // Not written in the teardown itself (see `addLabels`)
-      queueMicrotask(() => (this.#markers = this.#markers.filter((m) => m !== markers)));
+      // (An effect's cleanup runs just before it does again)
+      this.#vacated = set;
+      // Gone, if not replaced.  Not written in the teardown itself: Svelte (5.56) can lose a write
+      // made while an effect tears down, leaving the new set that replaces this one undrawn
+      queueMicrotask(() => {
+        if (this.#vacated === set) this.#vacated = null;
+        const current = untrack(sets);
+        if (current.includes(set)) write(current.filter((s) => s !== set));
+      });
     };
   }
 
