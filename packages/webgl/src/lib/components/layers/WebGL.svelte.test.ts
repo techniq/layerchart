@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import type { SceneState } from '../../contexts/scene.svelte.js';
 
+import Ground from './__fixtures__/Ground.svelte';
 import Orbit from './__fixtures__/Orbit.svelte';
 import Scatter from './__fixtures__/Scatter.svelte';
 
@@ -58,5 +60,23 @@ describe('WebGL', () => {
     const [rotate, tilt] = angles.element().textContent!.split(',').map(Number);
     expect(rotate).toBeLessThan(-45);
     expect(tilt).toBeGreaterThan(60);
+  });
+
+  it("keeps a perspective camera above the ground under it, as it's said to rise", async () => {
+    let ground = $state(0);
+    let scene: SceneState | undefined;
+    render(Ground, { height: () => ground, onScene: (s: SceneState) => (scene = s) });
+    const height = () =>
+      scene?.camera ? scene.camera.position.y - scene.root.position.y : -Infinity;
+    await expect.poll(() => scene?.fitted).toBe(true);
+    // Tilted low, near the floor
+    const low = height();
+    expect(low).toBeGreaterThan(0);
+    // The ground rising past it, it's raised above it
+    ground = low * 2;
+    await expect.poll(height).toBeGreaterThan(low * 2);
+    // And comes back down as it falls
+    ground = 0;
+    await expect.poll(height).toBeCloseTo(low);
   });
 });

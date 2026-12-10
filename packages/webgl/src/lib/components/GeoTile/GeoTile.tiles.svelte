@@ -1258,6 +1258,9 @@
     };
   });
 
+  // The camera kept above the terrain, on a flat map
+  $effect(() => scene.addGround((x, y) => sight?.heightAt(x, y) ?? null));
+
   /**
    * Whether the terrain hides a point of the chart (`x` across, `y` down, `z` up) from the camera:
    * the ground rising above the line of sight somewhere along it, on a flat map

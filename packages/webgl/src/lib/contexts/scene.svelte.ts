@@ -279,6 +279,31 @@ export class SceneState {
 
   // Values, not getters: a scene unmounting off screen would otherwise read a mark's state after
   // the mark is gone
+  #grounds = $state.raw<((x: number, y: number) => number | null)[]>([]);
+
+  /**
+   * Say how high the ground is (in the chart's `z`) at a spot of a flat chart (`x` across, `y`
+   * down), `null` where unknown, until the returned cleanup runs (ex. a `GeoTile`'s terrain): the
+   * camera's kept above it
+   */
+  addGround(height: (x: number, y: number) => number | null) {
+    untrack(() => (this.#grounds = [...this.#grounds, height]));
+    return () => {
+      // Not written in a teardown itself (Svelte can lose those writes): just after
+      queueMicrotask(() => (this.#grounds = this.#grounds.filter((h) => h !== height)));
+    };
+  }
+
+  /** The ground's height at a spot of the chart: the highest said there, else `null` */
+  groundAt(x: number, y: number) {
+    let top: number | null = null;
+    for (const height of this.#grounds) {
+      const h = height(x, y);
+      if (h != null && Number.isFinite(h) && (top == null || h > top)) top = h;
+    }
+    return top;
+  }
+
   #labels = $state.raw<SceneLabel[][]>([]);
   #markers = $state.raw<SceneMarker[][]>([]);
   readonly pickables = new Set<Pickable>();

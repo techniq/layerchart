@@ -382,11 +382,29 @@
     sceneState.zoom = scale;
     sceneState.targetDistance = distance;
     cam.position.copy(direction).multiplyScalar(distance).add(target);
+    lifted = cam instanceof PerspectiveCamera && !fitRadius && lift(cam.position, distance);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
     cam.updateProjectionMatrix();
     keyLight.position.set(-0.5, 1, 0).multiplyScalar(fitDistance);
     moved();
+  }
+
+  /** Whether `place` raised the camera above the ground (see `lift`) */
+  let lifted = false;
+
+  /**
+   * Raise a perspective camera at `position` above the ground under it, by a twentieth of its
+   * `distance` from what it looks at (ex. tilted low over terrain, which would otherwise rise
+   * through it): so it looks down a little more steeply instead.  Whether it did.
+   */
+  function lift(position: Vector3, distance: number) {
+    const root = sceneState.root.position;
+    const ground = untrack(() => sceneState.groundAt(position.x - root.x, position.z - root.z));
+    const floor = ground == null ? null : root.y + ground + distance / 20;
+    if (floor == null || !(position.y < floor)) return false;
+    position.y = floor;
+    return true;
   }
 
   /**
@@ -707,6 +725,19 @@
         place();
       }
       turnedFrom = { rotate, tilt };
+    });
+  });
+
+  // Kept above the ground as it changes beneath the camera (ex. terrain loading as it comes down)
+  $effect.pre(() => {
+    const cam = camera;
+    if (!view || !(cam instanceof PerspectiveCamera) || fitRadius) return;
+    const { x, z } = untrack(() => cam.position.clone().sub(sceneState.root.position));
+    sceneState.groundAt(x, z);
+    untrack(() => {
+      if (!sceneState.width) return;
+      const above = cam.position.clone();
+      if (lifted || lift(above, sceneState.targetDistance)) place();
     });
   });
 
