@@ -37,6 +37,7 @@
 		"@iconify-json/simple-icons": "^1.2.85",
 		"@iconify-json/vscode-icons": "^1.2.53",
 		"@jsquash/webp": "^1.5.0",
+		"@layerchart/custom-renderer": "workspace:*",
 		"@layerchart/webgl": "workspace:*",
 		"@layerstack/docs": "1.0.0-next.12",
 		"@layerstack/svelte-actions": "1.0.1-next.21",
