@@ -611,6 +611,53 @@ describe('TransformContext', () => {
       await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
     });
 
+    it("should pan an isometric map along its floor, keeping what's grabbed under the pointer", async () => {
+      let ctx: any;
+      render(TransformTestHarness, {
+        chartProps: {
+          height: 300,
+          geo: {
+            projection: geoMercator,
+            fitGeojson: { type: 'Sphere' } as unknown as GeoJSON.GeoJsonObject,
+          },
+          view: isometric,
+          transform: { mode: 'projection', inertia: false },
+        },
+        oncontext: (c: any) => (ctx = c),
+      });
+      const element = await vi.waitFor(() => {
+        const el = document.querySelector<HTMLElement>('.lc-transform-context');
+        expect(el).not.toBeNull();
+        expect(ctx?.isometricMatrix).toBeTruthy();
+        return el!;
+      });
+      const rect = element.getBoundingClientRect();
+      const from = { ...ctx.transform.translate };
+      for (const [type, x] of [
+        ['pointerdown', 100],
+        ['pointermove', 150],
+        ['pointerup', 150],
+      ] as const) {
+        element.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            pointerType: 'mouse',
+            clientX: rect.left + x,
+            clientY: rect.top + 100,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      }
+
+      // Moved across the floor by what lays 50px across the screen
+      const { a, b, c, d } = ctx.isometricMatrix;
+      const x = ctx.transform.translate.x - from.x;
+      const y = ctx.transform.translate.y - from.y;
+      expect(a * x + c * y).toBeCloseTo(50);
+      expect(b * x + d * y).toBeCloseTo(0);
+    });
+
     it('should not click what a pan is released over', async () => {
       const { transform, drag, onclick } = await setup({ transform: { mode: 'canvas' } });
 
