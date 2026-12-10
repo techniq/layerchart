@@ -85,9 +85,11 @@
     }
     for (const child of object.children) clip(child, plot, chain, camera);
   }
-  scene.onBeforeRender = (_renderer, _scene, camera) => {
+  scene.onBeforeRender = (renderer, _scene, camera) => {
     clipFrame++;
     clip(sceneState.root, sceneState.clip, null, camera);
+    // (Marks laid onto the ground, drawn into it)
+    sceneState.beforeRender(renderer);
   };
 
   // Even light all round, plus a key light from above and to the left of the camera (it moves

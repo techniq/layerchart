@@ -8,6 +8,7 @@ import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorT
 import type { SceneState } from '../../contexts/scene.svelte.js';
 import { perspective } from '../../index.js';
 import GeoTileStyle from '../__fixtures__/GeoTileStyle.svelte';
+import GeoTileDrape from '../__fixtures__/GeoTileDrape.svelte';
 import type { GeoTileLayers } from './GeoTileLayers.js';
 
 let test = 0;
@@ -432,5 +433,70 @@ describe('GeoTile style', () => {
       onLayers: () => {},
     });
     await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+});
+
+describe('GeoTile terrain', () => {
+  const line = {
+    data: [
+      { long: -5, lat: -5, elev: 100 },
+      { long: 5, lat: 5, elev: 200 },
+    ],
+  };
+  async function renderDrape(
+    own: { z?: string } = {},
+    flat = false,
+    mark: 'spline' | 'geopath' = 'spline'
+  ) {
+    const png = await seaLevel();
+    let scene: SceneState | undefined;
+    render(GeoTileDrape, {
+      chart: {
+        geo: { projection: geoMercator, fitGeojson: area },
+        view: flat ? undefined : perspective({ tilt: 50 }),
+      },
+      geotile: { style: styleOf(), format: () => data, elevation: { load: async () => png } },
+      line: { ...line, ...own },
+      mark,
+      onScene: (s: SceneState) => (scene = s),
+    });
+    /** The marks laid onto the ground (its light aside) */
+    const draped = () => scene?.draped.children.filter((child: any) => !child.isLight).length ?? 0;
+    /** The terrain's tiles drawing marks laid onto them */
+    const draping = () => {
+      let count = 0;
+      scene?.root.traverse((object: any) => {
+        if (object.material?.userData?.drape?.drapeOn.value === 1) count++;
+      });
+      return count;
+    };
+    return { scene: () => scene, draped, draping };
+  }
+
+  it('lays a line without heights onto the terrain, drawn into its tiles', async () => {
+    const map = await renderDrape();
+    await expect.poll(map.draped, { timeout: 5000 }).toBe(1);
+    await expect.poll(map.draping, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it('lays a GeoPath onto the terrain, as a line without heights', async () => {
+    const map = await renderDrape({}, false, 'geopath');
+    await expect.poll(map.draped, { timeout: 5000 }).toBe(1);
+    await expect.poll(map.draping, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it('draws a line with heights of its own in the scene, and none without terrain to lay it on', async () => {
+    const own = await renderDrape({ z: 'elev' });
+    await expect.poll(() => own.scene()?.labelSets !== undefined, { timeout: 5000 }).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(own.draped(), 'own heights: draped').toBe(0);
+    expect(own.draping(), 'own heights: tiles draping').toBe(0);
+    document.body.innerHTML = '';
+
+    // (Flat, there's no terrain: the map's drawn without it)
+    const flat = await renderDrape({}, true);
+    await expect.poll(() => flat.scene() != null, { timeout: 5000 }).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(flat.draped(), 'flat: draped').toBe(0);
   });
 });

@@ -29,3 +29,19 @@ describe('SceneState.addLabels', () => {
     expect(keys()).toEqual([]);
   });
 });
+
+describe('SceneState.addGround', () => {
+  it('asks a ground no more once its cleanup runs, before it leaves the list', async () => {
+    const scene = new SceneState();
+    let asked = 0;
+    const remove = scene.addGround(() => (asked++, 10));
+    expect(scene.groundAt(0, 0)).toBe(10);
+
+    // Its mark gone: not read in the moment before it's taken off the list
+    remove();
+    expect(scene.groundAt(0, 0)).toBeNull();
+    await Promise.resolve();
+    expect(scene.groundAt(0, 0)).toBeNull();
+    expect(asked).toBe(1);
+  });
+});

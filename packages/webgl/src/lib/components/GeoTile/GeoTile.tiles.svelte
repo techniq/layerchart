@@ -11,6 +11,7 @@
     EqualStencilFunc,
     Float32BufferAttribute,
     Box3,
+    Color,
     Frustum,
     Group,
     KeepStencilOp,
@@ -30,6 +31,9 @@
     SRGBColorSpace,
     Texture,
     Vector3,
+    Vector4,
+    WebGLRenderTarget,
+    type WebGLRenderer,
   } from 'three';
   import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
   import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -958,6 +962,8 @@
     imageKey: string;
     /** The ancestor its image comes from, and where in it this tile is */
     imagePart: ReturnType<typeof ancestor>;
+    /** Marks laid onto it, drawn from above (see `drawDrapes`) */
+    drape?: WebGLRenderTarget | null;
     elevation: {
       data: ElevationTile;
       part: ReturnType<typeof ancestor>;
@@ -1615,6 +1621,161 @@
     }
   }
 
+  /**
+   * Terrain taking marks laid onto it (see `SceneState.draped`): an image of them over its own,
+   * placed by where on the ground each of its points is (`rect`, across and down), and shown
+   * after it's lit, in their own colors
+   */
+  function drapeable(material: MeshBasicMaterial | MeshLambertMaterial) {
+    const uniforms = {
+      drapeMap: { value: null as Texture | null },
+      drapeRect: { value: new Vector4(0, 0, 1, 1) },
+      drapeOn: { value: 0 },
+    };
+    material.userData.drape = uniforms;
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform vec4 drapeRect;
+          varying vec2 vDrapeUv;`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vDrapeUv = vec2(
+            (position.x - drapeRect.x) / (drapeRect.z - drapeRect.x),
+            (drapeRect.w - position.z) / (drapeRect.w - drapeRect.y)
+          );`
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform sampler2D drapeMap;
+          uniform float drapeOn;
+          varying vec2 vDrapeUv;`
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `if (drapeOn > 0.5) {
+            vec4 drape = texture2D(drapeMap, vDrapeUv);
+            outgoingLight = outgoingLight * (1.0 - drape.a) + drape.rgb;
+          }
+          #include <opaque_fragment>`
+        );
+    };
+    material.customProgramCacheKey = () => 'lc-geotile-drape';
+  }
+
+  /** Whether its terrain takes marks laid onto it: in a 3D view of a flat Web Mercator map */
+  const drapes = $derived(!!elevationProp && !!ctx.view && wholeTiles);
+  $effect(() => {
+    if (!drapes) return;
+    return scene.drapeOnto(drawDrapes);
+  });
+  /** The draped marks drawn smoothed (multisampled), then copied into each tile's own image */
+  let drapeDrawn: WebGLRenderTarget | null = null;
+  const drapeCamera = new OrthographicCamera();
+  drapeCamera.up.set(0, 0, -1);
+  drapeCamera.lookAt(0, -1, 0);
+  drapeCamera.near = -1e7;
+  drapeCamera.far = 1e7;
+  drapeCamera.updateMatrixWorld();
+  const drapeBounds = new Box3();
+  const drapeClear = new Color();
+  const drapeViewport = new Vector4();
+  $effect(() => () => drapeDrawn?.dispose());
+
+  /**
+   * Draw the marks laid onto the ground into the tiles of terrain under them (each frame, so they
+   * change as the marks do), seen from straight above, as many pixels across each as the tile
+   * looks on screen (see `viewTiles`), so their widths read in screen pixels as they would
+   * otherwise
+   */
+  function drawDrapes(renderer: WebGLRenderer) {
+    const content = scene.draped;
+    drapeBounds.makeEmpty();
+    if (content.children.length) {
+      content.updateMatrixWorld();
+      drapeBounds.setFromObject(content);
+    }
+    const across = tileSize / 2 ** zoomDelta;
+    const pixels = Math.min(2048, Math.ceil(across * renderer.getPixelRatio()));
+    const target = renderer.getRenderTarget();
+    renderer.getViewport(drapeViewport);
+    renderer.getClearColor(drapeClear);
+    const clearAlpha = renderer.getClearAlpha();
+    let drew = false;
+    for (const entry of entries.values()) {
+      const mesh = entry.mesh;
+      const uniforms = mesh?.material.userData.drape;
+      if (!mesh || !uniforms) continue;
+      const geometry = mesh.geometry;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox!;
+      // (A margin for the marks' widths, a few pixels past them)
+      const margin = ((max.x - min.x) / across) * 16;
+      const under =
+        !entry.backdrop &&
+        !drapeBounds.isEmpty() &&
+        drapeBounds.min.x - margin <= max.x &&
+        drapeBounds.max.x + margin >= min.x &&
+        drapeBounds.min.z - margin <= max.z &&
+        drapeBounds.max.z + margin >= min.z;
+      if (!under) {
+        uniforms.drapeOn.value = 0;
+        entry.drape?.dispose();
+        entry.drape = null;
+        continue;
+      }
+      if (entry.drape?.width !== pixels) {
+        entry.drape?.dispose();
+        // Mipmapped, and filtered along the ground as it slants away, so a thin line seen far off
+        // or at a glancing angle stays whole rather than breaking into dashes
+        entry.drape = new WebGLRenderTarget(pixels, pixels, {
+          depthBuffer: false,
+          generateMipmaps: true,
+          minFilter: LinearMipmapLinearFilter,
+          anisotropy: renderer.capabilities.getMaxAnisotropy(),
+        });
+        entry.drape.texture.colorSpace = SRGBColorSpace;
+        renderer.initRenderTarget(entry.drape);
+      }
+      if (drapeDrawn?.width !== pixels) {
+        drapeDrawn?.dispose();
+        drapeDrawn = new WebGLRenderTarget(pixels, pixels, { depthBuffer: false, samples: 4 });
+        drapeDrawn.texture.colorSpace = SRGBColorSpace;
+      }
+      if (!drew) {
+        // Line widths in pixels of a tile `across` pixels on screen (`Line2` reads the viewport)
+        renderer.setViewport(0, 0, across, across);
+        renderer.setClearColor(0x000000, 0);
+        drew = true;
+      }
+      // Its ground filling the image, east to the right and north up
+      drapeCamera.left = min.x;
+      drapeCamera.right = max.x;
+      drapeCamera.top = -min.z;
+      drapeCamera.bottom = -max.z;
+      drapeCamera.updateProjectionMatrix();
+      renderer.setRenderTarget(drapeDrawn);
+      renderer.clear(true, false, false);
+      renderer.render(content, drapeCamera);
+      renderer.copyTextureToTexture(drapeDrawn!.texture, entry.drape.texture);
+      uniforms.drapeRect.value.set(min.x, min.z, max.x, max.z);
+      uniforms.drapeMap.value = entry.drape.texture;
+      uniforms.drapeOn.value = 1;
+    }
+    if (drew) {
+      renderer.setClearColor(drapeClear, clearAlpha);
+      renderer.setViewport(drapeViewport);
+      renderer.setRenderTarget(target);
+    }
+  }
+
   /** Draw a loaded tile (again, after something it's placed by changed) */
   function draw(entry: Entry, fade = true) {
     if (!entry.image) return;
@@ -1627,9 +1788,13 @@
       const lit = !!(ctx.view && (entry.elevation || sphere || standing));
       const options = { side: DoubleSide, transparent: true, opacity };
       const material = lit ? new MeshLambertMaterial(options) : new MeshBasicMaterial(options);
+      if (entry.elevation) drapeable(material);
       material.map = takeTexture(entry.imageKey, entry.image);
       entry.mesh = new Mesh(geometry, material);
-      entry.mesh.castShadow = entry.mesh.receiveShadow = lit;
+      entry.mesh.receiveShadow = lit;
+      // (Flat ground has none to cast: casting, it'd shadow itself in stripes that crawl as the
+      // view turns)
+      entry.mesh.castShadow = lit && !!(entry.elevation || sphere);
       group.add(entry.mesh);
       entry.mesh.userData.backdrop = entry.backdrop;
       if (untrack(() => pickable) && !entry.backdrop) entry.unpick = pick(entry);
@@ -1671,6 +1836,8 @@
       entry.mesh.material.dispose();
       releaseTexture(entry.imageKey);
     }
+    entry.drape?.dispose();
+    entry.drape = null;
     if (entry.outline) {
       entry.outline.removeFromParent();
       entry.outline.geometry.dispose();

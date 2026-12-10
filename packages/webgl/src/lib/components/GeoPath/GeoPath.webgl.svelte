@@ -332,6 +332,8 @@
     opacity: () => opacity * fillOpacity * (look?.opacity ?? 1),
     lineOpacity: () => opacity * strokeOpacity * (look?.opacity ?? 1),
     strokeWidth: () => strokeWidth,
+    // Laid onto terrain in a 3D view without heights of its own
+    drape: () => !!ctx.view && !sphere && z == null,
   });
 </script>
 

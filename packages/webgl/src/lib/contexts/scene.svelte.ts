@@ -1,11 +1,14 @@
 import { getContext, setContext, untrack } from 'svelte';
 import {
+  AmbientLight,
   Group,
   PerspectiveCamera,
+  Scene,
   Vector3,
   type Camera,
   type Intersection,
   type Object3D,
+  type WebGLRenderer,
 } from 'three';
 
 import type { ClassStyle, ColorResolver, ResolvedColor } from '../utils/color.js';
@@ -296,11 +299,80 @@ export class SceneState {
    * camera's kept above it
    */
   addGround(height: (x: number, y: number) => number | null) {
-    untrack(() => (this.#grounds = [...this.#grounds, height]));
+    // Asked no more from its cleanup on (its mark's state is gone), though still listed until after
+    let live = true;
+    const ground = (x: number, y: number) => (live ? height(x, y) : null);
+    untrack(() => (this.#grounds = [...this.#grounds, ground]));
     return () => {
+      live = false;
       // Not written in a teardown itself (Svelte can lose those writes): just after
-      queueMicrotask(() => (this.#grounds = this.#grounds.filter((h) => h !== height)));
+      queueMicrotask(() => (this.#grounds = this.#grounds.filter((h) => h !== ground)));
     };
+  }
+
+  /**
+   * Marks laid onto the ground rather than drawn in the scene (ex. a line without heights of its
+   * own, over terrain): drawn into the ground's own images instead, so the ground never hides
+   * them however coarse it's drawn.  Its children are where they were in the scene's `root`.  Lit
+   * evenly to their own colors (a Lambert surface reflects `1 / π` of the light on it), as the
+   * ground's lighting doesn't shade them.
+   */
+  readonly draped = new Scene().add(new AmbientLight(0xffffff, Math.PI));
+  /** How many grounds take marks laid onto them (see `drapeOnto`) */
+  drapeTargets = $state(0);
+
+  /**
+   * Say there's ground to lay marks onto (ex. a `GeoTile`'s terrain), drawing `draped` into it
+   * just before each frame (as `render`), until the returned cleanup runs
+   */
+  drapeOnto(render: (renderer: WebGLRenderer) => void) {
+    untrack(() => this.drapeTargets++);
+    this.#beforeRender.add(render);
+    return () => {
+      this.#beforeRender.delete(render);
+      queueMicrotask(() => this.drapeTargets--);
+    };
+  }
+
+  /**
+   * Lay a mark's `layer` onto the ground while there's ground for it and `when` holds: call
+   * during the mark's setup
+   */
+  drape(layer: Group, when: () => boolean) {
+    $effect(() => {
+      if (!when() || !this.drapeTargets) return;
+      const parent = layer.parent;
+      if (!parent) return;
+      this.draped.add(layer);
+      this.invalidate();
+      return () => {
+        // Back where it was, unless its mark's gone
+        if (layer.parent === this.draped && this.#layers.includes(layer)) parent.add(layer);
+        else this.draped.remove(layer);
+        this.invalidate();
+      };
+    });
+  }
+
+  #beforeRender = new Set<(renderer: WebGLRenderer) => void>();
+
+  /** Called by the layer just before each frame is drawn */
+  beforeRender(renderer: WebGLRenderer) {
+    for (const render of this.#beforeRender) render(renderer);
+  }
+
+  /**
+   * How high a mark without heights of its own stands at a spot of the chart (`x` across, `y`
+   * down) in a 3D view: on the ground (ex. a `GeoTile`'s terrain), else at `0`.  Read in a
+   * derived, it follows the ground as sharper tiles load.
+   */
+  standAt(x: number, y: number) {
+    return this.groundAt(x, y) ?? 0;
+  }
+
+  /** Whether any ground's been said (marks only look for it then) */
+  get hasGround() {
+    return this.#grounds.length > 0;
   }
 
   /** The ground's height at a spot of the chart: the highest said there, else `null` */
