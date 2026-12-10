@@ -1,4 +1,5 @@
 import { createContext, untrack } from 'svelte';
+import { isServer } from '$lib/utils/env.svelte.js';
 import { scaleBand, scaleOrdinal, scaleSqrt, scaleTime } from 'd3-scale';
 import { extent, max, min } from 'd3-array';
 import { unique } from '@layerstack/utils';
@@ -660,11 +661,7 @@ export class ChartState<
 
     // Debug logging when mounted, debounced by cancelling the pending log on each re-run
     $effect(() => {
-      if (
-        !this.isMounted ||
-        !this.props.debug ||
-        (!this.props.ssr && typeof window === 'undefined')
-      ) {
+      if (!this.isMounted || !this.props.debug || (!this.props.ssr && isServer)) {
         return;
       }
 

@@ -43,6 +43,8 @@
   } from '$lib/states/brush.svelte.js';
 
   import { nearViewport } from '$lib/attachments/nearViewport.js';
+  import { elementSize, isMeasurable } from '$lib/attachments/elementSize.js';
+  import { isServer } from '$lib/utils/env.svelte.js';
   import { elementAttributes } from '$lib/utils/attributes.js';
 
   import TooltipContext from '../tooltip/TooltipContext.svelte';
@@ -617,29 +619,39 @@
 
   /**
    * Explicit dimensions are already the real ones, and the server has nothing to measure — only an
-   * auto-sized chart in the browser has to wait.
+   * auto-sized chart on the client has to wait.
    */
-  const needsMeasure = $derived(typeof window !== 'undefined' && (width == null || height == null));
+  const needsMeasure = $derived(!isServer && (width == null || height == null));
 
   /**
    * Measure the container before the subtree is built, rather than letting marks construct against
    * the placeholder and correcting them afterwards.
    *
-   * `bind:clientWidth` below keeps the size current, but it reports through a `ResizeObserver` that
+   * `elementSize` below keeps the size current, but it reports through a `ResizeObserver` that
    * lands after this flush — too late for marks that capture the scales as they are constructed.
    * Reading the element here costs one layout per chart and gets them the real numbers first time.
+   *
+   * Under a custom renderer `ref` isn't a DOM element.  It's measured if it provides a size (see
+   * `isMeasurable`); otherwise the chart builds at its `width`/`height` (or zero).
    */
   $effect(() => {
     if (!needsMeasure || !active || !ref) return;
-    chartState._containerWidth = ref.clientWidth;
-    chartState._containerHeight = ref.clientHeight;
+    if (isMeasurable(ref)) {
+      chartState._containerWidth = ref.clientWidth;
+      chartState._containerHeight = ref.clientHeight;
+    }
     chartState.isMeasured = true;
+  });
+
+  const trackSize = elementSize((w, h) => {
+    chartState._containerWidth = w;
+    chartState._containerHeight = h;
   });
 
   const attributes = $derived(elementAttributes(restProps));
 </script>
 
-{#if ssr === true || typeof window !== 'undefined'}
+{#if ssr === true || !isServer}
   <div
     bind:this={ref}
     {@attach lazy && !activated ? nearViewport(activate, lazy === true ? undefined : lazy) : null}
@@ -652,8 +664,7 @@
     style:overflow={clip ? 'hidden' : null}
     style:width={width ? `${width}px` : '100%'}
     style:height={height ? `${height}px` : '100%'}
-    bind:clientWidth={chartState._containerWidth}
-    bind:clientHeight={chartState._containerHeight}
+    {@attach trackSize}
     class={['lc-root-container', className]}
     {...attributes}
   >
