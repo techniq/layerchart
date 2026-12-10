@@ -233,6 +233,7 @@
     turningAbout = null;
     zoomedTo = null;
     grip = null;
+    homing = null;
     turnedFrom = { ...angles };
     const { width, height } = size.current;
     if (!width || !height) return;
@@ -587,6 +588,8 @@
     const from = turnedFrom;
     if (!from || (from.rotate === to.rotate && from.tilt === to.tilt)) return;
     if (!(camera instanceof PerspectiveCamera) || fitRadius || panZoomState().scale === 1) return;
+    // (Easing back where it started, the pan eases back on its own: see `applyPanZoom`)
+    if (homing) return;
     turningAbout ??= zoomedTo?.clone() ?? middleSurface();
     if (!turningAbout) return;
     // The camera, what it looks at, and what it's framed about, all turned about it, together
@@ -618,6 +621,9 @@
    * so it stays under the pointer, zooming in flies on towards it, slowing as it nears, never
    * through it, and the view turns as it did before
    */
+  /** Easing back where it started: the pan, and the pan / zoom, it started back from */
+  let homing: { pan: Vector3; from: { scale: number; x: number; y: number } } | null = null;
+
   function applyPanZoom() {
     turningAbout = null;
     const next = panZoomState();
@@ -625,13 +631,43 @@
     // where the pointer is, for the wheel
     const r = next.scale / applied.scale;
     const reset = next.scale === 1 && next.x === 0 && next.y === 0;
+    const transform = ctx.transform;
+    const homeward =
+      !reset &&
+      !ignoreTransform &&
+      !transform.dragging &&
+      transform.targetScale === 1 &&
+      transform.targetTranslate.x === 0 &&
+      transform.targetTranslate.y === 0;
+    if (!homeward) homing = null;
     const toward =
-      !reset && camera instanceof PerspectiveCamera && !fitRadius && Math.abs(1 - r) > 1e-6
+      !reset &&
+      !homeward &&
+      camera instanceof PerspectiveCamera &&
+      !fitRadius &&
+      Math.abs(1 - r) > 1e-6
         ? zoomPoint((next.x - r * applied.x) / (1 - r), (next.y - r * applied.y) / (1 - r))
         : null;
     if (reset) {
       // Back where it started (ex. `reset()`)
       pan.set(0, 0, 0);
+      zoomedTo = null;
+      grip = null;
+    } else if (homeward) {
+      // Easing back where it started (ex. `reset()`): the pan eased back with it, as much of the
+      // way as the zoom (or the pan, unzoomed) has come, rather than undone along the camera's
+      // axes, which needn't undo a drag over the ground (and would jump the rest at the end)
+      homing ??= { pan: pan.clone(), from: applied };
+      const { from } = homing;
+      const zoomed = Math.abs(from.scale - 1) > 1e-6;
+      const [now, start] = zoomed
+        ? // (Each step of a zoom towards a point moves the pan `1 - 1/r` of its way there)
+          [1 - 1 / next.scale, 1 - 1 / from.scale]
+        : Math.abs(from.x) >= Math.abs(from.y)
+          ? [next.x, from.x]
+          : [next.y, from.y];
+      pan.copy(homing.pan).multiplyScalar(start ? now / start : 0);
+      zoomingAt = null;
       zoomedTo = null;
       grip = null;
     } else if (toward) {

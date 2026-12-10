@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { scaleBand, scaleOrdinal } from 'd3-scale';
 import { curveMonotoneX } from 'd3-shape';
+import { cubicOut } from 'svelte/easing';
 import {
   MathUtils,
   Matrix4,
@@ -2460,6 +2461,70 @@ describe('view and transform', () => {
     expect(on.x).toBeCloseTo(to.x, 2);
     expect(on.y).toBeCloseTo(to.y, 2);
     expect(camera().position.y).toBeCloseTo(height, 1);
+  });
+
+  it('eases a drag over the ground back on reset, without a jump at the end', async () => {
+    await renderMarks({
+      mark: 'surface',
+      chart: {
+        xDomain: [0, 1],
+        yDomain: [0, 1],
+        zDomain: [0, 10],
+        zRange: [0, 100],
+        view: perspective({ rotate: -20, tilt: 45 }),
+        transform: {
+          mode: 'canvas',
+          drag: 'rotate',
+          motion: { type: 'tween', duration: 300, easing: cubicOut },
+        },
+      },
+      surface: { value: (x: number, y: number) => 10 * x * y, pixelSize: 20 },
+    });
+    const scene = await withTransform();
+    await settled(() => reach(scene));
+    const position = () => {
+      scene.camera!.updateMatrixWorld();
+      return scene.camera!.position.clone();
+    };
+    const fitted = position();
+    const { padding, box } = chart!;
+    const transform = chart!.transform;
+
+    // Dragged over the ground (unzoomed), which moves the camera unlike a pan along its axes would
+    const start = { x: padding.left + box.width * 0.5, y: padding.top + box.height * 0.5 };
+    const from = { ...transform.translate };
+    transform.startPoint = start;
+    transform.startTranslate = from;
+    transform.dragging = true;
+    transform.setTranslate({ x: from.x + 60, y: from.y + 120 }, { instant: true });
+    await expect.poll(() => transform.translate.y).toBeCloseTo(from.y + 120);
+    transform.dragging = false;
+    expect(position().distanceTo(fitted)).toBeGreaterThan(1);
+
+    // Reset as its button does, pressed (not dragged) somewhere else first
+    transform.startPoint = { x: start.x + 100, y: start.y - 50 };
+    transform.startTranslate = { ...transform.translate };
+    // Each frame's step back, until a few frames after it comes to rest
+    const steps: number[] = [];
+    transform.reset();
+    await new Promise<void>((resolve) => {
+      let last = position();
+      let still = 0;
+      const frame = () => {
+        const now = position();
+        steps.push(now.distanceTo(last));
+        last = now;
+        still = transform.translate.x === 0 && transform.translate.y === 0 ? still + 1 : 0;
+        if (still > 3) resolve();
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    // Easing out, it slows to a stop rather than jumping the rest of the way at the end
+    const largest = Math.max(...steps);
+    expect(largest).toBeGreaterThan(0);
+    expect(Math.max(...steps.slice(-5))).toBeLessThan(largest / 2);
+    expect(position().distanceTo(fitted)).toBeLessThan(1e-6);
   });
 
   it('keeps a zoom when the plot box changes', async () => {
