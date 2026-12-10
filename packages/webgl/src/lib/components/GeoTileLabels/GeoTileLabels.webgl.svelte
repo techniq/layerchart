@@ -217,7 +217,7 @@
   const candidates = $derived.by((): Candidate[] => {
     const cache = byTile;
     const found = new Map<string, Candidate>();
-    const tiles = layers?.data ?? [];
+    const tiles = layers?.labelData ?? [];
     // The tiles under the view, by zoom (each keyed by a number, quick to find), to tell whether
     // one has a spot of the world
     const byZoom = new Map<number, Set<number>>();
@@ -317,6 +317,8 @@
     point?: [number, number, number];
     /** Where its text and icon are from `at` (a point's, or one with an icon) */
     layout?: PointLabelLayout;
+    /** How large a point's reads (see `perspectiveRatio`), its `layout` grown as much */
+    scale?: number;
     /** Where it would be on screen, to be kept from overlapping others */
     collision: LabelCandidate;
     /**
@@ -382,7 +384,22 @@
           dy,
           icon: candidate.icon,
         });
-        const rects = moveBoxes(layout.boxes, at.x, at.y);
+        // Smaller farther off, and larger nearer, through a tilted camera; and none near the
+        // horizon, over 5 times as far as what the camera looks at
+        const scale = scene.perspectiveRatio(x, y, z);
+        if (scale < 0.6) continue;
+        const rects = moveBoxes(
+          scale === 1
+            ? layout.boxes
+            : layout.boxes.map((box) => ({
+                x: box.x * scale,
+                y: box.y * scale,
+                width: box.width * scale,
+                height: box.height * scale,
+              })),
+          at.x,
+          at.y
+        );
         // Drawn while any of it is on screen: cut off at its edge as the map moves, as the tiles
         // are, rather than gone as soon as it reaches it.  Placed (to keep others from it) a while
         // past it too.
@@ -402,6 +419,7 @@
           point: [x, y, z],
           ...spotOf(candidate.coordinates, 0),
           layout,
+          scale,
           // (Ties placed the same however the map moves, not by which tiles come first)
           collision: {
             boxes: rects,
@@ -631,7 +649,7 @@
       if (layout) {
         // At its point in the chart, or (along a line) on screen
         const where = at
-          ? { x: at[0], y: at[1], z: at[2] }
+          ? { x: at[0], y: at[1], z: at[2], scale }
           : { x: 0, y: 0, z: 0, screen: onScreen };
         const box = layout.icon;
         const iconOpacity =

@@ -68,6 +68,8 @@ export type SceneLabel = {
    * is), as text in an `Svg` or `Canvas` layer is, rather than kept the same size on screen
    */
   zooms?: boolean;
+  /** Grown by this much about its point, offsets and all (ex. a map's names, smaller farther off) */
+  scale?: number;
 };
 
 /**
@@ -454,6 +456,14 @@ export class SceneState {
       .add(this.root.position)
       .applyMatrix4(camera.matrixWorldInverse).z;
     return depth > 0 ? (this.zoom * this.targetDistance) / depth : this.zoom;
+  }
+
+  /**
+   * How large a map's name reads at a point in chart coordinates through a tilted camera: half as it'd grow with nearness, so those far off shrink less than the
+   * ground does (and `1` without a `perspective` camera)
+   */
+  perspectiveRatio(x: number, y: number, z: number): number {
+    return 0.5 + (0.5 * this.labelScale(x, y, z)) / (this.zoom || 1);
   }
 
   /** Where a point in chart coordinates lands on the layer, in CSS pixels; `null` behind the camera */

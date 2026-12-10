@@ -784,6 +784,9 @@ export type StyledLayer =
       drawn: boolean;
       /** Its names, drawn as a `GeoTileLabels` */
       kind: 'labels';
+      /** The zooms it draws at (a tile of another zoom has none of its names) */
+      minzoom?: number;
+      maxzoom?: number;
       props: {
         layer?: string;
         filter: (feature: Feature) => boolean;
@@ -961,6 +964,8 @@ export function styleLayers(
         id: layer.id,
         drawn,
         kind: 'labels',
+        minzoom: layer.minzoom,
+        maxzoom: layer.maxzoom,
         props: {
           layer: sourceLayer,
           filter: filterOf(layer, zoom, onLines ? ['LineString'] : ['Point']),

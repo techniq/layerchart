@@ -66,8 +66,8 @@ export type GeoTileProps = {
   /**
    * With a vector `format`, a color filling each tile beneath its layers (ex.
    * `var(--color-surface-100)`), as a style's `background` layer does.  Without one, the map shows
-   * through where no layer draws; over `elevation` terrain, it defaults to
-   * `var(--color-surface-100)`, so the ground is solid.
+   * through where no layer draws; over `elevation` terrain, it defaults to the `style`'s
+   * background, else `var(--color-surface-100)`, so the ground is solid.
    */
   background?: string;
   /**

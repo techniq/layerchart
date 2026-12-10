@@ -34,7 +34,21 @@ const data: VectorTileData = {
   },
 };
 
-function styleOf(): MapStyle {
+/** Each tile a grid of names, across and down it */
+const scattered: VectorTileData = {
+  place: {
+    name: 'place',
+    extent: 4096,
+    features: Array.from({ length: 16 }, (_, i) => ({
+      layer: 'place',
+      type: 'Point' as const,
+      properties: { name: 'x' },
+      geometry: [[512 + (i % 4) * 1024, 512 + Math.floor(i / 4) * 1024]],
+    })),
+  },
+};
+
+function styleOf(background?: string, places: { minzoom?: number } = {}): MapStyle {
   return {
     version: 8,
     sources: {
@@ -45,6 +59,15 @@ function styleOf(): MapStyle {
       },
     },
     layers: [
+      ...(background
+        ? [
+            {
+              id: 'background',
+              type: 'background' as const,
+              paint: { 'background-color': background },
+            },
+          ]
+        : []),
       {
         id: 'buildings',
         type: 'fill-extrusion',
@@ -58,24 +81,62 @@ function styleOf(): MapStyle {
         source: 'tiles',
         'source-layer': 'place',
         layout: { 'text-field': '{name}', 'text-transform': 'uppercase' },
+        ...places,
       },
     ],
   };
 }
 
-function renderStyle(chart: Record<string, unknown>) {
+function renderStyle(chart: Record<string, unknown>, geotile: Record<string, unknown> = {}) {
   let scene: SceneState | undefined;
   let layers: GeoTileLayers | undefined;
   render(GeoTileStyle, {
     chart: { geo: { projection: geoMercator, fitGeojson: area }, ...chart },
-    geotile: { style: styleOf(), format: () => data },
+    geotile: { style: styleOf(), format: () => data, ...geotile },
     onScene: (s: SceneState) => (scene = s),
     onLayers: (l: GeoTileLayers) => (layers = l),
   });
   return {
     texts: () => scene?.labelSets.flat().map((label) => label.text) ?? [],
     standing: () => layers?.layers.filter((props) => props().z != null).length ?? 0,
+    layers: () => layers,
+    /** The tiles' images (vector tiles' each drawn onto a canvas) */
+    images: () => {
+      const images: HTMLCanvasElement[] = [];
+      scene?.root.traverse((object: any) => {
+        const image = object.material?.map?.image;
+        if (image instanceof HTMLCanvasElement && !object.userData.backdrop) images.push(image);
+      });
+      return images;
+    },
   };
+}
+
+/** An elevation tile at sea level (one pixel, as terrarium packs it) */
+async function seaLevel() {
+  const canvas = new OffscreenCanvas(1, 1);
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = 'rgb(128, 0, 0)';
+  context.fillRect(0, 0, 1, 1);
+  return canvas.convertToBlob();
+}
+
+/** A count once it's above 0 and has held for a while (names placed, and faded in) */
+async function settled(count: () => number) {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const before = count();
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const now = count();
+        last = now;
+        return now > 0 && now === before;
+      },
+      { timeout: 8000 }
+    )
+    .toBe(true);
+  return last;
 }
 
 const area = {
@@ -95,6 +156,75 @@ describe('GeoTile style', () => {
 
     const tilted = renderStyle({ view: perspective({ tilt: 40 }) });
     await expect.poll(tilted.standing, { timeout: 5000 }).toBe(1);
+  });
+
+  it("names places from tiles no deeper than the map's zoom in a 3D view, its areas from the sharpest", async () => {
+    const tilted = renderStyle({ view: perspective({ tilt: 70 }) });
+    await expect
+      .poll(() => tilted.layers()?.labelData.length ?? 0, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    await expect
+      .poll(() => tilted.layers()?.data.length ?? 0, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const layers = tilted.layers()!;
+    const deepest = (tiles: { tile: number[] }[]) => Math.max(...tiles.map(({ tile }) => tile[2]));
+    expect(deepest(layers.labelData)).toBeLessThanOrEqual(Math.floor(layers.zoom));
+    // (The camera's near tiles sharper)
+    expect(deepest(layers.data)).toBeGreaterThan(deepest(layers.labelData));
+  });
+
+  it("takes a style layer's names only from tiles within its zooms, coarser ones in the distance having none", async () => {
+    const view = perspective({ tilt: 70 });
+    const all = renderStyle({ view }, { format: () => scattered });
+    const zooms = () => all.layers()?.labelData.map(({ tile, zoom = tile[2] }) => zoom) ?? [];
+    // (Coarser tiles in the distance)
+    await expect
+      .poll(() => Math.max(...zooms()) - Math.min(...zooms()), { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const deepest = Math.max(...zooms());
+    const named = await settled(() => all.texts().length);
+    document.body.innerHTML = '';
+
+    const near = renderStyle(
+      { view },
+      { style: styleOf(undefined, { minzoom: deepest }), format: () => scattered }
+    );
+    const nearNamed = await settled(() => near.texts().length);
+    expect(nearNamed).toBeGreaterThan(0);
+    expect(nearNamed).toBeLessThan(named);
+  });
+
+  it('draws names smaller farther off through a tilted camera, and larger nearer', async () => {
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: {
+        geo: { projection: geoMercator, fitGeojson: area },
+        view: perspective({ tilt: 60 }),
+      },
+      geotile: { style: styleOf(), format: () => scattered },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    const scales = () =>
+      scene?.labelSets.flat().flatMap((label) => (label.text ? [label.scale ?? 1] : [])) ?? [];
+    await expect.poll(() => scales().length, { timeout: 5000 }).toBeGreaterThan(1);
+    expect(Math.min(...scales())).toBeLessThan(1);
+    expect(Math.max(...scales())).toBeGreaterThan(1);
+    // Never past half its size
+    expect(Math.min(...scales())).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it("fills tiles over terrain with the style's background, rather than the page's surface", async () => {
+    const png = await seaLevel();
+    const map = renderStyle(
+      {},
+      { style: styleOf('rgb(10, 200, 30)'), elevation: { load: async () => png } }
+    );
+    // (A corner of the tile, where its building doesn't reach)
+    const corner = () =>
+      map.images().map((c) => [...c.getContext('2d')!.getImageData(0, 0, 1, 1).data]);
+    await expect.poll(() => corner().length, { timeout: 5000 }).toBeGreaterThan(0);
+    await expect.poll(corner, { timeout: 5000 }).toEqual(corner().map(() => [10, 200, 30, 255]));
   });
 
   it('labels the names again once its `style` changes', async () => {

@@ -168,7 +168,10 @@
       return () => (layerProps = untrack(() => layerProps).filter((p) => p !== props));
     },
     get data() {
-      return tileData;
+      return standData;
+    },
+    get labelData() {
+      return labelData;
     },
     get tileSize() {
       return tileSize;
@@ -233,9 +236,12 @@
     return `rgb(${R} ${G} ${B} / ${resolved.opacity})`;
   }
 
-  /** Beneath the layers: over terrain, the ground solid unless said otherwise */
+  /**
+   * Beneath the layers: over terrain, the ground solid unless said otherwise (with a style, as its
+   * background is, else as the page's surface)
+   */
   const background = $derived(
-    backgroundProp ?? (elevationProp ? 'var(--color-surface-100, white)' : undefined)
+    backgroundProp ?? (elevationProp && !style ? 'var(--color-surface-100, white)' : undefined)
   );
 
   /** How a layer draws onto the vector tiles' images: its props, and what its `class` sets */
@@ -301,6 +307,7 @@
     const from = styled;
     const stand = standStyle;
     const under = background;
+    const elevated = !!elevationProp;
     const byZoom = new Map<number, VectorTileLook>();
     return (zoom) => {
       let look = byZoom.get(zoom);
@@ -321,7 +328,10 @@
         }
       }
       styles.push(...own);
-      const color = under ?? (from ? from.reader.styleBackground(from.style, zoom) : undefined);
+      const color =
+        under ??
+        (from ? from.reader.styleBackground(from.style, zoom) : undefined) ??
+        (elevated ? 'var(--color-surface-100, white)' : undefined);
       look = { styles, background: canvasColor(color) };
       byZoom.set(zoom, look);
       return look;
@@ -791,16 +801,47 @@
 
   $effect(() => onTilesChange?.(tiles));
 
-  /** The service's tiles under the view, once each: a tile's own, or its ancestor at `maxZoom` */
-  const dataWanted = $derived.by(() => {
+  /**
+   * The deepest zoom names are taken from in a 3D view: no deeper than the map's zoom (the
+   * style's, `floor`ed)
+   */
+  const labelZoom = $derived(
+    ctx.view ? Math.max(0, Math.floor(styleZoom + Math.log2(512 / tileSize))) : Infinity
+  );
+
+  /** The service's tiles under the view, once each: a tile's own, or its ancestor at `zoom` */
+  function tilesUpTo(zoom: number) {
     const wanted = new Map<string, Tile>();
-    if (!standing && !dataWanters) return wanted;
     for (const tile of tiles) {
-      const { tile: dataTile } = ancestor(tile, maxZoom);
+      const { tile: dataTile } = ancestor(tile, Math.min(maxZoom, zoom));
       wanted.set(url(...dataTile), dataTile);
     }
     return wanted;
+  }
+  /** Those areas standing up are drawn from (the sharpest there are) */
+  const standWanted = $derived(standing ? tilesUpTo(Infinity) : new Map<string, Tile>());
+  /**
+   * Those names are taken from, and the zoom each stands for (past the service's deepest, where
+   * it's overscaled): in a 3D view, each tile's parent (those drawn are half the style's size on
+   * screen, for sharper images) and no deeper than `labelZoom`, so coarser in the distance, with
+   * fewer names
+   */
+  const labelTiles = $derived.by(() => {
+    const wanted = new Map<string, Tile>();
+    const zooms = new Map<string, number>();
+    if (!dataWanters) return { wanted, zooms };
+    for (const tile of tiles) {
+      const zoom = ctx.view ? Math.max(0, Math.min(labelZoom, tile[2] - 1 - zoomDelta)) : tile[2];
+      const { tile: dataTile } = ancestor(tile, Math.min(maxZoom, zoom));
+      const key = url(...dataTile);
+      wanted.set(key, dataTile);
+      zooms.set(key, Math.max(zooms.get(key) ?? 0, zoom));
+    }
+    return { wanted, zooms };
   });
+  const labelWanted = $derived(labelTiles.wanted);
+  /** Both, to load */
+  const dataWanted = $derived(new Map([...standWanted, ...labelWanted]));
   /** Their data, as it arrives (those the view has left let go of) */
   const dataLoaded = new Map<string, VectorTileData>();
   let dataVersion = $state(0);
@@ -821,12 +862,12 @@
     }
   });
   /**
-   * Each tile's data under the view, or until it arrives (as the core `GeoTile` draws them), that
-   * of a loaded ancestor (zoomed in), else of those it holds a zoom down (zoomed out): so labels
-   * and areas standing up stay as the map zooms past a tile's zoom, rather than leaving as their
-   * tiles do and coming back as the next zoom's arrive
+   * Each wanted tile's data, or until it arrives (as the core `GeoTile` draws them), that of a
+   * loaded ancestor (zoomed in), else of those it holds a zoom down (zoomed out): so labels and
+   * areas standing up stay as the map zooms past a tile's zoom, rather than leaving as their tiles
+   * do and coming back as the next zoom's arrive
    */
-  const tileData = $derived.by((): GeoTileData[] => {
+  function dataOf(wanted: Map<string, Tile>): GeoTileData[] {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dataVersion;
     const result = new Map<string, GeoTileData>();
@@ -835,7 +876,7 @@
       const data = dataLoaded.get(key) ?? vectorCode?.getCachedVectorTile(key);
       return data ? { key, tile, data } : null;
     };
-    for (const [key, tile] of dataWanted) {
+    for (const [key, tile] of wanted) {
       const data = dataLoaded.get(key);
       if (data) {
         result.set(key, { key, tile, data });
@@ -862,7 +903,14 @@
       }
     }
     return [...result.values()];
-  });
+  }
+  const standData = $derived(dataOf(standWanted));
+  const labelData = $derived(
+    dataOf(labelWanted).map((data) => ({
+      ...data,
+      zoom: labelTiles.zooms.get(data.key) ?? data.tile[2],
+    }))
+  );
 
   /** A tile once loaded: its mesh, and the image and elevation it's made from */
   type Entry = {
@@ -2084,17 +2132,19 @@
 
 {#if styled}
   <!-- The style's names, and areas standing up: loaded with the vector tiles' code -->
-  {#await Promise.all( [import('../GeoTileLabels/GeoTileLabels.webgl.svelte'), import('../GeoTileLayer/GeoTileLayer.webgl.svelte')] ) then [{ default: GeoTileLabels }, { default: GeoTileLayer }]}
+  {#await Promise.all( [import('../GeoTileLabels/GeoTileLabels.webgl.svelte'), import('../GeoTileLayer/GeoTileLayer.webgl.svelte'), import('./GeoTileLabelsZooms.svelte')] ) then [{ default: GeoTileLabels }, { default: GeoTileLayer }, { default: GeoTileLabelsZooms }]}
     {#each standingLayers as standingLayer (standingLayer.id)}
       <GeoTileLayer {...standingLayer.props} />
     {/each}
     {#each styleLayers as styleLayer (styleLayer.id)}
       {#if styleLayer.kind === 'labels'}
         <!-- (Those off at the zoom kept in their place, labeling nothing, so their order holds) -->
-        <GeoTileLabels
-          {...styleLayer.props}
-          layer={styleLayer.drawn ? styleLayer.props.layer : none}
-        />
+        <GeoTileLabelsZooms minzoom={styleLayer.minzoom} maxzoom={styleLayer.maxzoom}>
+          <GeoTileLabels
+            {...styleLayer.props}
+            layer={styleLayer.drawn ? styleLayer.props.layer : none}
+          />
+        </GeoTileLabelsZooms>
       {/if}
     {/each}
   {/await}

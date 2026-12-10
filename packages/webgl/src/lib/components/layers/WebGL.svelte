@@ -245,7 +245,9 @@
             dx: 0,
             dy: 0,
           }}
-          {@const scale = label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1}
+          {@const scale =
+            (label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1) *
+            (label.scale ?? 1)}
           <!-- Grown about its point, offsets and all, as an `Svg` layer's text is -->
           <div
             class={['lc-webgl-label', label.class]}
