@@ -69,7 +69,12 @@
     Float32BufferAttribute,
     MathUtils,
     Mesh,
+    OrthographicCamera,
+    PerspectiveCamera,
+    Plane,
+    Ray,
     ShadowMaterial,
+    Vector3,
   } from 'three';
   import { getChartContext } from 'layerchart';
 
@@ -102,6 +107,87 @@
           new PointLight(0xffffff, 1, 0, 0)
         : new DirectionalLight()
   );
+
+  /** The shadow map's texels across */
+  const mapSize = 2048;
+
+  /**
+   * Fit a directional light's shadow map to the ground the camera sees (out to 4 times as far as
+   * what it looks at), just before each time it's drawn, rather than to the whole plot box: so
+   * zoomed in, its texels stay about as fine as the screen's pixels, and shadows keep their shape
+   * rather than jagged edges that crawl as the view moves.  Its bounds snap to whole texels, and
+   * grow or shrink by quarter octaves, so a shadow's edge stays put as the camera moves.
+   */
+  function fitShadow(current: DirectionalLight, radius: number, depth: number) {
+    const shadow = current.shadow;
+    const shadowCamera = shadow.camera;
+    const ground = new Plane(new Vector3(0, 1, 0), 0);
+    const ray = new Ray();
+    const point = new Vector3();
+    const toLight = new Vector3();
+    const lightAt = new Vector3();
+    const corners = [-1, 0, 1].flatMap((u) => [-1, 0, 1].map((v) => [u, v]));
+    shadow.updateMatrices = function (this: typeof shadow, light: DirectionalLight) {
+      // Where the shadow camera is (as three places it), to measure the ground from it
+      shadowCamera.position.setFromMatrixPosition(light.matrixWorld);
+      shadowCamera.lookAt(lightAt.setFromMatrixPosition(light.target.matrixWorld));
+      shadowCamera.updateMatrixWorld();
+      let [minX, minY, maxX, maxY] = [-radius, -radius, radius, radius];
+      let [nearest, farthest] = [radius * 0.5, radius * 3.5];
+      const camera = scene.camera;
+      if (camera instanceof PerspectiveCamera || camera instanceof OrthographicCamera) {
+        camera.updateMatrixWorld();
+        const reach = (scene.targetDistance || radius) * 4;
+        const floor = scene.root.position.y;
+        [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
+        [nearest, farthest] = [Infinity, -Infinity];
+        for (const [u, v] of corners) {
+          if (camera instanceof PerspectiveCamera) {
+            ray.origin.setFromMatrixPosition(camera.matrixWorld);
+            ray.direction.set(u, v, 0.5).unproject(camera).sub(ray.origin).normalize();
+          } else {
+            ray.origin.set(u, v, -1).unproject(camera);
+            ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld);
+          }
+          // Where it meets the ground, and the tops of what stands on it
+          for (const height of [0, depth]) {
+            ground.constant = -(floor + height);
+            const along = ray.distanceToPlane(ground);
+            // (Up there, only where it's seen: a camera below it doesn't look down onto it)
+            if (height && (along == null || along > reach)) continue;
+            ray.at(along == null || along > reach ? reach : along, point);
+            point.applyMatrix4(shadowCamera.matrixWorldInverse);
+            minX = Math.min(minX, point.x);
+            maxX = Math.max(maxX, point.x);
+            minY = Math.min(minY, point.y);
+            maxY = Math.max(maxY, point.y);
+            nearest = Math.min(nearest, -point.z);
+            farthest = Math.max(farthest, -point.z);
+          }
+        }
+      }
+      // Square, a quarter octave at a time, centered on whole texels
+      const size = 2 ** (Math.ceil(Math.log2(Math.max(maxX - minX, maxY - minY, 1e-6)) * 4) / 4);
+      const texel = size / mapSize;
+      const cx = Math.round((minX + maxX) / 2 / texel) * texel;
+      const cy = Math.round((minY + maxY) / 2 / texel) * texel;
+      shadowCamera.left = cx - size / 2;
+      shadowCamera.right = cx + size / 2;
+      shadowCamera.bottom = cy - size / 2;
+      shadowCamera.top = cy + size / 2;
+      // Back towards the light past the ground in view, for what casts onto it from beside it
+      const towards =
+        depth / Math.max(0.1, toLight.subVectors(shadowCamera.position, lightAt).normalize().y);
+      shadowCamera.near = nearest - towards - size;
+      shadowCamera.far = farthest + texel;
+      shadowCamera.updateProjectionMatrix();
+      // Faces pushed out by a texel or so, so they don't shadow themselves
+      shadow.normalBias = texel * 1.5;
+      shadow.bias = 0;
+      // Then as three does (from the camera, its matrix for the scene)
+      Object.getPrototypeOf(shadow).updateMatrices.call(shadow, light);
+    };
+  }
 
   /** Shows the shadows falling on the floor, and nothing else */
   const floor = new Mesh(new BufferGeometry(), new ShadowMaterial({ opacity: 0.25 }));
@@ -151,17 +237,9 @@
 
       current.castShadow = shadow;
       if (shadow) {
-        // A shadow map just covering the plot box, as seen from the light
-        const camera = current.shadow.camera;
-        camera.left = camera.bottom = -radius;
-        camera.right = camera.top = radius;
-        camera.near = radius * 0.5;
-        camera.far = radius * 3.5;
-        camera.updateProjectionMatrix();
-        current.shadow.mapSize.set(2048, 2048);
-        current.shadow.bias = -0.0005;
-        current.shadow.normalBias = radius * 0.002;
+        current.shadow.mapSize.set(mapSize, mapSize);
         current.shadow.needsUpdate = true;
+        fitShadow(current, radius, depth);
       }
 
       floor.geometry.dispose();
