@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-06T05:50:46.912Z",
+  "timestamp": "2026-12-10T05:02:00.141Z",
   "results": [
     {
       "scenario": "core",
       "description": "`ChartCore` — bare-bones chart without `ChartChildren`",
       "group": "Core",
       "size": 238574,
-      "gzipSize": 61915,
+      "gzipSize": 61916,
       "imports": [
         "ChartCore"
       ]
@@ -16,7 +16,7 @@
       "description": "`ChartCore` + `Svg` from `layerchart/svg`",
       "group": "Core",
       "size": 238568,
-      "gzipSize": 61938,
+      "gzipSize": 61937,
       "imports": [
         "ChartCore",
         "Svg"
@@ -27,7 +27,7 @@
       "description": "`ChartCore` + `Canvas` from `layerchart/canvas`",
       "group": "Core",
       "size": 258945,
-      "gzipSize": 68038,
+      "gzipSize": 68037,
       "imports": [
         "ChartCore",
         "Canvas"
@@ -38,7 +38,7 @@
       "description": "`ChartCore` + `Html` from `layerchart/html`",
       "group": "Core",
       "size": 241287,
-      "gzipSize": 62626,
+      "gzipSize": 62625,
       "imports": [
         "ChartCore",
         "Html"
@@ -74,7 +74,7 @@
       "description": "`ChartCore` + manual `Points` scatter (no Axis/Grid)",
       "group": "Core",
       "size": 269123,
-      "gzipSize": 69420,
+      "gzipSize": 69421,
       "imports": [
         "ChartCore",
         "Svg",
@@ -96,7 +96,7 @@
       "description": "`Chart` + `Svg` from `layerchart` (agnostic dispatcher)",
       "group": "Base (agnostic)",
       "size": 540532,
-      "gzipSize": 129855,
+      "gzipSize": 129854,
       "imports": [
         "Chart",
         "Svg"
@@ -118,7 +118,7 @@
       "description": "`Chart` + `Html` from `layerchart` (agnostic dispatcher)",
       "group": "Base (agnostic)",
       "size": 540532,
-      "gzipSize": 129858,
+      "gzipSize": 129857,
       "imports": [
         "Chart",
         "Html"
@@ -151,7 +151,7 @@
       "description": "`Chart` + `Html` from `layerchart/html`",
       "group": "Base (layer-specific)",
       "size": 510366,
-      "gzipSize": 122795,
+      "gzipSize": 122796,
       "imports": [
         "Chart",
         "Html"
@@ -176,7 +176,7 @@
       "description": "Line chart composed from `layerchart/svg`",
       "group": "Cartesian charts",
       "size": 509100,
-      "gzipSize": 122217,
+      "gzipSize": 122219,
       "imports": [
         "Chart",
         "Layer",
@@ -190,7 +190,7 @@
       "description": "Line chart composed from `layerchart/canvas`",
       "group": "Cartesian charts",
       "size": 514226,
-      "gzipSize": 124345,
+      "gzipSize": 124344,
       "imports": [
         "Chart",
         "Layer",
@@ -204,7 +204,7 @@
       "description": "Line chart composed from `layerchart/html`",
       "group": "Cartesian charts",
       "size": 510390,
-      "gzipSize": 122821,
+      "gzipSize": 122822,
       "imports": [
         "Chart",
         "Layer",
@@ -218,7 +218,7 @@
       "description": "Line chart with tooltip and highlight",
       "group": "Cartesian charts",
       "size": 560860,
-      "gzipSize": 134507,
+      "gzipSize": 134506,
       "imports": [
         "Chart",
         "Svg",
@@ -244,7 +244,7 @@
       "description": "High-level `LineChart` from `layerchart/svg`",
       "group": "Cartesian charts",
       "size": 540975,
-      "gzipSize": 129518,
+      "gzipSize": 129520,
       "imports": [
         "LineChart"
       ]
@@ -264,7 +264,7 @@
       "description": "Area chart with axes",
       "group": "Cartesian charts",
       "size": 584761,
-      "gzipSize": 138890,
+      "gzipSize": 138889,
       "imports": [
         "Chart",
         "Svg",
@@ -288,7 +288,7 @@
       "description": "High-level `AreaChart` from `layerchart/svg`",
       "group": "Cartesian charts",
       "size": 557271,
-      "gzipSize": 132442,
+      "gzipSize": 132443,
       "imports": [
         "AreaChart"
       ]
@@ -308,7 +308,7 @@
       "description": "Bar chart with axes",
       "group": "Cartesian charts",
       "size": 558503,
-      "gzipSize": 132132,
+      "gzipSize": 132131,
       "imports": [
         "Chart",
         "Svg",
@@ -322,7 +322,7 @@
       "description": "High-level `BarChart` component",
       "group": "Cartesian charts",
       "size": 564759,
-      "gzipSize": 133534,
+      "gzipSize": 133533,
       "imports": [
         "BarChart"
       ]
@@ -367,7 +367,7 @@
       "description": "High-level `ScatterChart` component",
       "group": "Cartesian charts",
       "size": 552700,
-      "gzipSize": 132093,
+      "gzipSize": 132092,
       "imports": [
         "ScatterChart"
       ]
@@ -397,7 +397,7 @@
       "description": "Pie/donut chart with arcs",
       "group": "Cartesian charts",
       "size": 554389,
-      "gzipSize": 132865,
+      "gzipSize": 132864,
       "imports": [
         "Chart",
         "Svg",
@@ -411,7 +411,7 @@
       "description": "High-level `PieChart` component",
       "group": "Cartesian charts",
       "size": 587266,
-      "gzipSize": 139927,
+      "gzipSize": 139929,
       "imports": [
         "PieChart"
       ]
@@ -421,7 +421,7 @@
       "description": "High-level `PieChart` from `layerchart/svg`",
       "group": "Cartesian charts",
       "size": 553942,
-      "gzipSize": 132282,
+      "gzipSize": 132280,
       "imports": [
         "PieChart"
       ]
@@ -441,7 +441,7 @@
       "description": "High-level `ArcChart` component",
       "group": "Cartesian charts",
       "size": 580123,
-      "gzipSize": 138599,
+      "gzipSize": 138598,
       "imports": [
         "ArcChart"
       ]
@@ -451,7 +451,7 @@
       "description": "High-level `ArcChart` from `layerchart/svg`",
       "group": "Cartesian charts",
       "size": 547374,
-      "gzipSize": 130917,
+      "gzipSize": 130918,
       "imports": [
         "ArcChart"
       ]
@@ -471,7 +471,7 @@
       "description": "Geographic map with paths",
       "group": "Geo",
       "size": 557983,
-      "gzipSize": 133943,
+      "gzipSize": 133942,
       "imports": [
         "Chart",
         "Svg",
@@ -500,7 +500,7 @@
       "description": "Full geo setup with all geo components",
       "group": "Geo",
       "size": 619505,
-      "gzipSize": 150493,
+      "gzipSize": 150492,
       "imports": [
         "Chart",
         "Svg",
@@ -595,7 +595,7 @@
       "description": "Dagre directed graph layout",
       "group": "Graph / network",
       "size": 629049,
-      "gzipSize": 153817,
+      "gzipSize": 153816,
       "imports": [
         "Chart",
         "Svg",
@@ -610,7 +610,7 @@
       "description": "Sankey flow diagram",
       "group": "Graph / network",
       "size": 569220,
-      "gzipSize": 137335,
+      "gzipSize": 137334,
       "imports": [
         "Chart",
         "Svg",
@@ -2747,8 +2747,8 @@
       "scenario": "BrushContext",
       "description": "Standalone BrushContext — baseline",
       "group": "Components",
-      "size": 24199,
-      "gzipSize": 6486,
+      "size": 24244,
+      "gzipSize": 6509,
       "imports": [
         "BrushContext"
       ]
@@ -2847,8 +2847,8 @@
       "scenario": "all",
       "description": "Everything from layerchart (worst case)",
       "group": "Worst case",
-      "size": 1338144,
-      "gzipSize": 322508,
+      "size": 1338189,
+      "gzipSize": 322527,
       "imports": [
         "*"
       ]
