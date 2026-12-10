@@ -1,5 +1,20 @@
 # @layerchart/webgl
 
+## 2.16.1
+
+### Patch Changes
+
+- fix(ArcLabel): Lay callouts out for a `perspective` / `orthographic` view as for `isometric`, hanging below the pie on slices facing the viewer and on the side they're on screen ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Link): Place links as the core `Link` does: one link in pixels when its ends are numbers (`data` aside), and the chart `c` color only for rows placed by `x1` / `y1` ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Raster): Give the chart its grid's bounds, so axes beside a `Raster` of `data` / `width` / `height` show their ticks ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Text): Grow `viewport` labels with the chart's `canvas` zoom as `Svg` / `Canvas` text does, and through a `perspective` camera with how near they are ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- Updated dependencies [[`6c36292`](https://github.com/techniq/layerchart/commit/6c36292a5a181a4859459dd82593303a64175b80), [`a054503`](https://github.com/techniq/layerchart/commit/a054503491ae57e105884029787ddb2cbe92f60b), [`a054503`](https://github.com/techniq/layerchart/commit/a054503491ae57e105884029787ddb2cbe92f60b), [`a054503`](https://github.com/techniq/layerchart/commit/a054503491ae57e105884029787ddb2cbe92f60b)]:
+  - layerchart@2.16.1
+
 ## 2.16.0
 
 ### Patch Changes
