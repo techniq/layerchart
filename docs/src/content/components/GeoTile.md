@@ -84,9 +84,15 @@ In a [`WebGL`](/docs/components/WebGL) layer, tiles can rise into terrain. See t
 
 ### Vector tiles over terrain
 
-Vector tiles drape over `elevation` terrain (and the `globe`) like image tiles, and stay sharp past the service's `maxZoom`. Over terrain, `background` defaults to `var(--color-surface-100)`. See also [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
+Vector tiles drape over `elevation` terrain (and the `globe`) like image tiles, and stay sharp past the service's `maxZoom`. Over terrain, `background` defaults to a `style`'s background, else `var(--color-surface-100)`. Tilted, a `style`'s names are taken from tiles no deeper than the map's zoom and coarser in the distance (each style layer's `minzoom` / `maxzoom` read against its tile), drawn smaller farther off, and left out near the horizon. See also [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
 
 :example{ name="vector-terrain-3d" }
+
+### Routes over the map
+
+Marks draw over the tiles: ex. a ride's or run's track as a [`Spline`](/docs/components/Spline), its `x` / `y` the longitude / latitude. Over `elevation` terrain in a 3D view, a `Spline` (or `GeoPath`) without `z` is draped: drawn into the terrain's own tiles, so it follows the ground and is never hidden by it, however coarse the terrain is drawn. `Points`, `Circle` (and so `GeoPoint`), and `Text` without `z` stand on the ground, ex. a `GeoPoint` marking the spot hovered on an elevation profile. Given a `z`, marks are drawn at those heights (above sea level) instead. Without a `view`, the same chart is a flat map.
+
+:example{ name="route" }
 
 ### Map styles in 3D
 
