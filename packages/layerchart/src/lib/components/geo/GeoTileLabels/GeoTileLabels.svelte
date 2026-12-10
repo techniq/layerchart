@@ -43,6 +43,7 @@
       value={label.value}
       path={label.path}
       startOffset={label.path ? '50%' : undefined}
+      truncate={false}
       dominantBaseline={label.path ? 'middle' : undefined}
       textAnchor="middle"
       verticalAnchor="middle"

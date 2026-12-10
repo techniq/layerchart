@@ -33,6 +33,42 @@ export const getStringWidth = memoize(_getStringWidth, {
   cacheKey: ([str, style]) => `${str}_${JSON.stringify(style)}`,
 });
 
+/** The font as measured at 100px, without spacing in pixels (added after, at the size asked) */
+const atHundred = new WeakMap<object, CSSStyleDeclaration>();
+
+/**
+ * How wide a line of text measures in `style`, as `getStringWidth`, but measured once for every
+ * size and scaled (text's width follows its font size): for text whose size keeps changing (ex.
+ * map labels sized by the zoom), where each new measure lays out the page.  As `getStringWidth`
+ * without a font size in pixels.
+ */
+export function getStringWidthAtAnySize(str: string, style: Partial<CSSStyleDeclaration>) {
+  const size = style.fontSize?.endsWith('px') ? Number.parseFloat(style.fontSize) : NaN;
+  if (!(size > 0)) return getStringWidth(str, style as CSSStyleDeclaration);
+  let base = atHundred.get(style);
+  if (!base) {
+    base = {
+      ...style,
+      fontSize: '100px',
+      letterSpacing: 'normal',
+      wordSpacing: '0px',
+    } as CSSStyleDeclaration;
+    atHundred.set(style, base);
+  }
+  const width = getStringWidth(str, base);
+  if (width == null) return null;
+  const pixels = (value: string | undefined) =>
+    value?.endsWith('px') ? Number.parseFloat(value) : 0;
+  // (Letter spacing after each character, word spacing at each space)
+  const letters = [...str].length;
+  const spaces = str.match(/[ \u00a0]/g)?.length ?? 0;
+  return (
+    (width * size) / 100 +
+    pixels(style.letterSpacing) * letters +
+    pixels(style.wordSpacing) * spaces
+  );
+}
+
 /** Forget measured widths, ex. once a web font has loaded and the same text measures wider */
 export function clearStringWidths() {
   memoizeClear(getStringWidth);
@@ -149,6 +185,11 @@ export type TextRectOptions = {
    * option above.  Without one, text measures in the page's font at `fontSize`.
    */
   style?: Partial<CSSStyleDeclaration>;
+  /**
+   * Measure the text once for every font size, scaling it (see `getStringWidthAtAnySize`): for
+   * text whose size keeps changing.
+   */
+  anySize?: boolean;
   /** Height of each line when `text` is multiline. @default `fontSize` */
   lineHeight?: number;
   /** Additional offset applied to `x` / `y` (matching `<Text>`'s `dx` / `dy`). */
@@ -194,7 +235,9 @@ export function getTextRect(
 
   const lines = Array.isArray(text) ? text : [text];
   const width = lines.reduce((widest, line) => {
-    const lineWidth = getStringWidth(line, font) ?? line.length * fontSize * 0.6;
+    const lineWidth =
+      (options.anySize ? getStringWidthAtAnySize(line, font) : getStringWidth(line, font)) ??
+      line.length * fontSize * 0.6;
     return Math.max(widest, lineWidth);
   }, 0);
   const height = lines.length > 1 ? lineHeight * lines.length : fontSize;

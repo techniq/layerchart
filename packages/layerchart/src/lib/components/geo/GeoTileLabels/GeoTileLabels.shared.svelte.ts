@@ -257,7 +257,13 @@ export class GeoTileLabelsState {
     return (text: string) => {
       let size = sizes.get(text);
       if (!size) {
-        size = getTextRect(text, 0, 0, { style, textAnchor: 'middle', verticalAnchor: 'middle' });
+        // (Measured once for every size: a style's sizes follow the map's zoom)
+        size = getTextRect(text, 0, 0, {
+          style,
+          textAnchor: 'middle',
+          verticalAnchor: 'middle',
+          anySize: true,
+        });
         sizes.set(text, size);
       }
       return size;

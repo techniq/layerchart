@@ -33,7 +33,7 @@
     type PointLabelIcon,
     type PointLabelLayout,
   } from 'layerchart/utils/pointLabel';
-  import { getStringWidth } from 'layerchart/utils/string';
+  import { getStringWidth, getStringWidthAtAnySize } from 'layerchart/utils/string';
   import {
     vectorTileLabelPriority,
     type VectorTileData,
@@ -270,10 +270,12 @@
     return (text: string) => {
       let rect = cache.get(text);
       if (!rect) {
+        // (Measured once for every size: its size can follow the map's zoom as it moves)
         rect = getTextRect(text, 0, 0, {
           style: font,
           textAnchor: 'middle',
           verticalAnchor: 'middle',
+          anySize: true,
         });
         cache.set(text, rect);
       }
@@ -592,11 +594,23 @@
     const cScale = ctx.cScale;
     const font = style as CSSStyleDeclaration | undefined;
     // (Spaces as non-breaking, which SVG text measuring doesn't drop from the end)
-    const measure = (text: string) => getStringWidth(text.replace(/ /g, '\u00a0'), font) ?? 0;
+    const measure = (text: string) => {
+      const line = text.replace(/ /g, '\u00a0');
+      return (font ? getStringWidthAtAnySize(line, font) : getStringWidth(line)) ?? 0;
+    };
     const icons: SceneLabel[] = [];
     const halos: SceneLabel[] = [];
     const letters: SceneLabel[] = [];
-    for (const { candidate, key, along, point: at, at: onScreen, layout, collision } of kept) {
+    for (const {
+      candidate,
+      key,
+      along,
+      point: at,
+      at: onScreen,
+      layout,
+      scale,
+      collision,
+    } of kept) {
       const { feature } = candidate;
       const look = {
         class: className,
