@@ -333,6 +333,34 @@ describe('TransformContext', () => {
       expect(transform.translate.y).toBeCloseTo((200 - padding.top) * (1 - 1.5), 5);
     });
 
+    it('should keep dragging from where a wheel zooms mid-drag', async () => {
+      const { transform, dispatch } = await setup({ mode: 'canvas', scrollMode: 'scale' });
+      const element = document.querySelector<HTMLElement>('.lc-transform-context')!;
+      const rect = element.getBoundingClientRect();
+
+      dispatch('pointerdown', 1, 100, 100);
+      dispatch('pointermove', 1, 150, 100);
+      expect(transform.translate.x).toBe(50);
+
+      // A scroll mid-drag (ex. a trackpad touched while dragging), zooming in about the pointer
+      element.dispatchEvent(
+        new WheelEvent('wheel', {
+          deltaY: -100,
+          clientX: rect.left + 150,
+          clientY: rect.top + 100,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      expect(transform.scale).toBeGreaterThan(1);
+      const zoomed = transform.translate.x;
+
+      // Moving on drags from the zoomed view, not from the translate before the zoom
+      dispatch('pointermove', 1, 160, 100);
+      expect(transform.translate.x).toBeCloseTo(zoomed + 10, 5);
+      dispatch('pointerup', 1, 160, 100);
+    });
+
     it('should pan when both pointers move together', async () => {
       const { transform, dispatch } = await setup({ mode: 'canvas' });
 

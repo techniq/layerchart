@@ -1072,6 +1072,12 @@ export class TransformState {
         .then(() => {})
         .catch(() => {});
     }
+
+    // Scrolled mid-drag (ex. a trackpad or Magic Mouse touched while dragging): drag on from here,
+    // as zoomed now, or the next move would apply the translate from before the zoom (far off)
+    if (this.pointerDown && !this._pinchStart) {
+      this.startTranslate = this._translate.current;
+    }
   }
 }
 
