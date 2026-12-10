@@ -324,13 +324,19 @@ describe('BrushContext', () => {
 
   describe('adjusting an existing selection', () => {
     /** Drag from one client x to another, on whichever element is under the first point */
-    function dragFrom(el: Element, fromX: number, toX: number, y: number) {
+    function dragFrom(
+      el: Element,
+      fromX: number,
+      toX: number,
+      y: number,
+      init: PointerEventInit = {}
+    ) {
       for (const [type, clientX] of [
         ['pointerdown', fromX],
         ['pointermove', toX],
         ['pointerup', toX],
       ] as const) {
-        el.dispatchEvent(new PointerEvent(type, { clientX, clientY: y, bubbles: true }));
+        el.dispatchEvent(new PointerEvent(type, { ...init, clientX, clientY: y, bubbles: true }));
       }
     }
 
@@ -350,6 +356,27 @@ describe('BrushContext', () => {
 
       return { container, ctx: () => ctx, rect, y };
     }
+
+    it.each([
+      ['middle button', { button: 1 }],
+      ['right button', { button: 2 }],
+      ['Ctrl key', { button: 0, ctrlKey: true }],
+    ])('ignores a drag with the %s', async (_, init) => {
+      const { container, ctx, rect, y } = await renderWithSelection();
+      const before = [...ctx().brush.x];
+
+      // on the region, where it would start a new selection, then on the selection, where it
+      // would move it
+      const brushEl = container.querySelector('.lc-brush-context') as HTMLElement;
+      dragFrom(brushEl, rect.left + rect.width * 0.7, rect.left + rect.width * 0.9, y, init);
+      const selection = container.querySelector('.lc-brush-range') as HTMLElement;
+      const range = ctx().brush.range;
+      const middle = rect.left + range.x + range.width / 2;
+      dragFrom(selection, middle, middle + 60, y, init);
+      await tick();
+
+      expect(ctx().brush.x).toEqual(before);
+    });
 
     it('moves the selection rather than starting a new one', async () => {
       const { container, ctx, rect, y } = await renderWithSelection();
