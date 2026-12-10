@@ -25,14 +25,18 @@ export function webglExamples({
 	const VIRTUAL = 'virtual:webgl-examples';
 	const RESOLVED = '\0' + VIRTUAL;
 	let root = process.cwd();
-	let webglNames = new Set<string>();
+	/**
+	 * What `@layerchart/webgl` exports, read as it's needed (not once at the start, so a component
+	 * given a WebGL version while the dev server runs is found)
+	 */
+	const indexFile = () => path.resolve(root, webglIndex);
+	const webglNames = () => webglExports(fs.readFileSync(indexFile(), 'utf-8'));
 
 	return {
 		name: 'webgl-examples',
 		enforce: 'pre',
 		configResolved(config) {
 			root = config.root;
-			webglNames = webglExports(fs.readFileSync(path.resolve(root, webglIndex), 'utf-8'));
 		},
 		resolveId(id) {
 			if (id === VIRTUAL) return RESOLVED;
@@ -40,6 +44,7 @@ export function webglExamples({
 		load(id) {
 			if (id === RESOLVED) {
 				const dir = path.resolve(root, examplesDir);
+				const names = webglNames();
 				const entries: string[] = [];
 				const native: string[] = [];
 				for (const component of fs.readdirSync(dir).sort()) {
@@ -53,7 +58,7 @@ export function webglExamples({
 							native.push(key);
 							continue;
 						}
-						if (!toWebGL(source, webglNames)) continue;
+						if (!toWebGL(source, names)) continue;
 						const url = `/${examplesDir}/${component}/${file}`;
 						entries.push(
 							`${JSON.stringify(key)}: () => Promise.all([import(${JSON.stringify(`${url}?webgl`)}), import(${JSON.stringify(`${url}?webgl&raw`)})]).then(([module, raw]) => ({ component: module.default, source: cleanExampleSource(raw.default) }))`
@@ -73,14 +78,17 @@ export function webglExamples({
 			const params = new URLSearchParams(query);
 			if (!params.has('webgl')) return;
 			this.addWatchFile(file);
-			const source = toWebGL(fs.readFileSync(file, 'utf-8'), webglNames);
+			this.addWatchFile(indexFile());
+			const source = toWebGL(fs.readFileSync(file, 'utf-8'), webglNames());
 			if (source == null) throw new Error(`${file} has no WebGL version`);
 			return params.has('raw') ? `export default ${JSON.stringify(source)};` : source;
 		},
-		// Whether an example qualifies can change with its source (or a new one)
+		// Whether an example qualifies can change with its source (or a new one), or with what
+		// `@layerchart/webgl` exports
 		configureServer(server) {
+			server.watcher.add(indexFile());
 			server.watcher.on('all', (_event, file) => {
-				if (!file.includes(examplesDir)) return;
+				if (!file.includes(examplesDir) && path.resolve(file) !== indexFile()) return;
 				for (const environment of Object.values(server.environments)) {
 					const module = environment.moduleGraph.getModuleById(RESOLVED);
 					if (module) environment.moduleGraph.invalidateModule(module);

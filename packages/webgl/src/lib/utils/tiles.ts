@@ -2,6 +2,7 @@
  * Web Mercator map tiles (`z` / `x` / `y`, as XYZ tile services serve them): which cover a view,
  * where they are on Earth, and loading their images and elevations, cached across the page.
  */
+import { tileImageSrc } from 'layerchart/utils/tile.svelte';
 
 /** A tile, as `[x, y, z]` */
 export type Tile = [x: number, y: number, z: number];
@@ -70,13 +71,6 @@ export function ancestor([x, y, z]: Tile, maxZoom: number) {
 /** How elevation tiles pack meters into their colors */
 export type ElevationEncoding = 'terrarium' | 'mapbox';
 
-const decoders: Record<ElevationEncoding, (r: number, g: number, b: number) => number> = {
-  // Mapzen's Terrarium (ex. AWS's open terrain tiles, Mapterhorn)
-  terrarium: (r, g, b) => r * 256 + g + b / 256 - 32768,
-  // Mapbox's Terrain-RGB (ex. MapTiler's)
-  mapbox: (r, g, b) => -10000 + (r * 65536 + g * 256 + b) * 0.1,
-};
-
 /** A tile's elevation in meters, row by row from its top left corner */
 export type ElevationTile = { width: number; height: number; data: Float32Array };
 
@@ -122,9 +116,15 @@ export function loadTileImage(url: string, { cache = true } = {}): Promise<HTMLI
     new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.crossOrigin = 'anonymous';
-      image.onload = () => resolve(image);
       image.onerror = reject;
-      image.src = url;
+      // Its URL, or its `load`ed bytes
+      tileImageSrc(url).then(({ src, revoke }) => {
+        image.onload = () => {
+          revoke?.();
+          resolve(image);
+        };
+        image.src = src;
+      }, reject);
     });
   return cache ? images.get(url, load) : load();
 }
@@ -145,21 +145,14 @@ export function loadElevationTile(
   encoding: ElevationEncoding = 'terrarium'
 ): Promise<ElevationTile> {
   return elevations.get(`${encoding} ${url}`, async () => {
-    const image = await loadTileImage(url, { cache: false });
-    const width = image.naturalWidth;
-    const height = image.naturalHeight;
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true })!;
-    context.drawImage(image, 0, 0);
-    const pixels = context.getImageData(0, 0, width, height).data;
-    const decode = decoders[encoding];
-    const data = new Float32Array(width * height);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = decode(pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]);
-    }
-    return { width, height, data };
+    // Its bytes (fetched, or `load`ed), decoded off the main thread
+    const [{ loadTileBytes }, { decodeElevation }] = await Promise.all([
+      import('layerchart/utils/tileLoad'),
+      import('./elevationDecode.js'),
+    ]);
+    const bytes = await loadTileBytes(url);
+    if (!bytes) throw new Error(`No elevation tile at ${url}`);
+    return decodeElevation(bytes, encoding);
   });
 }
 

@@ -1,6 +1,7 @@
 import type { SVGAttributes } from 'svelte/elements';
 import { SvelteMap } from 'svelte/reactivity';
 import type { Without } from '$lib/utils/types.js';
+import { tileImageSrc } from '$lib/utils/tile.svelte.js';
 
 /** A tile's image: to draw on canvas, and as a data URI for SVG (kept with the chart's markup) */
 export type LoadedTile = { image: HTMLImageElement; href: string };
@@ -39,12 +40,17 @@ export function loadTile(url: string): Promise<LoadedTile> {
       if (tileCache.get(url) === promise) loadedTiles.set(url, tile);
       resolve(tile);
     };
-    image.onerror = (error) => {
+    const failed = (error: unknown) => {
       // Forgotten, so it's tried again later
       if (tileCache.get(url) === promise) tileCache.delete(url);
       reject(error);
     };
-    image.src = url;
+    image.onerror = failed;
+    // Its URL, or its `load`ed bytes
+    tileImageSrc(url).then(({ src, revoke }) => {
+      if (revoke) image.addEventListener('load', revoke, { once: true });
+      image.src = src;
+    }, failed);
   });
   tileCache.set(url, promise);
   while (tileCache.size > cacheSize) {

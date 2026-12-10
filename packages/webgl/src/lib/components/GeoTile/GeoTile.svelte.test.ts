@@ -1,0 +1,502 @@
+import { describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { geoAlbers, geoMercator } from 'd3-geo';
+import type { Object3D } from 'three';
+import type { ChartState } from 'layerchart';
+import type { MapStyle } from 'layerchart/utils/mapStyle';
+import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
+import type { SceneState } from '../../contexts/scene.svelte.js';
+import { perspective } from '../../index.js';
+import GeoTileStyle from '../__fixtures__/GeoTileStyle.svelte';
+import GeoTileDrape from '../__fixtures__/GeoTileDrape.svelte';
+import type { GeoTileLayers } from './GeoTileLayers.js';
+
+let test = 0;
+
+/** Each tile a building, with a place's name near its corner (the chart's middle) */
+const data: VectorTileData = {
+  building: {
+    name: 'building',
+    extent: 4096,
+    features: [
+      {
+        layer: 'building',
+        type: 'Polygon',
+        properties: { height: 30 },
+        geometry: [[100, 100, 400, 100, 400, 400, 100, 400, 100, 100]],
+      },
+    ],
+  },
+  place: {
+    name: 'place',
+    extent: 4096,
+    features: [
+      { layer: 'place', type: 'Point', properties: { name: 'Here' }, geometry: [[200, 200]] },
+    ],
+  },
+};
+
+/** Each tile a grid of names, across and down it */
+const scattered: VectorTileData = {
+  place: {
+    name: 'place',
+    extent: 4096,
+    features: Array.from({ length: 16 }, (_, i) => ({
+      layer: 'place',
+      type: 'Point' as const,
+      properties: { name: 'x' },
+      geometry: [[512 + (i % 4) * 1024, 512 + Math.floor(i / 4) * 1024]],
+    })),
+  },
+};
+
+function styleOf(background?: string, places: { minzoom?: number } = {}): MapStyle {
+  return {
+    version: 8,
+    sources: {
+      tiles: {
+        type: 'vector',
+        // (A byte at a data URL, so nothing is fetched)
+        tiles: [`data:application/octet-stream;base64,AA==#style-${++test}-{z}/{x}/{y}`],
+      },
+    },
+    layers: [
+      ...(background
+        ? [
+            {
+              id: 'background',
+              type: 'background' as const,
+              paint: { 'background-color': background },
+            },
+          ]
+        : []),
+      {
+        id: 'buildings',
+        type: 'fill-extrusion',
+        source: 'tiles',
+        'source-layer': 'building',
+        paint: { 'fill-extrusion-height': ['get', 'height'] },
+      },
+      {
+        id: 'places',
+        type: 'symbol',
+        source: 'tiles',
+        'source-layer': 'place',
+        layout: { 'text-field': '{name}', 'text-transform': 'uppercase' },
+        ...places,
+      },
+    ],
+  };
+}
+
+function renderStyle(chart: Record<string, unknown>, geotile: Record<string, unknown> = {}) {
+  let scene: SceneState | undefined;
+  let layers: GeoTileLayers | undefined;
+  render(GeoTileStyle, {
+    chart: { geo: { projection: geoMercator, fitGeojson: area }, ...chart },
+    geotile: { style: styleOf(), format: () => data, ...geotile },
+    onScene: (s: SceneState) => (scene = s),
+    onLayers: (l: GeoTileLayers) => (layers = l),
+  });
+  return {
+    texts: () => scene?.labelSets.flat().map((label) => label.text) ?? [],
+    standing: () => layers?.layers.filter((props) => props().z != null).length ?? 0,
+    layers: () => layers,
+    /** The tiles' images (vector tiles' each drawn onto a canvas) */
+    images: () => {
+      const images: HTMLCanvasElement[] = [];
+      scene?.root.traverse((object: any) => {
+        const image = object.material?.map?.image;
+        if (image instanceof HTMLCanvasElement && !object.userData.backdrop) images.push(image);
+      });
+      return images;
+    },
+  };
+}
+
+/** An elevation tile at sea level (one pixel, as terrarium packs it) */
+async function seaLevel() {
+  const canvas = new OffscreenCanvas(1, 1);
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = 'rgb(128, 0, 0)';
+  context.fillRect(0, 0, 1, 1);
+  return canvas.convertToBlob();
+}
+
+/** A count once it's above 0 and has held for a while (names placed, and faded in) */
+async function settled(count: () => number) {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const before = count();
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const now = count();
+        last = now;
+        return now > 0 && now === before;
+      },
+      { timeout: 8000 }
+    )
+    .toBe(true);
+  return last;
+}
+
+const area = {
+  type: 'MultiPoint' as const,
+  coordinates: [
+    [-10, -10],
+    [10, 10],
+  ],
+};
+
+describe('GeoTile style', () => {
+  it("labels the style's names, its areas stood up only in a 3D view", async () => {
+    const flat = renderStyle({});
+    await expect.poll(flat.texts, { timeout: 5000 }).toContain('HERE');
+    expect(flat.standing()).toBe(0);
+    document.body.innerHTML = '';
+
+    const tilted = renderStyle({ view: perspective({ tilt: 40 }) });
+    await expect.poll(tilted.standing, { timeout: 5000 }).toBe(1);
+  });
+
+  it("names places from tiles no deeper than the map's zoom in a 3D view, its areas from the sharpest", async () => {
+    const tilted = renderStyle({ view: perspective({ tilt: 70 }) });
+    await expect
+      .poll(() => tilted.layers()?.labelData.length ?? 0, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    await expect
+      .poll(() => tilted.layers()?.data.length ?? 0, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const layers = tilted.layers()!;
+    const deepest = (tiles: { tile: number[] }[]) => Math.max(...tiles.map(({ tile }) => tile[2]));
+    expect(deepest(layers.labelData)).toBeLessThanOrEqual(Math.floor(layers.zoom));
+    // (The camera's near tiles sharper)
+    expect(deepest(layers.data)).toBeGreaterThan(deepest(layers.labelData));
+  });
+
+  it("takes a style layer's names only from tiles within its zooms, coarser ones in the distance having none", async () => {
+    const view = perspective({ tilt: 70 });
+    const all = renderStyle({ view }, { format: () => scattered });
+    const zooms = () => all.layers()?.labelData.map(({ tile, zoom = tile[2] }) => zoom) ?? [];
+    // (Coarser tiles in the distance)
+    await expect
+      .poll(() => Math.max(...zooms()) - Math.min(...zooms()), { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const deepest = Math.max(...zooms());
+    const named = await settled(() => all.texts().length);
+    document.body.innerHTML = '';
+
+    const near = renderStyle(
+      { view },
+      { style: styleOf(undefined, { minzoom: deepest }), format: () => scattered }
+    );
+    const nearNamed = await settled(() => near.texts().length);
+    expect(nearNamed).toBeGreaterThan(0);
+    expect(nearNamed).toBeLessThan(named);
+  });
+
+  it('draws names smaller farther off through a tilted camera, and larger nearer', async () => {
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: {
+        geo: { projection: geoMercator, fitGeojson: area },
+        view: perspective({ tilt: 60 }),
+      },
+      geotile: { style: styleOf(), format: () => scattered },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    const scales = () =>
+      scene?.labelSets.flat().flatMap((label) => (label.text ? [label.scale ?? 1] : [])) ?? [];
+    await expect.poll(() => scales().length, { timeout: 5000 }).toBeGreaterThan(1);
+    expect(Math.min(...scales())).toBeLessThan(1);
+    expect(Math.max(...scales())).toBeGreaterThan(1);
+    // Never past half its size
+    expect(Math.min(...scales())).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it("fills tiles over terrain with the style's background, rather than the page's surface", async () => {
+    const png = await seaLevel();
+    const map = renderStyle(
+      {},
+      { style: styleOf('rgb(10, 200, 30)'), elevation: { load: async () => png } }
+    );
+    // (A corner of the tile, where its building doesn't reach)
+    const corner = () =>
+      map.images().map((c) => [...c.getContext('2d')!.getImageData(0, 0, 1, 1).data]);
+    await expect.poll(() => corner().length, { timeout: 5000 }).toBeGreaterThan(0);
+    await expect.poll(corner, { timeout: 5000 }).toEqual(corner().map(() => [10, 200, 30, 255]));
+  });
+
+  it('labels the names again once its `style` changes', async () => {
+    let scene: SceneState | undefined;
+    const props = () => ({
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: { style: styleOf(), format: () => data },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    const texts = () => scene?.labelSets.flat().map((label) => label.text) ?? [];
+    const { rerender } = render(GeoTileStyle, props());
+    await expect.poll(texts, { timeout: 5000 }).toContain('HERE');
+    // Its labels made again for the new style, placed among the others as before (rather than
+    // where the first of the old ones had them, gone with it)
+    await rerender(props());
+    await expect.poll(texts, { timeout: 5000 }).not.toContain('HERE');
+    await expect.poll(texts, { timeout: 5000 }).toContain('HERE');
+  });
+
+  it("calls a `GeoTileLayer`'s `onclick` with the feature clicked in", async () => {
+    test++;
+    // Each tile with an area in its top left quarter
+    const quarter: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: { name: 'Quarter' },
+            geometry: [[0, 0, 2048, 0, 2048, 2048, 0, 2048, 0, 0]],
+          },
+        ],
+      },
+    };
+    const clicked: VectorTileFeature[] = [];
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#pick-${test}-${z}/${x}/${y}`,
+        format: () => quarter,
+      },
+      layers: [{ onclick: (_, feature) => clicked.push(feature) }],
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    // From the chart's middle, where four tiles meet (a synthetic click: the cursor is shared)
+    const canvas = document.querySelector('.lc-layout-webgl canvas')!;
+    const click = (dx: number, dy: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const init = {
+        clientX: rect.left + rect.width / 2 + dx,
+        clientY: rect.top + rect.height / 2 + dy,
+        bubbles: true,
+      };
+      canvas.dispatchEvent(new PointerEvent('pointermove', init));
+      canvas.dispatchEvent(new MouseEvent('click', init));
+    };
+    // In the top left quarter of the tile below and right of the middle
+    click(10, 10);
+    await expect.poll(() => clicked.length).toBe(1);
+    expect(clicked[0].properties.name).toBe('Quarter');
+    // In the bottom right quarter of the tile above and left: nothing there
+    click(-10, -10);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(clicked).toHaveLength(1);
+  });
+
+  it("draws a flat map's lines as lines over its tiles, where its projection keeps them straight", async () => {
+    /** Each tile a road across it */
+    const roads: VectorTileData = {
+      roads: {
+        name: 'roads',
+        extent: 4096,
+        features: [
+          { layer: 'roads', type: 'LineString', properties: {}, geometry: [[0, 2048, 4096, 2048]] },
+        ],
+      },
+    };
+    const linesIn = (projection: () => unknown) => {
+      test++;
+      let scene: SceneState | undefined;
+      render(GeoTileStyle, {
+        chart: { geo: { projection, fitGeojson: area } },
+        geotile: {
+          url: (x: number, y: number, z: number) =>
+            `data:application/octet-stream;base64,AA==#lines-${test}-${z}/${x}/${y}`,
+          format: () => roads,
+        },
+        layers: [{ stroke: 'red', strokeWidth: 3 }],
+        onScene: (s: SceneState) => (scene = s),
+        onLayers: () => {},
+      });
+      return {
+        tiles: () => {
+          let count = 0;
+          scene?.root.traverse((o) => {
+            if ((o as any).isMesh && (o as any).material?.map) count++;
+          });
+          return count;
+        },
+        lines: () => {
+          const found: Object3D[] = [];
+          scene?.root.traverse((o) => {
+            if ((o as any).isLineSegments2 && o.parent?.parent && (o.parent.parent as any).isMesh)
+              found.push(o);
+          });
+          return found as any[];
+        },
+      };
+    };
+
+    // Web Mercator's tiles, enlarged as the map zooms: their lines as lines, as wide on screen
+    const flat = linesIn(geoMercator);
+    await expect.poll(() => flat.lines().length, { timeout: 5000 }).toBeGreaterThan(0);
+    expect(flat.lines()[0].material.linewidth).toBe(3);
+    document.body.innerHTML = '';
+
+    // Bent by another projection: drawn onto the tiles, as they bend with them
+    const bent = linesIn(geoAlbers);
+    await expect.poll(bent.tiles, { timeout: 5000 }).toBeGreaterThan(0);
+    expect(bent.lines()).toHaveLength(0);
+  });
+
+  it('loads vector tiles with `load`, in place of fetching a URL', async () => {
+    test++;
+    const asked: string[] = [];
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        load: async (x: number, y: number, z: number) => {
+          asked.push(`${z}/${x}/${y}`);
+          return new Uint8Array([test]);
+        },
+        format: () => data,
+      },
+      // (Picking its features, once they're drawn)
+      layers: [{ layer: 'building', onclick: () => {} }],
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+    await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it("loads a flat map's tiles for what the chart's canvas zoom shows: wider zoomed out, deeper zoomed in", async () => {
+    test++;
+    const asked: string[] = [];
+    let chart: ChartState<any> | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area }, transform: { mode: 'canvas' } },
+      geotile: {
+        load: async (x: number, y: number, z: number) => {
+          asked.push(`${z}/${x}/${y}`);
+          return new Uint8Array([test]);
+        },
+        format: () => data,
+      },
+      onScene: (_s: SceneState, c: ChartState<any>) => (chart = c),
+      onLayers: () => {},
+    });
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+    const zooms = () => asked.map((key) => Number(key.split('/')[0]));
+    const deepest = Math.max(...zooms());
+    const count = asked.length;
+
+    // Zoomed out, more tiles about the map than the chart showed before
+    chart!.transform.setScale(1 / 8);
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(count);
+    // Zoomed in, deeper ones
+    chart!.transform.setScale(8);
+    await expect.poll(() => Math.max(...zooms()), { timeout: 5000 }).toBeGreaterThan(deepest);
+  });
+
+  it('loads elevation tiles with `elevation.load`, in place of fetching a URL', async () => {
+    // A pixel at sea level, as terrarium packs it
+    const canvas = new OffscreenCanvas(1, 1);
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = 'rgb(128, 0, 0)';
+    context.fillRect(0, 0, 1, 1);
+    const png = await canvas.convertToBlob();
+    const asked: string[] = [];
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        load: async () => new Uint8Array([++test]),
+        format: () => data,
+        elevation: {
+          load: async (x: number, y: number, z: number) => {
+            asked.push(`${z}/${x}/${y}`);
+            return png;
+          },
+        },
+      },
+      onScene: () => {},
+      onLayers: () => {},
+    });
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+});
+
+describe('GeoTile terrain', () => {
+  const line = {
+    data: [
+      { long: -5, lat: -5, elev: 100 },
+      { long: 5, lat: 5, elev: 200 },
+    ],
+  };
+  async function renderDrape(
+    own: { z?: string } = {},
+    flat = false,
+    mark: 'spline' | 'geopath' = 'spline'
+  ) {
+    const png = await seaLevel();
+    let scene: SceneState | undefined;
+    render(GeoTileDrape, {
+      chart: {
+        geo: { projection: geoMercator, fitGeojson: area },
+        view: flat ? undefined : perspective({ tilt: 50 }),
+      },
+      geotile: { style: styleOf(), format: () => data, elevation: { load: async () => png } },
+      line: { ...line, ...own },
+      mark,
+      onScene: (s: SceneState) => (scene = s),
+    });
+    /** The marks laid onto the ground (its light aside) */
+    const draped = () => scene?.draped.children.filter((child: any) => !child.isLight).length ?? 0;
+    /** The terrain's tiles drawing marks laid onto them */
+    const draping = () => {
+      let count = 0;
+      scene?.root.traverse((object: any) => {
+        if (object.material?.userData?.drape?.drapeOn.value === 1) count++;
+      });
+      return count;
+    };
+    return { scene: () => scene, draped, draping };
+  }
+
+  it('lays a line without heights onto the terrain, drawn into its tiles', async () => {
+    const map = await renderDrape();
+    await expect.poll(map.draped, { timeout: 5000 }).toBe(1);
+    await expect.poll(map.draping, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it('lays a GeoPath onto the terrain, as a line without heights', async () => {
+    const map = await renderDrape({}, false, 'geopath');
+    await expect.poll(map.draped, { timeout: 5000 }).toBe(1);
+    await expect.poll(map.draping, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it('draws a line with heights of its own in the scene, and none without terrain to lay it on', async () => {
+    const own = await renderDrape({ z: 'elev' });
+    await expect.poll(() => own.scene()?.labelSets !== undefined, { timeout: 5000 }).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(own.draped(), 'own heights: draped').toBe(0);
+    expect(own.draping(), 'own heights: tiles draping').toBe(0);
+    document.body.innerHTML = '';
+
+    // (Flat, there's no terrain: the map's drawn without it)
+    const flat = await renderDrape({}, true);
+    await expect.poll(() => flat.scene() != null, { timeout: 5000 }).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(flat.draped(), 'flat: draped').toBe(0);
+  });
+});

@@ -298,10 +298,12 @@ export const text = [
 			support: true
 		},
 		canvas: {
-			support: false
+			support: true,
+			note: 'Laid letter by letter, as Svg lays it'
 		},
 		webgl: {
-			support: true
+			support: true,
+			note: "Straight, turned the way the path runs at its offset (GeoTileLabels' line names bend letter by letter)"
 		}
 	},
 	{

@@ -246,15 +246,19 @@
     });
   }
 
+  /** Without heights of its own, standing on the ground in a 3D view (ex. a `GeoTile`'s terrain) */
+  const grounded = $derived(zProp == null && !!ctx.view && !sphere && scene.hasGround);
+
   /** Each row's label where it is now (a new one where it eases in from, until it starts) */
-  const rows = $derived(
-    motionMap
+  const rows = $derived.by(() => {
+    const now = motionMap
       ? targets.map((t) => {
-          const now = motionMap.get(t.key) ?? initial;
-          return { ...t, x: now?.x ?? t.x, y: now?.y ?? t.y };
+          const at = motionMap.get(t.key) ?? initial;
+          return { ...t, x: at?.x ?? t.x, y: at?.y ?? t.y };
         })
-      : targets
-  );
+      : targets;
+    return grounded ? now.map((row) => ({ ...row, z: scene.standAt(row.x, row.y) })) : now;
+  });
 
   /** `color` with its alpha multiplied by `opacity`, when one is given */
   function faded(color: ResolvedColor | null, opacity: number | undefined) {

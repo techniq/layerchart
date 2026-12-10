@@ -5,6 +5,7 @@
 	import { RangeField, SelectField, Switch, Field } from 'svelte-ux';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
+	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	type Bounds = [[west: number, south: number], [east: number, north: number]];
 
@@ -149,7 +150,13 @@
 	bind:context
 	padding={24}
 	view={perspective({ rotate: -20, tilt: 60, fov: 40 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
+	transform={{
+		mode: 'canvas',
+		drag: 'rotate',
+		tiltExtent: [0, 60],
+		scrollMode: 'scale',
+		scrollActivationKey: 'shift'
+	}}
 	geo={{ projection: geoMercator, fitGeojson: area }}
 	{zRange}
 	tooltipContext
@@ -168,6 +175,11 @@
 		/>
 	</WebGL>
 	<TransformContextControls />
+	<MapAttribution>
+		Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>
+		· Imagery: <a href="https://versatiles.org">VersaTiles</a>,
+		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+	</MapAttribution>
 
 	<Tooltip.Root>
 		{#snippet children({ data })}
@@ -179,13 +191,3 @@
 		{/snippet}
 	</Tooltip.Root>
 </Chart>
-
-<div class="text-xs text-surface-content/60 mt-1">
-	Elevation: <a href="https://registry.opendata.aws/terrain-tiles/" class="underline"
-		>AWS Terrain Tiles</a
-	>
-	· Imagery: <a href="https://versatiles.org" class="underline">VersaTiles</a>,
-	<a href="https://www.openstreetmap.org/copyright" class="underline"
-		>© OpenStreetMap contributors</a
-	>
-</div>

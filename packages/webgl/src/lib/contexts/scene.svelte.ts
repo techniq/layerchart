@@ -1,11 +1,14 @@
 import { getContext, setContext, untrack } from 'svelte';
 import {
+  AmbientLight,
   Group,
   PerspectiveCamera,
+  Scene,
   Vector3,
   type Camera,
   type Intersection,
   type Object3D,
+  type WebGLRenderer,
 } from 'three';
 
 import type { ClassStyle, ColorResolver, ResolvedColor } from '../utils/color.js';
@@ -34,6 +37,17 @@ export type SceneLabel = {
   verticalAnchor?: 'start' | 'middle' | 'end';
   /** Wrap onto more lines to keep within this many pixels */
   width?: number;
+  /** Its font size (pixels, or a CSS size), in place of what `class` gives it */
+  fontSize?: number | string;
+  /**
+   * Where it is on the layer, in CSS pixels, in place of where its point projects to (ex. a letter
+   * of a label laid along a line on screen)
+   */
+  screen?: { x: number; y: number };
+  /** Degrees to turn it about its anchor, clockwise on screen */
+  rotate?: number;
+  /** An image drawn in place of its text (ex. a map's icon), its size in pixels */
+  image?: { href: string; width: number; height: number };
   /** The letters' CSS color, in place of what `class` gives them */
   color?: string;
   /** A halo around the letters, behind them (a CSS color), and its width in pixels */
@@ -57,6 +71,8 @@ export type SceneLabel = {
    * is), as text in an `Svg` or `Canvas` layer is, rather than kept the same size on screen
    */
   zooms?: boolean;
+  /** Grown by this much about its point, offsets and all (ex. a map's names, smaller farther off) */
+  scale?: number;
 };
 
 /**
@@ -235,6 +251,11 @@ export class SceneState {
    */
   zoom = 1;
   targetDistance = 0;
+  /**
+   * Flat, the chart's `canvas` pan: a point `p` from the plot's corner lands at `pan + zoom * p`
+   * (read after `cameraVersion`)
+   */
+  pan = { x: 0, y: 0 };
 
   /** The sides of the plot box away from the camera, for walls and axes to stand on */
   far = $state<{ x: Side; y: Side }>({ x: 'max', y: 'min' });
@@ -270,6 +291,100 @@ export class SceneState {
 
   // Values, not getters: a scene unmounting off screen would otherwise read a mark's state after
   // the mark is gone
+  #grounds = $state.raw<((x: number, y: number) => number | null)[]>([]);
+
+  /**
+   * Say how high the ground is (in the chart's `z`) at a spot of a flat chart (`x` across, `y`
+   * down), `null` where unknown, until the returned cleanup runs (ex. a `GeoTile`'s terrain): the
+   * camera's kept above it
+   */
+  addGround(height: (x: number, y: number) => number | null) {
+    // Asked no more from its cleanup on (its mark's state is gone), though still listed until after
+    let live = true;
+    const ground = (x: number, y: number) => (live ? height(x, y) : null);
+    untrack(() => (this.#grounds = [...this.#grounds, ground]));
+    return () => {
+      live = false;
+      // Not written in a teardown itself (Svelte can lose those writes): just after
+      queueMicrotask(() => (this.#grounds = this.#grounds.filter((h) => h !== ground)));
+    };
+  }
+
+  /**
+   * Marks laid onto the ground rather than drawn in the scene (ex. a line without heights of its
+   * own, over terrain): drawn into the ground's own images instead, so the ground never hides
+   * them however coarse it's drawn.  Its children are where they were in the scene's `root`.  Lit
+   * evenly to their own colors (a Lambert surface reflects `1 / π` of the light on it), as the
+   * ground's lighting doesn't shade them.
+   */
+  readonly draped = new Scene().add(new AmbientLight(0xffffff, Math.PI));
+  /** How many grounds take marks laid onto them (see `drapeOnto`) */
+  drapeTargets = $state(0);
+
+  /**
+   * Say there's ground to lay marks onto (ex. a `GeoTile`'s terrain), drawing `draped` into it
+   * just before each frame (as `render`), until the returned cleanup runs
+   */
+  drapeOnto(render: (renderer: WebGLRenderer) => void) {
+    untrack(() => this.drapeTargets++);
+    this.#beforeRender.add(render);
+    return () => {
+      this.#beforeRender.delete(render);
+      queueMicrotask(() => this.drapeTargets--);
+    };
+  }
+
+  /**
+   * Lay a mark's `layer` onto the ground while there's ground for it and `when` holds: call
+   * during the mark's setup
+   */
+  drape(layer: Group, when: () => boolean) {
+    $effect(() => {
+      if (!when() || !this.drapeTargets) return;
+      const parent = layer.parent;
+      if (!parent) return;
+      this.draped.add(layer);
+      this.invalidate();
+      return () => {
+        // Back where it was, unless its mark's gone
+        if (layer.parent === this.draped && this.#layers.includes(layer)) parent.add(layer);
+        else this.draped.remove(layer);
+        this.invalidate();
+      };
+    });
+  }
+
+  #beforeRender = new Set<(renderer: WebGLRenderer) => void>();
+
+  /** Called by the layer just before each frame is drawn */
+  beforeRender(renderer: WebGLRenderer) {
+    for (const render of this.#beforeRender) render(renderer);
+  }
+
+  /**
+   * How high a mark without heights of its own stands at a spot of the chart (`x` across, `y`
+   * down) in a 3D view: on the ground (ex. a `GeoTile`'s terrain), else at `0`.  Read in a
+   * derived, it follows the ground as sharper tiles load.
+   */
+  standAt(x: number, y: number) {
+    return this.groundAt(x, y) ?? 0;
+  }
+
+  /** Whether any ground's been said (marks only look for it then) */
+  get hasGround() {
+    return this.#grounds.length > 0;
+  }
+
+  /** The ground's height at a spot of the chart: the highest said there, else `null` */
+  groundAt(x: number, y: number) {
+    let top: number | null = null;
+    for (const height of this.#grounds) {
+      const h = height(x, y);
+      if (h != null && Number.isFinite(h) && (top == null || h > top)) top = h;
+    }
+    return top;
+  }
+
   #labels = $state.raw<SceneLabel[][]>([]);
   #markers = $state.raw<SceneMarker[][]>([]);
   readonly pickables = new Set<Pickable>();
@@ -284,13 +399,11 @@ export class SceneState {
    * labels replace the old.
    */
   addLabels(labels: SceneLabel[]) {
-    // Called from marks' effects, which mustn't come to depend on the list they add to
-    untrack(() => (this.#labels = [...this.#labels, labels]));
-    return () => {
-      // Not written in the teardown itself: Svelte (5.56) can lose a write made while an effect
-      // tears down, leaving the new labels that replace these undrawn until something else redraws
-      queueMicrotask(() => (this.#labels = this.#labels.filter((l) => l !== labels)));
-    };
+    return this.#add(
+      labels,
+      () => this.#labels,
+      (sets) => (this.#labels = sets)
+    );
   }
 
   get markerSets() {
@@ -299,10 +412,40 @@ export class SceneState {
 
   /** Draw `markers` over the scene until the returned cleanup runs (as `addLabels`) */
   addMarkers(markers: SceneMarker[]) {
-    untrack(() => (this.#markers = [...this.#markers, markers]));
+    return this.#add(
+      markers,
+      () => this.#markers,
+      (sets) => (this.#markers = sets)
+    );
+  }
+
+  /** A set whose cleanup just ran: its place kept for the set its effect adds next, in its stead */
+  #vacated: unknown[] | null = null;
+
+  /**
+   * Add a mark's set (of labels or markers) to `sets` until the returned cleanup runs: in the place
+   * of the set it replaces, as its effect runs again (so the sets keep their order, and those
+   * drawn aren't all made anew as each changes), else last
+   */
+  #add<T>(set: T[], sets: () => T[][], write: (sets: T[][]) => void) {
+    // Called from marks' effects, which mustn't come to depend on the list they add to
+    untrack(() => {
+      const current = sets();
+      const at = this.#vacated ? current.indexOf(this.#vacated as T[]) : -1;
+      this.#vacated = null;
+      if (at < 0) write([...current, set]);
+      else write(current.map((s, i) => (i === at ? set : s)));
+    });
     return () => {
-      // Not written in the teardown itself (see `addLabels`)
-      queueMicrotask(() => (this.#markers = this.#markers.filter((m) => m !== markers)));
+      // (An effect's cleanup runs just before it does again)
+      this.#vacated = set;
+      // Gone, if not replaced.  Not written in the teardown itself: Svelte (5.56) can lose a write
+      // made while an effect tears down, leaving the new set that replaces this one undrawn
+      queueMicrotask(() => {
+        if (this.#vacated === set) this.#vacated = null;
+        const current = untrack(sets);
+        if (current.includes(set)) write(current.filter((s) => s !== set));
+      });
     };
   }
 
@@ -392,7 +535,39 @@ export class SceneState {
     return depth > 0 ? (this.zoom * this.targetDistance) / depth : this.zoom;
   }
 
+  /**
+   * How large a map's name reads at a point in chart coordinates through a tilted camera: half as it'd grow with nearness, so those far off shrink less than the
+   * ground does (and `1` without a `perspective` camera)
+   */
+  perspectiveRatio(x: number, y: number, z: number): number {
+    return 0.5 + (0.5 * this.labelScale(x, y, z)) / (this.zoom || 1);
+  }
+
   /** Where a point in chart coordinates lands on the layer, in CSS pixels; `null` behind the camera */
+  /**
+   * `clipped` and `project` for many points at once (ex. each frame's labels): the scene read once,
+   * so as reactive as calling them, without reading it again for each point
+   */
+  projector() {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    this.cameraVersion;
+    const camera = this.camera;
+    const { width, height, clip } = this;
+    const { width: plotWidth, height: plotHeight } = this.plot;
+    const offset = this.root.position.clone();
+    const v = new Vector3();
+    return {
+      clipped: (x: number, y: number) =>
+        clip && (x < -0.5 || x > plotWidth + 0.5 || y < -0.5 || y > plotHeight + 0.5),
+      project: (x: number, y: number, z: number): { x: number; y: number } | null => {
+        if (!camera || !width || !height) return null;
+        v.set(x, z, y).add(offset).project(camera);
+        if (v.z > 1) return null;
+        return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
+      },
+    };
+  }
+
   project(x: number, y: number, z: number): { x: number; y: number } | null {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     this.cameraVersion;

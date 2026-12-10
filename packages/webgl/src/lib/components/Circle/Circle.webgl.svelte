@@ -65,6 +65,8 @@
 
   /** Raised by its `z`, or in data mode as the core `Circle`, by the chart's */
   const raised = $derived(z != null || (dataMode && ctx.config.z != null));
+  /** Without, standing on the ground in a 3D view (ex. a `GeoTile`'s terrain) where it is now */
+  const grounded = $derived(!raised && !!ctx.view && scene.hasGround);
 
   /** Each row's circle as asked: its center, radius, and height */
   const targets = $derived(
@@ -107,11 +109,10 @@
   }
 
   /** Each row's circle where it is now (a new one where it eases in from, until it starts) */
-  const circles = $derived(
-    motionMap
+  const circles = $derived.by(() => {
+    const now = motionMap
       ? targets.map((t) => {
-          const now = motionMap.get(t.key);
-          const from = now ?? initialOf();
+          const from = motionMap.get(t.key) ?? initialOf();
           return {
             ...t,
             x: from?.cx ?? t.x,
@@ -119,8 +120,9 @@
             radius: from?.r ?? t.radius,
           };
         })
-      : targets
-  );
+      : targets;
+    return grounded ? now.map((c) => ({ ...c, z: scene.standAt(c.x, c.y) })) : now;
+  });
 
   // Flat (no `view`, seen from directly above) a disc facing up; in a 3D view, a sphere
   const disc = new CircleGeometry(1, 32).rotateX(-Math.PI / 2);

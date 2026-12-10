@@ -6,6 +6,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { ShapeGeometry, ShapePath } from 'three';
+  import { getChartContext } from 'layerchart';
   import { getSceneContext } from '../../contexts/scene.svelte.js';
   import { createMerged } from '../../utils/merged.svelte.js';
   import { parsePath, type Subpath } from '../../utils/path.js';
@@ -35,6 +36,7 @@
     class: className,
   }: PathProps = $props();
 
+  const ctx = getChartContext();
   const scene = getSceneContext();
   /** What its `class` sets */
   const look = $derived(scene.style(className));
@@ -137,6 +139,8 @@
     lineOpacity: () => opacity * strokeOpacity * (look?.opacity ?? 1),
     strokeWidth: () => strokeWidth,
     once: true,
+    // Laid onto terrain in a 3D view when on the floor (ex. a `GeoSpline`'s)
+    drape: () => !!ctx.view && !height,
   });
 
   /** Where `marker-mid` goes: each command's end between its first and last (read only for it) */

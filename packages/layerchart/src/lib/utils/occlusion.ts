@@ -18,12 +18,15 @@ export type OcclusionOptions<T> = {
  * priority, then keep each item only if its box doesn't overlap an already-kept
  * one — dropping the rest. Returns the kept items (in priority order).
  *
+ * An item can take several boxes (ex. a label curving along a line, in boxes down it),
+ * kept only if none overlaps a kept one.
+ *
  * Brute-force `O(n·k)` overlap testing, where `k` is the (bounded) number kept —
  * effectively linear for realistic label counts, so no spatial index is needed.
  */
 export function occlude<T>(
   items: T[],
-  bounds: (item: T) => OcclusionRect,
+  bounds: (item: T) => OcclusionRect | OcclusionRect[],
   options: OcclusionOptions<T> = {}
 ): T[] {
   const { priority, padding = 0 } = options;
@@ -35,22 +38,20 @@ export function occlude<T>(
   const keptRects: OcclusionRect[] = [];
 
   for (const item of ordered) {
-    const r = bounds(item);
-    let occluded = false;
-    for (const k of keptRects) {
-      if (
-        r.x - padding < k.x + k.width &&
-        r.x + r.width + padding > k.x &&
-        r.y - padding < k.y + k.height &&
-        r.y + r.height + padding > k.y
-      ) {
-        occluded = true;
-        break;
-      }
-    }
+    const box = bounds(item);
+    const rects = Array.isArray(box) ? box : [box];
+    const occluded = rects.some((r) =>
+      keptRects.some(
+        (k) =>
+          r.x - padding < k.x + k.width &&
+          r.x + r.width + padding > k.x &&
+          r.y - padding < k.y + k.height &&
+          r.y + r.height + padding > k.y
+      )
+    );
     if (!occluded) {
       kept.push(item);
-      keptRects.push(r);
+      keptRects.push(...rects);
     }
   }
 

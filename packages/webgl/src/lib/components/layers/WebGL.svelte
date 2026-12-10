@@ -236,8 +236,8 @@
   <div class="lc-webgl-labels">
     {#each sceneState.labelSets as labels}
       {#each labels as label (label.key)}
-        {@const point = sceneState.project(label.x, label.y, label.z)}
-        {#if point && !(label.clip && sceneState.clipped(label.x, label.y))}
+        {@const point = label.screen ?? sceneState.project(label.x, label.y, label.z)}
+        {#if point && (label.screen || !(label.clip && sceneState.clipped(label.x, label.y)))}
           {@const anchors = { start: 0, middle: -50, end: -100 }}
           {@const shift = sceneState.outwardShift(label) ?? {
             x: anchors[label.textAnchor ?? 'middle'],
@@ -245,15 +245,20 @@
             dx: 0,
             dy: 0,
           }}
-          {@const scale = label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1}
+          {@const scale =
+            (label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1) *
+            (label.scale ?? 1)}
           <!-- Grown about its point, offsets and all, as an `Svg` layer's text is -->
           <div
             class={['lc-webgl-label', label.class]}
             style:transform="translate({point.x}px, {point.y}px){scale === 1
               ? ''
-              : ` scale(${scale})`} translate({(label.dx ?? 0) + shift.dx}px, {(label.dy ?? 0) +
-              shift.dy}px) translate({shift.x}%, {shift.y}%)"
+              : ` scale(${scale})`}{label.rotate ? ` rotate(${label.rotate}deg)` : ''} translate({(label.dx ??
+              0) + shift.dx}px, {(label.dy ?? 0) + shift.dy}px) translate({shift.x}%, {shift.y}%)"
             style:max-width={label.width ? `${label.width}px` : undefined}
+            style:font-size={typeof label.fontSize === 'number'
+              ? `${label.fontSize}px`
+              : label.fontSize}
             style:color={label.color}
             style:-webkit-text-stroke={label.stroke
               ? `${label.strokeWidth ?? 1}px ${alpha(label.stroke, label.strokeOpacity)}`
@@ -265,7 +270,16 @@
             style:paint-order={label.stroke ? 'stroke fill' : undefined}
             style:white-space={label.width ? 'normal' : undefined}
           >
-            {label.text}
+            {#if label.image}
+              <img
+                src={label.image.href}
+                width={label.image.width}
+                height={label.image.height}
+                alt=""
+              />
+            {:else}
+              {label.text}
+            {/if}
           </div>
         {/if}
       {/each}
@@ -306,6 +320,11 @@
       inset: 0;
       overflow: hidden;
       pointer-events: none;
+    }
+
+    :where(.lc-webgl-label img) {
+      display: block;
+      max-width: none;
     }
 
     :where(.lc-webgl-label) {

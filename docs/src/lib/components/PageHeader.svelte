@@ -48,13 +48,15 @@
 	const toggleLayers = $derived(
 		[...layers].sort((a, b) => layerOrder.indexOf(a) - layerOrder.indexOf(b))
 	);
-	// A single layer of this page's has nothing to toggle: show it selected
+	// The layer the page's examples draw in (see `PageLayers`): the one chosen, where the page has it,
+	// else its first.  A single layer has nothing to toggle: shown selected, the choice kept for other
+	// pages (else visiting `Legend` would leave every page after drawing in Html)
 	const selectedLayer = {
 		get current() {
-			return layers.length === 1 ? layers[0] : settings.layer;
+			return layers.length && !layers.includes(settings.layer) ? layers[0] : settings.layer;
 		},
 		set current(value) {
-			settings.layer = value as typeof settings.layer;
+			if (layers.length > 1) settings.layer = value as typeof settings.layer;
 		}
 	};
 	/**

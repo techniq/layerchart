@@ -85,9 +85,11 @@
     }
     for (const child of object.children) clip(child, plot, chain, camera);
   }
-  scene.onBeforeRender = (_renderer, _scene, camera) => {
+  scene.onBeforeRender = (renderer, _scene, camera) => {
     clipFrame++;
     clip(sceneState.root, sceneState.clip, null, camera);
+    // (Marks laid onto the ground, drawn into it)
+    sceneState.beforeRender(renderer);
   };
 
   // Even light all round, plus a key light from above and to the left of the camera (it moves
@@ -231,6 +233,7 @@
     turningAbout = null;
     zoomedTo = null;
     grip = null;
+    homing = null;
     turnedFrom = { ...angles };
     const { width, height } = size.current;
     if (!width || !height) return;
@@ -382,11 +385,29 @@
     sceneState.zoom = scale;
     sceneState.targetDistance = distance;
     cam.position.copy(direction).multiplyScalar(distance).add(target);
+    lifted = cam instanceof PerspectiveCamera && !fitRadius && lift(cam.position, distance);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
     cam.updateProjectionMatrix();
     keyLight.position.set(-0.5, 1, 0).multiplyScalar(fitDistance);
     moved();
+  }
+
+  /** Whether `place` raised the camera above the ground (see `lift`) */
+  let lifted = false;
+
+  /**
+   * Raise a perspective camera at `position` above the ground under it, by a twentieth of its
+   * `distance` from what it looks at (ex. tilted low over terrain, which would otherwise rise
+   * through it): so it looks down a little more steeply instead.  Whether it did.
+   */
+  function lift(position: Vector3, distance: number) {
+    const root = sceneState.root.position;
+    const ground = untrack(() => sceneState.groundAt(position.x - root.x, position.z - root.z));
+    const floor = ground == null ? null : root.y + ground + distance / 20;
+    if (floor == null || !(position.y < floor)) return false;
+    position.y = floor;
+    return true;
   }
 
   /**
@@ -567,6 +588,8 @@
     const from = turnedFrom;
     if (!from || (from.rotate === to.rotate && from.tilt === to.tilt)) return;
     if (!(camera instanceof PerspectiveCamera) || fitRadius || panZoomState().scale === 1) return;
+    // (Easing back where it started, the pan eases back on its own: see `applyPanZoom`)
+    if (homing) return;
     turningAbout ??= zoomedTo?.clone() ?? middleSurface();
     if (!turningAbout) return;
     // The camera, what it looks at, and what it's framed about, all turned about it, together
@@ -598,6 +621,9 @@
    * so it stays under the pointer, zooming in flies on towards it, slowing as it nears, never
    * through it, and the view turns as it did before
    */
+  /** Easing back where it started: the pan, and the pan / zoom, it started back from */
+  let homing: { pan: Vector3; from: { scale: number; x: number; y: number } } | null = null;
+
   function applyPanZoom() {
     turningAbout = null;
     const next = panZoomState();
@@ -605,13 +631,43 @@
     // where the pointer is, for the wheel
     const r = next.scale / applied.scale;
     const reset = next.scale === 1 && next.x === 0 && next.y === 0;
+    const transform = ctx.transform;
+    const homeward =
+      !reset &&
+      !ignoreTransform &&
+      !transform.dragging &&
+      transform.targetScale === 1 &&
+      transform.targetTranslate.x === 0 &&
+      transform.targetTranslate.y === 0;
+    if (!homeward) homing = null;
     const toward =
-      !reset && camera instanceof PerspectiveCamera && !fitRadius && Math.abs(1 - r) > 1e-6
+      !reset &&
+      !homeward &&
+      camera instanceof PerspectiveCamera &&
+      !fitRadius &&
+      Math.abs(1 - r) > 1e-6
         ? zoomPoint((next.x - r * applied.x) / (1 - r), (next.y - r * applied.y) / (1 - r))
         : null;
     if (reset) {
       // Back where it started (ex. `reset()`)
       pan.set(0, 0, 0);
+      zoomedTo = null;
+      grip = null;
+    } else if (homeward) {
+      // Easing back where it started (ex. `reset()`): the pan eased back with it, as much of the
+      // way as the zoom (or the pan, unzoomed) has come, rather than undone along the camera's
+      // axes, which needn't undo a drag over the ground (and would jump the rest at the end)
+      homing ??= { pan: pan.clone(), from: applied };
+      const { from } = homing;
+      const zoomed = Math.abs(from.scale - 1) > 1e-6;
+      const [now, start] = zoomed
+        ? // (Each step of a zoom towards a point moves the pan `1 - 1/r` of its way there)
+          [1 - 1 / next.scale, 1 - 1 / from.scale]
+        : Math.abs(from.x) >= Math.abs(from.y)
+          ? [next.x, from.x]
+          : [next.y, from.y];
+      pan.copy(homing.pan).multiplyScalar(start ? now / start : 0);
+      zoomingAt = null;
       zoomedTo = null;
       grip = null;
     } else if (toward) {
@@ -646,6 +702,7 @@
     const { width, height } = size.current;
     const { scale: k, x, y } = panZoomState();
     sceneState.zoom = k;
+    sceneState.pan = { x, y };
     sceneState.targetDistance = 0;
     if (k === 1 && x === 0 && y === 0) {
       cam.clearViewOffset();
@@ -707,6 +764,19 @@
         place();
       }
       turnedFrom = { rotate, tilt };
+    });
+  });
+
+  // Kept above the ground as it changes beneath the camera (ex. terrain loading as it comes down)
+  $effect.pre(() => {
+    const cam = camera;
+    if (!view || !(cam instanceof PerspectiveCamera) || fitRadius) return;
+    const { x, z } = untrack(() => cam.position.clone().sub(sceneState.root.position));
+    sceneState.groundAt(x, z);
+    untrack(() => {
+      if (!sceneState.width) return;
+      const above = cam.position.clone();
+      if (lifted || lift(above, sceneState.targetDistance)) place();
     });
   });
 
