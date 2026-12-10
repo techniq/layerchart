@@ -104,21 +104,34 @@
   /** Tiles asked for and not yet arrived */
   const awaiting = new Set<string>();
 
-  function render(ctx: CanvasRenderingContext2D) {
+  function render(context: CanvasRenderingContext2D) {
     if (!url) return;
+    // The tiles are placed in the chart's pixels, and the canvas is already moved inside its
+    // padding.  Rounded to whole pixels, so neighbors share an edge exactly (no seams between them)
+    const px = (column: number) => Math.round((column + translate[0]) * scale - ctx.padding.left);
+    const py = (row: number) => Math.round((row + translate[1]) * scale - ctx.padding.top);
     for (const [x, y, z] of tiles) {
-      const dx = (x + translate[0]) * scale;
-      const dy = (y + translate[1]) * scale;
+      const dx = px(x);
+      const dy = py(y);
+      const width = px(x + 1) - dx;
+      const height = py(y + 1) - dy;
       if (noCache) {
         const image = new Image();
-        image.onload = () => ctx.drawImage(image, dx, dy, scale, scale);
+        // Drawn once it loads, after this render: through the canvas's transform as it is now
+        const transform = context.getTransform();
+        image.onload = () => {
+          context.save();
+          context.setTransform(transform);
+          context.drawImage(image, dx, dy, width, height);
+          context.restore();
+        };
         image.src = url(x, y, z);
         continue;
       }
       const key = url(x, y, z);
       const own = loadedTiles.get(key);
       if (own) {
-        ctx.drawImage(own.image, dx, dy, scale, scale);
+        context.drawImage(own.image, dx, dy, width, height);
         continue;
       }
       if (!awaiting.has(key)) {
@@ -136,7 +149,7 @@
         const { image } = standIn.tile;
         const w = image.naturalWidth;
         const h = image.naturalHeight;
-        ctx.drawImage(
+        context.drawImage(
           image,
           standIn.u0 * w,
           standIn.v0 * h,
@@ -144,8 +157,8 @@
           standIn.size * h,
           dx,
           dy,
-          scale,
-          scale
+          width,
+          height
         );
       }
     }

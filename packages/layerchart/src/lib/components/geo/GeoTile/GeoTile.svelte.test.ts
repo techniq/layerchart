@@ -130,6 +130,28 @@ describe('GeoTile', () => {
     await expect.poll(() => middle().slice(0, 3)).toEqual(color(slow));
   });
 
+  it("places image tiles on canvas where the map is, inside the chart's padding", async () => {
+    test++;
+    // Tiles west of the prime meridian one color, east of it another (an edge between tiles at
+    // any zoom), so where the colors meet is where longitude 0 is drawn
+    const [west, east] = [`rgb(200, ${(test * 60) % 256}, 0)`, `rgb(0, ${(test * 60) % 256}, 200)`];
+    const url = (x: number, y: number, z: number) =>
+      `${solid(x < 2 ** (z - 1) ? west : east)}#${z}/${x}/${y}`;
+    const padding = 24;
+    render(GeoTileHarness, { url, layer: 'canvas', padding });
+    const c = document.querySelector('canvas')!;
+    const ratio = c.width / c.clientWidth;
+    /** The color `dx` pixels either side of where longitude 0 is, halfway down the chart */
+    const at = (dx: number) => {
+      // The (square) area's middle, in the middle of the plot inside the padding
+      const x = padding + (400 - 2 * padding) / 2 + dx;
+      const y = padding + (300 - 2 * padding) / 2;
+      return [...c.getContext('2d')!.getImageData(x * ratio, y * ratio, 1, 1).data].slice(0, 3);
+    };
+    await expect.poll(() => at(-4)).toEqual([200, (test * 60) % 256, 0]);
+    expect(at(4)).toEqual([0, (test * 60) % 256, 200]);
+  });
+
   it('draws a vector tile from those it holds, however few have loaded (zooming out)', async () => {
     test++;
     // Every tile wholly one area (from a byte at a data URL, so nothing is fetched).  Those `held`

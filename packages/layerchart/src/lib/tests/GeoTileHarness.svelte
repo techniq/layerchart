@@ -16,6 +16,7 @@
     url,
     zoomDelta = 0,
     layer = 'svg',
+    padding = 0,
     format,
     background,
     style,
@@ -38,6 +39,7 @@
     url?: (x: number, y: number, z: number) => string;
     zoomDelta?: number;
     layer?: 'svg' | 'canvas';
+    padding?: number;
     format?: 'image' | 'mvt' | VectorTileDecode;
     background?: string;
     style?: MapStyle;
@@ -51,7 +53,7 @@
   } = $props();
 </script>
 
-<Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300}>
+<Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300} {padding}>
   <Layer type={layer}>
     <!-- (`debug` outlines each tile, for the test to count them) -->
     {#if layers}
