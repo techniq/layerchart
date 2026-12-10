@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { geoAlbers, geoMercator } from 'd3-geo';
 import type { Object3D } from 'three';
+import type { ChartState } from 'layerchart';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 import type { SceneState } from '../../contexts/scene.svelte.js';
@@ -376,6 +377,35 @@ describe('GeoTile style', () => {
     });
     await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
     await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it("loads a flat map's tiles for what the chart's canvas zoom shows: wider zoomed out, deeper zoomed in", async () => {
+    test++;
+    const asked: string[] = [];
+    let chart: ChartState<any> | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area }, transform: { mode: 'canvas' } },
+      geotile: {
+        load: async (x: number, y: number, z: number) => {
+          asked.push(`${z}/${x}/${y}`);
+          return new Uint8Array([test]);
+        },
+        format: () => data,
+      },
+      onScene: (_s: SceneState, c: ChartState<any>) => (chart = c),
+      onLayers: () => {},
+    });
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+    const zooms = () => asked.map((key) => Number(key.split('/')[0]));
+    const deepest = Math.max(...zooms());
+    const count = asked.length;
+
+    // Zoomed out, more tiles about the map than the chart showed before
+    chart!.transform.setScale(1 / 8);
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(count);
+    // Zoomed in, deeper ones
+    chart!.transform.setScale(8);
+    await expect.poll(() => Math.max(...zooms()), { timeout: 5000 }).toBeGreaterThan(deepest);
   });
 
   it('loads elevation tiles with `elevation.load`, in place of fetching a URL', async () => {

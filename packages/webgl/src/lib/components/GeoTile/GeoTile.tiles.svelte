@@ -357,14 +357,20 @@
 
   /**
    * The style's zoom, for its names and areas stood up: as its 512 pixel tiles', at the middle of
-   * the view (in a 3D view, as near or far as the camera sees the ground there)
+   * the view (flat, zoomed by the chart's `canvas` zoom; in a 3D view, as near or far as the
+   * camera sees the ground there)
    */
   const styleZoom = $derived.by(() => {
     const projection = ctx.geo.projection;
     if (!projection) return 0;
     const flat = Math.log2((projection.scale() * 2 * Math.PI) / 512);
+    if (!ctx.view) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      looked;
+      return flat + Math.log2(scene.zoom || 1);
+    }
     const camera = scene.camera;
-    if (!ctx.view || !camera || !scene.fitted) return flat;
+    if (!camera || !scene.fitted) return flat;
     // Follows the camera as it moves, a few times a second (as the tiles do)
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     looked;
@@ -583,14 +589,26 @@
     return promise;
   }
 
-  /** The tiles covering the chart (padding included), as the core `GeoTile` picks them */
+  /**
+   * The tiles covering the chart (padding included), as the core `GeoTile` picks them: flat, for
+   * what the chart's `canvas` pan and zoom show (a few times a second, see `looked`), so zooming
+   * out shows more of the map and zooming in sharper tiles
+   */
   const coverTiles = $derived.by(() => {
     const projection = ctx.geo.projection;
     if (!projection) return [];
+    let k = 1;
+    let pan = { x: 0, y: 0 };
+    if (!ctx.view) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      looked;
+      k = scene.zoom;
+      pan = scene.pan;
+    }
     const center = projection([0, 0]) ?? [0, 0];
     return tileCover({
-      scale: projection.scale(),
-      center: [center[0] + ctx.padding.left, center[1] + ctx.padding.top],
+      scale: projection.scale() * k,
+      center: [pan.x + k * center[0] + ctx.padding.left, pan.y + k * center[1] + ctx.padding.top],
       width: ctx.containerWidth,
       height: ctx.containerHeight,
       tileSize,

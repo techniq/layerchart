@@ -248,6 +248,11 @@ export class SceneState {
    */
   zoom = 1;
   targetDistance = 0;
+  /**
+   * Flat, the chart's `canvas` pan: a point `p` from the plot's corner lands at `pan + zoom * p`
+   * (read after `cameraVersion`)
+   */
+  pan = { x: 0, y: 0 };
 
   /** The sides of the plot box away from the camera, for walls and axes to stand on */
   far = $state<{ x: Side; y: Side }>({ x: 'max', y: 'min' });

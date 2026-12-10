@@ -664,6 +664,7 @@
     const { width, height } = size.current;
     const { scale: k, x, y } = panZoomState();
     sceneState.zoom = k;
+    sceneState.pan = { x, y };
     sceneState.targetDistance = 0;
     if (k === 1 && x === 0 && y === 0) {
       cam.clearViewOffset();

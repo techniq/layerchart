@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
+  import type { ChartState } from 'layerchart';
   import { Chart, GeoTile, GeoTileLayer, WebGL } from '../../index.js';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import type { SceneState } from '../../contexts/scene.svelte.js';
@@ -17,7 +18,7 @@
   }: {
     chart: Record<string, unknown>;
     geotile: ComponentProps<typeof GeoTile>;
-    onScene: (scene: SceneState) => void;
+    onScene: (scene: SceneState, chart: ChartState<any>) => void;
     onLayers: (layers: GeoTileLayers) => void;
     layers?: GeoTileLayerProps[];
   } = $props();
