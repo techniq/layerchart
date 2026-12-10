@@ -17,7 +17,13 @@
 <!-- OpenFreeMap's Liberty style: its areas, lines, and names, and its buildings standing up -->
 <Chart
 	view={perspective({ rotate: -30, tilt: 55 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
+	transform={{
+		mode: 'canvas',
+		drag: 'rotate',
+		tiltExtent: [0, 60],
+		scrollMode: 'scale',
+		scrollActivationKey: 'shift'
+	}}
 	geo={{ projection: geoMercator, fitGeojson: lowerManhattan }}
 	zDomain={[0, 500]}
 	zRange={({ width, height }) => [

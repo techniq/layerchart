@@ -150,7 +150,13 @@
 	bind:context
 	padding={24}
 	view={perspective({ rotate: -20, tilt: 60, fov: 40 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
+	transform={{
+		mode: 'canvas',
+		drag: 'rotate',
+		tiltExtent: [0, 60],
+		scrollMode: 'scale',
+		scrollActivationKey: 'shift'
+	}}
 	geo={{ projection: geoMercator, fitGeojson: area }}
 	{zRange}
 	tooltipContext
