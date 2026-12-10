@@ -247,4 +247,30 @@ describe('GeoTile style', () => {
     await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
     await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
   });
+
+  it('loads elevation tiles with `elevation.load`, in place of fetching a URL', async () => {
+    // A pixel at sea level, as terrarium packs it
+    const canvas = new OffscreenCanvas(1, 1);
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = 'rgb(128, 0, 0)';
+    context.fillRect(0, 0, 1, 1);
+    const png = await canvas.convertToBlob();
+    const asked: string[] = [];
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        load: async () => new Uint8Array([++test]),
+        format: () => data,
+        elevation: {
+          load: async (x: number, y: number, z: number) => {
+            asked.push(`${z}/${x}/${y}`);
+            return png;
+          },
+        },
+      },
+      onScene: () => {},
+      onLayers: () => {},
+    });
+    await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
+  });
 });

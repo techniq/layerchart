@@ -14,7 +14,12 @@ export type GeoTileElevation = {
    * The elevation tiles' URLs (ex. AWS's open terrain tiles): an XYZ template, a TileJSON URL,
    * or a function of a tile's column, row, and zoom returning one
    */
-  url: TileUrl;
+  url?: TileUrl;
+  /**
+   * Load each elevation tile's bytes yourself, in place of fetching `url` (ex. from a PMTiles
+   * archive, or with an auth header), as `GeoTile`'s own `load` does its imagery's
+   */
+  load?: TileLoad;
   /**
    * How the tiles pack meters into their colors: `'terrarium'` (ex. AWS, Mapterhorn) or
    * `'mapbox'` (Terrain-RGB).

@@ -123,7 +123,9 @@
 
   /** The elevation tiles' URLs, encoding, and deepest zoom, when there are any */
   const elevationSource = new TileSource(() => elevationProp?.url);
-  const elevation = $derived(elevationSource.url);
+  const elevation = $derived(
+    elevationProp?.load ? tileLoadUrl(elevationProp.load) : elevationSource.url
+  );
   const elevationEncoding = $derived(elevationProp?.encoding ?? 'terrarium');
   const elevationMaxZoom = $derived(elevationProp?.maxZoom ?? elevationSource.maxZoom ?? Infinity);
   /**
