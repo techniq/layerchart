@@ -92,6 +92,27 @@ describe('GeoTileLabels', () => {
     await expect.poll(() => texts().sort(), { timeout: 5000 }).toEqual(['Middle', 'West']);
   });
 
+  it("draws each point's icon at it, its text on the side `placement` names", async () => {
+    const href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+    await renderLabels({
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      places: [{ name: 'Middle', at: [0.01, 0.01] }],
+      labels: { placement: 'right', dx: 2, icon: () => ({ href, width: 12, height: 12 }) },
+    });
+    const icon = () => document.querySelector('.lc-webgl-label img');
+    const text = () =>
+      [...document.querySelectorAll('.lc-webgl-label')].find(
+        (l) => l.textContent?.trim() === 'Middle'
+      );
+    await expect.poll(() => !!icon() && !!text(), { timeout: 5000 }).toBe(true);
+    const box = icon()!.getBoundingClientRect();
+    const label = text()!.getBoundingClientRect();
+    expect(box.width).toBe(12);
+    // Its text starting `dx` past the icon's middle (its point), level with it
+    expect(label.left - (box.x + box.width / 2)).toBeCloseTo(2, 0);
+    expect(label.y + label.height / 2).toBeCloseTo(box.y + box.height / 2, 0);
+  });
+
   it("keeps a point's label reaching the chart's edge, cut off there", async () => {
     // (The chart's right edge about 3° past the area's)
     const texts = await renderLabels({

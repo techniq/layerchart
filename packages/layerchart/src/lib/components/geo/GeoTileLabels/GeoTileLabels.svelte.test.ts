@@ -240,6 +240,42 @@ describe('GeoTileLabels', () => {
     for (const label of labels()) expect(label.textContent).toMatch(/^city \(\d+\)$/);
   });
 
+  it("draws each point's icon at it, its text on the side `placement` names", async () => {
+    const icon = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+    render(GeoTileHarness, {
+      url: urlOf(),
+      zoomDelta,
+      format: tiles(([x, y]) => [
+        point(`${x}/${y}`, 2048, 2048),
+        // Of only an icon
+        point('', 2048, 1024, { kind: 'stop' }),
+      ]),
+      labels: {
+        layer: 'place',
+        placement: 'right',
+        dx: 2,
+        icon: (f) => ({ href: icon, width: f.properties.kind ? 8 : 12, height: 12 }),
+      },
+    });
+    const images = () => [...document.querySelectorAll('image.lc-image')] as SVGImageElement[];
+    await expect.poll(() => labels().length).toBeGreaterThan(0);
+    await expect
+      .poll(() => images().some((image) => image.getAttribute('width') === '8'))
+      .toBe(true);
+    // Not a text for those of only an icon
+    for (const label of labels()) expect(label.textContent).toMatch(/^\d+\/\d+$/);
+    // Each text just right of its icon (the nearest on its row: each tile has one)
+    for (const label of labels()) {
+      const text = label.getBoundingClientRect();
+      const gaps = images()
+        .map((image) => image.getBoundingClientRect())
+        .filter((box) => Math.abs(box.y + box.height / 2 - (text.y + text.height / 2)) < 2)
+        .map((box) => text.left - (box.x + box.width / 2));
+      const gap = gaps.reduce((a, b) => (Math.abs(b - 2) < Math.abs(a - 2) ? b : a), Infinity);
+      expect(gap).toBeCloseTo(2, 0);
+    }
+  });
+
   it("lays a line's name along it, left to right, once per tile's part of it", async () => {
     // Across each tile's middle (and past its edges, into its neighbors'), running right to left
     render(GeoTileHarness, {

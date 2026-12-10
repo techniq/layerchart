@@ -268,7 +268,16 @@
             style:paint-order={label.stroke ? 'stroke fill' : undefined}
             style:white-space={label.width ? 'normal' : undefined}
           >
-            {label.text}
+            {#if label.image}
+              <img
+                src={label.image.href}
+                width={label.image.width}
+                height={label.image.height}
+                alt=""
+              />
+            {:else}
+              {label.text}
+            {/if}
           </div>
         {/if}
       {/each}
@@ -309,6 +318,11 @@
       inset: 0;
       overflow: hidden;
       pointer-events: none;
+    }
+
+    :where(.lc-webgl-label img) {
+      display: block;
+      max-width: none;
     }
 
     :where(.lc-webgl-label) {

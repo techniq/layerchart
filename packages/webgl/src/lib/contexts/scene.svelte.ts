@@ -43,6 +43,8 @@ export type SceneLabel = {
   screen?: { x: number; y: number };
   /** Degrees to turn it about its anchor, clockwise on screen */
   rotate?: number;
+  /** An image drawn in place of its text (ex. a map's icon), its size in pixels */
+  image?: { href: string; width: number; height: number };
   /** The letters' CSS color, in place of what `class` gives them */
   color?: string;
   /** A halo around the letters, behind them (a CSS color), and its width in pixels */

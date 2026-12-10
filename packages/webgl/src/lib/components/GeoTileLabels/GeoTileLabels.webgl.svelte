@@ -25,7 +25,14 @@
     placeAtAnchors,
     spaceAnchors,
   } from 'layerchart/utils/lineLabel';
+  import { LabelIds } from 'layerchart/utils/labelIds';
   import { glyphsAlongPath } from 'layerchart/utils/path';
+  import {
+    moveBoxes,
+    pointLabelLayout,
+    type PointLabelIcon,
+    type PointLabelLayout,
+  } from 'layerchart/utils/pointLabel';
   import { getStringWidth } from 'layerchart/utils/string';
   import {
     vectorTileLabelPriority,
@@ -65,6 +72,10 @@
   const stroke = $derived(props.stroke);
   const strokeWidth = $derived(props.strokeWidth ?? 3);
   const opacity = $derived(props.opacity);
+  const placement = $derived(props.placement);
+  const dx = $derived(props.dx);
+  const dy = $derived(props.dy);
+  const icon = $derived(props.icon);
 
   /**
    * Pixels between the spots along a line its label is tried at, and between those of the same name
@@ -74,8 +85,12 @@
 
   type Candidate = {
     key: string;
+    /** What tells it from labels near it that it's not: its layer and text (and if a line's) */
+    group: string;
     text: string;
     feature: VectorTileFeature;
+    /** Its icon: at its point, or at spots along its line (its text over it), not lying along it */
+    icon: PointLabelIcon | null;
     /** Its point, or its line's points: longitude / latitude pairs */
     coordinates: number[];
     line: boolean;
@@ -99,6 +114,7 @@
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
     const textOf =
       typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
+    const iconOf = icon;
     const found = new Map<string, Candidate>();
     // `lineSpacing` apart on a tile at its own zoom, as a share of it
     const tileSize = layers?.tileSize ?? 512;
@@ -118,8 +134,9 @@
         if (feature.type === 'Polygon') continue;
         if (filter && !filter(feature)) continue;
         const raw = textOf(feature);
-        if (raw == null || raw === '') continue;
-        const text = String(raw);
+        const text = raw == null ? '' : String(raw);
+        const featureIcon = iconOf?.(feature) ?? null;
+        if (!text && !featureIcon) continue;
         for (const part of feature.geometry) {
           if (feature.type === 'Point') {
             for (let i = 0; i < part.length; i += 2) {
@@ -133,8 +150,10 @@
               if (found.has(key)) continue;
               found.set(key, {
                 key,
+                group: `${name}|${text}`,
                 text,
                 feature,
+                icon: featureIcon,
                 coordinates: lonLat([px, py]),
                 line: false,
                 past: past ? [wx, wy] : undefined,
@@ -147,8 +166,10 @@
               if (found.has(key)) continue;
               const candidate: Candidate = {
                 key,
+                group: `${name}|${text}|line`,
                 text,
                 feature,
+                icon: featureIcon,
                 coordinates: lonLat(piece),
                 line: true,
                 anchors: anchorsAlongLine(piece, anchorSpacing),
@@ -162,9 +183,13 @@
     }
     const spaced = spaceAnchors(
       lines.map(({ candidate, piece }) => {
-        const rect = sizes(candidate.text);
+        const text = candidate.text ? sizes(candidate.text) : noText;
+        const own = candidate.icon;
+        const rect = own
+          ? { width: Math.max(text.width, own.width), height: Math.max(text.height, own.height) }
+          : text;
         return {
-          text: candidate.text,
+          text: own ? `${own.href}|${candidate.text}` : candidate.text,
           points: piece,
           anchors: candidate.anchors!,
           width: rect.width / tileSize,
@@ -180,7 +205,7 @@
   /** Each tile's (by its data), found once while what picks them stays the same */
   const byTile = $derived.by(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    [layer, filter, value, layers?.tileSize, sizes];
+    [layer, filter, value, icon, layers?.tileSize, sizes];
     // (By the tile too: one data may be several tiles', ex. a `format` giving the same for each)
     return new WeakMap<VectorTileData, Map<string, Candidate[]>>();
   });
@@ -235,6 +260,9 @@
     return getTextStyle(ctx.containerRef, `lc-text ${className}`, fontSize);
   });
 
+  /** No text's size (a label of only an icon) */
+  const noText = { x: 0, y: 0, width: 0, height: 0 };
+
   /** Each text's box about its middle, measured once */
   const sizes = $derived.by(() => {
     const font = style;
@@ -285,8 +313,16 @@
     along?: number[];
     /** A point's, in the chart */
     point?: [number, number, number];
+    /** Where its text and icon are from `at` (a point's, or one with an icon) */
+    layout?: PointLabelLayout;
     /** Where it would be on screen, to be kept from overlapping others */
     collision: LabelCandidate;
+    /**
+     * Its spot on Earth (its point, or where it's at along its line), as a longitude / latitude,
+     * and as shares of the world (across and down)
+     */
+    lonLat: [number, number];
+    spot: [number, number];
     /** Whether it's drawn if placed (else it's past the screen: see `offscreenMargin`) */
     drawn: boolean;
   };
@@ -333,29 +369,40 @@
     for (const candidate of placed) {
       const priority = rank(candidate.feature);
       const { points } = candidate;
-      const size = sizeOf(candidate.text);
+      const size = candidate.text ? sizeOf(candidate.text) : noText;
       if (!candidate.line) {
         const [x, y, z] = points;
         const at = toScreen(x, y, z, false);
         if (!at) continue;
-        const rect = { ...size, x: at.x + size.x, y: at.y + size.y };
+        const layout = pointLabelLayout(size.width, size.height, {
+          placement,
+          dx,
+          dy,
+          icon: candidate.icon,
+        });
+        const rects = moveBoxes(layout.boxes, at.x, at.y);
         // Drawn while any of it is on screen: cut off at its edge as the map moves, as the tiles
         // are, rather than gone as soon as it reaches it.  Placed (to keep others from it) a while
         // past it too.
         const past = (margin: number) =>
-          rect.x + rect.width <= -margin ||
-          rect.y + rect.height <= -margin ||
-          rect.x >= width + margin ||
-          rect.y >= height + margin;
+          rects.every(
+            (rect) =>
+              rect.x + rect.width <= -margin ||
+              rect.y + rect.height <= -margin ||
+              rect.x >= width + margin ||
+              rect.y >= height + margin
+          );
         if (past(offscreenMargin)) continue;
         found.push({
           candidate,
           key: candidate.key,
           at,
           point: [x, y, z],
+          ...spotOf(candidate.coordinates, 0),
+          layout,
           // (Ties placed the same however the map moves, not by which tiles come first)
           collision: {
-            boxes: rect,
+            boxes: rects,
             priority,
             id: candidate.key,
             // Behind a ridge (found only for those placed otherwise: many are left out anyway)
@@ -378,6 +425,26 @@
       for (const { start, points: line } of runs) {
         const end = start + line.length / 2 - 1;
         const inRun = anchors.filter((a) => a >= start && a <= end).map((a) => a - start);
+        if (candidate.icon) {
+          // At spots along it, its text over its icon (ex. a road's number on its shield)
+          const layout = pointLabelLayout(size.width, size.height, { icon: candidate.icon });
+          const { width: w, height: h } = candidate.icon;
+          for (const along of placeAtAnchors(line, inRun, w, h, bounds, {
+            margin: offscreenMargin,
+          })) {
+            const key = `${candidate.key}|${(along.anchor + start).toFixed(4)}`;
+            found.push({
+              candidate,
+              key,
+              at: { x: along.x, y: along.y },
+              ...spotOf(candidate.coordinates, along.anchor + start),
+              layout,
+              collision: { boxes: moveBoxes(layout.boxes, along.x, along.y), priority, id: key },
+              drawn: along.drawn,
+            });
+          }
+          continue;
+        }
         // (Placed a while past the screen too, as points are)
         const placements = placeAtAnchors(line, inRun, size.width, size.height, bounds, {
           margin: offscreenMargin,
@@ -388,6 +455,7 @@
             candidate,
             key,
             at: { x: along.x, y: along.y },
+            ...spotOf(candidate.coordinates, along.anchor + start),
             along: along.points,
             collision: {
               boxes: boxesAlongLine(along.points, size.height),
@@ -400,12 +468,109 @@
       }
     }
 
-    return found;
+    // Each the label of its text there before (from whichever tile), and one copy of each
+    const pixels =
+      layers != null ? 512 * 2 ** layers.zoom : (ctx.geo.projection?.scale() ?? 1) * 2 * Math.PI;
+    const near = sameLabelPixels / pixels;
+    const ids = labelIds.match(
+      found.map(({ candidate, spot, key }) => ({
+        group: candidate.group,
+        x: spot[0],
+        y: spot[1],
+        id: key,
+        near,
+      }))
+    );
+    const result: Shown[] = [];
+    const present = new Map<string, Shown>();
+    found.forEach((item, i) => {
+      const id = ids[i];
+      if (id == null) return;
+      const kept = { ...item, key: id, collision: { ...item.collision, id } };
+      result.push(kept);
+      present.set(id, kept);
+    });
+
+    // Those gone since (ex. not in a tile of the zoom now), kept at their spot while they fade
+    // out, rather than gone at once
+    const now = performance.now();
+    const linger = occludes && collisions ? collisions.fadeDuration * 2 : 0;
+    for (const [id, gone] of lastPresent) {
+      if (!present.has(id) && !leaving.has(id)) leaving.set(id, { item: gone, since: now });
+    }
+    const keep = [];
+    // (Placed from its spot on Earth each time, as the chart's coordinates change as a flat map
+    // zooms)
+    const place = placer(ctx, sphere);
+    const ground = layers?.ground ?? (() => 0);
+    for (const [id, { item, since }] of leaving) {
+      const [longitude, latitude] = item.lonLat;
+      const [x, z, y] = place(longitude, latitude, ground(longitude, latitude) + 1);
+      const at = present.has(id) || now - since > linger ? null : toScreen(x, y, z, false);
+      if (!at) {
+        leaving.delete(id);
+        continue;
+      }
+      const [mx, my] = [at.x - item.at.x, at.y - item.at.y];
+      const boxes = item.collision.boxes;
+      const moved = moveBoxes(Array.isArray(boxes) ? boxes : [boxes], mx, my);
+      result.push({
+        ...item,
+        at: { x: item.at.x + mx, y: item.at.y + my },
+        point: item.point && [x, y, z],
+        along: item.along?.map((n, i) => n + (i % 2 ? my : mx)),
+        collision: { boxes: moved, priority: -Infinity, id, leaving: true },
+        drawn: !moved.every(
+          (r) => r.x + r.width <= 0 || r.y + r.height <= 0 || r.x >= width || r.y >= height
+        ),
+      });
+      keep.push({ group: item.candidate.group, x: item.spot[0], y: item.spot[1], id, near });
+    }
+    // (So one coming back is the same label again)
+    labelIds.keep(keep);
+    lastPresent = present;
+    return result;
   });
 
+  /** Its labels' ids, kept as the tiles they come from change (see `LabelIds`) */
+  const labelIds = new LabelIds();
+  /** Its labels of the pass before, by id, and those since gone, fading out */
+  let lastPresent = new Map<string, Shown>();
+  const leaving = new Map<string, { item: Shown; since: number }>();
+
+  /**
+   * Pixels apart (on the map) a label of a text may be from one of the same text before to be that
+   * label: as a tile of another zoom has it at a slightly different spot
+   */
+  const sameLabelPixels = 24;
+
+  /** A spot along longitude / latitude pairs (at a point index, `i + t`), and in the world */
+  function spotOf(coordinates: number[], at: number) {
+    const count = coordinates.length / 2;
+    const i = Math.min(Math.max(Math.floor(at), 0), Math.max(count - 2, 0));
+    const t = count > 1 ? at - i : 0;
+    const lon = coordinates[i * 2] + t * ((coordinates[i * 2 + 2] ?? 0) - coordinates[i * 2]);
+    const lat =
+      coordinates[i * 2 + 1] + t * ((coordinates[i * 2 + 3] ?? 0) - coordinates[i * 2 + 1]);
+    const sin = Math.sin((lat * Math.PI) / 180);
+    return {
+      lonLat: [lon, lat] as [number, number],
+      spot: [(lon + 180) / 360, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)] as [
+        number,
+        number,
+      ],
+    };
+  }
+
   /** Where labels are kept from overlapping: its `GeoTile`'s, with its other `GeoTileLabels`' */
-  const own = layers ? undefined : new LabelCollisions();
-  const collisions = $derived(own ?? layers?.collisions(() => new LabelCollisions()));
+  const own = layers
+    ? undefined
+    : new LabelCollisions({
+        zoom: () => (ctx.geo.projection ? Math.log2(ctx.geo.projection.scale()) : 0),
+      });
+  const collisions = $derived(
+    own ?? layers?.collisions(() => new LabelCollisions({ zoom: () => layers.zoom }))
+  );
   const occludes = $derived(props.occlude !== false);
   // Placed among them (in the order declared, as each's effect runs), until it's gone
   $effect(() =>
@@ -428,9 +593,10 @@
     const font = style as CSSStyleDeclaration | undefined;
     // (Spaces as non-breaking, which SVG text measuring doesn't drop from the end)
     const measure = (text: string) => getStringWidth(text.replace(/ /g, '\u00a0'), font) ?? 0;
+    const icons: SceneLabel[] = [];
     const halos: SceneLabel[] = [];
     const letters: SceneLabel[] = [];
-    for (const { candidate, key, along, point: at, collision } of kept) {
+    for (const { candidate, key, along, point: at, at: onScreen, layout, collision } of kept) {
       const { feature } = candidate;
       const look = {
         class: className,
@@ -448,9 +614,37 @@
           'var(--color-surface-100, light-dark(white, black))',
         strokeWidth,
       };
-      if (at) {
-        const [x, y, z] = at;
-        letters.push({ ...look, ...halo, key: candidate.key, x, y, z, text: candidate.text });
+      if (layout) {
+        // At its point in the chart, or (along a line) on screen
+        const where = at
+          ? { x: at[0], y: at[1], z: at[2] }
+          : { x: 0, y: 0, z: 0, screen: onScreen };
+        const box = layout.icon;
+        const iconOpacity =
+          (candidate.icon?.opacity ?? opacity ?? 1) *
+          (placedLabels ? collisions!.opacity(collision) : 1);
+        if (candidate.icon && box && iconOpacity > 0) {
+          icons.push({
+            ...where,
+            key: `${key}:icon`,
+            text: '',
+            dx: box.x + box.width / 2,
+            dy: box.y + box.height / 2,
+            image: { href: candidate.icon.href, width: box.width, height: box.height },
+            opacity: iconOpacity,
+          });
+        }
+        if (candidate.text && look.opacity > 0) {
+          letters.push({
+            ...look,
+            ...halo,
+            ...where,
+            key,
+            text: candidate.text,
+            dx: layout.text.x,
+            dy: layout.text.y,
+          });
+        }
         continue;
       }
       // Letter by letter along the line on screen, each turned the way it runs; all the halos
@@ -475,7 +669,7 @@
         letters.push(placement);
       });
     }
-    return [...halos, ...letters];
+    return [...icons, ...halos, ...letters];
   });
 
   $effect(() => scene.addLabels(labels));

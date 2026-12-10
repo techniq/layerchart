@@ -19,6 +19,11 @@ export type GeoTileLayers = {
   readonly data: GeoTileData[];
   /** How many pixels across a tile is at its own zoom (the `GeoTile`'s `tileSize`) */
   readonly tileSize: number;
+  /**
+   * The map's zoom as its style reads it (as its 512 pixel tiles'), at the middle of the view (in a
+   * 3D view, as near or far as the camera sees the ground there)
+   */
+  readonly zoom: number;
   /** Load the vector tiles' `data` (ex. for `GeoTileLabels`), until the returned cleanup runs */
   want(): () => void;
   /**

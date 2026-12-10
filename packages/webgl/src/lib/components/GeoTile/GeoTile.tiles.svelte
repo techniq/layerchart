@@ -173,6 +173,9 @@
     get tileSize() {
       return tileSize;
     },
+    get zoom() {
+      return styleZoom;
+    },
     // (Called from an effect, which mustn't come to depend on the count)
     want() {
       untrack(() => dataWanters++);

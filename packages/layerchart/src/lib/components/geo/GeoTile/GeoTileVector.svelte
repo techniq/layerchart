@@ -227,7 +227,7 @@
     get zoom() {
       return zoom;
     },
-    collisions: new LabelCollisions(),
+    collisions: new LabelCollisions({ zoom: () => zoom }),
   });
 </script>
 

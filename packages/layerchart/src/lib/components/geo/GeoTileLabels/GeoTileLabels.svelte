@@ -12,6 +12,7 @@
   above the tiles: their `name` (or `value`), those overlapping a higher `priority` one left out.
 -->
 <script lang="ts">
+  import Image from '../../Image/Image.svelte';
   import Text from '../../Text/Text.svelte';
   import { GeoTileLabelsState, type GeoTileLabelsProps } from './GeoTileLabels.shared.svelte.js';
 
@@ -21,22 +22,38 @@
 </script>
 
 {#each s.labels as label (label.key)}
-  <Text
-    x={label.path ? undefined : label.x}
-    y={label.path ? undefined : label.y}
-    value={label.value}
-    path={label.path}
-    startOffset={label.path ? '50%' : undefined}
-    dominantBaseline={label.path ? 'middle' : undefined}
-    textAnchor="middle"
-    verticalAnchor="middle"
-    fill={label.fill}
-    stroke={label.stroke}
-    strokeWidth={props.strokeWidth}
-    fontSize={props.fontSize}
-    opacity={(props.opacity ?? 1) * s.opacityOf(label)}
-    class={s.className}
-  />
+  {@const fade = s.opacityOf(label)}
+  {@const iconOpacity = (label.icon?.opacity ?? props.opacity ?? 1) * fade}
+  {@const textOpacity = (props.opacity ?? 1) * fade}
+  <!-- (Those as yet see-through, ex. a style's fading in as the map zooms, left out) -->
+  {#if label.icon && iconOpacity > 0}
+    <Image
+      href={label.icon.href}
+      x={label.icon.x + label.icon.width / 2}
+      y={label.icon.y + label.icon.height / 2}
+      width={label.icon.width}
+      height={label.icon.height}
+      opacity={iconOpacity}
+    />
+  {/if}
+  {#if label.value && textOpacity > 0}
+    <Text
+      x={label.path ? undefined : label.x}
+      y={label.path ? undefined : label.y}
+      value={label.value}
+      path={label.path}
+      startOffset={label.path ? '50%' : undefined}
+      dominantBaseline={label.path ? 'middle' : undefined}
+      textAnchor="middle"
+      verticalAnchor="middle"
+      fill={label.fill}
+      stroke={label.stroke}
+      strokeWidth={props.strokeWidth}
+      fontSize={props.fontSize}
+      opacity={textOpacity}
+      class={s.className}
+    />
+  {/if}
 {/each}
 
 <style>
