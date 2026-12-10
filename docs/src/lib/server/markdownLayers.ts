@@ -28,7 +28,7 @@ export async function getMarkdownLayers(
 			const catalogPath = `/src/examples/catalog/${component}.json`;
 			const catalog = catalogPath in allCatalogs ? await allCatalogs[catalogPath]() : null;
 			const usages = catalog?.examples.find((e) => e.name === ref.name)?.components ?? [];
-			return intersectExampleLayers(usages, componentLayers[component] ?? []);
+			return intersectExampleLayers(usages, componentLayers[component] ?? [], component);
 		})
 	);
 
