@@ -1,0 +1,69 @@
+{
+  "name": "@layerchart/custom-renderer",
+  "description": "Render LayerChart outside the DOM with Svelte custom renderers: to SVG markup, images, or devices",
+  "author": "Sean Lynch <techniq35@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/techniq/layerchart",
+    "directory": "packages/custom-renderer"
+  },
+  "homepage": "https://layerchart.com",
+  "version": "0.0.0",
+  "type": "module",
+  "sideEffects": [
+    "./dist/register.js",
+    "./src/register.ts"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.build.json",
+    "package": "rimraf dist && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test:unit": "node --test --import ./src/register.ts \"test/**/*.test.ts\"",
+    "lint": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./renderer": {
+      "types": "./dist/renderer.d.ts",
+      "default": "./dist/renderer.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./register": {
+      "types": "./dist/register.d.ts",
+      "default": "./dist/register.js"
+    },
+    "./preprocess": {
+      "types": "./dist/preprocess.d.ts",
+      "default": "./dist/preprocess.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.15"
+  },
+  "dependencies": {
+    "magic-string": "^0.30.21"
+  },
+  "peerDependencies": {
+    "svelte": "^5.60.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "layerchart": "workspace:^",
+    "prettier": "^3.8.3",
+    "prettier-plugin-svelte": "^4.1.0",
+    "rimraf": "6.1.3",
+    "svelte": "5.60.0",
+    "typescript": "^6.0.3"
+  }
+}
