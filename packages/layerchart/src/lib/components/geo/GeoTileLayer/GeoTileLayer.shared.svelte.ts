@@ -25,6 +25,11 @@ export type GeoTileLayerPropsWithoutHTML = {
   stroke?: ColorProp<VectorTileFeature>;
   /** Outline width in pixels, the same at any zoom */
   strokeWidth?: number;
+  /**
+   * Pixels of gap along the middle of each line, what's beneath showing through: drawn as two
+   * lines `strokeWidth` wide either side of it (ex. a road's casing, or a tunnel's outline)
+   */
+  strokeGapWidth?: number;
   /** Dashes along lines and outlines, in pixels (ex. `'4 2'`), as SVG's `stroke-dasharray` */
   strokeDasharray?: string;
   fillOpacity?: number;

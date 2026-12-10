@@ -4,16 +4,46 @@
 
 <script lang="ts">
   import { clsx } from 'clsx';
-  import { renderPath2D, type ComputedStylesOptions } from '$lib/utils/canvas.js';
+  import {
+    getComputedStyles,
+    renderPath2D,
+    type ComputedStylesOptions,
+  } from '$lib/utils/canvas.js';
   import { GeoTileLayerState, type GeoTileLayerProps } from './GeoTileLayer.shared.svelte.js';
 
   let props: GeoTileLayerProps = $props();
 
   const s = new GeoTileLayerState(() => props);
 
+  /** A canvas for lines with a gap, kept between draws */
+  let gapCanvas: HTMLCanvasElement | undefined;
+
+  /**
+   * A layer the size of the chart's canvas, cleared, placed as it is: to draw lines with a gap
+   * onto, their gap cut out of them there (what's beneath showing through once it's drawn onto the
+   * chart's)
+   */
+  function gapLayer(ctx: CanvasRenderingContext2D) {
+    gapCanvas ??= document.createElement('canvas');
+    if (gapCanvas.width !== ctx.canvas.width) gapCanvas.width = ctx.canvas.width;
+    if (gapCanvas.height !== ctx.canvas.height) gapCanvas.height = ctx.canvas.height;
+    const layer = gapCanvas.getContext('2d');
+    if (!layer) return null;
+    layer.setTransform(1, 0, 0, 1, 0, 0);
+    layer.clearRect(0, 0, gapCanvas.width, gapCanvas.height);
+    layer.setTransform(ctx.getTransform());
+    return layer;
+  }
+
   function render(ctx: CanvasRenderingContext2D, styleOverrides?: ComputedStylesOptions) {
     // Picked by the pointer: drawn in the color it's picked by (lines a little wider, to reach)
     const hit = styleOverrides?.styles?.fill;
+    const gapWidth = props.strokeGapWidth ?? 0;
+    const gaps = gapWidth > 0 && !hit ? gapLayer(ctx) : null;
+    if (gaps) {
+      drawWithGaps(ctx, gaps, gapWidth);
+      return;
+    }
     for (const item of s.items) {
       const { box, extent } = item;
       const [u, v, size] = item.view;
@@ -33,6 +63,9 @@
       ctx.beginPath();
       ctx.rect(box.x, box.y, box.width, box.height);
       ctx.clip();
+      // Lines meeting (ex. a road's pieces, and their casings) without notches, as Svg's
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       for (const path of item.paths) {
         path.path2d ??= new Path2D(path.d);
         const placed = new Path2D();
@@ -68,6 +101,73 @@
     }
   }
 
+  /** Its lines either side of a gap: drawn whole onto `layer`, their gaps cut out, onto `ctx` */
+  function drawWithGaps(
+    ctx: CanvasRenderingContext2D,
+    layer: CanvasRenderingContext2D,
+    gapWidth: number
+  ) {
+    const classes = clsx('lc-geo-tile-layer-line', props.class);
+    const width = gapWidth + 2 * (props.strokeWidth ?? 1);
+    const dash =
+      props.strokeDasharray
+        ?.split(/[\s,]+/)
+        .map(Number)
+        .filter(Number.isFinite) ?? [];
+    layer.lineCap = 'round';
+    layer.lineJoin = 'round';
+    for (const pass of ['lines', 'gaps'] as const) {
+      layer.globalCompositeOperation = pass === 'gaps' ? 'destination-out' : 'source-over';
+      for (const item of s.items) {
+        const { box, extent } = item;
+        const [u, v, size] = item.view;
+        const sx = box.width / (size * extent);
+        const sy = box.height / (size * extent);
+        const matrix = new DOMMatrix([
+          sx,
+          0,
+          0,
+          sy,
+          box.x - u * extent * sx,
+          box.y - v * extent * sy,
+        ]);
+        layer.save();
+        layer.beginPath();
+        layer.rect(box.x, box.y, box.width, box.height);
+        layer.clip();
+        for (const path of item.paths) {
+          path.path2d ??= new Path2D(path.d);
+          const placed = new Path2D();
+          placed.addPath(path.path2d, matrix);
+          if (pass === 'gaps') {
+            layer.setLineDash([]);
+            layer.lineWidth = gapWidth;
+            layer.globalAlpha = 1;
+            layer.stroke(placed);
+            continue;
+          }
+          // (Its color resolved against the chart's canvas, as its other lines' are)
+          const look = getComputedStyles(ctx.canvas, {
+            styles: { stroke: path.stroke ?? s.stroke },
+            classes,
+          });
+          if (!look.stroke || look.stroke === 'none') continue;
+          layer.strokeStyle = look.stroke;
+          layer.lineWidth = width;
+          layer.setLineDash(dash);
+          layer.globalAlpha = props.strokeOpacity ?? 1;
+          layer.stroke(placed);
+        }
+        layer.restore();
+      }
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = props.opacity ?? 1;
+    ctx.drawImage(layer.canvas, 0, 0);
+    ctx.restore();
+  }
+
   s.chartCtx.registerComponent({
     name: 'GeoTileLayer',
     kind: 'mark',
@@ -90,6 +190,7 @@
         s.fill,
         s.stroke,
         props.strokeWidth,
+        props.strokeGapWidth,
         props.strokeDasharray,
         props.fillOpacity,
         props.strokeOpacity,

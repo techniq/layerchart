@@ -9,6 +9,7 @@
   let props: GeoTileLayerProps = $props();
 
   const s = new GeoTileLayerState(() => props);
+  const id = $props.id();
 </script>
 
 <g
@@ -17,7 +18,7 @@
   onpointerleave={s.pointed ? s.onpointerleave : undefined}
   onclick={s.pointed ? s.onclick : undefined}
 >
-  {#each s.items as item (item.key)}
+  {#each s.items as item, i (item.key)}
     {@const e = item.extent}
     {@const [u, v, size] = item.view}
     <!-- The tile's own units, clipped to its square (an `<svg>` clips by default) -->
@@ -30,23 +31,53 @@
       preserveAspectRatio="none"
       style:overflow="hidden"
     >
-      {#each item.paths as path}
-        <path
-          d={path.d}
-          fill={path.kind === 'line' ? 'none' : (path.fill ?? s.fill)}
-          stroke={path.stroke ?? s.stroke}
-          stroke-width={props.strokeWidth}
-          stroke-dasharray={props.strokeDasharray}
-          fill-opacity={props.fillOpacity}
-          stroke-opacity={props.strokeOpacity}
-          opacity={props.opacity}
-          vector-effect="non-scaling-stroke"
-          class={clsx(
-            path.kind === 'fill' ? 'lc-geo-tile-layer-fill' : 'lc-geo-tile-layer-line',
-            props.class
-          )}
-        />
-      {/each}
+      {#if props.strokeGapWidth}
+        <!-- Each line's gap cut out of them all, what's beneath showing through -->
+        <mask
+          id="{id}-gap-{i}"
+          maskUnits="userSpaceOnUse"
+          x={u * e}
+          y={v * e}
+          width={size * e}
+          height={size * e}
+        >
+          <rect x={u * e} y={v * e} width={size * e} height={size * e} fill="white" />
+          {#each item.paths as path}
+            <path
+              d={path.d}
+              fill="none"
+              stroke="black"
+              stroke-width={props.strokeGapWidth}
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              vector-effect="non-scaling-stroke"
+            />
+          {/each}
+        </mask>
+      {/if}
+      <g mask={props.strokeGapWidth ? `url(#${id}-gap-${i})` : undefined}>
+        {#each item.paths as path}
+          <path
+            d={path.d}
+            fill={path.kind === 'line' ? 'none' : (path.fill ?? s.fill)}
+            stroke={path.stroke ?? s.stroke}
+            stroke-width={props.strokeGapWidth
+              ? props.strokeGapWidth + 2 * (props.strokeWidth ?? 1)
+              : props.strokeWidth}
+            stroke-dasharray={props.strokeDasharray}
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill-opacity={props.fillOpacity}
+            stroke-opacity={props.strokeOpacity}
+            opacity={props.opacity}
+            vector-effect="non-scaling-stroke"
+            class={clsx(
+              path.kind === 'fill' ? 'lc-geo-tile-layer-fill' : 'lc-geo-tile-layer-line',
+              props.class
+            )}
+          />
+        {/each}
+      </g>
     </svg>
   {/each}
 </g>

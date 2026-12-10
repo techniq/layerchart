@@ -37,6 +37,11 @@ export type VectorTileStyle = {
   ) => { fill: string | null; stroke: string | null };
   /** In screen pixels */
   strokeWidth: number;
+  /**
+   * Screen pixels of gap along its lines' middles (drawn `strokeWidth` either side of it): drawn
+   * onto the image even without `strokes`, as `vectorTileLines` can't leave a gap
+   */
+  strokeGap?: number;
   /** In screen pixels */
   dash: number[] | null;
   fillOpacity: number;
@@ -108,7 +113,20 @@ export function drawVectorTile(
   }
   context.lineJoin = 'round';
   context.lineCap = 'round';
+  /** A layer for lines with a gap, their gap cut out of them there before they're drawn on */
+  let gapLayer: CanvasRenderingContext2D | null = null;
   for (const style of styles) {
+    const gap = style.strokeGap ?? 0;
+    if (gap > 0) {
+      gapLayer ??= layerOf(pixels);
+      if (gapLayer) {
+        drawGapLines(gapLayer, data, style, part, pixels, lineScale);
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.globalAlpha = style.strokeOpacity;
+        context.drawImage(gapLayer.canvas, 0, 0);
+        continue;
+      }
+    }
     for (const name of style.layers ?? Object.keys(data)) {
       const layer = data[name];
       if (!layer) continue;
@@ -146,6 +164,60 @@ export function drawVectorTile(
     }
   }
   return canvas;
+}
+
+/** A canvas `pixels` across to draw onto, cleared */
+function layerOf(pixels: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = pixels;
+  const context = canvas.getContext('2d');
+  if (context) {
+    context.lineJoin = 'round';
+    context.lineCap = 'round';
+  }
+  return context;
+}
+
+/** A style's lines either side of their gap, onto a cleared `layer` (opaque: see `strokeOpacity`) */
+function drawGapLines(
+  layer: CanvasRenderingContext2D,
+  data: VectorTileData,
+  style: VectorTileStyle,
+  part: TilePart,
+  pixels: number,
+  lineScale: number
+) {
+  layer.setTransform(1, 0, 0, 1, 0, 0);
+  layer.clearRect(0, 0, pixels, pixels);
+  const gap = style.strokeGap ?? 0;
+  for (const pass of ['lines', 'gaps'] as const) {
+    layer.globalCompositeOperation = pass === 'gaps' ? 'destination-out' : 'source-over';
+    for (const name of style.layers ?? Object.keys(data)) {
+      const tileLayer = data[name];
+      if (!tileLayer) continue;
+      const paths = pathsOf(tileLayer, style);
+      const scale = pixels / (tileLayer.extent * part.size);
+      layer.setTransform(
+        scale,
+        0,
+        0,
+        scale,
+        -part.u0 * tileLayer.extent * scale,
+        -part.v0 * tileLayer.extent * scale
+      );
+      const width = pass === 'gaps' ? gap : gap + 2 * style.strokeWidth;
+      layer.lineWidth = (width * lineScale) / scale;
+      layer.setLineDash(
+        pass === 'lines' && style.dash ? style.dash.map((d) => (d * lineScale) / scale) : []
+      );
+      for (const group of paths) {
+        if (!group.stroke) continue;
+        const path = (group.path ??= new Path2D(vectorTilePath(group.features)));
+        layer.strokeStyle = pass === 'gaps' ? '#000' : group.stroke;
+        layer.stroke(path);
+      }
+    }
+  }
 }
 
 /** Tiles loading, by URL: one request for the deeper tiles drawn from one */
@@ -237,6 +309,8 @@ export function vectorTileLines(
   const partKey = `${part.u0}/${part.v0}/${part.size}`;
   const found = byPart.get(partKey);
   if (found !== undefined) return found;
+  // (Drawn onto the image instead: see `strokeGap`)
+  if ((style.strokeGap ?? 0) > 0) return null;
 
   const { u0, v0, size } = part;
   const segments: number[] = [];

@@ -270,6 +270,7 @@
             ),
       }),
       strokeWidth: props.strokeWidth ?? style?.strokeWidth ?? 1,
+      strokeGap: props.strokeGapWidth,
       dash: (props.strokeDasharray ?? style?.strokeDasharray)?.split(/[\s,]+/).map(Number) ?? null,
       fillOpacity: (props.fillOpacity ?? 1) * opacity,
       strokeOpacity: (props.strokeOpacity ?? 1) * opacity,

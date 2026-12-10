@@ -109,4 +109,19 @@ describe('drawVectorTile', () => {
     expect(pixel(filled, 0.5, 0.5)).toEqual([0, 0, 255, 255]);
     expect(pixel(filled, 0.4, 0.5)).not.toEqual([255, 0, 0, 255]);
   });
+
+  it('draws lines with a gap onto the image either side of it, even without `strokes`', () => {
+    const style = { ...styleOf('rgb(255 0 0 / 1)'), strokeGap: 6 };
+    const look = { styles: [style], background: 'rgb(0 0 255)' };
+    for (const strokes of [true, false]) {
+      const canvas = drawVectorTile(data, look, { u0: 0, v0: 0, size: 1 }, 100, 1, strokes);
+      // Its gap showing the background beneath, 2 pixels of line either side
+      expect(pixel(canvas, 0.3, 0.25)).toEqual([0, 0, 255, 255]);
+      expect(pixel(canvas, 0.3, 0.21)).toEqual([255, 0, 0, 255]);
+      expect(pixel(canvas, 0.3, 0.29)).toEqual([255, 0, 0, 255]);
+      expect(pixel(canvas, 0.3, 0.18)).toEqual([0, 0, 255, 255]);
+    }
+    // Not drawn as lines
+    expect(vectorTileLines(data, style, { u0: 0, v0: 0, size: 1 })).toBeNull();
+  });
 });
