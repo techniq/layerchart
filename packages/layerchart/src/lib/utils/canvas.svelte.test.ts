@@ -4,6 +4,7 @@ import {
   scaleCanvas,
   getPixelColor,
   renderPathData,
+  renderPath2D,
   renderText,
   renderRect,
   renderCircle,
@@ -578,6 +579,61 @@ describe('renderPathData', () => {
 // ---------------------------------------------------------------------------
 // renderText
 // ---------------------------------------------------------------------------
+
+describe('renderPath2D', () => {
+  let canvas: HTMLCanvasElement;
+  let ctx: CanvasRenderingContext2D;
+
+  beforeEach(() => {
+    ({ canvas, ctx } = createCanvas());
+  });
+
+  afterEach(() => {
+    canvas.remove();
+  });
+
+  /** Red pixels' rows down column `x` */
+  const redRows = (x: number) => {
+    const { data } = ctx.getImageData(x, 0, 1, canvas.height);
+    const rows: number[] = [];
+    for (let y = 0; y < canvas.height; y++) {
+      if (data[y * 4] > 200 && data[y * 4 + 1] < 50 && data[y * 4 + 3] > 200) rows.push(y);
+    }
+    return rows;
+  };
+
+  it('places the path through `transform`, its lines as wide as without it', () => {
+    // A line across, in units 10 times smaller than the canvas's pixels
+    const path = new Path2D('M0,5 L20,5');
+    renderPath2D(
+      ctx,
+      path,
+      plainStroke('rgb(255, 0, 0)', '4'),
+      undefined,
+      new DOMMatrix([10, 0, 0, 10, 0, 0])
+    );
+
+    expect(redRows(100)).toEqual([48, 49, 50, 51]);
+    // (The context as it was)
+    expect(ctx.getTransform().a).toBe(1);
+  });
+
+  it('keeps its dashes as long as without it', () => {
+    const path = new Path2D('M0,5 L20,5');
+    renderPath2D(
+      ctx,
+      path,
+      { styles: { ...plainStroke('rgb(255, 0, 0)', '2').styles, strokeDasharray: '10 10' } },
+      undefined,
+      new DOMMatrix([10, 0, 0, 10, 0, 0])
+    );
+
+    const { data } = ctx.getImageData(0, 50, 200, 1);
+    const red = (x: number) => data[x * 4] > 200 && data[x * 4 + 3] > 200;
+    expect([2, 8, 22, 28].map(red)).toEqual([true, true, true, true]);
+    expect([12, 18, 32, 38].map(red)).toEqual([false, false, false, false]);
+  });
+});
 
 describe('renderText', () => {
   let canvas: HTMLCanvasElement;

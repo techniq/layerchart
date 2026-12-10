@@ -356,24 +356,49 @@ export function renderPathData(
 
 /**
  * Render a `Path2D` onto canvas context, styled as `renderPathData()` does.  `box` is its bounding
- * box, for gradient paints (else the canvas's)
+ * box, for gradient paints (else the canvas's).  `transform` places the path's own units (ex. a
+ * tile's) on the context, without copying the path, its lines' widths and dashes not scaled by it.
  */
 export function renderPath2D(
   ctx: CanvasRenderingContext2D,
   path: Path2D,
   styleOptions: ComputedStylesOptions = {},
-  box?: () => DOMMatrix | null
+  box?: () => DOMMatrix | null,
+  transform?: DOMMatrix
 ) {
+  // Through `transform`, with its lines as wide (and dashed) as they'd be without it
+  const placed = (draw: (ctx: CanvasRenderingContext2D) => void) =>
+    transform
+      ? (ctx: CanvasRenderingContext2D) => {
+          const scale = Math.sqrt(Math.abs(transform.a * transform.d - transform.b * transform.c));
+          ctx.save();
+          ctx.transform(
+            transform.a,
+            transform.b,
+            transform.c,
+            transform.d,
+            transform.e,
+            transform.f
+          );
+          if (scale > 0) {
+            ctx.lineWidth /= scale;
+            ctx.setLineDash(ctx.getLineDash().map((length) => length / scale));
+            ctx.lineDashOffset /= scale;
+          }
+          draw(ctx);
+          ctx.restore();
+        }
+      : draw;
   render(
     ctx,
     {
-      fill: (ctx) => ctx.fill(path),
-      stroke: (ctx) => ctx.stroke(path),
+      fill: placed((ctx) => ctx.fill(path)),
+      stroke: placed((ctx) => ctx.stroke(path)),
       box,
       fillBox: (ctx, box) => {
         // The path drawn back where it was through the box's matrix
         const inBox = new Path2D();
-        inBox.addPath(path, box.inverse());
+        inBox.addPath(path, transform ? box.inverse().multiply(transform) : box.inverse());
         ctx.save();
         ctx.transform(box.a, box.b, box.c, box.d, box.e, box.f);
         ctx.fill(inBox);
