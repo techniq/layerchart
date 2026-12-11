@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SeriesState } from './series.svelte.js';
-import type { Component } from 'svelte';
+import { flushSync, type Component } from 'svelte';
 
 type TestData = { date: string; apples: number; bananas: number; oranges: number };
 
@@ -220,6 +220,55 @@ describe('SeriesState', () => {
       // Clear selection to show all
       state.selectedKeys.clear();
       expect(state.visibleSeries).toHaveLength(3);
+    });
+
+    describe('when `selected` props change', () => {
+      /** Series whose `selected` props a test can change, as a parent component's would */
+      function createReactiveSeriesState(initial: any[]) {
+        const props = $state({ series: initial });
+        let state!: SeriesState<TestData, Component>;
+        $effect.root(() => {
+          state = new SeriesState<TestData, Component>(
+            () => props.series,
+            () => null
+          );
+        });
+        return { state, props };
+      }
+
+      it('should hide a series when it becomes selected: false', () => {
+        const { state, props } = createReactiveSeriesState(series);
+        expect(state.visibleSeries).toHaveLength(3);
+
+        props.series = series.map((s) => (s.key === 'bananas' ? { ...s, selected: false } : s));
+        flushSync();
+        expect(state.visibleSeries.map((s) => s.key)).toEqual(['apples', 'oranges']);
+      });
+
+      it('should show every series again when no series is selected: false any more', () => {
+        const { state, props } = createReactiveSeriesState(
+          series.map((s) => (s.key === 'bananas' ? { ...s, selected: false } : s))
+        );
+        expect(state.visibleSeries).toHaveLength(2);
+
+        props.series = series.map((s) => ({ ...s, selected: true }));
+        flushSync();
+        expect(state.visibleSeries).toHaveLength(3);
+        expect(state.isVisible('bananas')).toBe(true);
+      });
+
+      it('should keep a legend selection when the series are rebuilt with the same props', () => {
+        const { state, props } = createReactiveSeriesState(
+          series.map((s) => (s.key === 'bananas' ? { ...s, selected: false } : s))
+        );
+        state.selectedKeys.current = ['apples'];
+        expect(state.visibleSeries.map((s) => s.key)).toEqual(['apples']);
+
+        // New objects, same `selected` - as a `$derived` series array gives on any change
+        props.series = props.series.map((s) => ({ ...s }));
+        flushSync();
+        expect(state.visibleSeries.map((s) => s.key)).toEqual(['apples']);
+      });
     });
 
     it('should treat all visible when no series has selected: false', () => {
