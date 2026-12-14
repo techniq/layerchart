@@ -35,6 +35,7 @@ import { defaultSettings, type Settings } from './settings.svelte.js';
 import { GeoState } from './geo.svelte.js';
 import { FacetState, facetKey } from './facet.svelte.js';
 import type { TransformState } from './transform.svelte.js';
+import { fitTransform, resolveInitialView, type TransformView } from '$lib/utils/transformFit.js';
 import type { TooltipState } from './tooltip.svelte.js';
 import type { BrushDomainType, BrushState } from './brush.svelte.js';
 import { SeriesState, type SeriesLayout, type StackLayout } from './series.svelte.js';
@@ -283,6 +284,13 @@ export class ChartState<
   #initialZoom = $state<
     { brush: { x: BrushDomainType; y: BrushDomainType }; axis: 'x' | 'y' | 'both' } | undefined
   >();
+  /**
+   * Pan / zoom set on `transform` before `transformState` existed (ex. by an effect as the chart
+   * mounted), painted meanwhile and taken up by `TransformContext` once it loads
+   */
+  #pendingTransform = $state.raw<Partial<TransformView> | null>(null);
+  /** Stands in for `transformState` on a chart with a `transform`, until it loads */
+  #placeholderTransform: TransformState | undefined;
   tooltipState = $state<TooltipState>(null!);
   brushState = $state<BrushState>(null!);
   // TODO: handle TComponent
@@ -1498,15 +1506,39 @@ export class ChartState<
   });
 
   /**
+   * The `canvas` pan and zoom along one axis only, for a layer pinned on the other (`'x'` pins x,
+   * following y), or `null` without a `canvas` transform
+   */
+  axisTransformMatrix(pinned: 'x' | 'y'): AffineMatrix | null {
+    const transform = this.transform;
+    if (transform.mode !== 'canvas') return null;
+    const { scale: k, translate } = transform;
+    return pinned === 'x'
+      ? { a: 1, b: 0, c: 0, d: k, e: 0, f: translate.y }
+      : { a: k, b: 0, c: 0, d: 1, e: translate.x, f: 0 };
+  }
+
+  /**
    * The matrix a layer draws through: the `canvas` pan and zoom, the `isometric` view, then the
    * layer's `center` translate (on the floor, so a radial chart turns with the rest).  `null` when
    * nothing applies.  Inverted, it maps a pointer back to the scales.
+   *
+   * `ignoreTransform` of `'x'` or `'y'` keeps the layer pinned along that axis: it follows the
+   * `canvas` pan and zoom along the other only, without the `isometric` view.
    */
   layerMatrix({
     ignoreTransform = false,
     center = false,
-  }: { ignoreTransform?: boolean; center?: boolean | 'x' | 'y' } = {}): AffineMatrix | null {
-    const base = ignoreTransform ? null : this.#layerMatrix;
+  }: {
+    ignoreTransform?: boolean | 'x' | 'y';
+    center?: boolean | 'x' | 'y';
+  } = {}): AffineMatrix | null {
+    const base =
+      ignoreTransform === true
+        ? null
+        : ignoreTransform
+          ? this.axisTransformMatrix(ignoreTransform)
+          : this.#layerMatrix;
     const x = center === true || center === 'x' ? this.width / 2 : 0;
     const y = center === true || center === 'y' ? this.height / 2 : 0;
     if (!x && !y) return base;
@@ -1754,13 +1786,48 @@ export class ChartState<
   _baseYDomain = $derived(calcDomain('y', this.extents, this._yDomain));
 
   /**
-   * Where the transform starts, for a chart that opens zoomed — `transform.initialDomain`, or a
-   * `zoomToBrush()` that arrived before `TransformContext` had loaded.
+   * Whether the transform zooms a band scale's domain (`mode: 'domain'`), which it never zooms out
+   * past its full width
+   */
+  _isBandDomainTransform = $derived.by(() => {
+    const transform = this.props.transform;
+    if (transform?.mode !== 'domain') return false;
+    const axis = transform.axis ?? 'both';
+    return (
+      (axis !== 'y' && isScaleBand(this._xScaleProp)) ||
+      (axis !== 'x' && isScaleBand(this._yScaleProp))
+    );
+  });
+
+  /**
+   * `transform.scaleExtent` as the transform applies it, outside `projection` mode (which scales
+   * it by the projection's own scale): at least 1 zooming a band scale's domain
+   */
+  _transformScaleExtent = $derived.by((): [number, number] | undefined => {
+    const extent = this.props.transform?.scaleExtent;
+    if (!this._isBandDomainTransform) return extent;
+    return [Math.max(1, extent?.[0] ?? 1), extent?.[1] ?? Infinity];
+  });
+
+  /**
+   * Where the transform starts, for a chart that opens zoomed — a `zoomToBrush()` that arrived
+   * before `TransformContext` had loaded, `transform.initial`, or `transform.initialDomain`.
    *
    * `TransformContext` takes this as its initial scale/translate, so the chart it mounts into is
    * already where it should be.
    */
   _initialTransform = $derived.by(() => {
+    const initial = this.props.transform?.initial;
+    if (initial && !this.#initialZoom) {
+      return (
+        resolveInitialView(
+          initial,
+          { width: this.width, height: this.height },
+          this._transformScaleExtent
+        ) ?? undefined
+      );
+    }
+
     const zoom =
       this.#initialZoom ??
       (this.props.transform?.initialDomain
@@ -1790,14 +1857,16 @@ export class ChartState<
     if (this.transformState) return this.transformState;
 
     const props = this.props.transform;
+    if (!props) return undefined;
     const initial = this._initialTransform;
-    if (!props || !initial) return undefined;
+    const pending = this.#pendingTransform;
+    if (!initial && !pending) return undefined;
 
     return {
       mode: props.mode ?? 'none',
       axis: props.axis ?? 'both',
-      scale: initial.scale,
-      translate: initial.translate,
+      scale: pending?.scale ?? initial?.scale ?? 1,
+      translate: pending?.translate ?? initial?.translate ?? { x: 0, y: 0 },
     };
   });
 
@@ -2374,7 +2443,86 @@ export class ChartState<
     return this.brushState ?? (ChartState.#fallbackBrush as unknown as BrushState);
   }
   get transform() {
-    return this.transformState ?? (ChartState.#fallbackTransform as unknown as TransformState);
+    if (this.transformState) return this.transformState;
+    if (!this.props.transform) return ChartState.#fallbackTransform as unknown as TransformState;
+    return (this.#placeholderTransform ??= this.#createPlaceholderTransform());
+  }
+
+  /**
+   * `transform` while `TransformContext` loads: where the chart opens (see `_initialTransform`),
+   * with pan and zoom set on it meanwhile held for it to take up, rather than dropped.  Reports
+   * `mode: 'none'` until there's a view to show other than the default.
+   *
+   * Only a `canvas` or `domain` transform holds them: they start unzoomed, at a scale of 1 and no
+   * translate, as these are worked out from; a `projection`'s starts at the projection's own.
+   */
+  #createPlaceholderTransform(): TransformState {
+    const chart = this;
+    const view = () => chart.#transform;
+    const hold = (next: Partial<TransformView>) => {
+      const mode = chart.props.transform?.mode;
+      if (mode !== 'canvas' && mode !== 'domain') return;
+      chart.#pendingTransform = { ...chart.#pendingTransform, ...next };
+    };
+    return {
+      ...ChartState.#fallbackTransform,
+      get mode() {
+        return view()?.mode ?? 'none';
+      },
+      get scale() {
+        return view()?.scale ?? 1;
+      },
+      get translate() {
+        return view()?.translate ?? { x: 0, y: 0 };
+      },
+      get targetScale() {
+        return view()?.scale ?? 1;
+      },
+      get targetTranslate() {
+        return view()?.translate ?? { x: 0, y: 0 };
+      },
+      setScale: (scale: number) => hold({ scale }),
+      setTranslate: (translate: { x: number; y: number }) => hold({ translate }),
+      zoomTo: (
+        center: { x: number; y: number },
+        rect?: { width: number; height: number },
+        options?: Parameters<TransformState['zoomTo']>[2]
+      ) => {
+        const scale = view()?.scale ?? 1;
+        const fitted = fitTransform(
+          rect
+            ? {
+                x: center.x - rect.width / 2,
+                y: center.y - rect.height / 2,
+                width: rect.width,
+                height: rect.height,
+              }
+            : { ...center, width: 0, height: 0 },
+          { width: chart.width, height: chart.height },
+          {
+            ...options,
+            scale: rect ? undefined : scale,
+            scaleExtent: chart._transformScaleExtent,
+          }
+        );
+        hold(fitted);
+      },
+      reset: () => {
+        chart.#pendingTransform = null;
+      },
+    } as unknown as TransformState;
+  }
+
+  /**
+   * Pan / zoom set before `TransformContext` loaded, for it to take up (once) — or a
+   * `zoomToBrush()` from then, which `transform.initial` would otherwise fit over
+   */
+  _takePendingTransform(): Partial<TransformView> | null {
+    const pending = this.#pendingTransform;
+    this.#pendingTransform = null;
+    if (pending) return pending;
+    if (this.#initialZoom && this.props.transform?.initial) return this._initialTransform ?? null;
+    return null;
   }
   get series() {
     return this.seriesState ?? (ChartState.#fallbackSeries as unknown as SeriesState<TData, any>);

@@ -3,7 +3,7 @@ import type { draw as drawTransition } from 'svelte/transition';
 import type { MotionNoneOption, MotionTweenOption } from 'layerchart/utils/motion.svelte';
 import type { CurveFactory } from 'd3-shape';
 import type { ColorProp, DataProp } from 'layerchart';
-import type { LinkSweep, LinkType } from 'layerchart/utils/linkUtils';
+import type { LinkNodeSize, LinkSweep, LinkType } from 'layerchart/utils/linkUtils';
 import type { ValueProp } from '../../utils/values.js';
 import type { MarkerOptions } from '../Line/markers.js';
 
@@ -54,17 +54,17 @@ export type LinkProps = {
   /** The node each link ends at, as `source`.  @default (d) => d.target */
   target?: (d: any) => any;
   /**
-   * A node's pixels across the plot, for `source` / `target`.
+   * A node's pixels across the plot, for `source` / `target`: a property name or a function.
    *
    * @default (node) => node.x (`node.y` with a horizontal `orientation`)
    */
-  x?: (node: any) => number;
+  x?: string | ((node: any) => number);
   /**
-   * A node's pixels down the plot, for `source` / `target`.
+   * A node's pixels down the plot, for `source` / `target`: a property name or a function.
    *
    * @default (node) => node.y (`node.x` with a horizontal `orientation`)
    */
-  y?: (node: any) => number;
+  y?: string | ((node: any) => number);
   /**
    * The path's shape across the floor, as the core `Link`: a d3 `curve` (`d3`), or a preset
    * (`straight`, `square`, `beveled`, `rounded`, `swoop`).  Straight around a `globe`.
@@ -82,6 +82,14 @@ export type LinkProps = {
   sweep?: LinkSweep;
   /** Which way the tree it links grows. @default 'vertical' ('horizontal' with `sankey`) */
   orientation?: 'vertical' | 'horizontal';
+  /**
+   * The width of the `source` / `target` nodes (or a function of the node), whose `x` / `y` are
+   * their middles: a horizontal link then runs between the edges facing each other, as the core
+   * `Link`
+   */
+  nodeWidth?: LinkNodeSize;
+  /** The height of the `source` / `target` nodes, for a vertical link (see `nodeWidth`) */
+  nodeHeight?: LinkNodeSize;
   /**
    * Lay the link out around a circle, as the core `Link` on a `radial` chart: a node's `x` is
    * its angle (radians) and `y` its distance from the center, which is the origin (ex. inside a

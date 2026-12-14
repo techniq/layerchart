@@ -505,6 +505,201 @@ describe('TransformContext', () => {
     });
   });
 
+  describe('opening view', () => {
+    async function setup(chartProps: Record<string, any>, onearly?: (ctx: any) => void) {
+      let chartContext: any;
+      render(TransformTestHarness, {
+        chartProps,
+        oncontext: (ctx: any) => {
+          if (!chartContext) onearly?.(ctx);
+          chartContext = ctx;
+        },
+      });
+      await vi.waitFor(() => expect(chartContext?.transformState).toBeTruthy());
+      return {
+        get chart() {
+          return chartContext;
+        },
+        get transform() {
+          return chartContext.transform;
+        },
+      };
+    }
+
+    const instant = { type: 'tween', duration: 0 };
+
+    it('should open at `initial`, fitted to the chart', async () => {
+      const { transform } = await setup({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas',
+          initial: ({ fit }: any) => fit({ width: 200, height: 100 }, { padding: { right: 48 } }),
+        },
+      });
+
+      expect(transform.scale).toBeCloseTo(352 / 200);
+      expect(transform.translate.x).toBeCloseTo(0);
+      expect(transform.translate.y).toBeCloseTo((300 - 176) / 2);
+    });
+
+    it('should reset to `initial`, at the size the chart is now', async () => {
+      const chartProps = $state({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas' as const,
+          motion: instant,
+          initial: ({ fit }: any) => fit({ width: 200, height: 100 }),
+        },
+      });
+      const { transform } = await setup(chartProps);
+      expect(transform.scale).toBeCloseTo(2);
+
+      transform.setTranslate({ x: 30, y: 40 });
+      chartProps.width = 600;
+      await tick();
+      // A resize leaves the reader's pan alone
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(transform.translate).toEqual({ x: 30, y: 40 });
+
+      transform.reset();
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(3));
+      expect(transform.translate.x).toBeCloseTo(0);
+      expect(transform.translate.y).toBeCloseTo(0);
+    });
+
+    it('should fit again when what `initial` reads changes', async () => {
+      const bounds = $state({ width: 200, height: 100 });
+      const { transform } = await setup({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas',
+          motion: instant,
+          initial: ({ fit }: any) => fit(bounds),
+        },
+      });
+      expect(transform.scale).toBeCloseTo(2);
+
+      bounds.width = 400;
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(1));
+    });
+
+    it('should take up pan and zoom set before the transform loaded', async () => {
+      let early: { loaded: boolean; mode: string; scale: number } | undefined;
+      const { transform } = await setup(
+        { width: 400, height: 300, transform: { mode: 'canvas' } },
+        (ctx) => {
+          ctx.transform.setScale(2);
+          ctx.transform.setTranslate({ x: 10, y: 20 });
+          early = {
+            loaded: !!ctx.transformState,
+            mode: ctx.transform.mode,
+            scale: ctx.transform.scale,
+          };
+        }
+      );
+
+      // Set on the stand-in, which paints it meanwhile
+      expect(early).toEqual({ loaded: false, mode: 'canvas', scale: 2 });
+      expect(transform.scale).toBe(2);
+      expect(transform.translate).toEqual({ x: 10, y: 20 });
+      // Where it started is still where reset goes
+      expect(transform.initialScale).toBe(1);
+    });
+
+    it('should keep pan and zoom set before it loaded over the first fit of `initial`', async () => {
+      // Without a size until after the transform has loaded, so `initial` first fits then
+      const chartProps = $state({
+        width: 0,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas' as const,
+          motion: instant,
+          initial: ({ fit }: any) => fit({ width: 200, height: 100 }),
+        },
+      });
+      const { transform } = await setup(chartProps, (ctx) => {
+        ctx.transform.setScale(3);
+        ctx.transform.setTranslate({ x: 5, y: 6 });
+      });
+      chartProps.width = 400;
+      await tick();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(transform.scale).toBe(3);
+      expect(transform.translate).toEqual({ x: 5, y: 6 });
+      // Reset still fits
+      transform.reset();
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+    });
+
+    it('should open at a `zoomToBrush()` from before it loaded, rather than `initial`', async () => {
+      const { chart, transform } = await setup(
+        {
+          width: 400,
+          padding: 0,
+          height: 300,
+          data: [{ x: 0 }, { x: 100 }],
+          x: 'x',
+          transform: {
+            mode: 'domain',
+            axis: 'x',
+            motion: instant,
+            initial: ({ fit }: any) => fit({ width: 400, height: 300 }),
+          },
+        },
+        (ctx) => ctx.zoomToBrush({ x: [25, 75], y: [null, null] }, 'x')
+      );
+
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+      expect(chart.xDomain[0]).toBeCloseTo(25);
+      expect(chart.xDomain[1]).toBeCloseTo(75);
+    });
+
+    it('should not hold pan and zoom set before a `projection` transform loaded', async () => {
+      let early: number | undefined;
+      const { transform } = await setup(
+        { width: 400, height: 300, transform: { mode: 'projection' } },
+        (ctx) => {
+          ctx.transform.setScale(5);
+          early = ctx.transform.scale;
+        }
+      );
+
+      // In the projection's own units, which a scale worked out from 1 would be wrong in
+      expect(early).not.toBe(5);
+      expect(transform.scale).not.toBe(5);
+    });
+
+    it('should zoom to a rect with padding, alignment and a cap', async () => {
+      const { transform } = await setup({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: { mode: 'canvas', motion: instant },
+      });
+
+      transform.zoomTo(
+        { x: 20, y: 15 },
+        { width: 40, height: 30 },
+        { maxScale: 2, align: 'start', padding: 10 }
+      );
+      await vi.waitFor(() => expect(transform.scale).toBe(2));
+      expect(transform.translate).toEqual({ x: 10, y: 10 });
+
+      // Without a rect, the point is centred at the zoom it's at
+      transform.zoomTo({ x: 100, y: 75 });
+      await vi.waitFor(() => expect(transform.translate).toEqual({ x: 0, y: 0 }));
+      expect(transform.scale).toBe(2);
+    });
+  });
+
   describe('click after a drag', () => {
     /** Render the harness with a clickable child inside the transform context */
     async function setup(chartProps: Record<string, any>) {
@@ -606,6 +801,37 @@ describe('TransformContext', () => {
     it('should still zoom on a double click', async () => {
       const { transform, dblclick } = await setup({ transform: { mode: 'canvas' } });
 
+      dblclick(100, 100);
+
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+    });
+
+    it('should not zoom on a double click on a link', async () => {
+      const { transform } = await setup({ transform: { mode: 'canvas' } });
+
+      // A card that's a link (ex. to the game it shows), double clicked on its text
+      const element = document.querySelector<HTMLElement>('.lc-transform-context')!;
+      const link = document.createElement('a');
+      link.href = '#';
+      const text = document.createElement('span');
+      link.append(text);
+      element.append(link);
+      text.dispatchEvent(
+        new MouseEvent('dblclick', { detail: 2, bubbles: true, cancelable: true })
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(transform.scale).toBe(1);
+    });
+
+    it('should zoom on a double click when the chart is itself inside a link', async () => {
+      const { transform, dblclick } = await setup({ transform: { mode: 'canvas' } });
+
+      const element = document.querySelector<HTMLElement>('.lc-transform-context')!;
+      const link = document.createElement('a');
+      link.href = '#';
+      element.before(link);
+      link.append(element);
       dblclick(100, 100);
 
       await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
@@ -771,6 +997,18 @@ describe('TransformContext', () => {
 
       expect(transform.scale).toBe(1);
       expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('should zoom on a trackpad pinch without the activation key held', async () => {
+      // A pinch arrives as a wheel with the control key held, ten times as strong
+      const { transform, wheel } = await setup({
+        transform: { mode: 'canvas', scrollMode: 'scale', scrollActivationKey: 'shift' },
+      });
+
+      const event = wheel({ deltaY: -10, ctrlKey: true });
+
+      expect(transform.scale).toBeCloseTo(ZOOM_IN, 5);
+      expect(event.defaultPrevented).toBe(true);
     });
 
     it('should zoom on a vertical scroll with shift held as the activation key', async () => {
