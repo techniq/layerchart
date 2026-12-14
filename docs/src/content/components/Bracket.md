@@ -31,7 +31,7 @@ Leave byes out of the data: they take no row.
 
 ## Play-in games
 
-`round` gives each round its own column. Without it, rounds count back from the final.
+`round`, a number, gives each round its own column. Without it, rounds count back from the final.
 
 :example{ name="play-in" }
 

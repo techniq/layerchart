@@ -65,9 +65,9 @@ export type BracketOptions<T = any> = {
   next?: Accessor<T>;
 
   /**
-   * A row's round, which puts it in a column: one column per distinct round, in order.  Unset,
-   * rounds count back from the final by depth, so a node deeper than its neighbours (a play-in
-   * game) gets a column of its own.
+   * A row's round number, which puts it in a column: one column per distinct round, in order.
+   * Unset (or not a number for every row), rounds count back from the final by depth, so a node
+   * deeper than its neighbours (a play-in game) gets a column of its own.
    */
   round?: Accessor<T>;
 
@@ -107,6 +107,16 @@ function isHierarchy<T>(data: unknown): data is HierarchyNode<T> {
   return !!data && typeof data === 'object' && 'descendants' in data && 'ancestors' in data;
 }
 
+/** As `node.copy()`, keeping each node's `id` (as from `d3.stratify()`), which it drops */
+function copyHierarchy<T>(root: HierarchyNode<T>): HierarchyNode<T> {
+  return hierarchy<any>(root, (n) => n.children).eachBefore((n) => {
+    const source = n.data as HierarchyNode<T>;
+    n.data = source.data;
+    if (source.value !== undefined) (n as { value?: number }).value = source.value;
+    if (source.id !== undefined) (n as { id?: string }).id = source.id;
+  }) as HierarchyNode<T>;
+}
+
 /**
  * Lay out a tournament bracket: each node (a game, or a series) in a column by its round and
  * midway down between the nodes feeding it, the final last.
@@ -120,18 +130,28 @@ export function bracket<T = any>(
   options: BracketOptions<T> = {}
 ): BracketLayout<T> {
   const { size = [1, 1], nodeSize } = options;
-  const roundOf = options.round != null ? accessor(options.round) : null;
 
   // One hierarchy per root (the final, or a third-place game beside it), each node fed by the
-  // rows whose `next` is it
-  const roots = (isHierarchy<T>(data) ? [data] : stratify(data ?? [], options)) as BracketNode<T>[];
+  // rows whose `next` is it.  A hierarchy passed in is laid out as a copy, leaving it as it was
+  // and giving new nodes to draw for each layout.
+  const roots = (
+    isHierarchy<T>(data) ? [copyHierarchy(data)] : stratify(data ?? [], options)
+  ) as BracketNode<T>[];
   const nodes = roots.flatMap((root) => root.descendants());
 
   // Rounds, by `round` or back from the final by depth
   const maxDepth = Math.max(0, ...nodes.map((n) => n.depth));
-  for (const n of nodes) {
-    n.round = roundOf ? Number(roundOf(n.data)) : maxDepth - n.depth + 1;
+  const roundOf = options.round != null ? accessor(options.round) : null;
+  const given = roundOf ? nodes.map((n) => Number(roundOf(n.data))) : null;
+  const numbered = given?.every(Number.isFinite) ?? false;
+  if (given && !numbered) {
+    console.warn(
+      '[LayerChart] `bracket()`: `round` gave a value that is not a number, so rounds are counted back from the final instead'
+    );
   }
+  nodes.forEach((n, i) => {
+    n.round = numbered ? given![i] : maxDepth - n.depth + 1;
+  });
   const rounds = [...new Set(nodes.map((n) => n.round))].sort((a, b) => a - b);
   const roundIndex = new Map(rounds.map((r, i) => [r, i]));
 
@@ -236,7 +256,8 @@ export function bracket<T = any>(
 function stratify<T>(data: T[], options: BracketOptions<T>): HierarchyNode<T>[] {
   const idOf = accessor(options.id ?? 'id');
   const nextOf = accessor(options.next ?? 'next');
-  const byId = new Map<unknown, T>(data.map((d) => [idOf(d), d]));
+  // By id as a string, as `d3.stratify()` matches them (so `next: '3'` finds `id: 3`)
+  const byId = new Map<string, T>(data.map((d) => [String(idOf(d)), d]));
 
   const parentOf = new Map<T, T>();
   /** Whether `from` is `to` or goes on (by `next`) to it */
@@ -247,7 +268,7 @@ function stratify<T>(data: T[], options: BracketOptions<T>): HierarchyNode<T>[] 
   const childrenOf = new Map<T, T[]>();
   for (const d of data) {
     const next = nextOf(d);
-    const parent = next == null ? undefined : byId.get(next);
+    const parent = next == null ? undefined : byId.get(String(next));
     if (parent === undefined || reaches(parent, d)) continue;
     parentOf.set(d, parent);
     const siblings = childrenOf.get(parent);

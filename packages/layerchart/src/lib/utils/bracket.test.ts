@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { hierarchy } from 'd3-hierarchy';
 
 import { bracket, type BracketNode } from './bracket.js';
@@ -154,11 +154,42 @@ describe('bracket', () => {
     });
     const { nodes, columns } = bracket(root, { direction: 'mirrored' });
     expect(columns.map((c) => c.round)).toEqual([1, 2, 3, 2, 1]);
-    // Its own nodes, placed (as `d3.tree()` places them)
+    // A copy of its nodes, placed (as `d3.tree()` places them), leaving the one passed in as it was
     const final = nodes.find((n) => n.data.name === 'final')!;
-    expect(final).toBe(root);
+    expect(final).not.toBe(root);
+    expect(final.data).toBe(root.data);
     expect(final.column).toBe(2);
     expect(final.children?.map((c) => c.data.name)).toEqual(['semi1', 'semi2']);
+    expect(root).not.toHaveProperty('column');
+  });
+
+  it('gives new nodes for each layout of a hierarchy, keeping their ids', () => {
+    const root = hierarchy({ id: 'final', children: [{ id: 'a' }, { id: 'b' }] });
+    root.each((n) => ((n as { id?: string }).id = n.data.id));
+    const ltr = bracket(root);
+    const rtl = bracket(root, { direction: 'rtl' });
+    expect(rtl.nodes[0]).not.toBe(ltr.nodes[0]);
+    expect(ltr.nodes.map((n) => n.id)).toEqual(['final', 'a', 'b']);
+    expect(ltr.nodes[1].x).toBeLessThan(ltr.nodes[0].x);
+    expect(rtl.nodes[1].x).toBeGreaterThan(rtl.nodes[0].x);
+  });
+
+  it('counts rounds by depth when `round` is not a number', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const games = field(4).map((g) => ({ ...g, round: g.round === 2 ? 'Final' : 'Semifinal' }));
+    const { columns } = bracket(games, { round: 'round' });
+    expect(columns.map((c) => c.round)).toEqual([1, 2]);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('matches `next` to `id` as strings', () => {
+    const { links } = bracket([
+      { id: 1, next: '3' },
+      { id: 2, next: '3' },
+      { id: 3, next: null },
+    ]);
+    expect(links.map((l) => `${l.target.id}->${l.source.id}`)).toEqual(['1->3', '2->3']);
   });
 
   it('lays out flat rows as d3 hierarchy nodes', () => {
