@@ -142,6 +142,46 @@ type GetLinkPresetPathProps = {
   bend?: number;
 };
 
+/** A node's size along a link, or a function of the node */
+export type LinkNodeSize = number | ((node: any) => number);
+
+/**
+ * A link's ends moved from its nodes' middles out to their edges facing each other: across by
+ * half each node's `nodeWidth` with a horizontal `orientation`, down by half its `nodeHeight` with
+ * a vertical one.  Ends level along that axis stay where they are.
+ */
+export function linkNodeEdges(
+  source: LinkCoords,
+  target: LinkCoords,
+  {
+    orientation,
+    nodeWidth,
+    nodeHeight,
+    sourceNode,
+    targetNode,
+  }: {
+    orientation: 'horizontal' | 'vertical';
+    nodeWidth?: LinkNodeSize;
+    nodeHeight?: LinkNodeSize;
+    sourceNode?: any;
+    targetNode?: any;
+  }
+): { source: LinkCoords; target: LinkCoords } {
+  const size = orientation === 'horizontal' ? nodeWidth : nodeHeight;
+  if (size == null) return { source, target };
+  const axis = orientation === 'horizontal' ? 'x' : 'y';
+  const dir = Math.sign(target[axis] - source[axis]);
+  if (!dir) return { source, target };
+  const half = (node: any) => {
+    const value = typeof size === 'function' ? size(node) : size;
+    return Number.isFinite(value) ? value / 2 : 0;
+  };
+  return {
+    source: { ...source, [axis]: source[axis] + dir * half(sourceNode) },
+    target: { ...target, [axis]: target[axis] - dir * half(targetNode) },
+  };
+}
+
 export function getLinkPresetPath(opts: GetLinkPresetPathProps) {
   const { source, target, type } = opts;
   if (isSamePoint(source, target)) return '';
