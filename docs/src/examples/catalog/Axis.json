@@ -4489,6 +4489,20 @@
       "line": "<Axis placement=\"bottom\" rule />"
     },
     {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 31,
+      "line": "<Axis placement=\"bottom\" rule />"
+    },
+    {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 36,
+      "line": "<Axis placement=\"left\" rule />"
+    },
+    {
       "example": "color-via-ordinal-scale",
       "component": "Line",
       "path": "/docs/components/Line/color-via-ordinal-scale",
@@ -6337,5 +6351,5 @@
       "line": "<Axis placement=\"back\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:44.868Z"
+  "updatedAt": "2026-12-14T04:19:11.403Z"
 }

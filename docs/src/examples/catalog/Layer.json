@@ -30,6 +30,36 @@
       "createdAt": "2026-02-18T13:27:36.000Z",
       "updatedAt": "2026-02-18T13:27:36.000Z",
       "height": 200
+    },
+    {
+      "name": "pinned-axes",
+      "title": "pinned axes",
+      "path": "/docs/components/Layer/pinned-axes",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 25,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 26,
+          "line": "<Points r={3} fillOpacity={0.6} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 31,
+          "line": "<Axis placement=\"bottom\" rule />"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 400
     }
   ],
   "usage": [
@@ -1376,6 +1406,97 @@
       "path": "/docs/components/BoxPlot/with-violin",
       "lineNumber": 61,
       "line": "<Layer>"
+    },
+    {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 14,
+      "line": "<Layer>"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 19,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 34,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 100,
+      "line": "<Layer type=\"svg\" pointerEvents={false}>"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 120,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 147,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"y\" pointerEvents={false}>"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 31,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 46,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 124,
+      "line": "<Layer type=\"svg\" pointerEvents={false}>"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 144,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 171,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"y\" pointerEvents={false}>"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 19,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 34,
+      "line": "<Layer type=\"html\">"
     },
     {
       "example": "basic",
@@ -3079,6 +3200,27 @@
       "line": "<Layer center type=\"html\">"
     },
     {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 25,
+      "line": "<Layer>"
+    },
+    {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 30,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"y\">"
+    },
+    {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 35,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"x\">"
+    },
+    {
       "example": "color-via-ordinal-scale",
       "component": "Line",
       "path": "/docs/components/Line/color-via-ordinal-scale",
@@ -4745,5 +4887,5 @@
       "line": "<Layer onpointermove={onPointerMove}>"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.862Z"
+  "updatedAt": "2026-12-14T04:23:02.302Z"
 }
