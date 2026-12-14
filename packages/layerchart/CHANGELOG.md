@@ -1,5 +1,43 @@
 # LayerChart
 
+## 2.17.0
+
+### Minor Changes
+
+- feat: Add `Bracket` layout component (and `bracket()`) for tournament brackets, with columns by round, byes and `ltr` / `rtl` / `mirrored` directions ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- feat(Layer): Support `ignoreTransform="x"` / `"y"` to pin a layer along one axis while following the `canvas` pan and zoom along the other, with `Text` keeping its size ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- feat: Add `lineage()` util returning a hierarchy or graph node's ancestors, descendants and the links between them ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- feat(Link): Add `nodeWidth` / `nodeHeight` to run a link between the facing edges of its `source` and `target` nodes rather than their middles ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- feat(Link): Accept a property name for `x` / `y` (ex. `x="x" y="y"`) as well as a function ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- feat(TransformContext): Add `initial` to open the view fitted once the chart has a size, returning there on `reset()`, with `fit` placing a rect as `zoomTo()` does ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- feat(TransformContext): Add `zoomTo()` options to keep `padding` clear, `fit` one side, `align` within the room left and cap the zoom at `maxScale` ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+### Patch Changes
+
+- fix(Brush): Only draw, move, or resize a selection with the primary button, so middle-button, right-button, and Ctrl drags leave it unchanged ([#1053](https://github.com/techniq/layerchart/pull/1053))
+
+- feat(Link): Draw an array of `source` / `target` links passed as `data` (ex. a hierarchy's `links()`), as `@layerchart/webgl`'s does ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Link): Place rows of `x1` / `y1` / `x2` / `y2` at their longitude and latitude through a map's projection ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Link): End a row without `x2` / `y2` over its start rather than at the plot's corner, standing straight up when raised by `z2` ([#1049](https://github.com/techniq/layerchart/pull/1049))
+
+- fix(Text): Keep `Html` layer text on one line near the layer's right edge rather than wrapping ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- fix(TransformContext): Don't zoom on a double click on a link, button or form control inside the chart ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- fix(Chart): Hold pan and zoom set on `context.transform` before transform support loads (`canvas` and `domain` modes), rather than dropping it ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- fix(TransformContext): Zoom the chart on a trackpad pinch even with `scrollActivationKey` set, rather than leaving the browser to zoom the page ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
+- fix(TransformContext): Center the point at the current zoom with `zoomTo(center)`, which was off away from scale 1 ([#1058](https://github.com/techniq/layerchart/pull/1058))
+
 ## 2.16.0
 
 ### Minor Changes
