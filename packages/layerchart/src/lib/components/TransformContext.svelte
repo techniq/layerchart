@@ -117,6 +117,11 @@
   const sized = $derived(!!ctx && ctx.width > 0 && ctx.height > 0);
   /** Whether `initial` has had a size to fit to, so the first fit it gets is at once */
   let fittedBefore = untrack(() => !!transformState.resolveInitial());
+  /**
+   * Whether pan or zoom was set on the chart before this had loaded, which the first fit leaves
+   * where it was set (as any later one would a pan)
+   */
+  let held = false;
 
   // Sync initial transform values when they change (e.g., when projection changes for geo transforms)
   $effect.pre(() => {
@@ -144,7 +149,7 @@
         transformState.scrollMode = defaultScrollMode(newMode);
       }
     } else if (firstFit) {
-      transformState.reset({ instant: true });
+      if (!held) transformState.reset({ instant: true });
     } else if (initialChanged) {
       transformState.reset();
     }
@@ -246,7 +251,10 @@
 
   // Pan and zoom set on the chart before this had loaded (ex. as it mounted), taken up at once
   const pending = ctx?._takePendingTransform();
-  if (pending) transformState.jumpTo(pending);
+  if (pending) {
+    transformState.jumpTo(pending);
+    held = true;
+  }
 
   function onPointerDown(e: PointerEvent & { currentTarget: HTMLElement }) {
     onpointerdown?.(e);

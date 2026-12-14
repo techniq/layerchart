@@ -612,6 +612,71 @@ describe('TransformContext', () => {
       expect(transform.initialScale).toBe(1);
     });
 
+    it('should keep pan and zoom set before it loaded over the first fit of `initial`', async () => {
+      // Without a size until after the transform has loaded, so `initial` first fits then
+      const chartProps = $state({
+        width: 0,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas' as const,
+          motion: instant,
+          initial: ({ fit }: any) => fit({ width: 200, height: 100 }),
+        },
+      });
+      const { transform } = await setup(chartProps, (ctx) => {
+        ctx.transform.setScale(3);
+        ctx.transform.setTranslate({ x: 5, y: 6 });
+      });
+      chartProps.width = 400;
+      await tick();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(transform.scale).toBe(3);
+      expect(transform.translate).toEqual({ x: 5, y: 6 });
+      // Reset still fits
+      transform.reset();
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+    });
+
+    it('should open at a `zoomToBrush()` from before it loaded, rather than `initial`', async () => {
+      const { chart, transform } = await setup(
+        {
+          width: 400,
+          padding: 0,
+          height: 300,
+          data: [{ x: 0 }, { x: 100 }],
+          x: 'x',
+          transform: {
+            mode: 'domain',
+            axis: 'x',
+            motion: instant,
+            initial: ({ fit }: any) => fit({ width: 400, height: 300 }),
+          },
+        },
+        (ctx) => ctx.zoomToBrush({ x: [25, 75], y: [null, null] }, 'x')
+      );
+
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+      expect(chart.xDomain[0]).toBeCloseTo(25);
+      expect(chart.xDomain[1]).toBeCloseTo(75);
+    });
+
+    it('should not hold pan and zoom set before a `projection` transform loaded', async () => {
+      let early: number | undefined;
+      const { transform } = await setup(
+        { width: 400, height: 300, transform: { mode: 'projection' } },
+        (ctx) => {
+          ctx.transform.setScale(5);
+          early = ctx.transform.scale;
+        }
+      );
+
+      // In the projection's own units, which a scale worked out from 1 would be wrong in
+      expect(early).not.toBe(5);
+      expect(transform.scale).not.toBe(5);
+    });
+
     it('should zoom to a rect with padding, alignment and a cap', async () => {
       const { transform } = await setup({
         width: 400,

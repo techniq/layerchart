@@ -228,7 +228,7 @@ It runs again when what it reads changes (ex. new data), easing to the new view,
 
 :example{ component="Bracket" name="large" }
 
-Pan and zoom set on `context.transform` before transform support has loaded (`setScale()`, `setTranslate()`, `zoomTo()`) are held and painted meanwhile, then taken up once it loads, rather than dropped.
+In `canvas` and `domain` modes, pan and zoom set on `context.transform` before transform support has loaded (`setScale()`, `setTranslate()`, `zoomTo()`) are held and painted meanwhile, then taken up once it loads, rather than dropped.
 
 ## Programmatic control
 
