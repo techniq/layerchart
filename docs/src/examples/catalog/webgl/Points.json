@@ -557,6 +557,13 @@
       "line": "<Points r={1.5} class=\"fill-surface-content\" />"
     },
     {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 26,
+      "line": "<Points r={3} fillOpacity={0.6} />"
+    },
+    {
       "example": "threshold",
       "component": "LineChart",
       "path": "/docs/components/LineChart/threshold",
@@ -732,5 +739,5 @@
       "line": "<Points r={2} class=\"fill-primary stroke-primary\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:50.715Z"
+  "updatedAt": "2026-12-14T04:19:16.360Z"
 }

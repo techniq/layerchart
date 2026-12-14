@@ -143,6 +143,48 @@
       "line": "<Link"
     },
     {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 19,
+      "line": "<Link"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 21,
+      "line": "<Link"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 103,
+      "line": "<Link"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 33,
+      "line": "<Link"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 127,
+      "line": "<Link"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 21,
+      "line": "<Link"
+    },
+    {
       "example": "disjoint-graph",
       "component": "ForceSimulation",
       "path": "/docs/components/ForceSimulation/disjoint-graph",
@@ -283,5 +325,5 @@
       "line": "<Link data={links} orientation=\"vertical\" class=\"stroke-surface-content/40\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.965Z"
+  "updatedAt": "2026-12-14T04:19:12.723Z"
 }

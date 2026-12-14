@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T05:47:35.951Z",
-  "totalComponents": 85,
-  "totalExamples": 1069,
+  "generatedAt": "2026-12-14T04:22:59.786Z",
+  "totalComponents": 86,
+  "totalExamples": 1076,
   "components": [
     {
       "component": "AnnotationLine",
@@ -2392,6 +2392,47 @@
       ]
     },
     {
+      "component": "Bracket",
+      "examples": [
+        {
+          "name": "basic",
+          "path": "/example/Bracket/basic",
+          "checksum": "696de42620ed7c764e23b63a744e6b8d",
+          "height": 360
+        },
+        {
+          "name": "byes",
+          "path": "/example/Bracket/byes",
+          "checksum": "b74c2ca304f739a54a8f4c91c25d86d0",
+          "height": 320
+        },
+        {
+          "name": "direction",
+          "path": "/example/Bracket/direction",
+          "checksum": "d7633c8a770b7d7f8ceb1f911c16035d",
+          "height": 492
+        },
+        {
+          "name": "hierarchy",
+          "path": "/example/Bracket/hierarchy",
+          "checksum": "c518a33f46d39a1952365a1845397c2b",
+          "height": 240
+        },
+        {
+          "name": "large",
+          "path": "/example/Bracket/large",
+          "checksum": "2a2e7cf55ea77e69c12b27419f54bc94",
+          "height": 552
+        },
+        {
+          "name": "play-in",
+          "path": "/example/Bracket/play-in",
+          "checksum": "e0c6dbf0c0725f1b257c5d211410b1b2",
+          "height": 480
+        }
+      ]
+    },
+    {
       "component": "Brush",
       "examples": [
         {
@@ -4165,6 +4206,12 @@
           "path": "/example/Layer/all-3-layers",
           "checksum": "a5fa41e9c0b0adaaa3714cbd118ce7f6",
           "height": 200
+        },
+        {
+          "name": "pinned-axes",
+          "path": "/example/Layer/pinned-axes",
+          "checksum": "18d0e0ab2a68edbbb9fb818e42feaf0a",
+          "height": 400
         }
       ]
     },

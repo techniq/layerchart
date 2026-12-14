@@ -198,6 +198,48 @@
       "line": "<Group x={(gap / 2) * (s.key === 'male' ? -1 : 1)}>"
     },
     {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 32,
+      "line": "<Group x={node.x - cardWidth / 2} y={node.y - cardHeight / 2}>"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 36,
+      "line": "<Group"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 123,
+      "line": "<Group"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 48,
+      "line": "<Group"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 147,
+      "line": "<Group"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 36,
+      "line": "<Group"
+    },
+    {
       "example": "flame-chart",
       "component": "BrushContext",
       "path": "/docs/components/BrushContext/flame-chart",
@@ -499,5 +541,5 @@
       "line": "<Group"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.745Z"
+  "updatedAt": "2026-12-14T04:19:12.461Z"
 }

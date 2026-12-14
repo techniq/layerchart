@@ -553,6 +553,34 @@
       "line": "<Text"
     },
     {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 40,
+      "line": "<Text"
+    },
+    {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 51,
+      "line": "<Text"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 149,
+      "line": "<Text"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 173,
+      "line": "<Text"
+    },
+    {
       "example": "constant-labels",
       "component": "BrushContext",
       "path": "/docs/components/BrushContext/constant-labels",
@@ -1239,5 +1267,5 @@
       "line": "<Text"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:50.967Z"
+  "updatedAt": "2026-12-14T04:19:16.670Z"
 }

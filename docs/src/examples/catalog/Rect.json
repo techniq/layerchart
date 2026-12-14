@@ -296,6 +296,13 @@
       "line": "<Rect"
     },
     {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 33,
+      "line": "<Rect"
+    },
+    {
       "example": "flame-chart",
       "component": "BrushContext",
       "path": "/docs/components/BrushContext/flame-chart",
@@ -1101,5 +1108,5 @@
       "line": "<Rect"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:46.234Z"
+  "updatedAt": "2026-12-14T04:19:13.044Z"
 }

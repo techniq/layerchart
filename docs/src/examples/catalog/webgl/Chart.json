@@ -2275,6 +2275,48 @@
     },
     {
       "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 13,
+      "line": "<Chart height={360}>"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 15,
+      "line": "<Chart height={320}>"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 85,
+      "line": "<Chart"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 28,
+      "line": "<Chart height={240}>"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 101,
+      "line": "<Chart"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 15,
+      "line": "<Chart height={480}>"
+    },
+    {
+      "example": "basic",
       "component": "Brush",
       "path": "/docs/components/Brush/basic",
       "lineNumber": 32,
@@ -4064,6 +4106,13 @@
       "path": "/docs/components/Layer/all-3-layers",
       "lineNumber": 5,
       "line": "<Chart height={200}>"
+    },
+    {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 14,
+      "line": "<Chart"
     },
     {
       "example": "chart-integration",
@@ -5956,5 +6005,5 @@
       "line": "<Chart"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:47.637Z"
+  "updatedAt": "2026-12-14T04:19:15.393Z"
 }
