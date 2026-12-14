@@ -19,23 +19,37 @@ export type Dependent = {
 	repourl?: string;
 	homepageurl?: string;
 	stars?: number;
-	/** Social share (og:image) screenshot, saved under `static/images/showcase/` */
+	/** Social share (og:image) screenshot, saved under `static/images/showcase/`, or a live share image URL */
 	image?: string;
+	/** Where the image links, when it shows a page other than the home page */
+	imageHref?: string;
 };
 
 export const getDependents = prerender(async () => {
 	const featuredSites: Dependent[] = [
 		{
+			name: 'SportChart',
+			description: 'Scores, standings, rankings and stats across pro and college sports',
+			homepageurl: 'https://www.sportchart.dev/',
+			// Chiefs at Bills, Nov 27 2026: a finished game, so the image does not change
+			image: 'https://www.sportchart.dev/og/football/nfl/games/401873082',
+			imageHref: 'https://www.sportchart.dev/football/nfl/games/401873082'
+		},
+		{
+			name: 'StockChart',
+			description: 'Stocks, world markets and crypto, and congressional trades',
+			homepageurl: 'https://stockchart.dev/',
+			// NVDA's latest session, redrawn each trading day
+			image: 'https://stockchart.dev/og/s/NVDA',
+			imageHref: 'https://stockchart.dev/s/NVDA'
+		},
+		{
 			name: 'npmchart',
 			description: 'Download trends, releases, and repository activity for any npm package',
 			homepageurl: 'https://www.npmchart.com/',
-			image: '/images/showcase/npmchart.webp'
-		},
-		{
-			name: 'stockchart',
-			description: 'Stocks, world markets and crypto, and congressional trades',
-			homepageurl: 'https://stockchart.dev/',
-			image: '/images/showcase/stockchart.webp'
+			// LayerChart's weekly downloads, redrawn as they're counted
+			image: 'https://www.npmchart.com/og/p/layerchart',
+			imageHref: 'https://www.npmchart.com/p/layerchart'
 		},
 		{
 			name: 'Zipline AI',
@@ -66,13 +80,6 @@ export const getDependents = prerender(async () => {
 			description: 'Your training journal for running, trail, cycling, and hiking',
 			homepageurl: 'https://kimbia.app/',
 			image: '/images/showcase/kimbia.webp'
-		},
-		{
-			name: 'Sky Zoo',
-			description: 'Bluesky stats',
-			repourl: 'https://github.com/jycouet/jyc.dev',
-			homepageurl: 'https://skyzoo.blue/',
-			image: '/images/showcase/skyzoo.webp'
 		}
 	];
 
