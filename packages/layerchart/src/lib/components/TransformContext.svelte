@@ -26,7 +26,7 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { Without } from '$lib/utils/types.js';
   import { getChartContext } from '$lib/contexts/chart.js';
 
@@ -52,6 +52,7 @@
     clickDistance,
     initialTranslate,
     initialScale,
+    initial,
     onTransform,
     ondragstart,
     ondragend,
@@ -82,6 +83,7 @@
     clickDistance,
     initialTranslate,
     initialScale,
+    initial,
     onTransform,
     ondragstart,
     ondragend,
@@ -111,10 +113,18 @@
   // Create TransformState instance
   const transformState = new TransformState(ctx, options);
 
+  /** Whether there's a size to fit `initial` to — tracked, where the size itself isn't */
+  const sized = $derived(!!ctx && ctx.width > 0 && ctx.height > 0);
+  /** Whether `initial` has had a size to fit to, so the first fit it gets is at once */
+  let fittedBefore = untrack(() => !!transformState.resolveInitial());
+
   // Sync initial transform values when they change (e.g., when projection changes for geo transforms)
   $effect.pre(() => {
-    const newTranslate = initialTranslate ?? { x: 0, y: 0 };
-    const newScale = initialScale ?? 1;
+    transformState.initial = initial;
+    // Follows what `initial` reads (ex. the data), and the chart gaining a size, but not resizes
+    const fitted = sized ? transformState.resolveInitial() : null;
+    const newTranslate = fitted?.translate ?? initialTranslate ?? { x: 0, y: 0 };
+    const newScale = fitted?.scale ?? initialScale ?? 1;
     const newMode = mode ?? 'none';
     const modeChanged = newMode !== transformState.mode;
     transformState.mode = newMode;
@@ -124,12 +134,17 @@
       newScale !== transformState.initialScale;
     transformState.initialTranslate = newTranslate;
     transformState.initialScale = newScale;
+    // Fitted for the first time (ex. shown after being hidden): nothing was there to ease from
+    const firstFit = !!fitted && !fittedBefore;
+    if (fitted) fittedBefore = true;
     if (modeChanged) {
       // A new mode starts over from its initial view, at once
       transformState.reset({ instant: true });
       if (scrollMode === undefined) {
         transformState.scrollMode = defaultScrollMode(newMode);
       }
+    } else if (firstFit) {
+      transformState.reset({ instant: true });
     } else if (initialChanged) {
       transformState.reset();
     }
@@ -228,6 +243,10 @@
 
   // Bind `state` prop
   stateProp = transformState;
+
+  // Pan and zoom set on the chart before this had loaded (ex. as it mounted), taken up at once
+  const pending = ctx?._takePendingTransform();
+  if (pending) transformState.jumpTo(pending);
 
   function onPointerDown(e: PointerEvent & { currentTarget: HTMLElement }) {
     onpointerdown?.(e);

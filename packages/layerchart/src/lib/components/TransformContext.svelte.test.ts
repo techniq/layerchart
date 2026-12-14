@@ -505,6 +505,136 @@ describe('TransformContext', () => {
     });
   });
 
+  describe('opening view', () => {
+    async function setup(chartProps: Record<string, any>, onearly?: (ctx: any) => void) {
+      let chartContext: any;
+      render(TransformTestHarness, {
+        chartProps,
+        oncontext: (ctx: any) => {
+          if (!chartContext) onearly?.(ctx);
+          chartContext = ctx;
+        },
+      });
+      await vi.waitFor(() => expect(chartContext?.transformState).toBeTruthy());
+      return {
+        get chart() {
+          return chartContext;
+        },
+        get transform() {
+          return chartContext.transform;
+        },
+      };
+    }
+
+    const instant = { type: 'tween', duration: 0 };
+
+    it('should open at `initial`, fitted to the chart', async () => {
+      const { transform } = await setup({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas',
+          initial: ({ fit }: any) => fit({ width: 200, height: 100 }, { padding: { right: 48 } }),
+        },
+      });
+
+      expect(transform.scale).toBeCloseTo(352 / 200);
+      expect(transform.translate.x).toBeCloseTo(0);
+      expect(transform.translate.y).toBeCloseTo((300 - 176) / 2);
+    });
+
+    it('should reset to `initial`, at the size the chart is now', async () => {
+      const chartProps = $state({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas' as const,
+          motion: instant,
+          initial: ({ fit }: any) => fit({ width: 200, height: 100 }),
+        },
+      });
+      const { transform } = await setup(chartProps);
+      expect(transform.scale).toBeCloseTo(2);
+
+      transform.setTranslate({ x: 30, y: 40 });
+      chartProps.width = 600;
+      await tick();
+      // A resize leaves the reader's pan alone
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(transform.translate).toEqual({ x: 30, y: 40 });
+
+      transform.reset();
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(3));
+      expect(transform.translate.x).toBeCloseTo(0);
+      expect(transform.translate.y).toBeCloseTo(0);
+    });
+
+    it('should fit again when what `initial` reads changes', async () => {
+      const bounds = $state({ width: 200, height: 100 });
+      const { transform } = await setup({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: {
+          mode: 'canvas',
+          motion: instant,
+          initial: ({ fit }: any) => fit(bounds),
+        },
+      });
+      expect(transform.scale).toBeCloseTo(2);
+
+      bounds.width = 400;
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(1));
+    });
+
+    it('should take up pan and zoom set before the transform loaded', async () => {
+      let early: { loaded: boolean; mode: string; scale: number } | undefined;
+      const { transform } = await setup(
+        { width: 400, height: 300, transform: { mode: 'canvas' } },
+        (ctx) => {
+          ctx.transform.setScale(2);
+          ctx.transform.setTranslate({ x: 10, y: 20 });
+          early = {
+            loaded: !!ctx.transformState,
+            mode: ctx.transform.mode,
+            scale: ctx.transform.scale,
+          };
+        }
+      );
+
+      // Set on the stand-in, which paints it meanwhile
+      expect(early).toEqual({ loaded: false, mode: 'canvas', scale: 2 });
+      expect(transform.scale).toBe(2);
+      expect(transform.translate).toEqual({ x: 10, y: 20 });
+      // Where it started is still where reset goes
+      expect(transform.initialScale).toBe(1);
+    });
+
+    it('should zoom to a rect with padding, alignment and a cap', async () => {
+      const { transform } = await setup({
+        width: 400,
+        padding: 0,
+        height: 300,
+        transform: { mode: 'canvas', motion: instant },
+      });
+
+      transform.zoomTo(
+        { x: 20, y: 15 },
+        { width: 40, height: 30 },
+        { maxScale: 2, align: 'start', padding: 10 }
+      );
+      await vi.waitFor(() => expect(transform.scale).toBe(2));
+      expect(transform.translate).toEqual({ x: 10, y: 10 });
+
+      // Without a rect, the point is centred at the zoom it's at
+      transform.zoomTo({ x: 100, y: 75 });
+      await vi.waitFor(() => expect(transform.translate).toEqual({ x: 0, y: 0 }));
+      expect(transform.scale).toBe(2);
+    });
+  });
+
   describe('click after a drag', () => {
     /** Render the harness with a clickable child inside the transform context */
     async function setup(chartProps: Record<string, any>) {

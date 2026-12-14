@@ -211,6 +211,23 @@ Prefer it to calling `zoomToBrush()` once the chart has mounted. Transform suppo
 
 :example{ component="LineChart" name="persist-brush-zoom" }
 
+### Opening fitted
+
+`initial` works out where the view opens once the chart has a size, and is where `reset()` (and the controls' reset button) returns to. It's handed the plot's `width` and `height`, and `fit` to bring a rect (in the marks' own coordinates) into view the way [`zoomTo`](#zoomto-for-feature-zoom) does:
+
+```svelte
+<Chart
+	transform={{
+		mode: 'canvas',
+		initial: ({ fit }) => fit(layout, { padding: { right: 48 }, maxScale: 1 })
+	}}
+/>
+```
+
+It runs again when what it reads changes (ex. new data), easing to the new view, but not when the chart is resized, which would undo the reader's pan and zoom. `reset()` fits the size the chart is at then. Like `initialDomain`, it's part of the first render.
+
+Pan and zoom set on `context.transform` before transform support has loaded (`setScale()`, `setTranslate()`, `zoomTo()`) are held and painted meanwhile, then taken up once it loads, rather than dropped.
+
 ## Programmatic control
 
 Access the transform state via the chart context to control zoom/pan from code:
@@ -231,16 +248,16 @@ Use `setScale()` and `reset()` to build animated zoom controls, like this solar 
 
 ### Methods
 
-| Method                          | Description                               |
-| ------------------------------- | ----------------------------------------- |
-| `zoomIn()`                      | Zoom in by 1.25x from center              |
-| `zoomOut()`                     | Zoom out by 0.8x from center              |
-| `reset()`                       | Restore initial scale and translate       |
-| `translateCenter()`             | Center the view, keeping the zoom         |
-| `zoomTo(center, rect?)`         | Zoom to fit a point or bounding rectangle |
-| `setScale(value, options?)`     | Set scale directly                        |
-| `setTranslate(point, options?)` | Set translate directly                    |
-| `setScrollMode(mode)`           | Change scroll mode at runtime             |
+| Method                            | Description                                         |
+| --------------------------------- | --------------------------------------------------- |
+| `zoomIn()`                        | Zoom in by 1.25x from center                        |
+| `zoomOut()`                       | Zoom out by 0.8x from center                        |
+| `reset()`                         | Restore initial scale and translate                 |
+| `translateCenter()`               | Center the view, keeping the zoom                   |
+| `zoomTo(center, rect?, options?)` | Zoom to fit a bounding rectangle, or center a point |
+| `setScale(value, options?)`       | Set scale directly                                  |
+| `setTranslate(point, options?)`   | Set translate directly                              |
+| `setScrollMode(mode)`             | Change scroll mode at runtime                       |
 
 ### Properties
 
@@ -266,6 +283,12 @@ A common pattern for maps and hierarchical layouts is to zoom to a specific feat
 		context.transform.zoomTo({ x, y }, { width: right - left + 20, height: bottom - top + 20 });
 	}}
 />
+```
+
+`options` keep room clear around it (`padding`, a number or per side, ex. `{ right: 48 }` beside zoom controls), fit only one side (`fit: 'width'` or `'height'`, letting the other run on), place it in the room it doesn't fill (`align: 'start' | 'center' | 'end'`, or per axis as `{ x, y }`), and cap how far it zooms in (`maxScale`):
+
+```ts
+context.transform.zoomTo({ x, y }, { width, height }, { padding: 20, maxScale: 4 });
 ```
 
 Click a state to zoom into it using projection-based `setScale` and `setTranslate`:
@@ -550,7 +573,7 @@ The `TransformContextControls` component provides a UI overlay with zoom buttons
 </Chart>
 ```
 
-It supports placement (`'top-left'`, `'top-right'`, `'bottom-left'`, etc.), orientation (`'horizontal'` or `'vertical'`), and selective display of controls via the `show` prop.
+It supports placement (`'top-left'`, `'top-right'`, `'bottom-left'`, etc.), orientation (`'horizontal'` or `'vertical'`), and selective display of controls via the `show` prop. Given `bounds`, the extent of what's drawn, it adds a "Zoom to fit" button, which brings all of it into view clear of the controls.
 
 On an `isometric` chart, it also has a menu to pick what a drag does: pan or turn the view (`transform.drag`).
 

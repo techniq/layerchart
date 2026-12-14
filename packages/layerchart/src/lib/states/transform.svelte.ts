@@ -8,6 +8,20 @@ import {
 import { localPoint } from '@layerstack/utils';
 import { applyMatrix, invertMatrix } from '$lib/utils/isometric.js';
 import type { ChartState } from './chart.svelte.js';
+import {
+  fitTransform,
+  resolveInitialView,
+  type TransformFitOptions,
+  type TransformInitialArgs,
+  type TransformView,
+} from '$lib/utils/transformFit.js';
+
+export type {
+  TransformFitAlign,
+  TransformFitOptions,
+  TransformInitialArgs,
+  TransformView,
+} from '$lib/utils/transformFit.js';
 
 export type TransformMode = 'canvas' | 'domain' | 'projection' | 'none';
 export type TransformScrollMode = 'scale' | 'translate' | 'none';
@@ -68,6 +82,17 @@ export type TransformStateOptions = {
   clickDistance?: number;
   initialTranslate?: { x: number; y: number };
   initialScale?: number;
+
+  /**
+   * Where the view opens, and where `reset()` returns to, worked out once the chart has a size:
+   * ex. `({ fit }) => fit(bounds, { padding: 16 })` to open on all of a layout.  Takes the place of
+   * `initialScale` / `initialTranslate`.
+   *
+   * Run again when what it reads changes (ex. new data), easing there, but not when the chart is
+   * resized, which would undo the reader's pan and zoom; `reset()` fits the size it's at then.
+   */
+  initial?: (args: TransformInitialArgs) => Partial<TransformView> | null | undefined;
+
   onTransform?: (details: TransformDetails) => void;
   ondragstart?: () => void;
   ondragend?: () => void;
@@ -180,6 +205,7 @@ export class TransformState {
   clickDistance: number;
   initialTranslate: { x: number; y: number };
   initialScale: number;
+  initial: TransformStateOptions['initial'];
   onTransform: (details: TransformDetails) => void;
   processRotate?: (
     x: number,
@@ -285,6 +311,13 @@ export class TransformState {
     this.tiltExtent = options.tiltExtent;
     this.constrain = options.constrain;
     this.pinch = options.pinch ?? true;
+
+    this.initial = options.initial;
+    const fitted = this.resolveInitial();
+    if (fitted) {
+      this.initialScale = fitted.scale;
+      this.initialTranslate = fitted.translate;
+    }
 
     // Inertia
     const inertiaOpt = options.inertia;
@@ -507,8 +540,40 @@ export class TransformState {
     this.scrollMode = mode;
   }
 
-  /** Back to the initial translate and scale, eased by `motion` unless `instant` */
+  /**
+   * The view `initial` opens at, at the chart's size now (without following it), or `null` without
+   * one
+   */
+  resolveInitial(): TransformView | null {
+    const initial = this.initial;
+    const ctx = this.ctx;
+    if (!initial || !ctx) return null;
+    const size = untrack(() => ({ width: ctx.width, height: ctx.height }));
+    return resolveInitialView(initial, size, this.scaleExtent);
+  }
+
+  /**
+   * Straight to `view`, without easing — for one set on the chart before the transform had loaded
+   */
+  jumpTo(view: Partial<TransformView>) {
+    const { scale, translate } = this._applyConstraints(
+      view.scale ?? this._scale.current,
+      view.translate ?? this._translate.current
+    );
+    this._scale.set(scale, this._instantMotion(this._scale));
+    this._translate.set(translate, this._instantMotion(this._translate));
+  }
+
+  /**
+   * Back to the initial translate and scale, eased by `motion` unless `instant`.  With `initial`,
+   * fitted to the chart's size now.
+   */
   reset({ instant = false }: { instant?: boolean } = {}) {
+    const fitted = untrack(() => this.resolveInitial());
+    if (fitted) {
+      this.initialScale = fitted.scale;
+      this.initialTranslate = fitted.translate;
+    }
     this.resetRotation({ instant });
     if (instant) {
       this._translate.set(this.initialTranslate, this._instantMotion(this._translate));
@@ -554,20 +619,33 @@ export class TransformState {
     this._translate.target = { x: 0, y: 0 };
   }
 
-  zoomTo(center: { x: number; y: number }, rect?: { width: number; height: number }) {
+  /**
+   * Bring `rect` (centred on `center`, in the marks' own coordinates) into view, or without one,
+   * pan `center` into the middle at the current zoom.  `options` keep room clear around it
+   * (`padding`), fit only one side (`fit`), place it other than centred (`align`) and cap the zoom
+   * (`maxScale`).
+   */
+  zoomTo(
+    center: { x: number; y: number },
+    rect?: { width: number; height: number },
+    options: TransformFitOptions = {}
+  ) {
     if (!this.ctx) return;
 
-    // The whole rect in view (the scale fitting its tighter side)
-    let newScale = rect ? Math.min(this.ctx.width / rect.width, this.ctx.height / rect.height) : 1;
+    const fitted = fitTransform(
+      rect
+        ? {
+            x: center.x - rect.width / 2,
+            y: center.y - rect.height / 2,
+            width: rect.width,
+            height: rect.height,
+          }
+        : { ...center, width: 0, height: 0 },
+      { width: this.ctx.width, height: this.ctx.height },
+      { ...options, scale: rect ? undefined : this._scale.target, scaleExtent: this.scaleExtent }
+    );
 
-    newScale = this._clampScale(newScale);
-
-    const newTranslate = {
-      x: this.ctx.width / 2 - center.x * newScale,
-      y: this.ctx.height / 2 - center.y * newScale,
-    };
-
-    const constrained = this._applyConstraints(newScale, newTranslate);
+    const constrained = this._applyConstraints(fitted.scale, fitted.translate);
 
     this._translate.target = constrained.translate;
 
