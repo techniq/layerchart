@@ -128,6 +128,7 @@
     type ComponentRender,
   } from '$lib/contexts/canvas.js';
   import { paintOrder, renderTree } from '$lib/server/renderTree.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
 
   let {
     ref: refProp = $bindable(),
@@ -430,6 +431,8 @@
   $effect(() => {
     if (!ignoreTransform && !drawsFlatLayers(ctx.view)) warnFlatLayer('canvas', ctx.view!);
   });
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 <canvas
@@ -473,7 +476,7 @@
     const node = getPointerNode(e);
     bubbleEvent(node, 'touchmove', e);
   }}
-  {...restProps}
+  {...attributes}
 >
   {#if fallback}
     {#if typeof fallback === 'function'}

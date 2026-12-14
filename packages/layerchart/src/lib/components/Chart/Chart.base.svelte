@@ -43,6 +43,7 @@
   } from '$lib/states/brush.svelte.js';
 
   import { nearViewport } from '$lib/attachments/nearViewport.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
 
   import TooltipContext from '../tooltip/TooltipContext.svelte';
 
@@ -634,6 +635,8 @@
     chartState._containerHeight = ref.clientHeight;
     chartState.isMeasured = true;
   });
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 {#if ssr === true || typeof window !== 'undefined'}
@@ -652,7 +655,7 @@
     bind:clientWidth={chartState._containerWidth}
     bind:clientHeight={chartState._containerHeight}
     class={['lc-root-container', className]}
-    {...restProps}
+    {...attributes}
   >
     {#if active && (!needsMeasure || chartState.isMeasured)}
       {#if transform && TransformContext}

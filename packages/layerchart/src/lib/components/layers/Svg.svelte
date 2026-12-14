@@ -82,6 +82,7 @@
   import { setLayerIsometric } from '$lib/contexts/isometric.js';
   import { drawsFlatLayers, warnFlatLayer } from '$lib/views/view.js';
   import { matrixToString } from '$lib/utils/isometric.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
 
   let {
     ref: refProp = $bindable(),
@@ -123,6 +124,8 @@
   });
 
   const clipped = $derived(clip ?? (ctx.props.transform?.mode ?? 'none') !== 'none');
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 <svg
@@ -135,7 +138,7 @@
   class:disablePointerEvents={pointerEvents === false}
   class:clip={clipped}
   role="figure"
-  {...restProps}
+  {...attributes}
 >
   {#if typeof title === 'function'}
     {@render title()}
