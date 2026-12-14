@@ -237,3 +237,75 @@ describe('Text in an Html layer', () => {
     expect(await lineHeight(190)).toBeCloseTo(open, 0);
   });
 });
+
+describe('Text truncate', () => {
+  /** What `value` reads as, truncated to `width` in `layer` */
+  async function truncated(layer: 'svg' | 'html', componentProps: Record<string, any>) {
+    document.body.innerHTML = '';
+    const style = document.createElement('style');
+    style.textContent = '.small-text { font-size: 10px } .large-text { font-size: 32px }';
+    document.head.append(style);
+    render(TestHarness, {
+      chartProps: { width: 300, height: 100, padding: 0 },
+      layer,
+      layerProps: { center: false },
+      component: Text,
+      componentProps: { x: 0, y: 50, truncate: true, ...componentProps },
+    });
+    // The `<text>` (or html `<div>`) drawn, past the probe `Text` measures with
+    const query = () => document.querySelector('.lc-text:not([aria-hidden] *)');
+    await expect.poll(query).toBeTruthy();
+    // Let a measurement redone on mount land
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const text = query()!.textContent!.trim();
+    style.remove();
+    return text;
+  }
+
+  for (const layer of ['svg', 'html'] as const) {
+    describe(`in an ${layer} layer`, () => {
+      // One word, so it can't wrap: about 75px wide in the page's 16px font, 47px at 10px and
+      // 150px at 32px
+      const value = 'Semifinals';
+
+      it('measures in the font its class sets', async () => {
+        expect(await truncated(layer, { value, width: 60, class: 'small-text' })).toBe(value);
+        expect(await truncated(layer, { value, width: 110, class: 'large-text' })).toMatch(/…$/);
+      });
+
+      it('measures at its `fontSize`', async () => {
+        expect(await truncated(layer, { value, width: 60, fontSize: 10 })).toBe(value);
+        expect(await truncated(layer, { value, width: 110, fontSize: 32 })).toMatch(/…$/);
+      });
+
+      it('keeps a `style` it is given to measure in', async () => {
+        const style = { fontSize: '32px' } as CSSStyleDeclaration;
+        expect(
+          await truncated(layer, { value, width: 110, class: 'small-text', truncate: { style } })
+        ).toMatch(/…$/);
+      });
+    });
+  }
+
+  describe('wrapping in an svg layer', () => {
+    /** The lines `First Round` wraps to, `width` wide */
+    async function lines(componentProps: Record<string, any>) {
+      await truncated('svg', { value: 'First Round', truncate: false, ...componentProps });
+      return [...document.querySelectorAll('.lc-text:not([aria-hidden] *) tspan')].map(
+        (tspan) => tspan.textContent
+      );
+    }
+
+    it('wraps by the font its class sets', async () => {
+      // About 80px wide in the page's 16px font
+      expect(await lines({ width: 70, class: 'small-text' })).toEqual(['First Round']);
+      expect(await lines({ width: 120, class: 'large-text' })).toEqual(['First', 'Round']);
+    });
+
+    it('keeps truncated text on one line', async () => {
+      expect(await lines({ width: 70, class: 'small-text', truncate: true })).toEqual([
+        'First Round',
+      ]);
+    });
+  });
+});
