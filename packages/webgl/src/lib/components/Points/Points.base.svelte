@@ -204,15 +204,23 @@
    */
   function pointer(): (d: any, i: number) => ReturnType<ReturnType<typeof placed>> {
     const pointOf = placed();
-    if (!motionMap) return pointOf;
+    // Without heights of their own, standing on the ground in a 3D view (ex. a `GeoTile`'s
+    // terrain) where they are now
+    const grounded = !!ctx.view && !sphere && ctx.config.z == null && z == null && scene.hasGround;
+    if (!motionMap && !grounded) return pointOf;
     return (d, i) => {
       const points = pointOf(d);
       return points.map((point, j) => {
-        const now = motionMap.get(keyOf(key(d, i), j, points.length)) ?? initial;
+        const now = motionMap
+          ? (motionMap.get(keyOf(key(d, i), j, points.length)) ?? initial)
+          : ({} as typeof initial);
+        const x = now.cx ?? point.x;
+        const y = now.cy ?? point.y;
         return {
           ...point,
-          x: now.cx ?? point.x,
-          y: now.cy ?? point.y,
+          x,
+          y,
+          z: grounded ? scene.standAt(x, y) : point.z,
           radius: now.r ?? point.radius,
         };
       });

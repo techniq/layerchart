@@ -65,6 +65,11 @@ type MergedOptions = {
    * trail's overlapping pieces, translucent): for a mark whose shapes are one path's
    */
   once?: boolean;
+  /**
+   * Whether it's laid onto the ground (ex. a `GeoTile`'s terrain) rather than drawn in the scene,
+   * while there's ground: for flat shapes without heights of their own, in a 3D view
+   */
+  drape?: () => boolean;
 };
 
 const highlight = new Color(0xffffff);
@@ -89,6 +94,7 @@ export function createMerged({
   behind,
   dash,
   once,
+  drape,
 }: MergedOptions) {
   const ctx = getChartContext();
   const scene = getSceneContext();
@@ -96,6 +102,7 @@ export function createMerged({
   const inGroup = groupOpacity();
   /** Its objects, stacked with other marks' in the order they're declared */
   const layer = scene.layer();
+  if (drape) scene.drape(layer, drape);
 
   const material = new MeshLambertMaterial({
     vertexColors: true,

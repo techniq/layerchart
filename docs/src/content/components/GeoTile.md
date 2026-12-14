@@ -2,7 +2,7 @@
 description: Geographic component which renders map tiles in a grid supporting efficient zooming and panning for larger scale maps.
 category: geo
 layers: [svg, canvas]
-related: []
+related: [GeoTileLayer, GeoTileLabels]
 components:
   - { name: GeoTile }
   - { name: webgl/GeoTile, label: GeoTile (WebGL) }
@@ -18,17 +18,56 @@ See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fit
 
 ## Zoomable
 
-Tiles come from an XYZ tile service (`url`), picked for the chart's Web Mercator projection. A `projection` transform zooms the map, and sharper tiles load as it does. `zoomDelta` loads tiles a zoom level or more deeper for a crisper map.
+Tiles come from an XYZ tile service (`url`), and sharper ones load as a `projection` transform zooms the map. `zoomDelta` loads deeper tiles for a crisper map.
 
 :example{ name="zoomable" }
 
+## Vector tiles
+
+With `format="mvt"`, `GeoTile` draws Mapbox Vector Tiles, styled by [GeoTileLayer](/docs/components/GeoTileLayer)s (or a default look without children). They stay sharp at any zoom, including past the service's `maxZoom` (read from its TileJSON when `url` is one). Most vector services expect `tileSize={512}`.
+
+:example{ name="vector" }
+
+Source layer names depend on the service's schema (ex. [OpenMapTiles](https://openmaptiles.org/schema/)' `water` and `transportation`, or [Shortbread](https://shortbread-tiles.org/schema/)'s `water_polygons` and `streets`). The default look works with either. Most services require attribution on the map.
+
+`background` fills each tile beneath its layers (ex. `background="var(--color-surface-100)"`).
+
+### Map styles
+
+`style` takes a [MapLibre style](https://maplibre.org/maplibre-style-spec/) (or its URL) and draws its vector source as the style does: its `fill`, `line`, and `symbol` layers (text and sprite icons, via [GeoTileLabels](/docs/components/GeoTileLabels)), with their expressions and filters. `url`, `format`, and `tileSize` come from the style. Patterns, fonts, and raster or hillshade layers aren't supported. Children draw on top.
+
+:example{ name="style" }
+
+### PMTiles and other sources
+
+`load` fetches each tile's bytes yourself, in place of `url`. For example, read a [PMTiles](https://docs.protomaps.com/pmtiles/) archive (a whole tileset in one file) with the [`pmtiles`](https://www.npmjs.com/package/pmtiles) library, giving `maxZoom` since there's no TileJSON. `load` works for image tiles too, or any other source (ex. an offline cache).
+
+```svelte
+<script>
+	import { PMTiles } from 'pmtiles';
+
+	const archive = new PMTiles('https://example.com/my-tiles.pmtiles');
+	const load = (x, y, z, { signal }) => archive.getZxy(z, x, y, signal).then((tile) => tile?.data);
+</script>
+
+<GeoTile {load} format="mvt" tileSize={512} maxZoom={15} />
+```
+
+For production, serve the archive as Z/X/Y tiles instead, with [Protomaps' Cloudflare Worker](https://docs.protomaps.com/deploy/cloudflare) or [AWS Lambda](https://docs.protomaps.com/deploy/aws), and pass its TileJSON as `url`:
+
+```svelte
+<GeoTile url="https://tiles.example.com/my-tiles.json" format="mvt" tileSize={512} />
+```
+
+Locally, `pmtiles serve` (from the [`pmtiles` CLI](https://docs.protomaps.com/pmtiles/cli)) does the same, with `--public-url` for its TileJSON and `--cors` for your dev server.
+
 ## WebGL
 
-In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), tiles can rise into terrain from elevation tiles. See the [WebGL guide](/docs/guides/webgl) to get started.
+In a [`WebGL`](/docs/components/WebGL) layer, tiles can rise into terrain. See the [WebGL guide](/docs/guides/webgl) to get started.
 
 ### Terrain
 
-`elevation` raises the tiles from a second tile service of elevation tiles (ex. AWS's open terrain tiles, or Mapterhorn): their `url`, `encoding` (`'terrarium'`, or Terrain-RGB as `'mapbox'`), and `maxZoom`, their meters through the chart's `z` scale. `maxZoom` and the elevation's `maxZoom` say how deep each service goes: deeper tiles show part of their ancestor, enlarged.
+`elevation` raises the tiles from an elevation tile service (ex. AWS's open terrain tiles, or Mapterhorn): its `url` (or `load`), `encoding` (`'terrarium'` or `'mapbox'`), and `maxZoom`. Heights in meters go through the chart's `z` scale.
 
 ```svelte
 <GeoTile
@@ -43,8 +82,26 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 
 :example{ name="terrain-3d" }
 
+### Vector tiles over terrain
+
+Vector tiles drape over `elevation` terrain (and the `globe`) like image tiles, and stay sharp past the service's `maxZoom`. Over terrain, `background` defaults to a `style`'s background, else `var(--color-surface-100)`. Tilted, a `style`'s names are taken from tiles no deeper than the map's zoom and coarser in the distance (each style layer's `minzoom` / `maxzoom` read against its tile), drawn smaller farther off, and left out near the horizon. See also [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
+
+:example{ name="vector-terrain-3d" }
+
+### Routes over the map
+
+Marks draw over the tiles: ex. a ride's or run's track as a [`Spline`](/docs/components/Spline), its `x` / `y` the longitude / latitude. Over `elevation` terrain in a 3D view, a `Spline` (or `GeoPath`) without `z` is draped: drawn into the terrain's own tiles, so it follows the ground and is never hidden by it, however coarse the terrain is drawn. `Points`, `Circle` (and so `GeoPoint`), and `Text` without `z` stand on the ground, ex. a `GeoPoint` marking the spot hovered on an elevation profile. Given a `z`, marks are drawn at those heights (above sea level) instead. Without a `view`, the same chart is a flat map.
+
+:example{ name="route" }
+
+### Map styles in 3D
+
+A `style` works in `WebGL` too. In a 3D `view` of a flat map, its `fill-extrusion` layers stand up as [3D buildings](/docs/components/GeoTileLayer#3d-buildings).
+
+:example{ name="style-3d" }
+
 ### Detail that follows the camera
 
-In a 3D view, tiles are picked for the camera: each is loaded at the depth that makes it about `tileSize` pixels across on screen, so tiles are sharp up close and coarse in the distance. While sharper tiles load, the coarser ones already loaded stand in, so moving the camera never opens a hole. This also works on the `globe`.
+In a 3D view, nearby tiles load sharper and distant ones coarser, with coarser tiles standing in while sharper ones load. This also works on the `globe`.
 
 :example{ name="globe-3d" }

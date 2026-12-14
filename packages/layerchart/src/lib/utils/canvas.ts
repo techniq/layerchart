@@ -351,18 +351,54 @@ export function renderPathData(
   pathData: string | null | undefined,
   styleOptions: ComputedStylesOptions = {}
 ) {
-  const path = new Path2D(pathData ?? '');
+  renderPath2D(ctx, new Path2D(pathData ?? ''), styleOptions, () => pathBox(pathData));
+}
 
+/**
+ * Render a `Path2D` onto canvas context, styled as `renderPathData()` does.  `box` is its bounding
+ * box, for gradient paints (else the canvas's).  `transform` places the path's own units (ex. a
+ * tile's) on the context, without copying the path, its lines' widths and dashes not scaled by it.
+ */
+export function renderPath2D(
+  ctx: CanvasRenderingContext2D,
+  path: Path2D,
+  styleOptions: ComputedStylesOptions = {},
+  box?: () => DOMMatrix | null,
+  transform?: DOMMatrix
+) {
+  // Through `transform`, with its lines as wide (and dashed) as they'd be without it
+  const placed = (draw: (ctx: CanvasRenderingContext2D) => void) =>
+    transform
+      ? (ctx: CanvasRenderingContext2D) => {
+          const scale = Math.sqrt(Math.abs(transform.a * transform.d - transform.b * transform.c));
+          ctx.save();
+          ctx.transform(
+            transform.a,
+            transform.b,
+            transform.c,
+            transform.d,
+            transform.e,
+            transform.f
+          );
+          if (scale > 0) {
+            ctx.lineWidth /= scale;
+            ctx.setLineDash(ctx.getLineDash().map((length) => length / scale));
+            ctx.lineDashOffset /= scale;
+          }
+          draw(ctx);
+          ctx.restore();
+        }
+      : draw;
   render(
     ctx,
     {
-      fill: (ctx) => ctx.fill(path),
-      stroke: (ctx) => ctx.stroke(path),
-      box: () => pathBox(pathData),
+      fill: placed((ctx) => ctx.fill(path)),
+      stroke: placed((ctx) => ctx.stroke(path)),
+      box,
       fillBox: (ctx, box) => {
         // The path drawn back where it was through the box's matrix
         const inBox = new Path2D();
-        inBox.addPath(path, box.inverse());
+        inBox.addPath(path, transform ? box.inverse().multiply(transform) : box.inverse());
         ctx.save();
         ctx.transform(box.a, box.b, box.c, box.d, box.e, box.f);
         ctx.fill(inBox);
@@ -399,6 +435,43 @@ export function renderText(
       { applyText: true }
     );
   }
+}
+
+/** A letter of text laid along a path: where its middle is, and the way it's turned (radians) */
+export type TextGlyph = { text: string; x: number; y: number; angle: number };
+
+/**
+ * Text laid letter by letter along a path (as an SVG `textPath`): each centered at its point and
+ * turned, on `baseline`.  Every letter's halo (stroke) is drawn before any letter, so one doesn't
+ * cut into the next.
+ */
+export function renderTextAlong(
+  ctx: CanvasRenderingContext2D,
+  glyphs: TextGlyph[],
+  baseline: CanvasTextBaseline,
+  styleOptions: ComputedStylesOptions = {}
+) {
+  if (!glyphs.length) return;
+  const each = (draw: (text: string) => void) => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = baseline;
+    for (const glyph of glyphs) {
+      ctx.save();
+      ctx.translate(glyph.x, glyph.y);
+      ctx.rotate(glyph.angle);
+      draw(glyph.text);
+      ctx.restore();
+    }
+  };
+  render(
+    ctx,
+    {
+      fill: (ctx) => each((text) => ctx.fillText(text, 0, 0)),
+      stroke: (ctx) => each((text) => ctx.strokeText(text, 0, 0)),
+    },
+    styleOptions,
+    { applyText: true }
+  );
 }
 
 export function renderRect(

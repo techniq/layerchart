@@ -12,8 +12,12 @@ describe('simplified charts', () => {
       await expect
         .poll(() => [...container.querySelectorAll('canvas')].some((c) => !c.getContext('2d')))
         .toBe(true);
-      // (an `Svg` of the tooltip's hit areas aside, as every layer has)
-      expect(container.querySelector('svg path, svg text')).toBeNull();
+      // (an `Svg` of the tooltip's hit areas aside, as every layer has, and the hidden one the
+      // scene reads classes' styles from)
+      const drawn = [...container.querySelectorAll('svg path, svg text')].filter(
+        (element) => element.closest('svg')?.style.display !== 'none'
+      );
+      expect(drawn).toEqual([]);
       expect(container.querySelector('.lc-layout-canvas canvas')).toBeNull();
     }
   );

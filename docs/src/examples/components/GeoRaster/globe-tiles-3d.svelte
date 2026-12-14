@@ -4,10 +4,12 @@
 </script>
 
 <script lang="ts">
+	import type { ComponentProps } from 'svelte';
 	import { Chart, GeoPath, GeoRaster, WebGL, globe, perspective } from '@layerchart/webgl';
 	import { feature } from 'topojson-client';
 	import { RangeField } from 'svelte-ux';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
+	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	const countries = feature(topology, topology.objects.countries);
 	const TILE_SIZE = 256;
@@ -15,6 +17,7 @@
 	let serviceUrl = $state<(x: number, y: number, z: number) => string>(
 		(x, y, z) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
 	);
+	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
 	let zoom = $state(2);
 
 	/**
@@ -77,7 +80,7 @@
 </script>
 
 <div class="grid grid-cols-[1fr_auto] gap-2 mb-4 screenshot-hidden">
-	<GeoTileControls bind:serviceUrl />
+	<GeoTileControls bind:serviceUrl bind:credits />
 	<RangeField label="Zoom" bind:value={zoom} min={1} max={4} />
 </div>
 
@@ -108,4 +111,5 @@
 			stroke="color-mix(in oklab, var(--color-surface-content) 40%, transparent)"
 		/>
 	</WebGL>
+	<MapAttribution {credits} />
 </Chart>

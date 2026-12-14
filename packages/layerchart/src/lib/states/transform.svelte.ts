@@ -328,14 +328,14 @@ export class TransformState {
 
   private _applyTranslate(x: number, y: number, deltaX: number, deltaY: number) {
     if (this.processTranslate) return this.processTranslate(x, y, deltaX, deltaY);
+    // On an isometric floor, the movement across it
+    const inverse = this.#floorInverse();
+    if (inverse)
+      ({ x: deltaX, y: deltaY } = applyMatrix(
+        { ...inverse, e: 0, f: 0 },
+        { x: deltaX, y: deltaY }
+      ));
     if (this.mode === 'domain') {
-      // On an isometric floor, the movement across it
-      const inverse = this.#floorInverse();
-      if (inverse)
-        ({ x: deltaX, y: deltaY } = applyMatrix(
-          { ...inverse, e: 0, f: 0 },
-          { x: deltaX, y: deltaY }
-        ));
       // Negate deltaY because screen Y (top→bottom) is inverted vs data Y (bottom→top).
       // This works for both normal and reversed Y domains because _computeTransformDomain
       // uses signed range, which naturally handles the reversal.
@@ -413,29 +413,32 @@ export class TransformState {
   }
 
   /**
-   * On an isometric chart, the inverse of its view.  A domain is measured across the flat floor,
-   * so in domain mode the pointer is mapped back onto it.
+   * On an isometric chart, the inverse of its view.  A domain is measured, and a projection drawn,
+   * across the flat floor, so in those modes the pointer is mapped back onto it.  (A canvas zoom
+   * scales the drawing as seen.)
    */
   #floorInverse() {
     const m =
-      this.mode === 'domain' ? (this.ctx?.isometricMatrix ?? this.ctx?._viewFloorMatrix) : null;
+      this.mode === 'domain' || this.mode === 'projection'
+        ? (this.ctx?.isometricMatrix ?? this.ctx?._viewFloorMatrix)
+        : null;
     return m ? invertMatrix(m) : null;
   }
 
   /**
-   * In domain mode, a container point where the domain measures it: on the flat floor of an
-   * isometric chart, and with Y reflected, since screen Y is inverted vs data Y.  This ensures
-   * zooming targets the correct data position under the cursor/gesture.
+   * A container point where the transform measures it: on the flat floor of an isometric chart
+   * (domain and projection modes), and in domain mode with Y reflected, since screen Y is inverted
+   * vs data Y.  This ensures zooming targets the correct position under the cursor/gesture.
    */
   private _domainPoint(point: { x: number; y: number }) {
-    if (!this.ctx || this.mode !== 'domain') return point;
+    if (!this.ctx) return point;
     const { top, left } = this.ctx.padding;
     const inverse = this.#floorInverse();
     if (inverse) {
       const floor = applyMatrix(inverse, { x: point.x - left, y: point.y - top });
       point = { x: floor.x + left, y: floor.y + top };
     }
-    if (this.axis === 'x') return point;
+    if (this.mode !== 'domain' || this.axis === 'x') return point;
     return { x: point.x, y: top + this.ctx.height - (point.y - top) };
   }
 
@@ -1068,6 +1071,12 @@ export class TransformState {
         )
         .then(() => {})
         .catch(() => {});
+    }
+
+    // Scrolled mid-drag (ex. a trackpad or Magic Mouse touched while dragging): drag on from here,
+    // as zoomed now, or the next move would apply the translate from before the zoom (far off)
+    if (this.pointerDown && !this._pinchStart) {
+      this.startTranslate = this._translate.current;
     }
   }
 }

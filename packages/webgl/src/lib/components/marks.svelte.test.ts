@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { scaleBand, scaleOrdinal } from 'd3-scale';
 import { curveMonotoneX } from 'd3-shape';
+import { cubicOut } from 'svelte/easing';
 import {
   MathUtils,
   Matrix4,
@@ -24,6 +25,7 @@ import { viewAngles } from '../utils/camera.js';
 import { orthographic, perspective } from '../index.js';
 import Marks from './__fixtures__/Marks.svelte';
 import Stacked from './__fixtures__/Stacked.svelte';
+import GeoTileLayers from './__fixtures__/GeoTileLayers.svelte';
 
 /** Render, and wait for the marks to add their objects to the scene */
 async function renderMarks(props: Omit<Parameters<typeof render<typeof Marks>>[1], 'onScene'>) {
@@ -603,6 +605,132 @@ describe('GeoTile', () => {
       const [longitude] = chart!.geo.projection!.invert!([positions[0], positions[2]])!;
       const across = ((longitude + 180) / 360) * 2 ** tiles[0][2];
       expect(Math.abs(across - Math.round(across))).toBeLessThan(1e-3);
+    }
+  });
+
+  it('draws vector tiles onto its tiles’ images, each as sharp past `maxZoom`', async () => {
+    let tiles: [number, number, number][] = [];
+    const decoded: string[] = [];
+    // A square filling each tile, from a decoder of its own (so no protobuf), its byte at a data
+    // URL (so nothing is fetched)
+    const square = {
+      name: 'land',
+      extent: 4096,
+      features: [
+        {
+          layer: 'land',
+          type: 'Polygon' as const,
+          properties: {},
+          geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+        },
+      ],
+    };
+    const scene = await renderMarks({
+      mark: 'geotile',
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#${test}-${z}/${x}/${y}`,
+        format: (_: Uint8Array, [x, y, z]: [number, number, number]) => {
+          decoded.push(`${z}/${x}/${y}`);
+          return { land: square };
+        },
+        maxZoom: 1,
+        onTilesChange: (t: [number, number, number][]) => (tiles = t),
+      },
+    });
+    await expect.poll(() => tiles.length).toBeGreaterThan(0);
+    expect(tiles[0][2]).toBeGreaterThan(1);
+    await expect.poll(() => meshes(scene).length, { timeout: 5000 }).toBe(tiles.length);
+    // Only the service's deepest tiles load, each drawn again for the tiles within it
+    expect(decoded.length).toBeGreaterThan(0);
+    for (const key of decoded) expect(key.startsWith('1/')).toBe(true);
+    for (const mesh of meshes(scene)) {
+      expect(mesh.material.map.image).toBeInstanceOf(HTMLCanvasElement);
+      // Its own image, all of it, rather than part of its ancestor's enlarged
+      const uvs = [...(mesh.geometry.attributes.uv.array as Float32Array)];
+      expect(Math.min(...uvs)).toBe(0);
+      expect(Math.max(...uvs)).toBe(1);
+    }
+    // The square drawn, in the default look's light fill
+    const drawn = meshes(scene).some((mesh) => {
+      const canvas = mesh.material.map.image as HTMLCanvasElement;
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      return data.some((value, i) => i % 4 === 3 && value > 0);
+    });
+    expect(drawn).toBe(true);
+  });
+
+  it('drapes vector tiles over terrain on a globe, the ground solid beneath their layers', async () => {
+    test++;
+    const scene = await renderMarks({
+      mark: 'geotile',
+      chart: { geo: { projection: globe, fitGeojson: { type: 'Sphere' } }, view: perspective },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#globe-${test}-${z}/${x}/${y}`,
+        // Nothing in the tiles: only their background drawn
+        format: () => ({}),
+        elevation: { url: () => thousandMeters },
+      },
+    });
+    await expect.poll(() => meshes(scene).length, { timeout: 5000 }).toBeGreaterThan(0);
+    // On the globe, raised by the terrain
+    expect(getSphere(chart!)).toBeTruthy();
+    await expect.poll(() => chart!.zDomain).toEqual([0, 1000]);
+    for (const mesh of meshes(scene)) {
+      const canvas = mesh.material.map.image as HTMLCanvasElement;
+      expect(canvas).toBeInstanceOf(HTMLCanvasElement);
+      // Over terrain, a solid background where no layer draws
+      expect(canvas.getContext('2d')!.getImageData(0, 0, 1, 1).data[3]).toBe(255);
+    }
+  });
+
+  it('stands a `GeoTileLayer`’s areas up by `z`, over lit tiles, the rest drawn onto them', async () => {
+    test++;
+    let scene: SceneState | undefined;
+    // A square of water filling each tile, and a building over its middle
+    const square = (x0: number, x1: number) => [[x0, x0, x1, x0, x1, x1, x0, x1, x0, x0]];
+    const layerOf = (name: string, geometry: number[][]) => ({
+      name,
+      extent: 4096,
+      features: [{ layer: name, type: 'Polygon' as const, properties: { height: 40 }, geometry }],
+    });
+    render(GeoTileLayers, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area }, view: perspective },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#standing-${test}-${z}/${x}/${y}`,
+        format: () => ({
+          water: layerOf('water', square(0, 4096)),
+          building: layerOf('building', square(1024, 3072)),
+        }),
+      },
+      z: 20,
+      onScene: (s: SceneState, c: ChartState<any>) => {
+        scene = s;
+        chart = c;
+      },
+    });
+    await expect.poll(() => scene && meshes(scene).length, { timeout: 5000 }).toBeGreaterThan(0);
+    // A `GeoPath` per tile, its buildings standing 20 pixels tall
+    const standing = () =>
+      layered(scene!).filter(
+        (o: any) => o.type === 'Mesh' && (o.geometry.getAttribute('position')?.count ?? 0) > 0
+      ) as any[];
+    await expect.poll(() => standing().length, { timeout: 5000 }).toBeGreaterThan(0);
+    for (const mesh of standing()) {
+      mesh.geometry.computeBoundingBox();
+      expect(mesh.geometry.boundingBox.max.y).toBeCloseTo(20);
+    }
+    for (const mesh of meshes(scene!)) {
+      // Lit, to take the buildings' shadows
+      expect(mesh.material.isMeshLambertMaterial).toBe(true);
+      // The water drawn onto it, and not the buildings (gray) over it
+      const canvas = mesh.material.map.image as HTMLCanvasElement;
+      const context = canvas.getContext('2d')!;
+      const middle = context.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
+      expect([...middle]).toEqual([0, 0, 255, 255]);
     }
   });
 
@@ -2333,6 +2461,70 @@ describe('view and transform', () => {
     expect(on.x).toBeCloseTo(to.x, 2);
     expect(on.y).toBeCloseTo(to.y, 2);
     expect(camera().position.y).toBeCloseTo(height, 1);
+  });
+
+  it('eases a drag over the ground back on reset, without a jump at the end', async () => {
+    await renderMarks({
+      mark: 'surface',
+      chart: {
+        xDomain: [0, 1],
+        yDomain: [0, 1],
+        zDomain: [0, 10],
+        zRange: [0, 100],
+        view: perspective({ rotate: -20, tilt: 45 }),
+        transform: {
+          mode: 'canvas',
+          drag: 'rotate',
+          motion: { type: 'tween', duration: 300, easing: cubicOut },
+        },
+      },
+      surface: { value: (x: number, y: number) => 10 * x * y, pixelSize: 20 },
+    });
+    const scene = await withTransform();
+    await settled(() => reach(scene));
+    const position = () => {
+      scene.camera!.updateMatrixWorld();
+      return scene.camera!.position.clone();
+    };
+    const fitted = position();
+    const { padding, box } = chart!;
+    const transform = chart!.transform;
+
+    // Dragged over the ground (unzoomed), which moves the camera unlike a pan along its axes would
+    const start = { x: padding.left + box.width * 0.5, y: padding.top + box.height * 0.5 };
+    const from = { ...transform.translate };
+    transform.startPoint = start;
+    transform.startTranslate = from;
+    transform.dragging = true;
+    transform.setTranslate({ x: from.x + 60, y: from.y + 120 }, { instant: true });
+    await expect.poll(() => transform.translate.y).toBeCloseTo(from.y + 120);
+    transform.dragging = false;
+    expect(position().distanceTo(fitted)).toBeGreaterThan(1);
+
+    // Reset as its button does, pressed (not dragged) somewhere else first
+    transform.startPoint = { x: start.x + 100, y: start.y - 50 };
+    transform.startTranslate = { ...transform.translate };
+    // Each frame's step back, until a few frames after it comes to rest
+    const steps: number[] = [];
+    transform.reset();
+    await new Promise<void>((resolve) => {
+      let last = position();
+      let still = 0;
+      const frame = () => {
+        const now = position();
+        steps.push(now.distanceTo(last));
+        last = now;
+        still = transform.translate.x === 0 && transform.translate.y === 0 ? still + 1 : 0;
+        if (still > 3) resolve();
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    // Easing out, it slows to a stop rather than jumping the rest of the way at the end
+    const largest = Math.max(...steps);
+    expect(largest).toBeGreaterThan(0);
+    expect(Math.max(...steps.slice(-5))).toBeLessThan(largest / 2);
+    expect(position().distanceTo(fitted)).toBeLessThan(1e-6);
   });
 
   it('keeps a zoom when the plot box changes', async () => {

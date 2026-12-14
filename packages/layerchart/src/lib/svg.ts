@@ -251,6 +251,11 @@ export type {
 } from './components/geo/GeoEdgeFade/GeoEdgeFade.shared.svelte.js';
 export { default as GeoTile } from './components/geo/GeoTile/GeoTile.svg.svelte';
 export type { GeoTilePropsWithoutHTML } from './components/geo/GeoTile/GeoTile.shared.svelte.js';
+export { default as GeoTileLayer } from './components/geo/GeoTileLayer/GeoTileLayer.svg.svelte';
+export type {
+  GeoTileLayerPropsWithoutHTML,
+  VectorTileFeature,
+} from './components/geo/GeoTileLayer/GeoTileLayer.shared.svelte.js';
 export { default as TileImage } from './components/geo/TileImage/TileImage.svg.svelte';
 export type {
   TileImageProps,

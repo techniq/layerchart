@@ -3,6 +3,7 @@
 	import { toTitleCase } from '@layerstack/utils';
 	import { examples } from '@layerstack/docs/context';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import PageLayers from '$lib/components/PageLayers.svelte';
 	import { page } from '$app/state';
 
 	import LucideGlobe from '~icons/lucide/globe';
@@ -36,10 +37,12 @@
 	showOpenWith={data.metadata.title !== 'LLMs'}
 />
 
-<svelte:boundary>
-	{#snippet pending()}
-		<LoadingPlaceholder />
-	{/snippet}
+<PageLayers layers={data.layers}>
+	<svelte:boundary>
+		{#snippet pending()}
+			<LoadingPlaceholder />
+		{/snippet}
 
-	{@render children()}
-</svelte:boundary>
+		{@render children()}
+	</svelte:boundary>
+</PageLayers>

@@ -23,7 +23,7 @@ Each layer type provides unique and overlapping feature sets. LayerChart support
 
 While it can struggle with large data sets and complex paths due to the overhead of DOM elements, `Svg` layers are typically the first to consider due to it's robust graphical capabilities, interactivity, and styling support.
 
-`Svg` also provides some unique features including writing text along a path and adding point markers along a path (with orientation).
+`Svg` also writes text along a path and adds point markers along a path (with orientation) natively, which the other layers draw for themselves, where they can (see [Comparison](#comparison)).
 
 This layer is also easier to inspect compared to Canavs or WebGL through its use of DOM elements, although this also comes at a performance cost.
 

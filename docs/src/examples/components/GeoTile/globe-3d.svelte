@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Chart, GeoTile, WebGL, globe, perspective } from '@layerchart/webgl';
 	import { getSettings } from 'layerchart';
+	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	const settings = getSettings();
 
@@ -30,4 +31,7 @@
 	<WebGL>
 		<GeoTile {url} maxZoom={12} debug={settings.debug} />
 	</WebGL>
+	<MapAttribution>
+		Imagery: <a href="https://versatiles.org/sources/">VersaTiles sources</a>
+	</MapAttribution>
 </Chart>

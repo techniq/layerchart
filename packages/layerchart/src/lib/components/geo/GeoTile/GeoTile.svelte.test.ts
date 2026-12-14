@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
+import type { MapStyle } from '$lib/utils/mapStyle.js';
 import { loadedTiles } from '../TileImage/TileImage.shared.svelte.js';
+import type { VectorTileCoords, VectorTileData } from '$lib/utils/vectorTile.js';
 
 /** A tile filled with one color, as a data URL (so nothing is fetched) */
 function solid(color: string) {
@@ -126,5 +128,199 @@ describe('GeoTile', () => {
 
     release((url) => tint(Number(url.split('/')[1])));
     await expect.poll(() => middle().slice(0, 3)).toEqual(color(slow));
+  });
+
+  it("places image tiles on canvas where the map is, inside the chart's padding", async () => {
+    test++;
+    // Tiles west of the prime meridian one color, east of it another (an edge between tiles at
+    // any zoom), so where the colors meet is where longitude 0 is drawn
+    const [west, east] = [`rgb(200, ${(test * 60) % 256}, 0)`, `rgb(0, ${(test * 60) % 256}, 200)`];
+    const url = (x: number, y: number, z: number) =>
+      `${solid(x < 2 ** (z - 1) ? west : east)}#${z}/${x}/${y}`;
+    const padding = 24;
+    render(GeoTileHarness, { url, layer: 'canvas', padding });
+    const c = document.querySelector('canvas')!;
+    const ratio = c.width / c.clientWidth;
+    /** The color `dx` pixels either side of where longitude 0 is, halfway down the chart */
+    const at = (dx: number) => {
+      // The (square) area's middle, in the middle of the plot inside the padding
+      const x = padding + (400 - 2 * padding) / 2 + dx;
+      const y = padding + (300 - 2 * padding) / 2;
+      return [...c.getContext('2d')!.getImageData(x * ratio, y * ratio, 1, 1).data].slice(0, 3);
+    };
+    await expect.poll(() => at(-4)).toEqual([200, (test * 60) % 256, 0]);
+    expect(at(4)).toEqual([0, (test * 60) % 256, 200]);
+  });
+
+  it('draws a vector tile from those it holds, however few have loaded (zooming out)', async () => {
+    test++;
+    // Every tile wholly one area (from a byte at a data URL, so nothing is fetched).  Those `held`
+    // never arrive, as tiles on their way over a slow connection.
+    const whole: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: {},
+            geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+          },
+        ],
+      },
+    };
+    let held = ([x, y]: VectorTileCoords) => x % 2 === 0 && y % 2 === 0;
+    const format = (_: Uint8Array, tile: VectorTileCoords) =>
+      held(tile) ? new Promise<VectorTileData>(() => {}) : whole;
+    const url = (x: number, y: number, z: number) =>
+      `data:application/octet-stream;base64,AA==#children-${test}-${z}/${x}/${y}`;
+    /** The tiles drawn (by the default look's first layer, its areas) */
+    const pieces = () => [...document.querySelectorAll('.lc-geo-tile-layer:first-of-type > svg')];
+
+    // Three of each four tiles at this zoom load, the fourth held
+    const screen = render(GeoTileHarness, { url, format, zoomDelta: 1 });
+    await expect.poll(() => pieces().length).toBeGreaterThan(0);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const loaded = pieces().length;
+    // (Whole pixels, tiles all one size)
+    const size = Number(pieces()[0].getAttribute('width'));
+
+    // A zoom out, every tile has one held among those it holds, and is held itself: those loaded
+    // stand in, where they were
+    held = () => true;
+    await screen.rerender({ url, format, zoomDelta: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(pieces()).toHaveLength(loaded);
+    for (const piece of pieces()) expect(Number(piece.getAttribute('width'))).toBe(size);
+  });
+
+  it('fills each vector tile with its `background`, beneath its layers', async () => {
+    test++;
+    // An empty tile (a byte, at a data URL so nothing is fetched): only the background drawn
+    const url = (x: number, y: number, z: number) =>
+      `data:application/octet-stream;base64,AA==#background-${test}-${z}/${x}/${y}`;
+    render(GeoTileHarness, { url, format: () => ({}), background: 'rgb(1, 2, 3)' });
+    const backgrounds = () => [...document.querySelectorAll('.lc-geo-tile-background')];
+    await expect.poll(() => backgrounds().length).toBeGreaterThan(0);
+    for (const rect of backgrounds()) {
+      expect(getComputedStyle(rect).fill).toBe('rgb(1, 2, 3)');
+      expect(Number(rect.getAttribute('width'))).toBeGreaterThan(0);
+    }
+  });
+
+  it("draws a map style's background, areas, and names, from its source's tiles", async () => {
+    test++;
+    // Each tile wholly land, with a place's name near its corner (the chart's middle, where four
+    // tiles meet), decoded from a byte at a data URL, so nothing is fetched
+    const data: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: { kind: 'park' },
+            geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+          },
+        ],
+      },
+      place: {
+        name: 'place',
+        extent: 4096,
+        features: [
+          { layer: 'place', type: 'Point', properties: { name: 'Here' }, geometry: [[200, 200]] },
+        ],
+      },
+    };
+    const style: MapStyle = {
+      version: 8,
+      sources: {
+        tiles: {
+          type: 'vector',
+          tiles: [`data:application/octet-stream;base64,AA==#style-${test}-{z}/{x}/{y}`],
+        },
+      },
+      layers: [
+        { id: 'background', type: 'background', paint: { 'background-color': 'rgb(1, 2, 3)' } },
+        {
+          id: 'parks',
+          type: 'fill',
+          source: 'tiles',
+          'source-layer': 'land',
+          filter: ['==', ['get', 'kind'], 'park'],
+          paint: { 'fill-color': 'rgb(4, 5, 6)' },
+        },
+        {
+          id: 'places',
+          type: 'symbol',
+          source: 'tiles',
+          'source-layer': 'place',
+          layout: { 'text-field': '{name}', 'text-size': 20, 'text-transform': 'uppercase' },
+        },
+      ],
+    };
+    render(GeoTileHarness, { style, format: () => data });
+
+    const backgrounds = () => [...document.querySelectorAll('.lc-geo-tile-background')];
+    await expect.poll(() => backgrounds().length).toBeGreaterThan(0);
+    expect(getComputedStyle(backgrounds()[0]).fill).toBe('rgb(1, 2, 3)');
+    await expect
+      .poll(() => document.querySelector('.lc-geo-tile-layer-fill')?.getAttribute('fill'))
+      .toBe('rgb(4, 5, 6)');
+    const name = () => document.querySelector('.lc-geo-tile-labels-text');
+    await expect.poll(() => name()?.textContent).toBe('HERE');
+    // Its size, over the labels' own
+    expect(getComputedStyle(name()!).fontSize).toBe('20px');
+  });
+
+  it('loads image tiles with `load`, in place of fetching a URL', async () => {
+    test++;
+    const asked: string[] = [];
+    const bytes = new Map<number, Promise<ArrayBuffer>>();
+    render(GeoTileHarness, {
+      load: (x, y, z) => {
+        asked.push(`${z}/${x}/${y}`);
+        if (!bytes.has(z))
+          bytes.set(
+            z,
+            fetch(tint(z)).then((r) => r.arrayBuffer())
+          );
+        return bytes.get(z)!;
+      },
+    });
+    await expect.poll(() => own().length).toBeGreaterThan(0);
+    expect(asked.length).toBeGreaterThan(0);
+  });
+
+  it('loads vector tiles with `load`', async () => {
+    test++;
+    const whole: VectorTileData = {
+      land: {
+        name: 'land',
+        extent: 4096,
+        features: [
+          {
+            layer: 'land',
+            type: 'Polygon',
+            properties: {},
+            geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+          },
+        ],
+      },
+    };
+    const asked: string[] = [];
+    render(GeoTileHarness, {
+      load: async (x, y, z) => {
+        asked.push(`${z}/${x}/${y}`);
+        return new Uint8Array([test]);
+      },
+      format: () => whole,
+    });
+    await expect
+      .poll(() => document.querySelectorAll('.lc-geo-tile-layer-fill').length)
+      .toBeGreaterThan(0);
+    expect(asked.length).toBeGreaterThan(0);
   });
 });

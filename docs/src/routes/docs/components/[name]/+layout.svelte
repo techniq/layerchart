@@ -2,7 +2,9 @@
 	import { LoadingPlaceholder } from '@layerstack/docs/components';
 	import { examples } from '@layerstack/docs/context';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { intersectExampleLayers } from '$lib/utils/layers.js';
+	import PageLayers from '$lib/components/PageLayers.svelte';
+	import { extractExampleReferences } from '@layerstack/docs/content';
+	import { componentPageLayers, intersectExampleLayers } from '$lib/utils/layers.js';
 	import { nativeWebGLExamples, webglExamples } from 'virtual:webgl-examples';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
@@ -66,8 +68,21 @@
 			? data.catalog?.examples.find((e) => e.name === page.params.example)
 			: undefined;
 		return exampleInfo
-			? intersectExampleLayers(exampleInfo.components, metadata.layers ?? [])
+			? intersectExampleLayers(exampleInfo.components, metadata.layers ?? [], data.componentName)
 			: null;
+	});
+	// A component drawn outside any layer (ex. `GeoLegend`): the charts of the examples its page shows
+	// decide
+	const pageLayers = $derived.by(() => {
+		const shown = new Set(
+			extractExampleReferences(metadata.content ?? '').flatMap((ref) =>
+				ref.kind === 'component' && (ref.component ?? data.componentName) === data.componentName
+					? [ref.name]
+					: []
+			)
+		);
+		const examples = (data.catalog?.examples ?? []).filter((e) => shown.has(e.name));
+		return componentPageLayers(data.componentName, metadata.layers ?? [], examples);
 	});
 	// Whether this page has examples drawn with WebGL (see `vite-plugin-webgl-examples.ts`): the
 	// example's own, or any of the component's, either a WebGL version of one of LayerChart's or one
@@ -81,7 +96,7 @@
 				)
 	);
 	const baseLayers = $derived<string[]>(
-		pageExample?.module?.layers ?? computedExampleLayers ?? metadata.layers ?? []
+		pageExample?.module?.layers ?? computedExampleLayers ?? pageLayers
 	);
 	// An example written with `@layerchart/webgl` draws in a `WebGL` layer only, shown (selected) on
 	// its own.  Otherwise WebGL is offered where Canvas is, since it draws what Canvas does — not on
@@ -135,10 +150,12 @@
 		(page.params.example == null ? metadata.description : undefined)}
 />
 
-<svelte:boundary>
-	{#snippet pending()}
-		<LoadingPlaceholder />
-	{/snippet}
+<PageLayers {layers}>
+	<svelte:boundary>
+		{#snippet pending()}
+			<LoadingPlaceholder />
+		{/snippet}
 
-	{@render children()}
-</svelte:boundary>
+		{@render children()}
+	</svelte:boundary>
+</PageLayers>

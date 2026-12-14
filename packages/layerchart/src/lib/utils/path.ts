@@ -515,3 +515,83 @@ export function pathRings(d: string): Array<Array<[number, number]>> {
   finish();
   return rings;
 }
+
+/** A detached SVG path, to measure path data by (`null` off the DOM) */
+let measuringPath: SVGPathElement | null = null;
+
+/** A detached SVG path of path data `d`, to measure it by (`null` off the DOM) */
+function measuring(d: string) {
+  if (typeof document === 'undefined') return null;
+  measuringPath ??= document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  measuringPath.setAttribute('d', d);
+  return measuringPath;
+}
+
+/** The length of SVG path data `d`, in its units (`0` off the DOM, or for data it can't read) */
+export function pathDataLength(d: string) {
+  try {
+    return measuring(d)?.getTotalLength() ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * `text`'s letters along SVG path data `d`, as an SVG `textPath` lays them: from `offset` (pixels,
+ * or a percentage of the path's length, ex. `'50%'`) by `anchor`, each at the middle of its advance
+ * (as `measure` gives the width of the text up to it) and turned the way the path runs there, moved
+ * `dy` pixels off it.  Letters past the path's ends are left out.
+ */
+export function glyphsAlongPath(
+  d: string,
+  text: string,
+  {
+    offset = 0,
+    anchor = 'start',
+    dy = 0,
+    measure,
+  }: {
+    offset?: number | string;
+    anchor?: 'start' | 'middle' | 'end';
+    dy?: number;
+    measure: (text: string) => number;
+  }
+): { text: string; x: number; y: number; angle: number }[] {
+  const path = text ? measuring(d) : null;
+  if (!path) return [];
+  let total: number;
+  try {
+    total = path.getTotalLength();
+  } catch {
+    return [];
+  }
+  const start =
+    (typeof offset === 'string' && offset.trim().endsWith('%')
+      ? (parseFloat(offset) / 100) * total
+      : Number(offset) || 0) -
+    measure(text) * (anchor === 'middle' ? 0.5 : anchor === 'end' ? 1 : 0);
+
+  const glyphs: { text: string; x: number; y: number; angle: number }[] = [];
+  const letters = [...text];
+  let before = 0;
+  let prefix = '';
+  for (const letter of letters) {
+    prefix += letter;
+    const after = measure(prefix);
+    const at = start + (before + after) / 2;
+    before = after;
+    if (!letter.trim() || at < 0 || at > total) continue;
+    const point = path.getPointAtLength(at);
+    // Its direction from just either side of it
+    const a = path.getPointAtLength(Math.max(0, at - 0.5));
+    const b = path.getPointAtLength(Math.min(total, at + 0.5));
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    glyphs.push({
+      text: letter,
+      x: point.x - Math.sin(angle) * dy,
+      y: point.y + Math.cos(angle) * dy,
+      angle,
+    });
+  }
+  return glyphs;
+}
