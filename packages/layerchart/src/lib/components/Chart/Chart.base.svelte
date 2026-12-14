@@ -25,7 +25,7 @@
   lang="ts"
   generics="TData = any, XScale extends AnyScale = AnyScale, YScale extends AnyScale = AnyScale"
 >
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { setGeoContext } from '$lib/contexts/geo.js';
   import { getSettings } from '$lib/contexts/settings.js';
   import { setChartContext } from '$lib/contexts/chart.js';
@@ -45,6 +45,7 @@
   import { nearViewport } from '$lib/attachments/nearViewport.js';
 
   import TooltipContext from '../tooltip/TooltipContext.svelte';
+  import { isKeyboardNavigable } from '$lib/utils/tooltip.js';
 
   let {
     ChartChildren,
@@ -64,6 +65,7 @@
     children,
     geo,
     tooltipContext,
+    keyboard,
     transform,
     onTransform,
     ondragend,
@@ -111,6 +113,11 @@
     () => resolvedGroup,
     () => groupOptions
   );
+
+  /**
+   * With `keyboard` the chart's name moves to the focusable plot area (`TooltipContext`), so it
+   * isn't read twice — and a `div` with no role can't carry one anyway.
+   */
 
   $effect(() => {
     settings.debug = debug;
@@ -594,6 +601,31 @@
    * pending (ex. an `await` elsewhere on the page) reads `ref` as it was before that batch,
    * `undefined`, and the chart would never build.
    */
+  /**
+   * With `keyboard`, a lazy chart that isn't built yet has no plot area to focus, so its container
+   * stands in as the tab stop — keeping the chart in the tab order — until it is built.
+   */
+  const keyboardStandIn = $derived(!!keyboard && !active && isKeyboardNavigable(chartState));
+
+  /**
+   * The chart's name sits on whichever element is the tab stop: the plot area (`TooltipContext`)
+   * once built, so it isn't read twice — and a `div` with no role can't carry one anyway.
+   */
+  const rootAriaLabel = $derived.by(() => {
+    if (keyboardStandIn) return restProps['aria-label'] ?? 'Chart';
+    return keyboard ? undefined : restProps['aria-label'];
+  });
+
+  /** Build the chart, then hand focus on to its plot area, as tabbing to a built chart would */
+  async function onStandInFocus(e: FocusEvent & { currentTarget: HTMLDivElement }) {
+    restProps.onfocus?.(e);
+    if (!ref) return;
+    const node = ref;
+    activate(node);
+    await tick();
+    node.querySelector<HTMLElement>('.lc-tooltip-context[tabindex]')?.focus();
+  }
+
   function activate(node: HTMLElement) {
     if (needsMeasure) {
       chartState._containerWidth = node.clientWidth;
@@ -637,6 +669,12 @@
 </script>
 
 {#if ssr === true || typeof window !== 'undefined'}
+  <!--
+    The container is the tab stop only while it stands in for a lazy chart's plot area.  `role` is
+    conditional, which the checker can't follow, so it reads the `tabindex` as being on a
+    non-interactive element.
+  -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     bind:this={ref}
     {@attach lazy && !activated ? nearViewport(activate, lazy === true ? undefined : lazy) : null}
@@ -653,6 +691,11 @@
     bind:clientHeight={chartState._containerHeight}
     class={['lc-root-container', className]}
     {...restProps}
+    aria-label={rootAriaLabel}
+    tabindex={keyboardStandIn ? 0 : restProps.tabindex}
+    role={keyboardStandIn ? 'application' : restProps.role}
+    aria-roledescription={keyboardStandIn ? 'chart' : restProps['aria-roledescription']}
+    onfocus={keyboardStandIn ? onStandInFocus : restProps.onfocus}
   >
     {#if active && (!needsMeasure || chartState.isMeasured)}
       {#if transform && TransformContext}
@@ -716,6 +759,7 @@
       <!-- svelte-ignore ownership_invalid_binding -->
       <TooltipContext
         onclick={onTooltipClick}
+        {keyboard}
         {...getObjectOrNull(tooltipContext)}
         bind:state={chartState.tooltipState}
       >
@@ -726,6 +770,7 @@
     <!-- svelte-ignore ownership_invalid_binding -->
     <TooltipContext
       onclick={onTooltipClick}
+      {keyboard}
       {...getObjectOrNull(tooltipContext)}
       bind:state={chartState.tooltipState}
     >

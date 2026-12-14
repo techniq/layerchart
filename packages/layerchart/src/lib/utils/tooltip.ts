@@ -9,6 +9,17 @@ import { applyMatrix, type AffineMatrix } from './isometric.js';
 import type { TooltipMode } from '$lib/components/tooltip/TooltipContext.svelte';
 
 /**
+ * Whether keyboard navigation can place a chart's points.  It positions them from the position
+ * scales, which only describe a point's position on cartesian charts — a radial chart's (or a
+ * pie's) is the arc geometry its marks compute.  An `isometric` view is still flat (`dataCoords`
+ * applies it), but a `perspective` or `orthographic` camera places points where only the renderer
+ * can find them.
+ */
+export function isKeyboardNavigable(ctx: { radial?: boolean; view?: { type: string } | null }) {
+  return !ctx.radial && (ctx.view == null || ctx.view.type === 'isometric');
+}
+
+/**
  * Whether a mode resolves to one specific row, by proximity in both axes, rather than to every
  * series at a position on one — which is what decides whether a hover marks a point or a column.
  */

@@ -7,7 +7,15 @@
     count = 20,
     lazy,
     settingsLazy,
-  }: { count?: number; lazy?: boolean; settingsLazy?: boolean } = $props();
+    label,
+    keyboard,
+  }: {
+    count?: number;
+    lazy?: boolean;
+    settingsLazy?: boolean;
+    label?: string;
+    keyboard?: boolean;
+  } = $props();
 
   // Settings are fixed for the life of the harness
   untrack(() => {
@@ -19,7 +27,7 @@
 
 {#each { length: count }, i (i)}
   <div data-chart={i} style="height: 300px">
-    <LineChart {data} x="x" y="y" {lazy}>
+    <LineChart {data} x="x" y="y" {lazy} {keyboard} aria-label={label}>
       {#snippet placeholder()}
         <div class="placeholder">Loading…</div>
       {/snippet}

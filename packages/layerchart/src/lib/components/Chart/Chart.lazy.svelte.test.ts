@@ -70,4 +70,42 @@ describe('Chart lazy', () => {
     flushSync();
     expect(built(19)).toBe(true);
   });
+
+  describe('with keyboard navigation', () => {
+    const root = (i: number) =>
+      document.querySelector<HTMLElement>(`[data-chart="${i}"] .lc-root-container`)!;
+    const plotArea = (i: number) =>
+      document.querySelector<HTMLElement>(`[data-chart="${i}"] .lc-tooltip-context`);
+
+    it('keeps a chart that is not built yet in the tab order, named', () => {
+      render(LazyChartsHarness, { count: 20, lazy: true, label: 'Squares' });
+      flushSync();
+      expect(built(19)).toBe(false);
+      expect(root(19).getAttribute('tabindex')).toBe('0');
+      expect(root(19).getAttribute('aria-label')).toBe('Squares');
+    });
+
+    it('builds the chart when focused, and hands focus to its plot area', async () => {
+      render(LazyChartsHarness, { count: 20, lazy: true, label: 'Squares' });
+      flushSync();
+      root(19).focus();
+
+      await expect.poll(() => document.activeElement === plotArea(19)).toBe(true);
+      expect(built(19)).toBe(true);
+      // One tab stop again, named once — on the plot area
+      expect(root(19).hasAttribute('tabindex')).toBe(false);
+      expect(root(19).hasAttribute('aria-label')).toBe(false);
+      expect(plotArea(19)!.getAttribute('aria-label')).toBe('Squares');
+      // Focus arrived from the keyboard, so it lands on the first point as tabbing in does
+      await expect
+        .poll(() => plotArea(19)!.querySelector('[aria-live]')?.textContent?.trim())
+        .toBe('0, 0. 1 of 10');
+    });
+
+    it('adds no stand-in tab stop with `keyboard` off', () => {
+      render(LazyChartsHarness, { count: 20, lazy: true, keyboard: false });
+      flushSync();
+      expect(root(19).hasAttribute('tabindex')).toBe(false);
+    });
+  });
 });
