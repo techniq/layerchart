@@ -1,8 +1,3 @@
-<script module lang="ts">
-	import { tournament } from '$lib/utils/bracket';
-	const data = tournament(16, { played: 3 });
-</script>
-
 <script lang="ts">
 	import { curveStep } from 'd3-shape';
 	import { cubicOut } from 'svelte/easing';
@@ -12,9 +7,14 @@
 	import { Chart, Group, Layer, Link, Text, type BracketNode } from 'layerchart';
 	import { Bracket } from 'layerchart/hierarchy';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
-	import { bracketHighlight, type BracketGame, type BracketSlot } from '$lib/utils/bracket';
+	import {
+		bracketHighlight,
+		tournament,
+		type BracketGame,
+		type BracketSlot
+	} from '$lib/utils/bracket';
 
-	export { data };
+	export const data = tournament(16, { played: 3 });
 
 	type Game = BracketNode<BracketGame>;
 
