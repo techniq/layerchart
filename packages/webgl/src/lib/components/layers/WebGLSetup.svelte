@@ -27,8 +27,10 @@
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
 
-  let { children, ignoreTransform = false }: { children?: Snippet; ignoreTransform?: boolean } =
-    $props();
+  let {
+    children,
+    ignoreTransform = false,
+  }: { children?: Snippet; ignoreTransform?: boolean | 'x' | 'y' } = $props();
 
   const ctx = getChartContext();
   const sceneState = getSceneContext();
@@ -182,7 +184,10 @@
   /** The transform last folded into `pan` */
   let applied = { scale: 1, x: 0, y: 0 };
 
-  /** The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`) */
+  /**
+   * The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`, and turned
+   * in a `view`, one pinned along an axis)
+   */
   function panZoomState() {
     if (ignoreTransform) return { scale: 1, x: 0, y: 0 };
     const transform = ctx.transform;
@@ -644,10 +649,11 @@
   function panZoomFlat() {
     const cam = camera;
     const { width, height } = size.current;
-    const { scale: k, x, y } = panZoomState();
-    sceneState.zoom = k;
+    const { kx, ky, x, y } = panZoomFlatState();
+    // Labels grow with the zoom, but not with a zoom along one axis only
+    sceneState.zoom = kx === ky ? kx : 1;
     sceneState.targetDistance = 0;
-    if (k === 1 && x === 0 && y === 0) {
+    if (kx === 1 && ky === 1 && x === 0 && y === 0) {
       cam.clearViewOffset();
     } else {
       // A flat layer's point `p` (from the plot's corner) lands at `t + k * p`
@@ -655,13 +661,29 @@
       cam.setViewOffset(
         width,
         height,
-        left - (left + x) / k,
-        top - (top + y) / k,
-        width / k,
-        height / k
+        left - (left + x) / kx,
+        top - (top + y) / ky,
+        width / kx,
+        height / ky
       );
     }
     cam.updateProjectionMatrix();
+  }
+
+  /**
+   * Flat, the chart's `canvas` pan and zoom along each axis: along one only for a layer pinned
+   * along the other (`ignoreTransform` of `'x'` or `'y'`), as the core layers draw it
+   */
+  function panZoomFlatState() {
+    const transform = ctx.transform;
+    if (ignoreTransform === true || transform.mode !== 'canvas') {
+      return { kx: 1, ky: 1, x: 0, y: 0 };
+    }
+    const k = transform.scale;
+    const { x, y } = transform.translate;
+    if (ignoreTransform === 'x') return { kx: 1, ky: k, x: 0, y };
+    if (ignoreTransform === 'y') return { kx: k, ky: 1, x, y: 0 };
+    return { kx: k, ky: k, x, y };
   }
 
   /** Let labels re-project and walls / axes move to the sides away from the camera */

@@ -35,9 +35,11 @@
 
     /**
      * Draw unmoved by the chart's `canvas` pan and zoom, as the core layers' `ignoreTransform`
-     * (ex. marks laid out by a `GeoProjection` of their own, already scaled by the transform)
+     * (ex. marks laid out by a `GeoProjection` of their own, already scaled by the transform).
+     * `'x'` or `'y'` pins it along that axis only, following the pan and zoom along the other (ex.
+     * headers along the top); turned in a `view`, it's drawn unmoved.
      */
-    ignoreTransform?: boolean;
+    ignoreTransform?: boolean | 'x' | 'y';
 
     children?: Snippet;
   };
