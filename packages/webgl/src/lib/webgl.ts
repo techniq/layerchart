@@ -134,7 +134,7 @@ export type { ChartClipPathProps } from './components/ChartClipPath/ChartClipPat
 // LayerChart's contexts and layouts (drawing nothing themselves), and its legends beside the scene
 export { Bounds, ChartGroup, CircleLegend, Dodge, Point } from 'layerchart';
 export { Chord, Dagre, Sankey } from 'layerchart/graph';
-export { Pack, Partition, Tree, Treemap } from 'layerchart/hierarchy';
+export { Bracket, Pack, Partition, Tree, Treemap } from 'layerchart/hierarchy';
 export { GeoLegend, GeoProjection, GeoVisible } from 'layerchart/geo';
 export { default as Image } from './components/Image/Image.webgl.svelte';
 export type { ImageProps } from './components/Image/Image.svelte';
