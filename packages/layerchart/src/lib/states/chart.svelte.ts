@@ -1498,15 +1498,39 @@ export class ChartState<
   });
 
   /**
+   * The `canvas` pan and zoom along one axis only, for a layer pinned on the other (`'x'` pins x,
+   * following y), or `null` without a `canvas` transform
+   */
+  axisTransformMatrix(pinned: 'x' | 'y'): AffineMatrix | null {
+    const transform = this.transform;
+    if (transform.mode !== 'canvas') return null;
+    const { scale: k, translate } = transform;
+    return pinned === 'x'
+      ? { a: 1, b: 0, c: 0, d: k, e: 0, f: translate.y }
+      : { a: k, b: 0, c: 0, d: 1, e: translate.x, f: 0 };
+  }
+
+  /**
    * The matrix a layer draws through: the `canvas` pan and zoom, the `isometric` view, then the
    * layer's `center` translate (on the floor, so a radial chart turns with the rest).  `null` when
    * nothing applies.  Inverted, it maps a pointer back to the scales.
+   *
+   * `ignoreTransform` of `'x'` or `'y'` keeps the layer pinned along that axis: it follows the
+   * `canvas` pan and zoom along the other only, without the `isometric` view.
    */
   layerMatrix({
     ignoreTransform = false,
     center = false,
-  }: { ignoreTransform?: boolean; center?: boolean | 'x' | 'y' } = {}): AffineMatrix | null {
-    const base = ignoreTransform ? null : this.#layerMatrix;
+  }: {
+    ignoreTransform?: boolean | 'x' | 'y';
+    center?: boolean | 'x' | 'y';
+  } = {}): AffineMatrix | null {
+    const base =
+      ignoreTransform === true
+        ? null
+        : ignoreTransform
+          ? this.axisTransformMatrix(ignoreTransform)
+          : this.#layerMatrix;
     const x = center === true || center === 'x' ? this.width / 2 : 0;
     const y = center === true || center === 'y' ? this.height / 2 : 0;
     if (!x && !y) return base;

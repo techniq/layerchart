@@ -69,9 +69,14 @@
      *
      * Useful to add static elements such as legends.
      *
+     * `'x'` or `'y'` pins the layer along that axis only: it follows the chart's `canvas` pan and
+     * zoom along the other (ex. `'y'` for column headers along the top that move across with the
+     * chart).  What's drawn stretches along the followed axis with the zoom, `Text` excepted, which
+     * keeps its size (its `width` stretching).
+     *
      * @default false
      */
-    ignoreTransform?: boolean;
+    ignoreTransform?: boolean | 'x' | 'y';
 
     /**
      * Disable the hit canvas (useful when animations are playing)
@@ -115,7 +120,7 @@
   import { MediaQueryPresets } from '@layerstack/svelte-state';
 
   import { getChartContext } from '$lib/contexts/chart.js';
-  import { setLayerContext } from '$lib/contexts/layer.js';
+  import { setLayerContext, setLayerStretch, stretchOf } from '$lib/contexts/layer.js';
   import { setLayerIsometric } from '$lib/contexts/isometric.js';
   import { drawsFlatLayers, warnFlatLayer } from '$lib/views/view.js';
   import { getPixelColor, scaleCanvas } from '../../utils/canvas.js';
@@ -425,6 +430,10 @@
   setCanvasContext(canvasContext);
   setLayerContext('canvas');
   setLayerIsometric(() => (ignoreTransform ? null : ctx.isometricMatrix));
+  // Pinned along one axis: what's drawn stretches along the other, which text undoes
+  setLayerStretch(() =>
+    typeof ignoreTransform === 'string' ? stretchOf(ctx.axisTransformMatrix(ignoreTransform)) : null
+  );
 
   // A 3D view (`perspective`) has nothing for a flat layer to draw through
   $effect(() => {
