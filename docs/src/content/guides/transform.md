@@ -144,7 +144,7 @@ By default, scroll/wheel events are processed immediately. To prevent accidental
 | `'control'` | Control                           |
 | `'shift'`   | Shift                             |
 
-When set, scroll events without the key held are ignored (no `preventDefault`), allowing normal page scrolling.
+When set, scroll events without the key held are ignored (no `preventDefault`), allowing normal page scrolling. A trackpad pinch still zooms the chart rather than the page: it arrives as a wheel with the control key held.
 
 :example{ component="TransformContext" name="scroll-activation-key" }
 
@@ -152,9 +152,9 @@ When set, scroll events without the key held are ignored (no `preventDefault`), 
 
 - **Drag** — pan (click and drag to move the view)
 - **Shift + drag** — on a chart with a [`view`](/docs/guides/views) (ex. `isometric`), turn the view instead. `drag: 'rotate'` swaps the two, and `dragSwitchKey` changes the key (see [Dragging the view](/docs/guides/isometric#dragging-the-view))
-- **Double-click** — zoom in 2x at the click point
+- **Double-click** — zoom in 2x at the click point, except on a link, button or form control inside the chart
 - **Shift + double-click** — zoom out 0.5x
-- **Trackpad pinch** — detected as ctrl+wheel events, always zooms regardless of scroll mode
+- **Trackpad pinch** — detected as ctrl+wheel events, always zooms regardless of scroll mode or `scrollActivationKey`
 - **Touch pinch** — two fingers zoom and pan together (see below)
 - **Trackpad horizontal scroll** — pans horizontally in domain mode
 

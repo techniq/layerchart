@@ -15,6 +15,10 @@ export type ScrollActivationKey = 'meta' | 'alt' | 'control' | 'shift';
 
 export const DEFAULT_TRANSLATE = { x: 0, y: 0 };
 
+/** What a click acts on, so a double click on it doesn't also zoom */
+const INTERACTIVE =
+  'a, button, input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"]';
+
 /** What a drag moves: the content (`translate`), or the view it's seen from (`rotate`) */
 export type TransformDrag = 'translate' | 'rotate';
 export const DEFAULT_SCALE = 1;
@@ -117,7 +121,11 @@ export type TransformStateOptions = {
    */
   pinch?: boolean;
 
-  /** Require a modifier key to be held for scroll/wheel to activate zoom/pan. Default: no key required. */
+  /**
+   * Require a modifier key to be held for scroll/wheel to activate zoom/pan, leaving a plain
+   * scroll to scroll the page.  A trackpad pinch (a wheel with the control key held) zooms either
+   * way.  Default: no key required.
+   */
   scrollActivationKey?: ScrollActivationKey;
 
   /** Min/max scale factor [minScale, maxScale]. Default: no limit. */
@@ -1000,6 +1008,10 @@ export class TransformState {
     if (this.mode === 'none') return;
     // One of its presses dragged (both fall within the double click interval, about this long)
     if (performance.now() - this._dragEndedAt < 500) return;
+    // Two quick clicks on something a click acts on (a link, a button, a form control) were meant
+    // for it, not the chart.  Only within the chart: a chart inside a link still zooms.
+    const target = e.target instanceof Element ? e.target.closest(INTERACTIVE) : null;
+    if (target && target !== e.currentTarget && e.currentTarget.contains(target)) return;
     const point = localPoint(e);
     this.scaleTo(e.shiftKey ? 0.5 : 2, point);
   }
@@ -1024,14 +1036,15 @@ export class TransformState {
 
   onWheel(e: WheelEvent & { currentTarget: HTMLElement }) {
     if (this.mode === 'none' || this.scrollMode === 'none') return;
-    if (!this._isActivationKeyHeld(e)) return;
+
+    // A trackpad pinch arrives as a wheel with the control key held.  It zooms the chart whatever
+    // `scrollActivationKey` is, rather than leaving the browser to zoom the whole page.
+    const pinchToZoom = e.ctrlKey;
+    if (!pinchToZoom && !this._isActivationKeyHeld(e)) return;
 
     e.preventDefault();
 
     const point = (this.startPoint = localPoint(e));
-
-    // Pinch to zoom is registered as a wheel event with control key
-    const pinchToZoom = e.ctrlKey;
 
     const instantMotionOptions = this._instantMotion(this._scale);
 
@@ -1041,7 +1054,7 @@ export class TransformState {
       // `deltaX`, and from a trackpad rarely only: a swipe is seldom dead straight.  Zoom by
       // whichever way it mostly scrolls, and don't also pan by the rest, or a zoom that's a little
       // off straight pans the domain far sideways.
-      const shifted = this.scrollActivationKey === 'shift';
+      const shifted = this.scrollActivationKey === 'shift' && e.shiftKey;
       const deltaY = shifted && Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const deltaX = shifted ? 0 : e.deltaX;
 

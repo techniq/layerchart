@@ -611,6 +611,37 @@ describe('TransformContext', () => {
       await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
     });
 
+    it('should not zoom on a double click on a link', async () => {
+      const { transform } = await setup({ transform: { mode: 'canvas' } });
+
+      // A card that's a link (ex. to the game it shows), double clicked on its text
+      const element = document.querySelector<HTMLElement>('.lc-transform-context')!;
+      const link = document.createElement('a');
+      link.href = '#';
+      const text = document.createElement('span');
+      link.append(text);
+      element.append(link);
+      text.dispatchEvent(
+        new MouseEvent('dblclick', { detail: 2, bubbles: true, cancelable: true })
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(transform.scale).toBe(1);
+    });
+
+    it('should zoom on a double click when the chart is itself inside a link', async () => {
+      const { transform, dblclick } = await setup({ transform: { mode: 'canvas' } });
+
+      const element = document.querySelector<HTMLElement>('.lc-transform-context')!;
+      const link = document.createElement('a');
+      link.href = '#';
+      element.before(link);
+      link.append(element);
+      dblclick(100, 100);
+
+      await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+    });
+
     it('should not click what a pan is released over', async () => {
       const { transform, drag, onclick } = await setup({ transform: { mode: 'canvas' } });
 
@@ -771,6 +802,18 @@ describe('TransformContext', () => {
 
       expect(transform.scale).toBe(1);
       expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('should zoom on a trackpad pinch without the activation key held', async () => {
+      // A pinch arrives as a wheel with the control key held, ten times as strong
+      const { transform, wheel } = await setup({
+        transform: { mode: 'canvas', scrollMode: 'scale', scrollActivationKey: 'shift' },
+      });
+
+      const event = wheel({ deltaY: -10, ctrlKey: true });
+
+      expect(transform.scale).toBeCloseTo(ZOOM_IN, 5);
+      expect(event.defaultPrevented).toBe(true);
     });
 
     it('should zoom on a vertical scroll with shift held as the activation key', async () => {
