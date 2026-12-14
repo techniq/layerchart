@@ -33,7 +33,7 @@ export type Lineage<N> = {
   has: (n: N) => boolean;
   /** How `n` stands to `node`, or `undefined` when it's neither it nor an ancestor or descendant */
   relation: (n: N) => LineageRelation | undefined;
-  /** Whether the link between `a` and `b` (either way round) is on the way up or down */
+  /** Whether the link between `a` and `b` (either way round) is one of `links` */
   hasLink: (a: N, b: N) => boolean;
 };
 
@@ -76,6 +76,19 @@ export function lineage<N>(node: N, options: LineageOptions<N> = {}): Lineage<N>
   const { parents = defaultParents, children = defaultChildren, depth = Infinity } = options;
 
   const links: { source: N; target: N }[] = [];
+  /** Each walked link's ends, either way round */
+  const linked = new Map<N, Set<N>>();
+  const link = (source: N, target: N) => {
+    links.push({ source, target });
+    for (const [a, b] of [
+      [source, target],
+      [target, source],
+    ]) {
+      const set = linked.get(a);
+      if (set) set.add(b);
+      else linked.set(a, new Set([b]));
+    }
+  };
 
   /** Breadth first from `node`, nearest first, each node once */
   function walk(next: (n: N) => readonly N[], up: boolean) {
@@ -86,7 +99,8 @@ export function lineage<N>(node: N, options: LineageOptions<N> = {}): Lineage<N>
       for (const n of frontier) {
         for (const m of next(n)) {
           if (m == null) continue;
-          links.push(up ? { source: m, target: n } : { source: n, target: m });
+          if (up) link(m, n);
+          else link(n, m);
           if (m === node || found.has(m)) continue;
           found.add(m);
           following.push(m);
@@ -103,9 +117,6 @@ export function lineage<N>(node: N, options: LineageOptions<N> = {}): Lineage<N>
   const relation = (n: N): LineageRelation | undefined =>
     n === node ? 'node' : up.has(n) ? 'ancestor' : down.has(n) ? 'descendant' : undefined;
 
-  const upward = (n: N) => n === node || up.has(n);
-  const downward = (n: N) => n === node || down.has(n);
-
   return {
     node,
     ancestors: [...up],
@@ -113,6 +124,6 @@ export function lineage<N>(node: N, options: LineageOptions<N> = {}): Lineage<N>
     links,
     has: (n) => relation(n) !== undefined,
     relation,
-    hasLink: (a, b) => (upward(a) && upward(b)) || (downward(a) && downward(b)),
+    hasLink: (a, b) => linked.get(a)?.has(b) ?? false,
   };
 }

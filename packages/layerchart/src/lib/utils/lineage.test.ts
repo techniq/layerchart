@@ -44,6 +44,23 @@ describe('lineage', () => {
     expect(lit.ancestors.map((n) => n.data.name)).toEqual(['a2']);
   });
 
+  it('lights only links it walked, short of `depth`', () => {
+    // `w` goes up to `z` and `x`, and `z` up to `x` too: one step up reaches both, but not across
+    const parents = new Map<string, string[]>([
+      ['w', ['z', 'x']],
+      ['z', ['x']],
+    ]);
+    const lit = lineage<string>('w', {
+      parents: (n) => parents.get(n) ?? [],
+      children: () => [],
+      depth: 1,
+    });
+    expect(lit.ancestors).toEqual(['z', 'x']);
+    expect(lit.hasLink('z', 'w')).toBe(true);
+    expect(lit.hasLink('x', 'w')).toBe(true);
+    expect(lit.hasLink('x', 'z')).toBe(false);
+  });
+
   it('follows a graph node by its source and target links', () => {
     type N = { name: string; sourceLinks: L[]; targetLinks: L[] };
     type L = { source: N; target: N };

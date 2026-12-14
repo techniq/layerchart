@@ -176,9 +176,18 @@ export function linkNodeEdges(
     const value = typeof size === 'function' ? size(node) : size;
     return Number.isFinite(value) ? value / 2 : 0;
   };
+  let from = half(sourceNode);
+  let to = half(targetNode);
+  // Nodes nearer than their half sizes (overlapping): the ends meet between them, rather than pass
+  const gap = Math.abs(target[axis] - source[axis]);
+  if (from + to > gap) {
+    const share = gap / (from + to);
+    from *= share;
+    to *= share;
+  }
   return {
-    source: { ...source, [axis]: source[axis] + dir * half(sourceNode) },
-    target: { ...target, [axis]: target[axis] - dir * half(targetNode) },
+    source: { ...source, [axis]: source[axis] + dir * from },
+    target: { ...target, [axis]: target[axis] - dir * to },
   };
 }
 
