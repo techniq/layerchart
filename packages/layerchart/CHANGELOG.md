@@ -1,5 +1,15 @@
 # LayerChart
 
+## 2.17.1
+
+### Patch Changes
+
+- fix: `padding="auto"` no longer throws `effect_update_depth_exceeded` in a hidden or narrow container, where the room for an axis's labels changed which labels it drew (#1062) ([#1063](https://github.com/techniq/layerchart/pull/1063))
+
+- fix(Bracket): keep the layout as the chart resizes when `nodeSize` sets its size, instead of laying out new nodes on each resize ([#1059](https://github.com/techniq/layerchart/pull/1059))
+
+- fix(SeriesState): Show every series again when no series is `selected: false` any more, and keep a legend's selection when the series are rebuilt with the same `selected` props ([#1056](https://github.com/techniq/layerchart/pull/1056))
+
 ## 2.17.0
 
 ### Minor Changes
