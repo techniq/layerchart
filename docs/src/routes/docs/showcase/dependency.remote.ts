@@ -25,6 +25,15 @@ export type Dependent = {
 	imageHref?: string;
 };
 
+/**
+ * A repo's homepage is free text on GitHub (e.g. `example.com`). Without a scheme it renders as a
+ * relative link, which the prerenderer follows and fails the build on.
+ */
+function absoluteUrl(url: string | null) {
+	if (!url) return undefined;
+	return URL.canParse(url) ? url : `https://${url}`;
+}
+
 export const getDependents = prerender(async () => {
 	const featuredSites: Dependent[] = [
 		{
@@ -194,7 +203,7 @@ export const getDependents = prerender(async () => {
 						reponame: repo.name,
 						description: repo.description || null,
 						repourl: repo.url,
-						homepageurl: repo.homepageUrl || null,
+						homepageurl: absoluteUrl(repo.homepageUrl),
 						stars: repo.stargazerCount
 					}));
 			})
