@@ -1,5 +1,12 @@
 # @layerchart/webgl
 
+## 2.17.1
+
+### Patch Changes
+
+- Updated dependencies [[`707783b`](https://github.com/techniq/layerchart/commit/707783b11b5a128f59a7f89a5e029680b359b7dd), [`d33a33a`](https://github.com/techniq/layerchart/commit/d33a33ae27dbbbacaa0dd44c1e5e1c09545cce26), [`bd7486a`](https://github.com/techniq/layerchart/commit/bd7486ad3817de711853cb05f9b86abd5b222f63)]:
+  - layerchart@2.17.1
+
 ## 2.17.0
 
 ### Minor Changes
