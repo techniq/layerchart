@@ -50,7 +50,8 @@
       round,
       direction,
       nodeSize,
-      size: [ctx.width, ctx.height],
+      // Read the chart's size only to fit it, so a `nodeSize` layout isn't redone on each resize
+      size: nodeSize ? undefined : [ctx.width, ctx.height],
     })
   );
 
