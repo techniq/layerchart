@@ -24,6 +24,11 @@ function isAutoSide(value: PaddingSide | undefined) {
   return value === 'auto' || typeof value === 'function';
 }
 
+/** Whether two rooms are the same on every side */
+function sameRoom(a: Padding, b: Padding) {
+  return SIDES.every((side) => a[side] === b[side]);
+}
+
 /** How long an `'auto'` side waits for the room reserved in it to settle before shrinking, in ms */
 const SHRINK_DELAY = 150;
 
@@ -60,11 +65,18 @@ export class PaddingState {
   /**
    * The room the `'auto'` sides get, as applied: it grows at once, so no label is ever clipped, but
    * only shrinks once the reservations have been quiet for a moment.  A domain tweening or zooming
-   * through shorter labels then settles in one step rather than nudging the plot at each, and a
-   * layout whose labels would flip between two widths can't oscillate.
+   * through shorter labels then settles in one step rather than nudging the plot at each.
    */
   #applied = $state<Padding | null>(null);
   #shrink: ReturnType<typeof setTimeout> | undefined;
+  /** The last shrink, until the reservations settle or grow again */
+  #shrunk: { from: Padding; to: Padding } | null = null;
+  /**
+   * A shrink the next measurement undid (ex. a narrower axis gains a tick that pokes back out),
+   * not tried again: neither room fits what it lays out, so the labels would flip between the two
+   * forever.  The larger one keeps them all in.
+   */
+  #unstable: { from: Padding; to: Padding } | null = null;
   /**
    * Whether a frame has drawn with the applied room.  Until one has, nothing on screen could
    * nudge, so less room (ex. an axis measuring again once its styles land) applies at once.
@@ -78,7 +90,7 @@ export class PaddingState {
    */
   reserve(key: symbol, room: Padding) {
     const previous = this.#reserved.get(key);
-    if (previous && SIDES.every((side) => previous[side] === room[side])) return;
+    if (previous && sameRoom(previous, room)) return;
     this.#reserved.set(key, { ...room });
     this.#apply();
   }
@@ -94,6 +106,7 @@ export class PaddingState {
     const applied = untrack(() => this.#applied);
     if (!reserved || !applied) {
       this.#applied = reserved;
+      this.#shrunk = this.#unstable = null;
       if (reserved && typeof requestAnimationFrame !== 'undefined') {
         this.#painted = false;
         requestAnimationFrame(() => (this.#painted = true));
@@ -101,20 +114,44 @@ export class PaddingState {
       return;
     }
 
+    let next = applied;
+    const shrunk = this.#shrunk;
     if (SIDES.some((side) => reserved[side] > applied[side])) {
-      this.#applied = Object.fromEntries(
-        SIDES.map((side) => [side, Math.max(applied[side], reserved[side])])
+      // Growing back on a side the last shrink took from — that room didn't fit.  Back to the
+      // room before it, and don't shrink to it again
+      const undone =
+        shrunk &&
+        SIDES.some(
+          (side) => shrunk.to[side] < shrunk.from[side] && reserved[side] > shrunk.to[side]
+        );
+      if (undone) this.#unstable = shrunk;
+      const from = undone ? shrunk.from : applied;
+      next = this.#applied = Object.fromEntries(
+        SIDES.map((side) => [side, Math.max(from[side], reserved[side])])
       ) as Padding;
+      this.#shrunk = null;
     }
-    if (SIDES.some((side) => reserved[side] < applied[side])) {
+    if (SIDES.some((side) => reserved[side] < next[side])) {
+      const unstable = this.#unstable;
+      if (unstable && sameRoom(unstable.from, next) && sameRoom(unstable.to, reserved)) return;
       if (!this.#painted) {
-        this.#applied = reserved;
+        this.#shrinkTo(reserved);
         return;
       }
       this.#shrink = setTimeout(() => {
-        this.#applied = this.#reservedRoom();
+        const room = this.#reservedRoom();
+        if (room) this.#shrinkTo(room);
       }, SHRINK_DELAY);
+    } else {
+      this.#shrunk = null;
     }
+  }
+
+  /** Shrink to `room`, noting from what in case the next measurement undoes it */
+  #shrinkTo(room: Padding) {
+    const from = untrack(() => this.#applied);
+    this.#shrunk = from && { from, to: room };
+    this.#applied = room;
   }
 
   /** The most room reserved on each side, or `null` with nothing reserved */

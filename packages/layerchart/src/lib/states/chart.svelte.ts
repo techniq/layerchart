@@ -1205,8 +1205,11 @@ export class ChartState<
     const right = this.containerWidth - this.padding.right;
     const bottom = this.containerHeight - this.padding.bottom;
     const left = this.padding.left;
-    const width = right - left;
-    const height = bottom - top;
+    // Never negative, as when the container is hidden (0 wide) or the padding outgrows it: a
+    // negative plot would draw mirrored, and an `'auto'` side fitting the labels that pushes out
+    // would push them further, without end
+    const width = Math.max(0, right - left);
+    const height = Math.max(0, bottom - top);
 
     if (this.props.verbose === true) {
       if (width <= 0 && this.isMounted === true) {

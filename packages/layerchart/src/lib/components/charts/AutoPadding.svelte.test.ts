@@ -102,6 +102,60 @@ describe("padding 'auto'", () => {
     expect(textOverflow(container).left).toBeLessThanOrEqual(1);
   });
 
+  it('settles on a narrow horizontal bar chart whose last tick label comes and goes', async () => {
+    // At this width the x axis's last label pokes out with no right padding, but the room for it
+    // drops that tick (#1062)
+    const { container, context } = setup(BarChart, {
+      width: 300,
+      height: 240,
+      data: [
+        { name: 'Engineering team', value: 7.5 },
+        { name: 'Customer support', value: 3.2 },
+        { name: 'Product design dept', value: 5.1 },
+        { name: 'Marketing & sales ops', value: 6.4 },
+        { name: 'Operations', value: 2.2 },
+      ],
+      x: 'value',
+      y: 'name',
+      orientation: 'horizontal',
+      padding: 'auto',
+      props: { xAxis: { format: (v: number) => `${v} hr` } },
+    });
+    await expect.poll(() => context()?.padding.left).toBeGreaterThan(80);
+    const padding = { ...context().padding };
+    // Past the shrink delay: still the same, rather than flipping between two
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(context().padding).toEqual(padding);
+    expect(textOverflow(container).right).toBeLessThanOrEqual(1);
+  });
+
+  it('stays bounded while its container is hidden, and fits again once shown', async () => {
+    const { container, context } = setup(BarChart, {
+      width: undefined,
+      height: undefined,
+      data: values(3),
+      x: 'x',
+      y: 'y',
+      padding: 'auto',
+    });
+    Object.assign(container.style, { width: '400px', height: '200px' });
+    await expect.poll(() => context()?.height).toBeGreaterThan(100);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const shown = { ...context().padding };
+
+    // 0 × 0: without a floor on the plot size, its labels land outside it and the room made for
+    // them pushes them further, without end
+    container.style.display = 'none';
+    await expect.poll(() => context().containerWidth).toBe(0);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(context().padding[side], side).toBeLessThan(50);
+    }
+
+    container.style.display = '';
+    await expect.poll(() => context().padding).toEqual(shown);
+  });
+
   it('leaves room for the axis title beside the tick labels', async () => {
     const { container, context } = setup(BarChart, {
       data: values(12_000),
