@@ -141,7 +141,9 @@
   const boundWidth = $derived(Math.max(ctx.width, 0));
   const boundHeight = $derived(Math.max(ctx.height, 0));
 
-  const disableClip = $derived(r === 0 || r == null || r === Infinity);
+  // An unlimited radius disables clipping, but SVG still renders the clip definition.
+  const clipRadius = $derived(r === Infinity ? 0 : (r ?? 0));
+  const disableClip = $derived(clipRadius === 0);
 
   // Compute once and share between cell rendering and the `children` cell payload
   const voronoi = $derived.by(() => {
@@ -180,7 +182,7 @@
   function plotPolygon(i: number): [number, number][] | null {
     let polygon = voronoi?.cellPolygon(i) as [number, number][] | null;
     if (!polygon || !toPlot) return polygon;
-    if (!disableClip) polygon = clipToCircle(polygon, points[i], r!);
+    if (!disableClip) polygon = clipToCircle(polygon, points[i], clipRadius);
     if (polygon.length < 3) return null;
     return polygon.map(([x, y]) => {
       const p = applyMatrix(toPlot, { x, y });
@@ -271,7 +273,7 @@
     {#each points as point, i}
       {@const pieces = clippedCells[i]}
       {#if pieces.length}
-        <CircleClipPath cx={point[0]} cy={point[1]} r={r ?? 0} disabled={disableClip}>
+        <CircleClipPath cx={point[0]} cy={point[1]} r={clipRadius} disabled={disableClip}>
           <Path
             pathData={ringsToPath(pieces)}
             class={['lc-voronoi-path', classes.path]}
@@ -292,11 +294,11 @@
   {:else if geo.projection}
     {#if geoPolygons}
       {#each geoPolygons.features as feature}
-        {@const point = r ? geo.projection?.(feature.properties.sitecoordinates) : null}
+        {@const point = clipRadius ? geo.projection?.(feature.properties.sitecoordinates) : null}
         <CircleClipPath
           cx={point?.[0]}
           cy={point?.[1]}
-          r={r ?? 0}
+          r={clipRadius}
           disabled={point == null || disableClip}
         >
           <GeoPath
@@ -323,7 +325,12 @@
       {@const pathData = toPlot ? plotted && `M${plotted.join('L')}Z` : voronoi.renderCell(i)}
       {#if pathData}
         <!-- On an isometric chart, already cut to `r` on screen -->
-        <CircleClipPath cx={point[0]} cy={point[1]} r={r ?? 0} disabled={disableClip || !!toPlot}>
+        <CircleClipPath
+          cx={point[0]}
+          cy={point[1]}
+          r={clipRadius}
+          disabled={disableClip || !!toPlot}
+        >
           <Path
             {pathData}
             class={['lc-voronoi-path', classes.path]}
