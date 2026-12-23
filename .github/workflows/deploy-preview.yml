@@ -41,9 +41,28 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
+      # The artifact comes from the pull request's own run, so its contents are untrusted: only accept
+      # a number, and only the one belonging to the branch that triggered this run
       - name: Read the pull request number
         id: pr
-        run: echo "number=$(cat docs/.svelte-kit/pr-number)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.workflow_run.head_repository.full_name }}:${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(cat docs/.svelte-kit/pr-number)
+          if ! [[ "$number" =~ ^[0-9]+$ ]]; then
+            echo "::error::The artifact's pull request number is not a number" >&2
+            exit 1
+          fi
+
+          head=$(gh api "repos/$REPO/pulls/$number" --jq '"\(.head.repo.full_name):\(.head.ref)"')
+          if [ "$head" != "$HEAD" ]; then
+            echo "::error::Pull request $number is not the one that triggered this run" >&2
+            exit 1
+          fi
+
+          echo "number=$number" >> "$GITHUB_OUTPUT"
 
       # Uploads a version without promoting it to the active deployment, so production is
       # untouched.  `--preview-alias` gives the version a stable hostname per pull request rather
@@ -60,11 +79,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           NPM_CONFIG_MIN_RELEASE_AGE: 7
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           # `pipefail` so a failed upload is not masked by `tee`'s exit status
           set -euo pipefail
 
-          alias="pr-${{ steps.pr.outputs.number }}"
+          alias="pr-$PR_NUMBER"
           npx --yes --prefix "$RUNNER_TEMP" wrangler@4 versions upload --preview-alias "$alias" 2>&1 | tee upload.log
 
           # Match the alias we just asked for.  The output also carries the per-version URL, so
