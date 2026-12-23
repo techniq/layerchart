@@ -36,9 +36,16 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ./comment-data
 
-      - name: Read PR number
+      # Looked up rather than passed in the artifact, whose contents a fork controls.
+      # (`workflow_run.pull_requests` is empty for pull requests from forks)
+      - name: Find the pull request
         id: pr
-        run: echo "number=$(cat ./comment-data/pr-number.txt)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=all -f head="$HEAD" --jq '.[0].number // error("no pull request found")')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
 
       - name: Find existing comment
         uses: peter-evans/find-comment@v4
