@@ -86,18 +86,13 @@ jobs:
             /tmp/bundle-analysis/pr-current.json \
             /tmp/bundle-analysis/target-baseline.json
 
-      - name: Save PR number
-        run: echo "${{ github.event.pull_request.number }}" > /tmp/bundle-analysis/pr-number.txt
-
-      # The comment markdown + PR number are handed off to the
+      # The comment markdown is handed off to the
       # `bundle-analysis-comment.yml` workflow, which posts the comment with a
       # write token. We can't post here because fork PRs only get a read-only token.
       - name: Upload comment artifact
         uses: actions/upload-artifact@v6
         with:
           name: bundle-analysis-comment
-          path: |
-            /tmp/bundle-analysis/comment.md
-            /tmp/bundle-analysis/pr-number.txt
+          path: /tmp/bundle-analysis/comment.md
           if-no-files-found: error
           retention-days: 1
