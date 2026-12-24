@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render } from 'svelte/server';
 
+import { isometric } from '$lib/views/isometric.js';
 import AttributesChart from './__fixtures__/AttributesChart.svelte';
 import LineChart from './charts/LineChart/LineChart.svelte';
 import BarChart from './charts/BarChart/BarChart.svelte';
@@ -21,9 +22,9 @@ const chartProps = {
   'data-testid': 'chart',
 };
 
-function renderChart(layer: 'svg' | 'html') {
+function renderChart(layer: 'svg' | 'html', props = {}) {
   return render(AttributesChart, {
-    props: { layer, ...chartProps, yDomain: [0, 40], padding: { left: 20 } },
+    props: { layer, ...chartProps, yDomain: [0, 40], padding: { left: 20 }, ...props },
   }).body;
 }
 
@@ -77,6 +78,18 @@ describe('rendered attributes', () => {
           expect(names, `<${tag}> (${layer})`).not.toContain(name);
         }
       }
+    }
+  });
+
+  // Svelte before 5.61.1 writes the getter of a derived `style:name` shorthand into the markup
+  it.each(['svg', 'html'] as const)('styles are values, not functions (%s)', (layer) => {
+    // The view gives the html layer a `transform`
+    const html = renderChart(layer, { view: isometric });
+
+    expect(html).not.toContain('function');
+    expect(html).toMatch(/class="lc-root-container[^>]*style="position: relative;/);
+    if (layer === 'html') {
+      expect(html).toMatch(/class="lc-layout-html[^>]*style="transform: matrix\(/);
     }
   });
 });

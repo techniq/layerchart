@@ -61,7 +61,9 @@
     pointerEvents = true,
     width,
     height,
-    position = 'relative',
+    // Renamed as Svelte before 5.61.1 renders a derived `style:position` shorthand as a function on
+    // the server
+    position: rootPosition = 'relative',
     children,
     geo,
     tooltipContext,
@@ -637,11 +639,11 @@
   <div
     bind:this={ref}
     {@attach lazy && !activated ? nearViewport(activate, lazy === true ? undefined : lazy) : null}
-    style:position
-    style:top={position === 'absolute' ? 0 : null}
-    style:right={position === 'absolute' ? 0 : null}
-    style:bottom={position === 'absolute' ? 0 : null}
-    style:left={position === 'absolute' ? 0 : null}
+    style:position={rootPosition}
+    style:top={rootPosition === 'absolute' ? 0 : null}
+    style:right={rootPosition === 'absolute' ? 0 : null}
+    style:bottom={rootPosition === 'absolute' ? 0 : null}
+    style:left={rootPosition === 'absolute' ? 0 : null}
     style:pointer-events={pointerEvents === false ? 'none' : null}
     style:overflow={clip ? 'hidden' : null}
     style:width={width ? `${width}px` : '100%'}
