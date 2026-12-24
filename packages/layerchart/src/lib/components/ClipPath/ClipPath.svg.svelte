@@ -24,19 +24,21 @@
   const url = $derived(`url(#${id})`);
 </script>
 
-<defs>
-  <clipPath {id} {...rest}>
-    {#if clip}
-      {@render clip({ id })}
-    {:else if c.effectivePath}
-      <path d={c.effectivePath} clip-rule={rest.invert ? 'evenodd' : undefined} />
-    {/if}
+{#if !disabled}
+  <defs>
+    <clipPath {id} {...rest}>
+      {#if clip}
+        {@render clip({ id })}
+      {:else if c.effectivePath}
+        <path d={c.effectivePath} clip-rule={rest.invert ? 'evenodd' : undefined} />
+      {/if}
 
-    {#if useId}
-      <use href="#{useId}" />
-    {/if}
-  </clipPath>
-</defs>
+      {#if useId}
+        <use href="#{useId}" />
+      {/if}
+    </clipPath>
+  </defs>
+{/if}
 
 {#if children}
   {#if disabled}
