@@ -100,7 +100,9 @@
 
   // Shared with the tooltip's pointer lookups, so what's drawn and what's hit agree
   const matrix = $derived(ctx.layerMatrix({ ignoreTransform, center }));
-  const transform = $derived(matrix ? matrixToString(matrix) : undefined);
+  // Not named `transform`: Svelte before 5.61.1 renders a derived `style:transform` shorthand as a
+  // function on the server
+  const layerTransform = $derived(matrix ? matrixToString(matrix) : undefined);
 
   setLayerContext('html');
   setLayerIsometric(() => (ignoreTransform ? null : ctx.isometricMatrix));
@@ -142,7 +144,7 @@
   bind:this={ref}
   class={['lc-layout-html', className]}
   class:disablePointerEvents={pointerEvents === false}
-  style:transform
+  style:transform={layerTransform}
   style:transform-origin="top left"
   style:clip-path={clipPath}
   style:z-index={zIndex}
