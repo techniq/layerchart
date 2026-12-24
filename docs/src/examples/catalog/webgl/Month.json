@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-04-01T17:24:28.000Z",
-      "updatedAt": "2026-04-01T17:24:28.000Z"
+      "updatedAt": "2026-04-01T17:24:28.000Z",
+      "height": 400
     },
     {
       "name": "basic",
@@ -47,7 +48,8 @@
         }
       ],
       "createdAt": "2026-04-01T17:24:28.000Z",
-      "updatedAt": "2026-04-01T17:24:28.000Z"
+      "updatedAt": "2026-04-01T17:24:28.000Z",
+      "height": 900
     },
     {
       "name": "custom-cell-size",
@@ -71,7 +73,8 @@
         }
       ],
       "createdAt": "2026-04-01T17:24:28.000Z",
-      "updatedAt": "2026-04-01T17:24:28.000Z"
+      "updatedAt": "2026-04-01T17:24:28.000Z",
+      "height": 600
     },
     {
       "name": "multiple-years",
@@ -95,7 +98,8 @@
         }
       ],
       "createdAt": "2026-04-01T17:24:28.000Z",
-      "updatedAt": "2026-04-01T17:24:28.000Z"
+      "updatedAt": "2026-04-01T17:24:28.000Z",
+      "height": 600
     },
     {
       "name": "without-day-numbers",
@@ -119,7 +123,8 @@
         }
       ],
       "createdAt": "2026-04-01T17:24:28.000Z",
-      "updatedAt": "2026-04-01T17:24:28.000Z"
+      "updatedAt": "2026-04-01T17:24:28.000Z",
+      "height": 600
     },
     {
       "name": "without-month-labels",
@@ -143,7 +148,8 @@
         }
       ],
       "createdAt": "2026-04-01T17:24:28.000Z",
-      "updatedAt": "2026-04-01T17:24:28.000Z"
+      "updatedAt": "2026-04-01T17:24:28.000Z",
+      "height": 600
     }
   ],
   "usage": [
@@ -190,5 +196,5 @@
       "line": "<Month start={firstDayOfYear} end={now} showDayNumber={false} monthLabel={false} tooltip />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.647Z"
+  "updatedAt": "2026-12-06T05:44:50.520Z"
 }

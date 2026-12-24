@@ -405,11 +405,7 @@
     };
   });
 
-  const isBandDomainTransform = $derived(
-    transform?.mode === 'domain' &&
-      (((transform.axis ?? 'both') !== 'y' && isScaleBand(chartState._xScaleProp)) ||
-        ((transform.axis ?? 'both') !== 'x' && isScaleBand(chartState._yScaleProp)))
-  );
+  const isBandDomainTransform = $derived(chartState._isBandDomainTransform);
 
   const resolvedScaleExtent = $derived.by(() => {
     if (transform?.mode === 'projection' && transform?.scaleExtent && initialTransform) {
@@ -419,9 +415,7 @@
         number,
       ];
     }
-    if (!isBandDomainTransform) return transform?.scaleExtent;
-    const userExtent = transform?.scaleExtent;
-    return [Math.max(1, userExtent?.[0] ?? 1), userExtent?.[1] ?? Infinity] as [number, number];
+    return chartState._transformScaleExtent;
   });
 
   const resolvedTranslateExtent = $derived.by(() => {

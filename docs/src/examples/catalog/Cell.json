@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "circle",
@@ -57,7 +58,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "color-scale",
@@ -86,7 +88,43 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
+    },
+    {
+      "name": "heatmap-3d",
+      "title": "heatmap 3d",
+      "path": "/docs/components/Cell/heatmap-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 51,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 76,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Grid",
+          "lineNumber": 77,
+          "line": "<Grid x y bandAlign=\"between\" />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 78,
+          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
+        },
+        {
+          "component": "Cell",
+          "lineNumber": 80,
+          "line": "<Cell"
+        }
+      ],
+      "createdAt": "2026-12-06T05:43:18.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 472
     },
     {
       "name": "punchcard",
@@ -120,7 +158,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-13T11:30:54.000Z"
+      "updatedAt": "2026-04-13T11:30:54.000Z",
+      "height": 300
     },
     {
       "name": "rounded-insets",
@@ -149,7 +188,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -175,6 +215,13 @@
       "line": "<Cell x=\"day\" y=\"hour\" fill=\"value\" insets={{ all: 1 }} />"
     },
     {
+      "example": "heatmap-3d",
+      "component": "Cell",
+      "path": "/docs/components/Cell/heatmap-3d",
+      "lineNumber": 80,
+      "line": "<Cell"
+    },
+    {
       "example": "punchcard",
       "component": "Cell",
       "path": "/docs/components/Cell/punchcard",
@@ -189,20 +236,6 @@
       "line": "<Cell x=\"col\" y=\"row\" fill=\"value\" insets={{ all: 2 }} rx={4} />"
     },
     {
-      "example": "isometric-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-columns",
-      "lineNumber": 38,
-      "line": "<Cell"
-    },
-    {
-      "example": "isometric-heatmap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-heatmap",
-      "lineNumber": 37,
-      "line": "<Cell"
-    },
-    {
       "example": "isometric-playground",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-playground",
@@ -210,5 +243,5 @@
       "line": "<Cell x=\"x\" y=\"y\" fill=\"value\" insets={{ all: 1 }} />"
     }
   ],
-  "updatedAt": "2026-10-08T16:54:43.112Z"
+  "updatedAt": "2026-12-06T05:44:45.116Z"
 }

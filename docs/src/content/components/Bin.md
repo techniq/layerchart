@@ -70,11 +70,11 @@ Bin an image's pixels — each a point at its place in the image, carrying its c
 
 On an `isometric` chart, `z` raises each cell into a prism, measured by `zScale` from zero to the largest cell unless the chart has a `zDomain`. `size` is measured against the floor laid flat, so each cell keeps the same rows as the view turns.
 
-:example{ name="isometric" }
+:example{ name="hexbin-3d" }
 
 Maps too: here, Walmart stores on an Albers projection, which keeps areas equal so every cell covers the same ground.
 
-:example{ name="walmart-isometric" }
+:example{ name="walmart-3d" }
 
 ## Geographic
 
@@ -104,12 +104,8 @@ Rows grouped into hexagons (or squares, or triangles) of the plot, or of the map
 </WebGL>
 ```
 
-:example{ name="hexbin" }
-
-### On a map
-
-:example{ name="walmart-3d" }
+The [hexbin](/docs/components/Bin/hexbin-3d) and [map](/docs/components/Bin/walmart-3d) above draw with WebGL when the layer toggle is on WebGL, where their View also offers a `perspective` camera.
 
 `weight` counts each row by a value (ex. the people in a cell of gridded population), and `gap` stands the cells apart.
 
-:example{ name="state-population" }
+:example{ name="state-population-3d" }

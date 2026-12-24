@@ -2,96 +2,39 @@
   "component": "Bars",
   "examples": [
     {
-      "name": "calendar",
-      "title": "calendar",
-      "path": "/docs/components/Bars/calendar",
+      "name": "columns-3d",
+      "title": "columns 3d",
+      "path": "/docs/components/Bars/columns-3d",
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 23,
+          "lineNumber": 53,
           "line": "<Chart"
         },
         {
-          "component": "WebGL",
-          "lineNumber": 44,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "Bars",
-          "lineNumber": 46,
-          "line": "<Bars z={1.5} insets={1} fill=\"var(--color-surface-200)\" />"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
-      "name": "columns",
-      "title": "columns",
-      "path": "/docs/components/Bars/columns",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 15,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 37,
-          "line": "<WebGL>"
+          "component": "Layer",
+          "lineNumber": 81,
+          "line": "<Layer>"
         },
         {
           "component": "Grid",
-          "lineNumber": 38,
-          "line": "<Grid x={false} y={false} />"
+          "lineNumber": 82,
+          "line": "<Grid z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 39,
-          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
+          "lineNumber": 83,
+          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Bars",
-          "lineNumber": 42,
-          "line": "<Bars tooltip />"
+          "lineNumber": 89,
+          "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
         }
       ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
-      "name": "heatmap",
-      "title": "heatmap",
-      "path": "/docs/components/Bars/heatmap",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 16,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 37,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "Grid",
-          "lineNumber": 38,
-          "line": "<Grid x={false} y={false} />"
-        },
-        {
-          "component": "Axis",
-          "lineNumber": 39,
-          "line": "<Axis placement=\"bottom\" format={(d) => 'W' + d} />"
-        },
-        {
-          "component": "Bars",
-          "lineNumber": 41,
-          "line": "<Bars z={3} insets={1} tooltip />"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "createdAt": "2026-12-06T05:43:18.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 572
     },
     {
       "name": "horizontal-average-annotation-rule",
@@ -130,7 +73,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T17:26:37.000Z"
+      "updatedAt": "2026-04-14T17:26:37.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-basic",
@@ -159,7 +103,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-calculated-value-domain-negative",
@@ -188,7 +133,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-calculated-value-domain-positive",
@@ -217,7 +163,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-candlestick-bars",
@@ -251,7 +198,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-12T21:37:32.000Z"
+      "updatedAt": "2026-04-12T21:37:32.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-click-handler",
@@ -285,7 +233,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-customize-individual-styles",
@@ -319,7 +268,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-gradient",
@@ -353,7 +303,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-grouped",
@@ -387,7 +338,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 400
     },
     {
       "name": "horizontal-grouped-and-stacked",
@@ -421,7 +373,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-grouped-stacked-or-both-transition",
@@ -455,7 +408,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 480
     },
     {
       "name": "horizontal-highlight-individual-bar",
@@ -494,7 +448,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-highlight-individual-bar-line",
@@ -528,7 +483,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T17:26:37.000Z"
+      "updatedAt": "2026-04-14T17:26:37.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-inside-labels",
@@ -567,7 +523,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-limit-ticks-count",
@@ -596,7 +553,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-limit-ticks-second-scale",
@@ -625,7 +583,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-multiple-diverging",
@@ -664,7 +623,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 500
     },
     {
       "name": "horizontal-multiple-overlapping",
@@ -698,7 +658,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 500
     },
     {
       "name": "horizontal-outside-labels-default",
@@ -737,7 +698,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-rounded-right-only",
@@ -766,7 +728,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-stacked",
@@ -800,7 +763,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-stacked-percent",
@@ -834,7 +798,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-stagger-tween-on-mount",
@@ -863,7 +828,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "horizontal-time-scale-with-inset",
@@ -892,7 +858,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-time-scale-with-interval",
@@ -921,7 +888,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-time-scale-with-missing-data",
@@ -950,7 +918,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-tooltip-and-bar-highlight",
@@ -984,7 +953,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-tooltip-and-click-handlers-for-individual-stack-grouped-bar",
@@ -1013,7 +983,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 480
     },
     {
       "name": "horizontal-tooltip-and-clipped-highlight",
@@ -1052,7 +1023,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-tooltip-and-highlight",
@@ -1086,7 +1058,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-tween-on-mount",
@@ -1115,7 +1088,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "horizontal-with-grid-on-top",
@@ -1144,7 +1118,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-with-grid-on-top-mix-blend",
@@ -1173,41 +1148,53 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
-      "name": "stacked-columns",
-      "title": "stacked columns",
-      "path": "/docs/components/Bars/stacked-columns",
+      "name": "stacked-columns-3d",
+      "title": "stacked columns 3d",
+      "path": "/docs/components/Bars/stacked-columns-3d",
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 11,
+          "lineNumber": 50,
           "line": "<Chart"
         },
         {
-          "component": "WebGL",
-          "lineNumber": 33,
-          "line": "<WebGL>"
+          "component": "Layer",
+          "lineNumber": 75,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 76,
+          "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
         },
         {
           "component": "Grid",
-          "lineNumber": 34,
-          "line": "<Grid x={false} y={false} />"
+          "lineNumber": 77,
+          "line": "<Grid z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 35,
-          "line": "<Axis placement=\"bottom\" format=\"none\" />"
+          "lineNumber": 78,
+          "line": "<Axis placement=\"bottom\" format=\"none\" tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Bars",
-          "lineNumber": 38,
-          "line": "<Bars tooltip />"
+          "lineNumber": 82,
+          "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
+        },
+        {
+          "component": "Highlight",
+          "lineNumber": 83,
+          "line": "<Highlight points={{ r: 5 }} />"
         }
       ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 500
     },
     {
       "name": "vertical-average-annotation-rule",
@@ -1246,7 +1233,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-06T12:20:24.000Z"
+      "updatedAt": "2026-08-06T12:20:24.000Z",
+      "height": 300
     },
     {
       "name": "vertical-basic",
@@ -1275,7 +1263,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-calculated-value-domain-negative",
@@ -1304,7 +1293,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-calculated-value-domain-positive",
@@ -1333,7 +1323,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-click-handler",
@@ -1367,7 +1358,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-customize-individual-styles",
@@ -1401,7 +1393,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-fixed-width",
@@ -1430,7 +1423,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-gradient",
@@ -1464,7 +1458,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-grouped",
@@ -1498,7 +1493,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-grouped-and-stacked",
@@ -1532,7 +1528,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-grouped-stacked-or-both-transition",
@@ -1566,7 +1563,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 380
     },
     {
       "name": "vertical-highlight-individual-bar",
@@ -1605,7 +1603,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-highlight-individual-bar-line",
@@ -1639,7 +1638,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T17:26:37.000Z"
+      "updatedAt": "2026-04-14T17:26:37.000Z",
+      "height": 300
     },
     {
       "name": "vertical-inside-labels",
@@ -1678,7 +1678,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-limit-ticks-count",
@@ -1707,7 +1708,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-limit-ticks-second-scale",
@@ -1736,7 +1738,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-multiple-diverging",
@@ -1775,7 +1778,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-multiple-diverging-rounded-specific",
@@ -1814,7 +1818,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-multiple-overlapping",
@@ -1848,7 +1853,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-outside-labels-default",
@@ -1887,7 +1893,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-rounded-top-only",
@@ -1916,7 +1923,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-stacked",
@@ -1950,7 +1958,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-stacked-percent",
@@ -1984,7 +1993,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-stagger-tween-on-mount",
@@ -2013,7 +2023,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "vertical-stagger-tween-on-mount-rounded-edge",
@@ -2042,7 +2053,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "vertical-time-scale-with-inset",
@@ -2071,7 +2083,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-time-scale-with-interval",
@@ -2100,7 +2113,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-time-scale-with-interval-months",
@@ -2129,7 +2143,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-time-scale-with-missing-data",
@@ -2158,7 +2173,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-tooltip-and-bar-highlight",
@@ -2192,7 +2208,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-tooltip-and-click-handlers-for-individual-stack-grouped-bar",
@@ -2221,7 +2238,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 380
     },
     {
       "name": "vertical-tooltip-and-clipped-highlight",
@@ -2260,7 +2278,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-tooltip-and-highlight",
@@ -2294,7 +2313,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "vertical-tween-on-mount",
@@ -2323,7 +2343,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "vertical-tween-on-mount-rounded-edge",
@@ -2352,7 +2373,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "vertical-with-grid-on-top",
@@ -2381,7 +2403,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "vertical-with-grid-on-top-mix-blend",
@@ -2410,7 +2433,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -2450,32 +2474,11 @@
       "line": "<Bars seriesKey={s.key} rounded=\"edge\" radius={4} strokeWidth={1} />"
     },
     {
-      "example": "calendar",
+      "example": "columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 46,
-      "line": "<Bars z={1.5} insets={1} fill=\"var(--color-surface-200)\" />"
-    },
-    {
-      "example": "calendar",
-      "component": "Bars",
-      "path": "/docs/components/Bars/calendar",
-      "lineNumber": 47,
-      "line": "<Bars insets={1} tooltip />"
-    },
-    {
-      "example": "columns",
-      "component": "Bars",
-      "path": "/docs/components/Bars/columns",
-      "lineNumber": 42,
-      "line": "<Bars tooltip />"
-    },
-    {
-      "example": "heatmap",
-      "component": "Bars",
-      "path": "/docs/components/Bars/heatmap",
-      "lineNumber": 41,
-      "line": "<Bars z={3} insets={1} tooltip />"
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 89,
+      "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
     },
     {
       "example": "horizontal-average-annotation-rule",
@@ -2716,11 +2719,11 @@
       "line": "<Bars strokeWidth={1} class=\"fill-primary\" />"
     },
     {
-      "example": "stacked-columns",
+      "example": "stacked-columns-3d",
       "component": "Bars",
-      "path": "/docs/components/Bars/stacked-columns",
-      "lineNumber": 38,
-      "line": "<Bars tooltip />"
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 82,
+      "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
     },
     {
       "example": "vertical-average-annotation-rule",
@@ -2982,13 +2985,6 @@
       "line": "<Bars strokeWidth={1} class=\"fill-primary\" />"
     },
     {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 56,
-      "line": "<Bars tooltip strokeWidth={1} class=\"stroke-surface-100/40\" />"
-    },
-    {
       "example": "mixed-marks-with-stack",
       "component": "Chart",
       "path": "/docs/components/Chart/mixed-marks-with-stack",
@@ -3045,5 +3041,5 @@
       "line": "<Bars tooltip />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.985Z"
+  "updatedAt": "2026-12-06T05:44:47.463Z"
 }

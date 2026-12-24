@@ -25,25 +25,32 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     steps:
       # Base repo, not the pull request — only for `docs/wrangler.toml`
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.x
 
       # Lands the build where `docs/wrangler.toml` expects it: `main` and `assets.directory` are
       # resolved relative to the config file
       - name: Download build artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: preview-build
           path: docs/.svelte-kit
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Read the pull request number
+      # Looked up rather than passed in the artifact, whose contents a fork controls.
+      # (`workflow_run.pull_requests` is empty for pull requests from forks)
+      - name: Find the pull request
         id: pr
-        run: echo "number=$(cat docs/.svelte-kit/pr-number)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=all -f head="$HEAD" --jq '.[0].number // error("no pull request found")')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
 
       # Uploads a version without promoting it to the active deployment, so production is
       # untouched.  `--preview-alias` gives the version a stable hostname per pull request rather
@@ -60,11 +67,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           NPM_CONFIG_MIN_RELEASE_AGE: 7
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           # `pipefail` so a failed upload is not masked by `tee`'s exit status
           set -euo pipefail
 
-          alias="pr-${{ steps.pr.outputs.number }}"
+          alias="pr-$PR_NUMBER"
           npx --yes --prefix "$RUNNER_TEMP" wrangler@4 versions upload --preview-alias "$alias" 2>&1 | tee upload.log
 
           # Match the alias we just asked for.  The output also carries the per-version URL, so
@@ -77,7 +85,7 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment the preview URL on the pull request
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           PREVIEW_URL: ${{ steps.upload.outputs.url }}

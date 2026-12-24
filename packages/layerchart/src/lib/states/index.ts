@@ -60,7 +60,11 @@ export type {
   ScrollActivationKey,
   TransformAxis,
   TransformConstraint,
+  TransformFitAlign,
+  TransformFitOptions,
+  TransformInitialArgs,
   TransformMode,
   TransformScrollMode,
   TransformStateOptions,
+  TransformView,
 } from './transform.svelte.js';

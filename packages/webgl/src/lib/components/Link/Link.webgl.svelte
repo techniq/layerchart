@@ -5,13 +5,14 @@
 <script lang="ts">
   import { curveBumpX, curveBumpY } from 'd3-shape';
   import { BufferGeometry, Float32BufferAttribute, ShapeGeometry, ShapePath } from 'three';
-  import { getChartContext, isDataProp } from 'layerchart';
+  import { accessor, getChartContext, isDataProp } from 'layerchart';
   import { getMarkData } from 'layerchart/base';
   import {
     getLinkD3Path,
     getLinkPresetPath,
     getLinkRadialD3Path,
     getLinkRadialPresetPath,
+    linkNodeEdges,
   } from 'layerchart/utils/linkUtils';
   import { getSceneContext } from '../../contexts/scene.svelte.js';
   import { flattenPath } from '../../utils/path.js';
@@ -46,6 +47,8 @@
     curve: curveProp,
     sweep: sweepProp,
     orientation: orientationProp,
+    nodeWidth,
+    nodeHeight,
     radial: radialProp,
     marker,
     markerMid,
@@ -94,7 +97,7 @@
       (sankey ? (d: any) => ({ node: d.target, y: d.y1, isSource: false }) : (d: any) => d.target)
   );
   const x = $derived(
-    xProp ??
+    (xProp != null ? accessor(xProp) : undefined) ??
       (sankey
         ? (end: any) => (end.isSource ? end.node.x1 : end.node.x0)
         : radial
@@ -102,7 +105,7 @@
           : (node: any) => (orientation === 'horizontal' ? node.y : node.x))
   );
   const y = $derived(
-    yProp ??
+    (yProp != null ? accessor(yProp) : undefined) ??
       (sankey || radial
         ? (node: any) => node.y
         : (node: any) => (orientation === 'horizontal' ? node.x : node.y))
@@ -142,21 +145,51 @@
       : getLinkPresetPath({ source, target, sweep, type, radius, bend });
   }
 
-  /** Ends placed by `x1` / `y1` (as the core `Link`), rather than by `source` / `target` nodes */
-  const placed = $derived([x1, y1, x2, y2].some((p) => p != null));
+  // As the core `Link`: a link per row placed by `x1` / `y1` when any end is a data property or
+  // function; else one link in pixels when any is a number; else links between `source` / `target`
+  // nodes
+  /** Rows placed by `x1` / `y1`, their ends through the chart's scales (or a map's projection) */
+  const byRow = $derived([x1, y1, x2, y2].some(isDataProp));
+  /** One link placed in pixels, `data` aside */
+  const inPixels = $derived(!byRow && [x1, y1, x2, y2].some((p) => typeof p === 'number'));
 
   /** A link's ends, in the scene's axes */
   function ends(d: any): [ScenePoint, ScenePoint] {
-    if (placed) {
+    if (byRow) {
+      // Without `x2` / `y2`, the end is over the start (ex. a stem raised by `z2`)
       return [
         placeOf(ctx, sphere, x1, y1, z1 ?? 0, d),
         placeOf(ctx, sphere, x2 ?? x1, y2 ?? y1, z2 ?? 0, d),
       ];
     }
+    if (inPixels) {
+      return [
+        placeOf(ctx, sphere, x1 ?? 0, y1 ?? 0, z1 ?? 0, d),
+        placeOf(ctx, sphere, x2 ?? 100, y2 ?? 100, z2 ?? 0, d),
+      ];
+    }
     const [from, to] = [source(d), target(d)];
+    // From the edges facing each other with `nodeWidth` / `nodeHeight`
+    const edges = radial
+      ? null
+      : linkNodeEdges(
+          { x: x(from), y: y(from) },
+          { x: x(to), y: y(to) },
+          {
+            orientation,
+            nodeWidth,
+            nodeHeight,
+            sourceNode: sankey ? from?.node : from,
+            targetNode: sankey ? to?.node : to,
+          }
+        );
     return [
-      [x(from), z1 == null ? 0 : ctx.heightOf(d, z1)[1], y(from)],
-      [x(to), z2 == null ? 0 : ctx.heightOf(d, z2)[1], y(to)],
+      [
+        edges?.source.x ?? x(from),
+        z1 == null ? 0 : ctx.heightOf(d, z1)[1],
+        edges?.source.y ?? y(from),
+      ],
+      [edges?.target.x ?? x(to), z2 == null ? 0 : ctx.heightOf(d, z2)[1], edges?.target.y ?? y(to)],
     ];
   }
 
@@ -165,52 +198,51 @@
 
   /** Each link as asked: its row, points, and color */
   const links = $derived(
-    (placed && !rows && ![x1, y1, x2, y2].some(isDataProp)
-      ? [undefined]
-      : placed
-        ? markRows(markData, rows, x1, y1, x2, y2)
-        : (rows ?? [])
-    ).map((d) => {
-      const [[sx, sz, sy], [tx, tz, ty]] = ends(d);
-      const lift = valueOf(arc, d);
-      // Across the floor as the core `Link` (straight around a globe, and under an `arc`)
-      const steps = lift ? 24 : 1;
-      const floor: [number, number][] =
-        (sphere || lift) && !pathDataProp
-          ? Array.from({ length: steps + 1 }, (_, i): [number, number] => [
-              sx + ((tx - sx) * i) / steps,
-              sy + ((ty - sy) * i) / steps,
-            ])
-          : pathBetween([sx, sy], [tx, ty]);
-      const line: number[] = [];
-      floor.forEach(([px, py], i) => {
-        const t = i / (floor.length - 1);
-        // Its height eased from end to end, and a parabola `lift` above its middle
-        const up = 4 * lift * t * (1 - t);
-        line.push(px, sz + (tz - sz) * t + up + raised, py);
-      });
-      const straight = (sphere || lift) && !pathDataProp;
-      return {
-        d,
-        line,
-        /** Its path data across the floor, as the core `Link`'s (`null` when drawn straight) */
-        path: straight ? null : () => pathData({ x: sx, y: sy }, { x: tx, y: ty }),
-        /** Its floor path, when it lies flat at one height (filled between its ends with a `fill`) */
-        flat: !straight && sz === tz ? floor : null,
-        fill:
-          (look?.fillSet ? look.fill : null) ??
-          (typeof fill === 'function' ? fill(d) : fill) ??
-          (look?.fill && look.fill !== 'none' ? look.fill : null),
-        stroke: rowColor(
-          ctx,
-          stroke,
+    (byRow ? markRows(markData, rows, x1, y1, x2, y2) : inPixels ? [undefined] : (rows ?? [])).map(
+      (d) => {
+        const [[sx, sz, sy], [tx, tz, ty]] = ends(d);
+        const lift = valueOf(arc, d);
+        // Across the floor as the core `Link` (straight around a globe, and under an `arc`)
+        const steps = lift ? 24 : 1;
+        const floor: [number, number][] =
+          (sphere || lift) && !pathDataProp
+            ? Array.from({ length: steps + 1 }, (_, i): [number, number] => [
+                sx + ((tx - sx) * i) / steps,
+                sy + ((ty - sy) * i) / steps,
+              ])
+            : pathBetween([sx, sy], [tx, ty]);
+        const line: number[] = [];
+        floor.forEach(([px, py], i) => {
+          const t = i / (floor.length - 1);
+          // Its height eased from end to end, and a parabola `lift` above its middle
+          const up = 4 * lift * t * (1 - t);
+          line.push(px, sz + (tz - sz) * t + up + raised, py);
+        });
+        const straight = (sphere || lift) && !pathDataProp;
+        return {
           d,
-          'var(--color-surface-content, currentColor)',
-          look?.stroke,
-          look?.strokeSet
-        ),
-      };
-    })
+          line,
+          /** Its path data across the floor, as the core `Link`'s (`null` when drawn straight) */
+          path: straight ? null : () => pathData({ x: sx, y: sy }, { x: tx, y: ty }),
+          /** Its floor path, when it lies flat at one height (filled between its ends with a `fill`) */
+          flat: !straight && sz === tz ? floor : null,
+          fill:
+            (look?.fillSet ? look.fill : null) ??
+            (typeof fill === 'function' ? fill(d) : fill) ??
+            (look?.fill && look.fill !== 'none' ? look.fill : null),
+          stroke: rowColor(
+            ctx,
+            stroke,
+            // Only a row placed by `x1` / `y1` takes the chart's `c` color, as in the core `Link`
+            // (not a link between nodes)
+            byRow || stroke != null ? d : undefined,
+            'var(--color-surface-content, currentColor)',
+            look?.stroke,
+            look?.strokeSet
+          ),
+        };
+      }
+    )
   );
 
   // Tweening to where they're asked to be, as core's links (ex. a tree's as it opens), each by

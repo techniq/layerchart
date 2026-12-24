@@ -423,6 +423,8 @@
             clip: true,
             dy,
             verticalAnchor,
+            // Grown with the zoom, as an `Svg` or `Canvas` layer's text is
+            zooms: true,
           });
           if (!pieces) {
             return [

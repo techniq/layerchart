@@ -38,8 +38,13 @@
     /**
      * Ignore TransformContext and the chart's `isometric` view.  Useful to add static elements
      * such as legends.
+     *
+     * `'x'` or `'y'` pins the layer along that axis only: it follows the chart's `canvas` pan and
+     * zoom along the other (ex. `'y'` for column headers along the top that move across with the
+     * chart).  What's drawn stretches along the followed axis with the zoom, `Text` excepted, which
+     * keeps its size (its `width` stretching).
      */
-    ignoreTransform?: boolean;
+    ignoreTransform?: boolean | 'x' | 'y';
 
     /**
      * Whether to clip overflow content.
@@ -62,7 +67,7 @@
 <script lang="ts">
   import Facet from '../Facet.svelte';
   import { getChartContext } from '$lib/contexts/chart.js';
-  import { setLayerContext } from '$lib/contexts/layer.js';
+  import { setLayerContext, setLayerStretch, stretchOf } from '$lib/contexts/layer.js';
   import { setLayerIsometric } from '$lib/contexts/isometric.js';
   import { drawsFlatLayers, warnFlatLayer } from '$lib/views/view.js';
   import { applyMatrix, invertMatrix, matrixToString } from '$lib/utils/isometric.js';
@@ -99,6 +104,10 @@
 
   setLayerContext('html');
   setLayerIsometric(() => (ignoreTransform ? null : ctx.isometricMatrix));
+  // Pinned along one axis: what's drawn stretches along the other, which text undoes
+  setLayerStretch(() =>
+    typeof ignoreTransform === 'string' ? stretchOf(ctx.axisTransformMatrix(ignoreTransform)) : null
+  );
 
   // A 3D view (`perspective`) has nothing for a flat layer to draw through
   $effect(() => {

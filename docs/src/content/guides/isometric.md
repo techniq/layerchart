@@ -25,9 +25,9 @@ Import `isometric` and pass as `view` to `Chart`.
 </Chart>
 ```
 
-:example{ component="Chart" name="isometric-heatmap" }
+:example{ component="Cell" name="heatmap-3d" }
 
-To try it on every chart at once, set it as the `view` setting. Charts that set their own `view` (including `null`) keep it. LayerChart docs support this and exposed via the **Isometric** switch in a component page's settings menu.
+To try it on every chart at once, set it as the `view` setting. Charts that set their own `view` (including `null`) keep it. LayerChart's docs expose it as the **View** setting in a component page's settings menu (with **Perspective** for the WebGL layer).
 
 ```svelte
 <script>
@@ -131,7 +131,7 @@ In the playground below, the sliders and dragging set the same angles.
 </Chart>
 ```
 
-:example{ component="Chart" name="isometric-columns" }
+Switch the heatmap above to **Columns** to see it.
 
 - **The `z` scale** measures up from the floor. Its domain includes `0`, and its range defaults to half the floor's shorter side. Set `zDomain` / `zRange` to change them. The chart leaves room above the floor for the top of the range.
 - **A mark's own `z`** overrides the chart's. A value of `[start, end]` floats the box between the two heights.
@@ -163,7 +163,7 @@ In the playground below, the sliders and dragging set the same angles.
 
 A `zRange` as tall as the floor is deep makes a cube: `zRange={({ height }) => [0, height]}`.
 
-:example{ component="Chart" name="isometric-scatter-3d" }
+:example{ component="Points" name="scatter-3d" }
 
 `quadtree` tooltips find each point where it floats, and `Highlight` follows the hovered point. Its `lines` trace the point on the floor and on each wall, and `shadows` marks where those lines cross.
 
@@ -202,23 +202,23 @@ On an isometric chart, `Treemap` passes `nodes` in drawing order, so nearer tier
 
 To label a node on its top, draw a `Text` right after its `Rect`, with the tier's top as its `z`.
 
-:example{ component="Chart" name="isometric-treemap" }
+:example{ component="Treemap" name="treemap-3d" }
 
 ### Contours
 
 `Contour` raises each band with `z`. With `z="value"`, each band stands at its threshold, measured by `zScale`. Filled bands stack into terraces, and unfilled ones float as lines. See [Contour](/docs/components/Contour#isometric-terrain).
 
-:example{ component="Contour" name="volcano-isometric" }
+:example{ component="Contour" name="volcano-3d" }
 
 ### Bins
 
 `Bin` raises each cell with `z`. With `z="count"`, each cell stands as tall as the rows in it, measured by `zScale` from zero to the largest cell. Its `size` is measured against the floor laid flat, so each cell keeps the same rows as the view turns. See [Bin](/docs/components/Bin#isometric).
 
-:example{ component="Bin" name="isometric" }
+:example{ component="Bin" name="hexbin-3d" }
 
 On a map, bin longitude and latitude through an equal-area projection, so every cell covers the same ground. Give the view the map's `aspect` so it fills the floor:
 
-:example{ component="Bin" name="walmart-isometric" }
+:example{ component="Bin" name="walmart-3d" }
 
 To draw the cells yourself, take them from `children`, which passes them back to front. Give each `Path` its `z`, and anything on top (a `Text` or an `Image`) the same `z`. Here, each hexagon stands to its elevation with a terrain tile on top:
 
@@ -240,11 +240,11 @@ When shapes stand side by side, draw nearer ones last. `context.backToFront(item
 
 Sorting by center works for shapes of similar size. A large shape wrapped around a smaller one can still draw in the wrong order.
 
-:example{ component="GeoPath" name="election-isometric" }
+:example{ component="GeoPath" name="election-3d" }
 
 Points on a map stand up the same way. Here each county's pin is a `Line` stem with `z2` and a `Circle` at the same `z`, drawn back to front, and an `AnnotationPoint` with a `z` labels the tallest:
 
-:example{ component="Chart" name="isometric-pin-map" }
+:example{ component="GeoPath" name="pin-map-3d" }
 
 ### More marks with height
 
@@ -258,23 +258,23 @@ Points on a map stand up the same way. Here each county's pin is a `Line` stem w
   </Chart>
   ```
 
-  :example{ component="Chart" name="isometric-stacked-columns" }
+  :example{ component="Bars" name="stacked-columns-3d" }
 
 - **Calendar:** `z` stands each day up to its value.
 
-  :example{ component="Calendar" name="isometric" }
+  :example{ component="Calendar" name="contributions-3d" }
 
 - **Area and Spline:** `z` gives each point a height. A `Spline` runs through the points in 3D, and an `Area` stands up as a curtain from the floor to each point. One curtain per row of a band `y`, drawn back to front, makes a 3D area chart or ridgeline.
 
-  :example{ component="Chart" name="isometric-areas" }
+  :example{ component="Area" name="areas-3d" }
 
 - **Polygon:** `z` stands a polygon up into a prism.
 
-  :example{ component="Tree" name="isometric" }
+  :example{ component="Tree" name="tree-3d" }
 
 - **Pie:** `z` stands every slice up, for a 3D pie or donut. Give an `ArcLabel` the same `z` and its callouts keep clear of the slices' sides. The `arcs` it passes to `children` come in drawing order, so match a slice to its data with `arc.index` or `arc.data` rather than the `{#each}` index.
 
-  :example{ component="Pie" name="isometric" }
+  :example{ component="Pie" name="pie-3d" }
 
 - **Line:** `z1` / `z2` raise each end. A line from the floor up to a point is a stem:
 

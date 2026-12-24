@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 200
     },
     {
       "name": "basic",
@@ -47,7 +48,33 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 140
+    },
+    {
+      "name": "contributions-3d",
+      "title": "contributions 3d",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 57,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 75,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Calendar",
+          "lineNumber": 76,
+          "line": "<Calendar {start} {end} monthLabel={false} tooltip class=\"stroke-surface-100/30\" />"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 472
     },
     {
       "name": "fixed-cell-size",
@@ -71,7 +98,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 140
     },
     {
       "name": "html-with-padding",
@@ -95,31 +123,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
-    },
-    {
-      "name": "isometric",
-      "title": "isometric",
-      "path": "/docs/components/Calendar/isometric",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 21,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 39,
-          "line": "<Layer>"
-        },
-        {
-          "component": "Calendar",
-          "lineNumber": 40,
-          "line": "<Calendar {start} {end} monthLabel={false} tooltip class=\"stroke-surface-100/30\" />"
-        }
-      ],
-      "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 140
     },
     {
       "name": "last-month",
@@ -143,7 +148,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 200
     },
     {
       "name": "multiple-years",
@@ -177,7 +183,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 450
     },
     {
       "name": "responsive-cell-size-default",
@@ -201,7 +208,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 140
     },
     {
       "name": "rounded-cells",
@@ -230,7 +238,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 140
     }
   ],
   "usage": [
@@ -249,6 +258,13 @@
       "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear} monthPath />"
     },
     {
+      "example": "contributions-3d",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "lineNumber": 76,
+      "line": "<Calendar {start} {end} monthLabel={false} tooltip class=\"stroke-surface-100/30\" />"
+    },
+    {
       "example": "fixed-cell-size",
       "component": "Calendar",
       "path": "/docs/components/Calendar/fixed-cell-size",
@@ -261,13 +277,6 @@
       "path": "/docs/components/Calendar/html-with-padding",
       "lineNumber": 41,
       "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
-    },
-    {
-      "example": "isometric",
-      "component": "Calendar",
-      "path": "/docs/components/Calendar/isometric",
-      "lineNumber": 40,
-      "line": "<Calendar {start} {end} monthLabel={false} tooltip class=\"stroke-surface-100/30\" />"
     },
     {
       "example": "last-month",
@@ -298,5 +307,5 @@
       "line": "<Calendar start={firstDayOfYear} end={lastDayOfYear}>"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.090Z"
+  "updatedAt": "2026-12-06T05:44:47.599Z"
 }

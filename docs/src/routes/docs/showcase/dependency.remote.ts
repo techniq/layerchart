@@ -4,6 +4,13 @@ import { env } from '$env/dynamic/private';
 const POPULAR_STAR_THRESHOLD = 100;
 const OTHER_STAR_THRESHOLD = 10;
 
+/** Repos found by the code search that should not be listed */
+const EXCLUDED_REPOS = new Set([
+	'techniq/layerchart',
+	'techniq/github-analysis',
+	'techniq/strava-analysis'
+]);
+
 export type Dependent = {
 	name?: string;
 	reponame?: string;
@@ -12,42 +19,59 @@ export type Dependent = {
 	repourl?: string;
 	homepageurl?: string;
 	stars?: number;
+	/** Social share (og:image) screenshot, saved under `static/images/showcase/`, or a live share image URL */
+	image?: string;
+	/** Where the image links, when it shows a page other than the home page */
+	imageHref?: string;
 };
+
+/**
+ * A repo's homepage is free text on GitHub (e.g. `example.com`). Without a scheme it renders as a
+ * relative link, which the prerenderer follows and fails the build on.
+ */
+function absoluteUrl(url: string | null) {
+	if (!url) return undefined;
+	return URL.canParse(url) ? url : `https://${url}`;
+}
 
 export const getDependents = prerender(async () => {
 	const featuredSites: Dependent[] = [
 		{
-			name: 'npmchart',
-			description: 'Download trends, releases, and repository activity for any npm package',
-			homepageurl: 'https://www.npmchart.com/'
+			name: 'SportChart',
+			description: 'Scores, standings, rankings and stats across pro and college sports',
+			homepageurl: 'https://www.sportchart.dev/',
+			// Chiefs at Bills, Nov 27 2026: a finished game, so the image does not change
+			image: 'https://www.sportchart.dev/og/football/nfl/games/401873082',
+			imageHref: 'https://www.sportchart.dev/football/nfl/games/401873082'
 		},
 		{
-			name: 'stockchart',
+			name: 'StockChart',
 			description: 'Stocks, world markets and crypto, and congressional trades',
-			homepageurl: 'https://stockchart.dev/'
+			homepageurl: 'https://stockchart.dev/',
+			// NVDA's latest session, redrawn each trading day
+			image: 'https://stockchart.dev/og/s/NVDA',
+			imageHref: 'https://stockchart.dev/s/NVDA'
+		},
+		{
+			name: 'npmchart',
+			description: 'Download trends, releases, and repository activity for any npm package',
+			homepageurl: 'https://www.npmchart.com/',
+			// LayerChart's weekly downloads, redrawn as they're counted
+			image: 'https://www.npmchart.com/og/p/layerchart',
+			imageHref: 'https://www.npmchart.com/p/layerchart'
 		},
 		{
 			name: 'Zipline AI',
 			description: 'Features, context and embeddings for real-time AI/ML',
-			repourl: 'https://zipline.ai/',
-			homepageurl: 'https://github.com/zipline-ai'
+			repourl: 'https://github.com/zipline-ai',
+			homepageurl: 'https://zipline.ai/',
+			image: '/images/showcase/zipline.webp'
 		},
 		{
 			name: 'Sandraviz',
 			description: 'Research reports reimagined as interactive web experiences',
-			homepageurl: 'https://www.sandraviz.com/reports'
-		},
-		{
-			name: 'Github Analysis',
-			description: 'Analyze your GitHub repositories and NPM packages',
-			repourl: 'https://github.com/techniq/github-analysis',
-			homepageurl: 'https://github.techniq.dev'
-		},
-		{
-			name: 'Strava Analysis',
-			description: 'Analyze your Strava activities',
-			repourl: 'https://github.com/techniq/strava-analysis',
-			homepageurl: 'https://strava.techniq.dev'
+			homepageurl: 'https://www.sandraviz.com/reports',
+			image: '/images/showcase/sandraviz.webp'
 		}
 	];
 
@@ -57,18 +81,14 @@ export const getDependents = prerender(async () => {
 			name: 'shadcn-svelte',
 			description: 'shadcn/ui, but for Svelte.',
 			repourl: 'https://github.com/huntabyte/shadcn-svelte',
-			homepageurl: 'https://shadcn-svelte.com/'
-		},
-		{
-			name: 'Sky Zoo',
-			description: 'Bluesky stats',
-			repourl: 'https://skyzoo.blue/',
-			homepageurl: 'https://github.com/jycouet/jyc.dev'
+			homepageurl: 'https://shadcn-svelte.com/',
+			image: '/images/showcase/shadcn-svelte.webp'
 		},
 		{
 			name: 'Kimbia',
 			description: 'Your training journal for running, trail, cycling, and hiking',
-			homepageurl: 'https://kimbia.app/'
+			homepageurl: 'https://kimbia.app/',
+			image: '/images/showcase/kimbia.webp'
 		}
 	];
 
@@ -140,7 +160,7 @@ export const getDependents = prerender(async () => {
 
 		for (const item of items) {
 			const fullName = item.repository?.full_name;
-			if (fullName && fullName !== 'techniq/layerchart') {
+			if (fullName && !EXCLUDED_REPOS.has(fullName)) {
 				repoSet.add(fullName);
 			}
 		}
@@ -183,7 +203,7 @@ export const getDependents = prerender(async () => {
 						reponame: repo.name,
 						description: repo.description || null,
 						repourl: repo.url,
-						homepageurl: repo.homepageUrl || null,
+						homepageurl: absoluteUrl(repo.homepageUrl),
 						stars: repo.stargazerCount
 					}));
 			})

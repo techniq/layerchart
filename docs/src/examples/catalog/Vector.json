@@ -33,7 +33,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 358
     },
     {
       "name": "basic",
@@ -57,7 +58,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "data-mode",
@@ -86,7 +88,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "election-wind-map",
@@ -120,12 +123,13 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     },
     {
-      "name": "field",
-      "title": "field",
-      "path": "/docs/components/Vector/field",
+      "name": "field-3d",
+      "title": "field 3d",
+      "path": "/docs/components/Vector/field-3d",
       "components": [
         {
           "component": "Chart",
@@ -154,7 +158,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 550
     },
     {
       "name": "shapes",
@@ -198,7 +203,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 430
     },
     {
       "name": "wind-map",
@@ -232,7 +238,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     }
   ],
   "usage": [
@@ -293,9 +300,9 @@
       "line": "<Vector"
     },
     {
-      "example": "field",
+      "example": "field-3d",
       "component": "Vector",
-      "path": "/docs/components/Vector/field",
+      "path": "/docs/components/Vector/field-3d",
       "lineNumber": 58,
       "line": "<Vector"
     },
@@ -356,5 +363,5 @@
       "line": "<Vector"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:17.287Z"
+  "updatedAt": "2026-12-06T05:44:46.565Z"
 }

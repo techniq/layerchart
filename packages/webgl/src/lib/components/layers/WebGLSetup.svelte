@@ -27,8 +27,10 @@
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
 
-  let { children, ignoreTransform = false }: { children?: Snippet; ignoreTransform?: boolean } =
-    $props();
+  let {
+    children,
+    ignoreTransform = false,
+  }: { children?: Snippet; ignoreTransform?: boolean | 'x' | 'y' } = $props();
 
   const ctx = getChartContext();
   const sceneState = getSceneContext();
@@ -182,7 +184,10 @@
   /** The transform last folded into `pan` */
   let applied = { scale: 1, x: 0, y: 0 };
 
-  /** The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`) */
+  /**
+   * The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`, and turned
+   * in a `view`, one pinned along an axis)
+   */
   function panZoomState() {
     if (ignoreTransform) return { scale: 1, x: 0, y: 0 };
     const transform = ctx.transform;
@@ -379,6 +384,8 @@
       cam.zoom = scale;
     }
     turnRate(cam, distance);
+    sceneState.zoom = scale;
+    sceneState.targetDistance = distance;
     cam.position.copy(direction).multiplyScalar(distance).add(target);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
@@ -642,8 +649,11 @@
   function panZoomFlat() {
     const cam = camera;
     const { width, height } = size.current;
-    const { scale: k, x, y } = panZoomState();
-    if (k === 1 && x === 0 && y === 0) {
+    const { kx, ky, x, y } = panZoomFlatState();
+    // Labels grow with the zoom, but not with a zoom along one axis only
+    sceneState.zoom = kx === ky ? kx : 1;
+    sceneState.targetDistance = 0;
+    if (kx === 1 && ky === 1 && x === 0 && y === 0) {
       cam.clearViewOffset();
     } else {
       // A flat layer's point `p` (from the plot's corner) lands at `t + k * p`
@@ -651,13 +661,29 @@
       cam.setViewOffset(
         width,
         height,
-        left - (left + x) / k,
-        top - (top + y) / k,
-        width / k,
-        height / k
+        left - (left + x) / kx,
+        top - (top + y) / ky,
+        width / kx,
+        height / ky
       );
     }
     cam.updateProjectionMatrix();
+  }
+
+  /**
+   * Flat, the chart's `canvas` pan and zoom along each axis: along one only for a layer pinned
+   * along the other (`ignoreTransform` of `'x'` or `'y'`), as the core layers draw it
+   */
+  function panZoomFlatState() {
+    const transform = ctx.transform;
+    if (ignoreTransform === true || transform.mode !== 'canvas') {
+      return { kx: 1, ky: 1, x: 0, y: 0 };
+    }
+    const k = transform.scale;
+    const { x, y } = transform.translate;
+    if (ignoreTransform === 'x') return { kx: 1, ky: k, x: 0, y };
+    if (ignoreTransform === 'y') return { kx: k, ky: 1, x, y: 0 };
+    return { kx: k, ky: k, x, y };
   }
 
   /** Let labels re-project and walls / axes move to the sides away from the camera */
@@ -725,10 +751,10 @@
   });
 
   // Where the floor is on screen about the plot's middle, so a `domain` transform pans and zooms
-  // where the pointer is on it, as on an isometric floor (exact for `orthographic`, and near the
-  // middle for `perspective`)
+  // where the pointer is on it, and callouts (ex. `ArcLabel`'s) lay out for the view, as on an
+  // isometric floor (exact for `orthographic`, and near the middle for `perspective`)
   $effect(() => {
-    if (!ctx.view || ctx.transform.mode !== 'domain') return;
+    if (!ctx.view) return;
     const { width, height } = ctx;
     const step = Math.min(width, height) / 10;
     const middle = sceneState.project(width / 2, height / 2, 0);

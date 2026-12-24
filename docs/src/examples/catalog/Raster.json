@@ -2,35 +2,6 @@
   "component": "Raster",
   "examples": [
     {
-      "name": "basic",
-      "title": "basic",
-      "path": "/docs/components/Raster/basic",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 8,
-          "line": "<Chart"
-        },
-        {
-          "component": "Axis",
-          "lineNumber": 19,
-          "line": "<Axis placement=\"bottom\" label=\"x\" />"
-        },
-        {
-          "component": "Raster",
-          "lineNumber": 21,
-          "line": "<Raster value={(x: number, y: number) => Math.sin(x) * Math.cos(y)} pixelSize={3} tooltip />"
-        },
-        {
-          "component": "Tooltip",
-          "lineNumber": 24,
-          "line": "<Tooltip.Root>"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
-    },
-    {
       "name": "mandelbrot",
       "title": "mandelbrot",
       "path": "/docs/components/Raster/mandelbrot",
@@ -57,7 +28,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 784
     },
     {
       "name": "math-functions",
@@ -91,7 +63,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-13T12:45:20.000Z"
+      "updatedAt": "2026-04-13T12:45:20.000Z",
+      "height": 466
     },
     {
       "name": "sampled",
@@ -120,7 +93,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 400
     },
     {
       "name": "us-water-vapor",
@@ -164,7 +138,8 @@
         }
       ],
       "createdAt": "2026-04-01T03:22:51.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "volcano",
@@ -193,7 +168,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     },
     {
       "name": "with-contour-overlay",
@@ -227,24 +203,11 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     }
   ],
   "usage": [
-    {
-      "example": "basic",
-      "component": "Contour",
-      "path": "/docs/components/Contour/basic",
-      "lineNumber": 24,
-      "line": "<Raster data={volcano.values} width={volcano.width} height={volcano.height} opacity={0.6} />"
-    },
-    {
-      "example": "basic",
-      "component": "Raster",
-      "path": "/docs/components/Raster/basic",
-      "lineNumber": 21,
-      "line": "<Raster value={(x: number, y: number) => Math.sin(x) * Math.cos(y)} pixelSize={3} tooltip />"
-    },
     {
       "example": "mandelbrot",
       "component": "Raster",
@@ -295,5 +258,5 @@
       "line": "<Raster value={rasterValue} opacity={0.5} />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.995Z"
+  "updatedAt": "2026-12-06T05:44:46.219Z"
 }

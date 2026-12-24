@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 778
     }
   ],
   "usage": [
@@ -243,5 +244,5 @@
       "line": "<Graticule class=\"stroke-surface-content/10\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.433Z"
+  "updatedAt": "2026-12-06T05:44:48.585Z"
 }

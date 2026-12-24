@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 650
     },
     {
       "name": "dot-globe",
@@ -62,7 +63,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 666
     },
     {
       "name": "land",
@@ -91,7 +93,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 680
     },
     {
       "name": "us-population",
@@ -125,7 +128,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 560
     },
     {
       "name": "world-airports",
@@ -159,7 +163,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 600
     },
     {
       "name": "world-population",
@@ -193,7 +198,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-10-22T21:39:57.000Z",
+      "height": 700
     }
   ],
   "usage": [
@@ -240,5 +246,5 @@
       "line": "<GeoBin"
     }
   ],
-  "updatedAt": "2026-10-22T21:41:13.287Z"
+  "updatedAt": "2026-12-06T05:44:45.504Z"
 }

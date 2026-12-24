@@ -220,6 +220,13 @@
       "line": "<Highlight area />"
     },
     {
+      "example": "stacked-columns-3d",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 83,
+      "line": "<Highlight points={{ r: 5 }} />"
+    },
+    {
       "example": "vertical-click-handler",
       "component": "Bars",
       "path": "/docs/components/Bars/vertical-click-handler",
@@ -374,27 +381,6 @@
       "line": "<Highlight lines points axis=\"both\" />"
     },
     {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 65,
-      "line": "<Highlight data={hovered} lines={{ strokeWidth: 1 }} shadows axis=\"both\" />"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 70,
-      "line": "<Highlight"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 57,
-      "line": "<Highlight points={{ r: 5 }} />"
-    },
-    {
       "example": "mixed-marks-with-stack",
       "component": "Chart",
       "path": "/docs/components/Chart/mixed-marks-with-stack",
@@ -447,14 +433,14 @@
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 80,
+      "lineNumber": 104,
       "line": "<Highlight lines={{ strokeWidth: 1 }} shadows axis=\"both\" />"
     },
     {
       "example": "scatter-3d",
       "component": "Points",
       "path": "/docs/components/Points/scatter-3d",
-      "lineNumber": 83,
+      "lineNumber": 110,
       "line": "<Highlight"
     },
     {
@@ -731,5 +717,5 @@
       "line": "<Highlight lines axis=\"x\" />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:18.463Z"
+  "updatedAt": "2026-12-05T20:21:19.332Z"
 }

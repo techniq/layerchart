@@ -32,7 +32,7 @@ An image (`image`: a URL, or an image, canvas, or bitmap) laid over the map thro
 
 Map tiles stitched into one image (`sourceProjection` maps longitude and latitude onto its Web Mercator pixels) and draped over `elevation`, lit by a `Light`: satellite imagery over a mountain, at true scale times the exaggeration. The tiles load once for the area, so they don't sharpen as you zoom in.
 
-:example{ name="terrain" }
+:example{ name="terrain-3d" }
 
 ### Globe
 
@@ -55,6 +55,6 @@ The `globe` projection lays the map on a real sphere you can orbit. Fit it as an
 
 :example{ name="planets-3d" }
 
-:example{ name="globe-textures" }
+:example{ name="globe-textures-3d" }
 
-:example{ name="globe-tiles" }
+:example{ name="globe-tiles-3d" }

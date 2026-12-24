@@ -2,33 +2,44 @@
   "component": "Area",
   "examples": [
     {
-      "name": "areas",
-      "title": "areas",
-      "path": "/docs/components/Area/areas",
+      "name": "areas-3d",
+      "title": "areas 3d",
+      "path": "/docs/components/Area/areas-3d",
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 31,
+          "lineNumber": 57,
           "line": "<Chart"
         },
         {
+          "component": "Layer",
+          "lineNumber": 77,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Frame",
+          "lineNumber": 78,
+          "line": "<Frame class=\"fill-surface-content/3 stroke-surface-content/20\" />"
+        },
+        {
           "component": "Grid",
-          "lineNumber": 54,
-          "line": "<Grid y={false} />"
+          "lineNumber": 79,
+          "line": "<Grid x z />"
         },
         {
           "component": "Axis",
-          "lineNumber": 55,
-          "line": "<Axis placement=\"bottom\" />"
+          "lineNumber": 80,
+          "line": "<Axis placement=\"bottom\" tickLabelProps={{ viewport: true }} />"
         },
         {
           "component": "Area",
-          "lineNumber": 58,
-          "line": "<Area opacity={0.75} line={{ strokeWidth: 2 }} />"
+          "lineNumber": 89,
+          "line": "<Area"
         }
       ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 572
     },
     {
       "name": "basic",
@@ -57,7 +68,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "clip-tween-on-mount",
@@ -91,7 +103,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "clipped-area-on-tooltip",
@@ -140,7 +153,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T14:23:23.000Z"
+      "updatedAt": "2026-04-14T14:23:23.000Z",
+      "height": 300
     },
     {
       "name": "explicit-axis-ticks-min-max",
@@ -174,7 +188,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "fade-mask",
@@ -213,7 +228,8 @@
         }
       ],
       "createdAt": "2026-09-03T19:08:33.000Z",
-      "updatedAt": "2026-09-03T19:08:33.000Z"
+      "updatedAt": "2026-09-03T19:08:33.000Z",
+      "height": 300
     },
     {
       "name": "gradient",
@@ -247,7 +263,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "gradient-separate-stroke",
@@ -281,7 +298,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "highlight-color-based-on-value-using-color-scale",
@@ -330,7 +348,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "highlight-color-based-on-value-using-tooltip-slot-prop",
@@ -379,7 +398,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series",
@@ -433,7 +453,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series-highlight-on-hover",
@@ -487,7 +508,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series-tweened",
@@ -516,7 +538,8 @@
         }
       ],
       "createdAt": "2026-09-03T19:08:33.000Z",
-      "updatedAt": "2026-09-03T19:08:33.000Z"
+      "updatedAt": "2026-09-03T19:08:33.000Z",
+      "height": 335
     },
     {
       "name": "multiple-series-using-overrides",
@@ -555,7 +578,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "multiple-series-with-labels",
@@ -599,7 +623,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "oscilloscope-ridgeline",
@@ -628,31 +653,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
-    },
-    {
-      "name": "oscilloscope-ridgeline-isometric",
-      "title": "oscilloscope ridgeline isometric",
-      "path": "/docs/components/Area/oscilloscope-ridgeline-isometric",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 123,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 143,
-          "line": "<Layer>"
-        },
-        {
-          "component": "Area",
-          "lineNumber": 146,
-          "line": "<Area"
-        }
-      ],
-      "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-22T21:39:57.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 512
     },
     {
       "name": "playground",
@@ -686,7 +688,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 432
     },
     {
       "name": "ridgeline",
@@ -725,7 +728,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 470
     },
     {
       "name": "ridgeline-3d",
@@ -734,22 +738,23 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 123,
+          "lineNumber": 144,
           "line": "<Chart"
         },
         {
-          "component": "Area",
-          "lineNumber": 141,
-          "line": "<Area"
+          "component": "Layer",
+          "lineNumber": 164,
+          "line": "<Layer>"
         },
         {
-          "component": "Spline",
-          "lineNumber": 146,
-          "line": "<Spline data={frame} stroke={colorScale(row)} strokeWidth={1.5} />"
+          "component": "Area",
+          "lineNumber": 167,
+          "line": "<Area"
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 612
     },
     {
       "name": "ridgeline-kde",
@@ -788,7 +793,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 570
     },
     {
       "name": "stack",
@@ -827,7 +833,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 300
     },
     {
       "name": "stack-with-gradient",
@@ -861,7 +868,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-lineargradient",
@@ -900,7 +908,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-lineargradient-over-under",
@@ -939,7 +948,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-rectclippath",
@@ -978,7 +988,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "threshold-with-rectclippath-over-under",
@@ -1017,7 +1028,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "tween-on-mount",
@@ -1046,7 +1058,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     },
     {
       "name": "with-labels",
@@ -1080,7 +1093,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "with-tooltip-and-highlight",
@@ -1119,16 +1133,17 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     }
   ],
   "usage": [
     {
-      "example": "areas",
+      "example": "areas-3d",
       "component": "Area",
-      "path": "/docs/components/Area/areas",
-      "lineNumber": 58,
-      "line": "<Area opacity={0.75} line={{ strokeWidth: 2 }} />"
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 89,
+      "line": "<Area"
     },
     {
       "example": "basic",
@@ -1271,13 +1286,6 @@
       "line": "<Area"
     },
     {
-      "example": "oscilloscope-ridgeline-isometric",
-      "component": "Area",
-      "path": "/docs/components/Area/oscilloscope-ridgeline-isometric",
-      "lineNumber": 146,
-      "line": "<Area"
-    },
-    {
       "example": "playground",
       "component": "Area",
       "path": "/docs/components/Area/playground",
@@ -1295,7 +1303,7 @@
       "example": "ridgeline-3d",
       "component": "Area",
       "path": "/docs/components/Area/ridgeline-3d",
-      "lineNumber": 141,
+      "lineNumber": 167,
       "line": "<Area"
     },
     {
@@ -1663,13 +1671,6 @@
       "line": "<Area"
     },
     {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 70,
-      "line": "<Area"
-    },
-    {
       "example": "coordinated-views",
       "component": "ChartGroup",
       "path": "/docs/components/ChartGroup/coordinated-views",
@@ -1866,5 +1867,5 @@
       "line": "<Area"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:15.520Z"
+  "updatedAt": "2026-12-06T05:44:44.820Z"
 }

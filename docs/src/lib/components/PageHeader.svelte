@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import type { Component } from 'svelte';
 	import { fly } from 'svelte/transition';
-	import { getSettings, isometric } from 'layerchart';
+	import { getSettings, isometric, perspective } from 'layerchart';
 	import { Button, Menu, Switch, Toggle, ToggleGroup, ToggleOption, Tooltip } from 'svelte-ux';
 	import { cls } from '@layerstack/tailwind';
 	import { toTitleCase } from '@layerstack/utils';
@@ -57,6 +57,26 @@
 			settings.layer = value as typeof settings.layer;
 		}
 	};
+	/**
+	 * The view of every chart that doesn't set its own: flat, `isometric`, or (in a WebGL layer,
+	 * which alone draws one) `perspective`
+	 */
+	const view = {
+		get current() {
+			return settings.view == null
+				? 'flat'
+				: settings.view === perspective
+					? 'perspective'
+					: 'isometric';
+		},
+		set current(value) {
+			settings.view = value === 'flat' ? null : value === 'perspective' ? perspective : isometric;
+		}
+	};
+	// Leaving WebGL, a perspective view draws as isometric (other layers draw no perspective)
+	$effect(() => {
+		if (settings.layer !== 'webgl' && settings.view === perspective) settings.view = isometric;
+	});
 	const origin = $derived(dev ? 'https://layerchart.com' : page.url.origin);
 	const url = $derived(`${origin}${page.url.pathname}`);
 	const toc = $derived<TocItem[]>(page.data.metadata?.toc ?? []);
@@ -297,14 +317,16 @@
 								<span class="text-sm text-surface-content">Debug</span>
 								<Switch bind:checked={settings.debug} />
 							</label>
-							<label class="flex items-center justify-between gap-2">
-								<span class="text-sm text-surface-content">Isometric</span>
-								<Switch
-									bind:checked={
-										() => !!settings.view, (on) => (settings.view = on ? isometric : null)
-									}
-								/>
-							</label>
+							<div class="grid gap-1">
+								<span class="text-sm text-surface-content">View</span>
+								<ToggleGroup bind:value={view.current} variant="outline" size="sm" inset>
+									<ToggleOption value="flat">Flat</ToggleOption>
+									<ToggleOption value="isometric">Isometric</ToggleOption>
+									{#if settings.layer === 'webgl'}
+										<ToggleOption value="perspective">Perspective</ToggleOption>
+									{/if}
+								</ToggleGroup>
+							</div>
 						</Menu>
 					</Button>
 				</Tooltip>

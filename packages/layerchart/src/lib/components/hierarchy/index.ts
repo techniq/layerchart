@@ -1,3 +1,5 @@
+export { default as Bracket } from './Bracket.svelte';
+export * from './Bracket.svelte';
 export { default as Pack } from './Pack.svelte';
 export * from './Pack.svelte';
 export { default as Partition } from './Partition.svelte';

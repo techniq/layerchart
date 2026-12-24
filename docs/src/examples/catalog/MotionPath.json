@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 370
     },
     {
       "name": "rotate-object-with-path",
@@ -77,7 +78,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 370
     },
     {
       "name": "sync-with-draw",
@@ -116,7 +118,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 370
     }
   ],
   "usage": [
@@ -142,5 +145,5 @@
       "line": "<MotionPath"
     }
   ],
-  "updatedAt": "2026-02-07T20:21:32.070Z"
+  "updatedAt": "2026-12-06T05:44:46.029Z"
 }

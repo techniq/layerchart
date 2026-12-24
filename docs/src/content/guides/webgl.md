@@ -192,7 +192,7 @@ A `WebGL` layer lights itself until it has a [`Light`](/docs/components/Light) o
 
 Set a projection on the chart as for a flat map (see the [Geo guide](/docs/guides/geo)), and marks lay out through it: [`Points`](/docs/components/Points#webgl), [`Bars`](/docs/components/Bars#webgl), [`Bin`](/docs/components/Bin#webgl), [`Spline`](/docs/components/Spline#webgl), and [`Area`](/docs/components/Area#webgl) place rows at their longitude (`x`) and latitude (`y`), [`GeoPath`](/docs/components/GeoPath#webgl) extrudes features, [`GeoRaster`](/docs/components/GeoRaster#webgl) lays an image over the map, and a [`Surface`](/docs/components/Surface) of longitude and latitude is terrain.
 
-:example{ component="Bin" name="state-population" }
+:example{ component="Bin" name="state-population-3d" }
 
 The `globe` projection lays the map on a real sphere you can orbit, and the same marks draw on it.
 

@@ -28,7 +28,38 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 200
+    },
+    {
+      "name": "pinned-axes",
+      "title": "pinned axes",
+      "path": "/docs/components/Layer/pinned-axes",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 14,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 25,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Points",
+          "lineNumber": 26,
+          "line": "<Points r={3} fillOpacity={0.6} />"
+        },
+        {
+          "component": "Axis",
+          "lineNumber": 31,
+          "line": "<Axis placement=\"bottom\" rule />"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 400
     }
   ],
   "usage": [
@@ -187,6 +218,13 @@
       "line": "<Layer center>"
     },
     {
+      "example": "areas-3d",
+      "component": "Area",
+      "path": "/docs/components/Area/areas-3d",
+      "lineNumber": 77,
+      "line": "<Layer>"
+    },
+    {
       "example": "basic",
       "component": "Area",
       "path": "/docs/components/Area/basic",
@@ -292,13 +330,6 @@
       "line": "<Layer>"
     },
     {
-      "example": "oscilloscope-ridgeline-isometric",
-      "component": "Area",
-      "path": "/docs/components/Area/oscilloscope-ridgeline-isometric",
-      "lineNumber": 143,
-      "line": "<Layer>"
-    },
-    {
       "example": "playground",
       "component": "Area",
       "path": "/docs/components/Area/playground",
@@ -310,6 +341,13 @@
       "component": "Area",
       "path": "/docs/components/Area/ridgeline",
       "lineNumber": 78,
+      "line": "<Layer>"
+    },
+    {
+      "example": "ridgeline-3d",
+      "component": "Area",
+      "path": "/docs/components/Area/ridgeline-3d",
+      "lineNumber": 164,
       "line": "<Layer>"
     },
     {
@@ -740,6 +778,13 @@
       "line": "<Layer>"
     },
     {
+      "example": "columns-3d",
+      "component": "Bars",
+      "path": "/docs/components/Bars/columns-3d",
+      "lineNumber": 81,
+      "line": "<Layer>"
+    },
+    {
       "example": "horizontal-average-annotation-rule",
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-average-annotation-rule",
@@ -968,6 +1013,13 @@
       "component": "Bars",
       "path": "/docs/components/Bars/horizontal-with-grid-on-top-mix-blend",
       "lineNumber": 27,
+      "line": "<Layer>"
+    },
+    {
+      "example": "stacked-columns-3d",
+      "component": "Bars",
+      "path": "/docs/components/Bars/stacked-columns-3d",
+      "lineNumber": 75,
       "line": "<Layer>"
     },
     {
@@ -1244,6 +1296,13 @@
       "line": "<Layer>"
     },
     {
+      "example": "hexbin-3d",
+      "component": "Bin",
+      "path": "/docs/components/Bin/hexbin-3d",
+      "lineNumber": 55,
+      "line": "<Layer>"
+    },
+    {
       "example": "image-render",
       "component": "Bin",
       "path": "/docs/components/Bin/image-render",
@@ -1262,13 +1321,6 @@
       "component": "Bin",
       "path": "/docs/components/Bin/images-isometric",
       "lineNumber": 64,
-      "line": "<Layer>"
-    },
-    {
-      "example": "isometric",
-      "component": "Bin",
-      "path": "/docs/components/Bin/isometric",
-      "lineNumber": 29,
       "line": "<Layer>"
     },
     {
@@ -1307,10 +1359,10 @@
       "line": "<Layer>"
     },
     {
-      "example": "walmart-isometric",
+      "example": "walmart-3d",
       "component": "Bin",
-      "path": "/docs/components/Bin/walmart-isometric",
-      "lineNumber": 31,
+      "path": "/docs/components/Bin/walmart-3d",
+      "lineNumber": 58,
       "line": "<Layer>"
     },
     {
@@ -1354,6 +1406,97 @@
       "path": "/docs/components/BoxPlot/with-violin",
       "lineNumber": 61,
       "line": "<Layer>"
+    },
+    {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 14,
+      "line": "<Layer>"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 19,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 34,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 100,
+      "line": "<Layer type=\"svg\" pointerEvents={false}>"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 120,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 147,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"y\" pointerEvents={false}>"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 31,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 46,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 124,
+      "line": "<Layer type=\"svg\" pointerEvents={false}>"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 144,
+      "line": "<Layer type=\"html\">"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 171,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"y\" pointerEvents={false}>"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 19,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 34,
+      "line": "<Layer type=\"html\">"
     },
     {
       "example": "basic",
@@ -1615,6 +1758,13 @@
       "line": "<Layer>"
     },
     {
+      "example": "contributions-3d",
+      "component": "Calendar",
+      "path": "/docs/components/Calendar/contributions-3d",
+      "lineNumber": 75,
+      "line": "<Layer>"
+    },
+    {
       "example": "fixed-cell-size",
       "component": "Calendar",
       "path": "/docs/components/Calendar/fixed-cell-size",
@@ -1627,13 +1777,6 @@
       "path": "/docs/components/Calendar/html-with-padding",
       "lineNumber": 40,
       "line": "<Layer type=\"html\">"
-    },
-    {
-      "example": "isometric",
-      "component": "Calendar",
-      "path": "/docs/components/Calendar/isometric",
-      "lineNumber": 39,
-      "line": "<Layer>"
     },
     {
       "example": "last-month",
@@ -1685,6 +1828,13 @@
       "line": "<Layer>"
     },
     {
+      "example": "heatmap-3d",
+      "component": "Cell",
+      "path": "/docs/components/Cell/heatmap-3d",
+      "lineNumber": 76,
+      "line": "<Layer>"
+    },
+    {
       "example": "punchcard",
       "component": "Cell",
       "path": "/docs/components/Cell/punchcard",
@@ -1727,27 +1877,6 @@
       "line": "<Layer>"
     },
     {
-      "example": "isometric-areas",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-areas",
-      "lineNumber": 58,
-      "line": "<Layer>"
-    },
-    {
-      "example": "isometric-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-columns",
-      "lineNumber": 34,
-      "line": "<Layer>"
-    },
-    {
-      "example": "isometric-heatmap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-heatmap",
-      "lineNumber": 33,
-      "line": "<Layer>"
-    },
-    {
       "example": "isometric-pan-zoom",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-pan-zoom",
@@ -1755,38 +1884,10 @@
       "line": "<Layer>"
     },
     {
-      "example": "isometric-pin-map",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-pin-map",
-      "lineNumber": 51,
-      "line": "<Layer>"
-    },
-    {
       "example": "isometric-playground",
       "component": "Chart",
       "path": "/docs/components/Chart/isometric-playground",
       "lineNumber": 112,
-      "line": "<Layer>"
-    },
-    {
-      "example": "isometric-scatter-3d",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-scatter-3d",
-      "lineNumber": 57,
-      "line": "<Layer>"
-    },
-    {
-      "example": "isometric-stacked-columns",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-stacked-columns",
-      "lineNumber": 49,
-      "line": "<Layer>"
-    },
-    {
-      "example": "isometric-treemap",
-      "component": "Chart",
-      "path": "/docs/components/Chart/isometric-treemap",
-      "lineNumber": 95,
       "line": "<Layer>"
     },
     {
@@ -1958,6 +2059,13 @@
       "line": "<Layer>"
     },
     {
+      "example": "volcano-3d",
+      "component": "Contour",
+      "path": "/docs/components/Contour/volcano-3d",
+      "lineNumber": 65,
+      "line": "<Layer>"
+    },
+    {
       "example": "volcano-filled",
       "component": "Contour",
       "path": "/docs/components/Contour/volcano-filled",
@@ -1969,13 +2077,6 @@
       "component": "Contour",
       "path": "/docs/components/Contour/volcano-filled-interactive",
       "lineNumber": 26,
-      "line": "<Layer>"
-    },
-    {
-      "example": "volcano-isometric",
-      "component": "Contour",
-      "path": "/docs/components/Contour/volcano-isometric",
-      "lineNumber": 54,
       "line": "<Layer>"
     },
     {
@@ -2371,10 +2472,10 @@
       "line": "<Layer>"
     },
     {
-      "example": "election-isometric",
+      "example": "election-3d",
       "component": "GeoPath",
-      "path": "/docs/components/GeoPath/election-isometric",
-      "lineNumber": 59,
+      "path": "/docs/components/GeoPath/election-3d",
+      "lineNumber": 85,
       "line": "<Layer>"
     },
     {
@@ -2404,6 +2505,13 @@
       "path": "/docs/components/GeoPath/paint-brush-selection",
       "lineNumber": 422,
       "line": "<Layer pointerEvents={false}>"
+    },
+    {
+      "example": "pin-map-3d",
+      "component": "GeoPath",
+      "path": "/docs/components/GeoPath/pin-map-3d",
+      "lineNumber": 85,
+      "line": "<Layer>"
     },
     {
       "example": "sketchy-globe",
@@ -3092,6 +3200,27 @@
       "line": "<Layer center type=\"html\">"
     },
     {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 25,
+      "line": "<Layer>"
+    },
+    {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 30,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"y\">"
+    },
+    {
+      "example": "pinned-axes",
+      "component": "Layer",
+      "path": "/docs/components/Layer/pinned-axes",
+      "lineNumber": 35,
+      "line": "<Layer type=\"svg\" ignoreTransform=\"x\">"
+    },
+    {
       "example": "color-via-ordinal-scale",
       "component": "Line",
       "path": "/docs/components/Line/color-via-ordinal-scale",
@@ -3491,13 +3620,6 @@
       "line": "<Layer center>"
     },
     {
-      "example": "isometric",
-      "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 59,
-      "line": "<Layer center>"
-    },
-    {
       "example": "labels",
       "component": "Pie",
       "path": "/docs/components/Pie/labels",
@@ -3589,6 +3711,13 @@
       "line": "<Layer center>"
     },
     {
+      "example": "pie-3d",
+      "component": "Pie",
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 79,
+      "line": "<Layer center>"
+    },
+    {
       "example": "placement",
       "component": "Pie",
       "path": "/docs/components/Pie/placement",
@@ -3677,6 +3806,13 @@
       "component": "Points",
       "path": "/docs/components/Points/color-via-threshold-scale",
       "lineNumber": 23,
+      "line": "<Layer>"
+    },
+    {
+      "example": "scatter-3d",
+      "component": "Points",
+      "path": "/docs/components/Points/scatter-3d",
+      "lineNumber": 94,
       "line": "<Layer>"
     },
     {
@@ -4604,17 +4740,17 @@
       "line": "<Layer type=\"html\">"
     },
     {
-      "example": "isometric",
-      "component": "Tree",
-      "path": "/docs/components/Tree/isometric",
-      "lineNumber": 47,
-      "line": "<Layer>"
-    },
-    {
       "example": "playground",
       "component": "Tree",
       "path": "/docs/components/Tree/playground",
       "lineNumber": 98,
+      "line": "<Layer>"
+    },
+    {
+      "example": "tree-3d",
+      "component": "Tree",
+      "path": "/docs/components/Tree/tree-3d",
+      "lineNumber": 82,
       "line": "<Layer>"
     },
     {
@@ -4657,6 +4793,13 @@
       "component": "Treemap",
       "path": "/docs/components/Treemap/stacked-zoom",
       "lineNumber": 87,
+      "line": "<Layer>"
+    },
+    {
+      "example": "treemap-3d",
+      "component": "Treemap",
+      "path": "/docs/components/Treemap/treemap-3d",
+      "lineNumber": 129,
       "line": "<Layer>"
     },
     {
@@ -4744,5 +4887,5 @@
       "line": "<Layer onpointermove={onPointerMove}>"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:16.697Z"
+  "updatedAt": "2026-12-14T04:23:02.302Z"
 }

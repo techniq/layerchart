@@ -38,11 +38,13 @@ This replaces grouping the data yourself and rendering an `Area` per group — e
 
 :example{ name="playground" }
 
-## Isometric ridgeline
+## Isometric
 
-On an [isometric](/docs/guides/isometric) chart, `z` gives each point a height, and an `Area` stands up as a curtain from the floor to those heights. One curtain per row of a band `y`, drawn back to front, makes a 3D ridgeline.
+On an [isometric](/docs/guides/isometric) chart, `z` gives each point a height, and an `Area` stands up as a curtain from the floor to those heights. One curtain per row of a band `y`, drawn back to front, makes a 3D area chart or ridgeline.
 
-:example{ name="oscilloscope-ridgeline-isometric" }
+:example{ name="areas-3d" }
+
+:example{ name="ridgeline-3d" }
 
 ## WebGL
 
@@ -50,6 +52,4 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 
 A curtain from the floor (or `z0`) up to `z` along the rows, one per group.
 
-:example{ name="areas" }
-
-:example{ name="ridgeline-3d" }
+The [areas](/docs/components/Area/areas-3d) and [ridgeline](/docs/components/Area/ridgeline-3d) above draw with WebGL when the layer toggle is on WebGL, where their View also offers a `perspective` camera.

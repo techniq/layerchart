@@ -94,6 +94,6 @@ By default a label lies on the surface at its height (ex. the tops of boxes), tu
 
 For a layout already in pixels (ex. a tree), place a label per node by numbers.
 
-:example{ component="Polygon" name="tree" }
+:example{ component="Tree" name="tree-3d" }
 
-:example{ component="Rect" name="treemap" }
+:example{ component="Treemap" name="treemap-3d" }

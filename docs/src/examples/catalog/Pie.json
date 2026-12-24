@@ -23,7 +23,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "default-slot-render-each-arc",
@@ -52,7 +53,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 300
     },
     {
       "name": "disable-sorting",
@@ -76,7 +78,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "inner-radius-negative",
@@ -100,7 +103,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "inner-radius-positive",
@@ -124,7 +128,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "inner-radius-zero-one",
@@ -148,46 +153,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
-    },
-    {
-      "name": "isometric",
-      "title": "isometric",
-      "path": "/docs/components/Pie/isometric",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 42,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 59,
-          "line": "<Layer center>"
-        },
-        {
-          "component": "Pie",
-          "lineNumber": 60,
-          "line": "<Pie z={40} sort={null}>"
-        },
-        {
-          "component": "Arc",
-          "lineNumber": 64,
-          "line": "<Arc"
-        },
-        {
-          "component": "ArcLabel",
-          "lineNumber": 83,
-          "line": "<ArcLabel"
-        },
-        {
-          "component": "Tooltip",
-          "lineNumber": 104,
-          "line": "<Tooltip.Root>"
-        }
-      ],
-      "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "labels",
@@ -221,7 +188,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 300
     },
     {
       "name": "labels-centroid",
@@ -255,7 +223,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 300
     },
     {
       "name": "labels-centroid-multiple",
@@ -289,7 +258,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 300
     },
     {
       "name": "labels-outer",
@@ -323,7 +293,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 300
     },
     {
       "name": "labels-outer-radial",
@@ -357,7 +328,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 400
     },
     {
       "name": "labels-outer-with-padding",
@@ -391,7 +363,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 320
     },
     {
       "name": "multiple-data-prop",
@@ -415,7 +388,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "offset",
@@ -439,7 +413,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "outer-radius",
@@ -463,7 +438,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "pad-angle",
@@ -487,7 +463,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "pad-angle-with-inner-radius",
@@ -511,7 +488,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "partial-range-chart-xrange",
@@ -535,7 +513,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "partial-range-range-prop",
@@ -559,7 +538,48 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
+    },
+    {
+      "name": "pie-3d",
+      "title": "pie 3d",
+      "path": "/docs/components/Pie/pie-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 66,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 79,
+          "line": "<Layer center>"
+        },
+        {
+          "component": "Pie",
+          "lineNumber": 80,
+          "line": "<Pie z={40} sort={null}>"
+        },
+        {
+          "component": "Arc",
+          "lineNumber": 84,
+          "line": "<Arc"
+        },
+        {
+          "component": "ArcLabel",
+          "lineNumber": 103,
+          "line": "<ArcLabel"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 124,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2026-10-08T16:43:08.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 472
     },
     {
       "name": "placement",
@@ -583,7 +603,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "placement-center",
@@ -607,7 +628,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "placement-left",
@@ -636,7 +658,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "placement-right",
@@ -665,7 +688,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-02-18T13:27:36.000Z"
+      "updatedAt": "2026-02-18T13:27:36.000Z",
+      "height": 300
     },
     {
       "name": "tooltip",
@@ -694,7 +718,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 300
     },
     {
       "name": "tooltip-with-arcs-slot",
@@ -738,7 +763,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-08T16:43:08.000Z"
+      "updatedAt": "2026-10-08T16:43:08.000Z",
+      "height": 300
     },
     {
       "name": "tweened",
@@ -762,7 +788,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-13T12:19:51.000Z"
+      "updatedAt": "2026-04-13T12:19:51.000Z",
+      "height": 312
     }
   ],
   "usage": [
@@ -807,13 +834,6 @@
       "path": "/docs/components/Pie/inner-radius-zero-one",
       "lineNumber": 19,
       "line": "<Pie innerRadius={100} />"
-    },
-    {
-      "example": "isometric",
-      "component": "Pie",
-      "path": "/docs/components/Pie/isometric",
-      "lineNumber": 60,
-      "line": "<Pie z={40} sort={null}>"
     },
     {
       "example": "labels",
@@ -914,6 +934,13 @@
       "line": "<Pie range={[-90, 90]} />"
     },
     {
+      "example": "pie-3d",
+      "component": "Pie",
+      "path": "/docs/components/Pie/pie-3d",
+      "lineNumber": 80,
+      "line": "<Pie z={40} sort={null}>"
+    },
+    {
       "example": "placement",
       "component": "Pie",
       "path": "/docs/components/Pie/placement",
@@ -963,5 +990,5 @@
       "line": "<Pie motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-10-08T16:54:44.071Z"
+  "updatedAt": "2026-12-06T05:44:46.127Z"
 }

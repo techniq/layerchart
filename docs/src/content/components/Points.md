@@ -62,11 +62,11 @@ A sphere per row, at its `x`, `y`, and `z`. `r` sets the radius in pixels, else 
 
 `glow` draws each sphere in its own color whatever the lights (ex. a star), and `image` wraps each in an equirectangular image (ex. a planet), turned by `rotate` and leaning by `tilt`.
 
-:example{ name="solar-system" }
+:example{ name="solar-system-3d" }
 
 Tens of thousands of glowing points, placed along spiral arms and colored from the middle out, turning slowly (drag to look from another angle).
 
-:example{ name="galaxy" }
+:example{ name="galaxy-3d" }
 
 ### Flat
 

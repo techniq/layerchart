@@ -165,8 +165,8 @@ A line through the rows, one per `g` (or `stroke` key, or `c`) value, at each ro
 </Chart>
 ```
 
-:example{ name="series" }
+:example{ name="series-3d" }
 
-:example{ name="line3d" }
+:example{ name="line-3d" }
 
-:example{ name="temperatures" }
+:example{ name="temperatures-3d" }
