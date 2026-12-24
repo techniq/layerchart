@@ -5,6 +5,7 @@
 <script lang="ts">
   import { clsx } from 'clsx';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { PolygonState, polygonMarkInfo, type PolygonProps } from './Polygon.shared.svelte.js';
 
   let { ref: refProp = $bindable(), ...props }: PolygonProps = $props();
@@ -25,6 +26,8 @@
     kind: 'mark',
     markInfo: () => polygonMarkInfo(rest as PolygonProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 <!-- Extruded: the sides facing the viewer, under the polygon -->
@@ -60,7 +63,7 @@
     {@const resolvedClass = resolveStyleProp(rest.class, d)}
     {@render sides(raised, resolvedFill, resolvedClass)}
     <path
-      {...rest as any}
+      {...attributes}
       transform={raised ? `translate(${raised.shift.x},${raised.shift.y})` : rest.transform}
       d={pathData}
       fill={resolvedFill}
@@ -75,7 +78,7 @@
   {@const raised = c.raise(c.tweenedPathData ?? '')}
   {@render sides(raised, c.staticFill, c.staticClassName)}
   <path
-    {...rest as any}
+    {...attributes}
     transform={raised ? `translate(${raised.shift.x},${raised.shift.y})` : rest.transform}
     d={c.tweenedPathData}
     fill={c.staticFill}

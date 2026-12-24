@@ -53,6 +53,7 @@
   import { Canvas } from '@threlte/core';
   import { NoToneMapping, PCFShadowMap, WebGLRenderer } from 'three';
   import { getChartContext } from 'layerchart';
+  import { elementAttributes } from 'layerchart/utils/attributes';
 
   import { SceneState, setSceneContext, type SceneMarker } from '../../contexts/scene.svelte.js';
   import { ColorResolver } from '../../utils/color.js';
@@ -176,6 +177,8 @@
       scheme.removeEventListener('change', rethemed);
     };
   });
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 <div
@@ -184,7 +187,7 @@
   class:disablePointerEvents={pointerEvents === false}
   style:z-index={zIndex}
   style:visibility={sceneState.fitted ? undefined : 'hidden'}
-  {...restProps}
+  {...attributes}
 >
   {#if onScreen && transformReady}
     <Canvas
