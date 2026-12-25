@@ -21,6 +21,8 @@ function _getStringWidth(str: string, style?: CSSStyleDeclaration) {
       document.body.appendChild(svg);
     }
 
+    // Start from no style, so a font set to measure one string doesn't carry over to the next
+    textEl.removeAttribute('style');
     Object.assign(textEl.style, style);
     textEl.textContent = str;
     return textEl.getComputedTextLength();
