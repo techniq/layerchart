@@ -97,6 +97,27 @@ function stubVisualViewport(rect: { left: number; top: number; width: number; he
 }
 
 describe('Tooltip', () => {
+  describe('voronoi clipping', () => {
+    it.each([
+      { name: 'no clip path with the default (unlimited) radius', radius: undefined, clips: 0 },
+      { name: 'a clip path per cell with a finite radius', radius: 20, clips: data.length },
+    ])('renders $name', async ({ radius, clips }) => {
+      const { container } = render(LineChart, {
+        props: { ...baseProps, tooltipContext: { mode: 'voronoi', radius } },
+      });
+      await expect
+        .poll(() => container.querySelectorAll('.lc-tooltip-voronoi-path').length)
+        .toBe(data.length);
+
+      const paths = [...container.querySelectorAll('.lc-voronoi-g clipPath path')];
+      expect(paths).toHaveLength(clips);
+      expect(container.querySelectorAll('.lc-voronoi-g .lc-clip-path-g')).toHaveLength(clips);
+      for (const path of paths) {
+        expect(path.getAttribute('d')).not.toMatch(/Infinity|NaN/);
+      }
+    });
+  });
+
   describe('motion', () => {
     it('should appear where the pointer is when shown again, rather than gliding over', async () => {
       const { container } = render(LineChart, { props: baseProps });
