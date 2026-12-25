@@ -1,5 +1,14 @@
 # @layerchart/webgl
 
+## 2.17.2
+
+### Patch Changes
+
+- fix: Stop rendering component options (`data`, `x`, `padding`, `textAnchor`, ...) as attributes on the elements they draw ([#1048](https://github.com/techniq/layerchart/pull/1048))
+
+- Updated dependencies [[`4d20c94`](https://github.com/techniq/layerchart/commit/4d20c94ddc6fdc1596fdcd7e4e299bc5fd49f49b), [`fe08610`](https://github.com/techniq/layerchart/commit/fe086103340cb3de59e6592be7db7cbbb29eb245)]:
+  - layerchart@2.17.2
+
 ## 2.17.1
 
 ### Patch Changes

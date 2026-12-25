@@ -1,5 +1,13 @@
 # LayerChart
 
+## 2.17.2
+
+### Patch Changes
+
+- fix: Stop rendering component options (`data`, `x`, `padding`, `textAnchor`, ...) as attributes on the elements they draw ([#1048](https://github.com/techniq/layerchart/pull/1048))
+
+- fix(ClipPath): Don't render SVG clip path definitions when `disabled`, fixing invalid path console errors from Voronoi tooltips ([#1069](https://github.com/techniq/layerchart/pull/1069))
+
 ## 2.17.1
 
 ### Patch Changes
