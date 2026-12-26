@@ -297,7 +297,7 @@ describe('GeoTileLabels', () => {
     expect(texts()).toEqual(['Near']);
   });
 
-  it("lays a line's name along it on screen, letter by letter, left to right", async () => {
+  it("lays a line's name along it on screen, left to right", async () => {
     test++;
     let scene: SceneState | undefined;
     render(GeoTileLabels, {
@@ -310,21 +310,24 @@ describe('GeoTileLabels', () => {
       },
       onScene: (s: SceneState) => (scene = s),
     });
-    const letters = () =>
-      scene?.labelSets.flat().filter((label) => label.screen && label.fillOpacity !== 0) ?? [];
-    await expect.poll(() => letters().length, { timeout: 5000 }).toBeGreaterThanOrEqual(4);
-    // Each label's letters in order, left to right, turned a little down to the right
-    const main = letters().slice(0, 4);
-    expect(main.map((label) => label.text).join('')).toBe('Main');
-    for (let i = 1; i < main.length; i++)
-      expect(main[i].screen!.x).toBeGreaterThan(main[i - 1].screen!.x);
-    for (const label of main) {
-      expect(label.rotate).toBeGreaterThan(0);
-      expect(label.rotate).toBeLessThan(20);
-    }
-    // Beneath them, their halos
-    const halos = scene!.labelSets.flat().filter((label) => label.fillOpacity === 0);
-    expect(halos.length).toBe(letters().length);
+    const names = () => scene?.labelSets.flat().filter((label) => label.path) ?? [];
+    await expect.poll(() => names().length, { timeout: 5000 }).toBeGreaterThan(0);
+    const [main] = names();
+    expect(main.text).toBe('Main');
+    // Left to right, a little down to the right, about its spot
+    const points = main
+      .path!.slice(1)
+      .split('L')
+      .map((point) => point.split(',').map(Number));
+    const [[x0, y0], [x1, y1]] = [points[0], points.at(-1)!];
+    expect(x0).toBeLessThan(0);
+    expect(x1).toBeGreaterThan(0);
+    expect(y1).toBeGreaterThan(y0);
+    // Drawn as one text for each, there
+    const drawn = () => [...document.querySelectorAll('.lc-webgl-path-labels text')];
+    await expect.poll(() => drawn().length).toBe(names().length);
+    expect(drawn()[0].textContent?.trim()).toBe('Main');
+    expect(drawn()[0].getBoundingClientRect().width).toBeGreaterThan(10);
   });
 });
 

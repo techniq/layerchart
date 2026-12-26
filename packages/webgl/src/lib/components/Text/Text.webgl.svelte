@@ -476,7 +476,7 @@
       : []
   );
 
-  $effect(() => scene.addLabels(labels));
+  $effect(() => scene.addLabels(() => labels));
 
   // Lying on the surface: each label painted onto a plane at its height
   const group = new Group();

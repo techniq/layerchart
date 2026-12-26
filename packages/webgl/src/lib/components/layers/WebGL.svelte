@@ -52,8 +52,14 @@
   import { NoToneMapping, PCFShadowMap, WebGLRenderer } from 'three';
   import { getChartContext } from 'layerchart';
 
-  import { SceneState, setSceneContext, type SceneMarker } from '../../contexts/scene.svelte.js';
+  import {
+    SceneState,
+    setSceneContext,
+    type SceneLabel,
+    type SceneMarker,
+  } from '../../contexts/scene.svelte.js';
   import { ColorResolver } from '../../utils/color.js';
+  import PathLabel from './PathLabel.svelte';
   import WebGLSetup from './WebGLSetup.svelte';
 
   /**
@@ -81,6 +87,15 @@
   }: WebGLProps = $props();
 
   const sceneState = setSceneContext(new SceneState());
+
+  const along = (label: SceneLabel) => label.path != null;
+  /** Its labels' sets, those along a path apart (a set without any as it is) */
+  const pathLabels = $derived(
+    sceneState.labelSets.filter((set) => set.some(along)).map((set) => set.filter(along))
+  );
+  const pointLabels = $derived(
+    sceneState.labelSets.map((set) => (set.some(along) ? set.filter((l) => !along(l)) : set))
+  );
 
   /** `color` at `opacity` (a label's letters or halo), as it is without one */
   function alpha(color: string, opacity: number | undefined) {
@@ -233,8 +248,18 @@
     {/each}
   </svg>
 
+  {#if pathLabels.length}
+    <svg class="lc-webgl-path-labels">
+      {#each pathLabels as labels}
+        {#each labels as label (label.key)}
+          <PathLabel {label} />
+        {/each}
+      {/each}
+    </svg>
+  {/if}
+
   <div class="lc-webgl-labels">
-    {#each sceneState.labelSets as labels}
+    {#each pointLabels as labels}
       {#each labels as label (label.key)}
         {@const point = label.screen ?? sceneState.project(label.x, label.y, label.z)}
         {#if point && (label.screen || !(label.clip && sceneState.clipped(label.x, label.y)))}
@@ -325,6 +350,19 @@
       inset: 0;
       overflow: hidden;
       pointer-events: none;
+    }
+
+    :where(.lc-webgl-path-labels) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      /* Halos behind the letters, which are the color of the scene's other labels */
+      fill: currentColor;
+      stroke-linejoin: round;
+      paint-order: stroke;
     }
 
     :where(.lc-webgl-label img) {

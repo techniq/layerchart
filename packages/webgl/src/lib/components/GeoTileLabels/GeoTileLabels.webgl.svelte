@@ -26,7 +26,6 @@
     spaceAnchors,
   } from 'layerchart/utils/lineLabel';
   import { LabelIds } from 'layerchart/utils/labelIds';
-  import { glyphsAlongPath } from 'layerchart/utils/path';
   import {
     drawnParts,
     layoutBoxes,
@@ -45,7 +44,6 @@
     tileLabelText,
     type TileLabelLine,
   } from 'layerchart/utils/tileLabels';
-  import { getStringWidth, getStringWidthAtAnySize } from 'layerchart/utils/string';
   import {
     vectorTileLabelPriority,
     type VectorTileData,
@@ -622,15 +620,9 @@
         item.drawn && (placedLabels ? placedLabels.has(item.collision) : !item.collision.hidden?.())
     );
     const cScale = ctx.cScale;
-    const font = style as CSSStyleDeclaration | undefined;
-    // (Spaces as non-breaking, which SVG text measuring doesn't drop from the end)
-    const measure = (text: string) => {
-      const line = text.replace(/ /g, '\u00a0');
-      return (font ? getStringWidthAtAnySize(line, font) : getStringWidth(line)) ?? 0;
-    };
     const icons: SceneLabel[] = [];
-    const halos: SceneLabel[] = [];
-    const letters: SceneLabel[] = [];
+    const texts: SceneLabel[] = [];
+    const lines: SceneLabel[] = [];
     for (const {
       candidate,
       key,
@@ -680,7 +672,7 @@
           });
         }
         for (const part of drawn.texts) {
-          letters.push({
+          texts.push({
             ...look,
             ...halo,
             ...where,
@@ -695,32 +687,24 @@
         }
         continue;
       }
-      // Letter by letter along the line on screen, each turned the way it runs; all the halos
-      // beneath all the letters, so one's halo doesn't cut into the next
-      const glyphs = glyphsAlongPath(linePath(along!), text, {
-        offset: '50%',
-        anchor: 'middle',
-        measure,
-      });
-      glyphs.forEach((glyph, i) => {
-        const placement = {
-          ...look,
-          key: `${key}:${i}`,
-          x: 0,
-          y: 0,
-          z: 0,
-          screen: { x: glyph.x, y: glyph.y },
-          rotate: (glyph.angle * 180) / Math.PI,
-          text: glyph.text,
-        };
-        halos.push({ ...placement, ...halo, key: `${placement.key}:halo`, fillOpacity: 0 });
-        letters.push(placement);
+      // Along the line on screen: from its spot, so the path's the same as the map pans
+      const { x, y } = onScreen;
+      lines.push({
+        ...look,
+        ...halo,
+        key,
+        x: 0,
+        y: 0,
+        z: 0,
+        screen: onScreen,
+        path: linePath(along!.map((n, i) => n - (i % 2 ? y : x))),
+        text,
       });
     }
-    return [...icons, ...halos, ...letters];
+    return [...icons, ...texts, ...lines];
   });
 
-  $effect(() => scene.addLabels(labels));
+  $effect(() => scene.addLabels(() => labels));
 </script>
 
 <style>

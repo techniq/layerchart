@@ -42,10 +42,12 @@ export type SceneLabel = {
   /** Inline CSS for its text (ex. its weight) */
   style?: string;
   /**
-   * Where it is on the layer, in CSS pixels, in place of where its point projects to (ex. a letter
-   * of a label laid along a line on screen)
+   * Where it is on the layer, in CSS pixels, in place of where its point projects to (ex. a label
+   * laid along a line on screen)
    */
   screen?: { x: number; y: number };
+  /** Lay its text along a path (SVG path data, from its `screen` spot), its middle at the path's */
+  path?: string;
   /** Degrees to turn it about its anchor, clockwise on screen */
   rotate?: number;
   /** An image drawn in place of its text (ex. a map's icon), its size in pixels */
@@ -387,25 +389,35 @@ export class SceneState {
     return top;
   }
 
-  #labels = $state.raw<SceneLabel[][]>([]);
+  #labels = $state.raw<(SceneLabel[] | (() => SceneLabel[]))[]>([]);
   #markers = $state.raw<SceneMarker[][]>([]);
   readonly pickables = new Set<Pickable>();
   #vector = new Vector3();
 
+  #labelSets = $derived(this.#labels.map((set) => (typeof set === 'function' ? set() : set)));
+
   get labelSets() {
-    return this.#labels;
+    return this.#labelSets;
   }
 
   /**
    * Draw `labels` over the scene until the returned cleanup runs.  Call from an effect, so new
-   * labels replace the old.
+   * labels replace the old; or once with a function reading them, for those changing as the view
+   * does: all marks' are then drawn at once, rather than all of them again as each mark's change.
    */
-  addLabels(labels: SceneLabel[]) {
-    return this.#add(
-      labels,
+  addLabels(labels: SceneLabel[] | (() => SceneLabel[])) {
+    let gone = false;
+    // (Not read once its mark is gone, though it's yet to leave the list)
+    const set = typeof labels === 'function' ? () => (gone ? [] : labels()) : labels;
+    const remove = this.#add(
+      set,
       () => this.#labels,
       (sets) => (this.#labels = sets)
     );
+    return () => {
+      gone = true;
+      remove();
+    };
   }
 
   get markerSets() {
@@ -422,18 +434,18 @@ export class SceneState {
   }
 
   /** A set whose cleanup just ran: its place kept for the set its effect adds next, in its stead */
-  #vacated: unknown[] | null = null;
+  #vacated: unknown = null;
 
   /**
    * Add a mark's set (of labels or markers) to `sets` until the returned cleanup runs: in the place
    * of the set it replaces, as its effect runs again (so the sets keep their order, and those
    * drawn aren't all made anew as each changes), else last
    */
-  #add<T>(set: T[], sets: () => T[][], write: (sets: T[][]) => void) {
+  #add<T>(set: T, sets: () => T[], write: (sets: T[]) => void) {
     // Called from marks' effects, which mustn't come to depend on the list they add to
     untrack(() => {
       const current = sets();
-      const at = this.#vacated ? current.indexOf(this.#vacated as T[]) : -1;
+      const at = this.#vacated ? current.indexOf(this.#vacated as T) : -1;
       this.#vacated = null;
       if (at < 0) write([...current, set]);
       else write(current.map((s, i) => (i === at ? set : s)));

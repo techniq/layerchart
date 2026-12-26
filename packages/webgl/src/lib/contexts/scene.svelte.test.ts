@@ -30,6 +30,35 @@ describe('SceneState.addLabels', () => {
   });
 });
 
+describe('SceneState.addLabels, reading them', () => {
+  it('keeps up with labels read by a function, added once, until its cleanup runs', async () => {
+    const scene = new SceneState();
+    let a = $state([label('a1')]);
+    let asked = 0;
+    let added = 0;
+    const cleanup = $effect.root(() => {
+      $effect(() => {
+        added++;
+        return scene.addLabels(() => (asked++, a));
+      });
+    });
+    flushSync();
+    const keys = () => scene.labelSets.map((set) => set.map((l) => l.key));
+    expect(keys()).toEqual([['a1']]);
+    a = [label('a2')];
+    flushSync();
+    expect(keys()).toEqual([['a2']]);
+    expect(added).toBe(1);
+
+    // Gone with its effect, and not read again
+    cleanup();
+    const before = asked;
+    await Promise.resolve();
+    expect(keys()).toEqual([]);
+    expect(asked).toBe(before);
+  });
+});
+
 describe('SceneState.addGround', () => {
   it('asks a ground no more once its cleanup runs, before it leaves the list', async () => {
     const scene = new SceneState();
