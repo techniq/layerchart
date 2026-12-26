@@ -151,6 +151,13 @@ export class SceneState {
   /** Ask for a frame (the scene only renders on demand) */
   invalidate: () => void = () => {};
 
+  /**
+   * Carry on from where a `perspective` view's camera has been placed (ex. following a route),
+   * looking at `target` in the scene: the chart's `canvas` transform is set to match, so a drag or
+   * zoom moves on from there, rather than from the transform's last view
+   */
+  adoptCamera: (target: Vector3) => void = () => {};
+
   /** Each mark's own group, in the order they're declared */
   readonly #layers: Group[] = [];
   /**

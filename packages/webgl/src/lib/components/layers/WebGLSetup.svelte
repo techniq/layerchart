@@ -22,7 +22,12 @@
   import { createControlledMotion } from 'layerchart/utils/motion.svelte';
 
   import { getSceneContext, type Pickable } from '../../contexts/scene.svelte.js';
-  import { frameOrthographic, framePerspective, viewDirection } from '../../utils/camera.js';
+  import {
+    frameOrthographic,
+    framePerspective,
+    viewAngles,
+    viewDirection,
+  } from '../../utils/camera.js';
   import { geoPath } from 'd3-geo';
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
@@ -692,6 +697,39 @@
     }
     applied = next;
   }
+
+  // The camera placed from outside: the transform, and what it's folded into, worked back from it
+  sceneState.adoptCamera = (target) =>
+    untrack(() => {
+      const { transform } = ctx;
+      const cam = camera;
+      if (!(cam instanceof PerspectiveCamera) || fitRadius || !fitDistance) return;
+      if (ignoreTransform || !ctx.viewTransform || transform.mode !== 'canvas') return;
+      const out = cam.position.clone().sub(target);
+      const { rotate, tilt } = viewAngles(out);
+      // Exactly `1` as far off as it was fitted, for it to be back where it started
+      const ratio = fitDistance / out.length();
+      const scale = Math.abs(ratio - 1) < 1e-6 ? 1 : ratio;
+      // At once, whichever its motion
+      const now = { instant: true, duration: 0 };
+      // The nearest turn to the view's own, for a reset to turn back the short way
+      const turns = Math.round((framedAngles.rotate - rotate) / 360);
+      transform.setRotation({ x: rotate + turns * 360, y: tilt }, now);
+      transform.setScale(scale, now);
+      pan.set(0, 0, 0);
+      const from = lookingAt();
+      pan.copy(target).sub(from);
+      // The pan as a flat map's, with the same spot in the middle
+      const k = panZoomState().scale;
+      const across = ((1 - k) * ctx.box.width) / 2 - k * pan.x;
+      const down = ((1 - k) * ctx.box.height) / 2 - k * pan.z;
+      const tidy = (value: number) => (Math.abs(value) < 1e-3 ? 0 : value);
+      transform.setTranslate({ x: tidy(across), y: tidy(down) }, now);
+      // Taken up already, for the effects below to find nothing to turn or pan
+      applied = panZoomState();
+      turnedFrom = { ...angles };
+      turningAbout = zoomedTo = zoomingAt = grip = homing = null;
+    });
 
   /**
    * Flat, the chart's `canvas` pan and zoom over the scene as drawn, exactly as over a flat layer:

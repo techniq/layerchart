@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { scaleBand, scaleOrdinal } from 'd3-scale';
@@ -2083,6 +2084,45 @@ describe('view and transform', () => {
 
     chart!.transform.reset();
     await expect.poll(() => Math.round(distance())).toBe(Math.round(start));
+  });
+
+  it('carries on from where its camera has been placed (`adoptCamera`), and back on reset', async () => {
+    let scene = await renderMarks({
+      mark: 'points',
+      chart: {
+        data: [{ x: 1, y: 1 }],
+        x: 'x',
+        y: 'y',
+        view: perspective({ rotate: -20, tilt: 55 }),
+        transform: { mode: 'canvas', drag: 'rotate' },
+      },
+    });
+    scene = await withTransform();
+    const camera = scene.camera!;
+    await settled(() => camera.position.length());
+    const start = camera.position.clone();
+
+    // Close in on somewhere off to a side, from behind
+    const target = new Vector3(60, 10, -40);
+    camera.position.set(75, 40, -80);
+    camera.lookAt(target);
+    const placed = camera.position.clone();
+    scene.adoptCamera(target);
+    await tick();
+    expect(camera.position.distanceTo(placed)).toBeCloseTo(0, 6);
+    const ahead = camera.getWorldDirection(new Vector3());
+    expect(ahead.distanceTo(target.clone().sub(placed).normalize())).toBeCloseTo(0, 6);
+
+    // Turned a little, it moves only a little: round what's in front of it
+    const { x, y } = chart!.transform.rotation!;
+    chart!.transform.setRotation({ x: x + 1, y }, { instant: true } as any);
+    await tick();
+    const moved = camera.position.distanceTo(placed);
+    expect(moved).toBeGreaterThan(0.1);
+    expect(moved).toBeLessThan(2);
+
+    chart!.transform.reset({ instant: true });
+    await expect.poll(() => camera.position.distanceTo(start)).toBeLessThan(1e-3);
   });
 
   it('clips to the plot box when the transform zooms the domain, as `Svg` does', async () => {
