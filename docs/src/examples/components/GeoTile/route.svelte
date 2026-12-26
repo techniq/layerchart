@@ -19,11 +19,20 @@
 		WebGL,
 		perspective
 	} from '@layerchart/webgl';
+	import { bisector } from 'd3-array';
 	import { geoDistance, geoMercator } from 'd3-geo';
+	import { interpolateObject } from 'd3-interpolate';
+	import { untrack } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
-	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+	import { Button, Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+	import type { PerspectiveCamera } from 'three';
+	import LucidePause from '~icons/lucide/pause';
+	import LucidePlay from '~icons/lucide/play';
+	import LucideRotateCcw from '~icons/lucide/rotate-ccw';
+	import FollowCamera from '$lib/components/controls/FollowCamera.svelte';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
+	import MapPin from '$lib/components/controls/MapPin.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
 
 	let tiles = $state<'map' | 'satellite'>('map');
@@ -39,6 +48,64 @@
 	/** The profile's hovered point, marked on the map */
 	let profileContext = $state<ChartState<(typeof profile)[number]>>();
 	const hovered = $derived(profileContext?.tooltip.data ?? null);
+
+	const length = profile[profile.length - 1].km;
+	const bisectKm = bisector((d: (typeof profile)[number]) => d.km).right;
+	/** The stage `km` along it, between its points */
+	function at(km: number) {
+		const i = Math.min(profile.length - 1, Math.max(1, bisectKm(profile, km)));
+		const [a, b] = [profile[i - 1], profile[i]];
+		const { long, lat, elev } = interpolateObject(a, b)((km - a.km) / (b.km - a.km || 1));
+		return { long, lat, elev, km };
+	}
+	/** As `at`, with the way it's heading (degrees clockwise from north) over the next stretch */
+	function heading(km: number) {
+		const to = Math.min(km, length - 0.01);
+		const [a, b] = [at(to), at(Math.min(length, to + 0.8))];
+		const east = (b.long - a.long) * Math.cos((a.lat * Math.PI) / 180);
+		return { ...at(km), heading: (Math.atan2(east, b.lat - a.lat) * 180) / Math.PI };
+	}
+
+	// Ridden start to finish in two minutes
+	const kmPerSecond = length / 120;
+	let playing = $state(false);
+	/** How far along the stage it's been ridden to (km), or `null` before it starts */
+	let ridden = $state<number | null>(null);
+	const rider = $derived(ridden == null ? null : heading(ridden));
+	/** Where the rider's about to be (in 1 and 2.5 seconds), to load the map's tiles there */
+	const upcoming = $derived(
+		ridden == null ? [] : [1, 2.5].map((s) => heading(Math.min(length, ridden! + s * kmPerSecond)))
+	);
+
+	$effect(() => {
+		if (!playing) return;
+		untrack(() => (ridden ??= 0));
+		let last = performance.now();
+		let frame = requestAnimationFrame(function step(now) {
+			// (A frame held up slows it a moment, rather than jumping it ahead)
+			ridden = (ridden ?? 0) + Math.min(0.05, Math.max(0, now - last) / 1000) * kmPerSecond;
+			last = now;
+			if (ridden >= length) {
+				reset();
+				return;
+			}
+			frame = requestAnimationFrame(step);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+
+	function reset() {
+		playing = false;
+		ridden = null;
+	}
+
+	/** The cameras for `upcoming` */
+	let ahead = $state.raw<PerspectiveCamera[] | null>(null);
+	/** The rider (larger, and standing out from the route) and the hovered point, marked on the map */
+	const marked = $derived([
+		...(rider ? [{ ...rider, r: 8, fill: tiles === 'map' ? '#1e293b' : 'white' }] : []),
+		...(hovered ? [{ ...hovered, r: 6, fill: '#ef4444' }] : [])
+	]);
 
 	const route = {
 		type: 'LineString' as const,
@@ -82,6 +149,20 @@
 			<ToggleOption value="3d">3D</ToggleOption>
 		</ToggleGroup>
 	</Field>
+	<!-- (Made again for its icon to change) -->
+	{#key playing}
+		<Button
+			icon={playing ? LucidePause : LucidePlay}
+			variant="fill-light"
+			color="primary"
+			onclick={() => (playing = !playing)}
+		>
+			{playing ? 'Pause' : 'Play'}
+		</Button>
+	{/key}
+	{#if ridden != null}
+		<Button icon={LucideRotateCcw} title="Back to the start" aria-label="Reset" onclick={reset} />
+	{/if}
 </div>
 
 <!-- A Tour de France stage over the Alps: flat, or on the terrain at the heights it rode -->
@@ -110,25 +191,35 @@
 			<GeoTile
 				style="https://tiles.openfreemap.org/styles/liberty"
 				elevation={view === '3d' ? elevation : undefined}
+				{ahead}
 			/>
 		{:else}
 			<GeoTile
 				url={(x, y, z) => `https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`}
 				maxZoom={17}
 				elevation={view === '3d' ? elevation : undefined}
+				{ahead}
 			/>
 		{/if}
 		<!-- Without heights, laid onto the terrain -->
 		<Spline {data} x="long" y="lat" stroke="#ef4444" strokeWidth={4} />
-		<!-- Without heights, standing on the terrain (kept its size on screen as the map zooms) -->
-		{#if hovered}
-			<GeoPoint
-				lat={hovered.lat}
-				long={hovered.long}
-				r={5 / (context?.transform.scale ?? 1)}
-				class="fill-danger stroke-white"
-				strokeWidth={1.5}
-			/>
+		{#each marked as { lat, long, r, fill } (r)}
+			{#if view === '3d'}
+				<MapPin {lat} {long} {r} {fill} height={r * 4} />
+			{:else}
+				<!-- (Kept its size on screen as the map zooms) -->
+				<GeoPoint
+					{lat}
+					{long}
+					r={r / (context?.transform.scale ?? 1)}
+					{fill}
+					class="stroke-white"
+					strokeWidth={1.5}
+				/>
+			{/if}
+		{/each}
+		{#if view === '3d'}
+			<FollowCamera target={rider} {upcoming} {playing} bind:ahead />
 		{/if}
 	</WebGL>
 	<TransformContextControls />
@@ -146,14 +237,14 @@
 	</MapAttribution>
 </Chart>
 
-<!-- The stage's elevation: hovering it marks where that is on the map -->
+<!-- The stage's elevation: hovering it marks where that is on the map, and clicking rides from there -->
 <Chart
 	data={profile}
 	x="km"
 	y="elev"
 	yNice
 	padding={{ top: 8, left: 40, bottom: 24, right: 8 }}
-	tooltipContext={{ mode: 'quadtree-x' }}
+	tooltipContext={{ mode: 'quadtree-x', onclick: (_, { data }) => (ridden = data.km) }}
 	bind:context={profileContext}
 	height={140}
 	class="mt-2"
@@ -162,6 +253,9 @@
 		<Axis placement="left" grid rule ticks={4} format={(v) => `${v} m`} />
 		<Axis placement="bottom" rule format={(v) => `${v} km`} />
 		<Area class="fill-danger/20" line={{ class: 'stroke-danger stroke-2' }} />
+		{#if rider}
+			<Highlight data={rider} points={{ class: 'fill-danger' }} lines />
+		{/if}
 		<Highlight points={{ class: 'fill-danger' }} lines />
 	</Layer>
 	<Tooltip.Root>
