@@ -28,7 +28,9 @@
   {series}
 >
   {#snippet tooltip({ context })}
-    {@const visibleSeries = context.tooltip.series.filter((series) => series.value !== undefined)}
+    {const visibleSeries = $derived(
+      context.tooltip.series.filter((series) => series.value !== undefined)
+    )}
     <div class="arc-chart-tooltip">
       {#each visibleSeries as series (series.key)}
         <span class="arc-chart-tooltip-label">{series.label}</span>
