@@ -774,6 +774,7 @@ export type StyledLayer =
         strokeWidth?: number;
         strokeGapWidth?: number;
         strokeDasharray?: string;
+        strokeLinecap?: 'butt' | 'round' | 'square';
         fillOpacity?: number;
         strokeOpacity?: number;
       };
@@ -934,7 +935,12 @@ export function styleLayers(
       if (layer.paint?.['line-pattern'] != null) continue;
       const width = number(layer, 'line-width', zoom, 1);
       const gap = number(layer, 'line-gap-width', zoom, 0);
-      const dashes = paint(layer, 'line-dasharray', zoom);
+      // Dashes in line widths: as wide as it is at the whole zoom level, then growing with the map
+      // until the next, so they stay where they are along it rather than sliding as it zooms
+      const level = Math.floor(zoom);
+      const dashes = paint(layer, 'line-dasharray', level);
+      const dashWidth = Math.max(number(layer, 'line-width', level, 1), 1) * 2 ** (zoom - level);
+      const cap = paint(layer, 'line-cap', zoom);
       layers.push({
         id: layer.id,
         drawn,
@@ -947,10 +953,11 @@ export function styleLayers(
           strokeWidth: width,
           // (Either side of it, `width` each)
           strokeGapWidth: gap > 0 ? gap : undefined,
-          // In line widths
           strokeDasharray: Array.isArray(dashes)
-            ? dashes.map((d) => Number(d) * Math.max(width, 1)).join(' ')
+            ? dashes.map((d) => Number(d) * dashWidth).join(' ')
             : undefined,
+          // (Flat unless it says)
+          strokeLinecap: cap === 'round' || cap === 'square' ? cap : 'butt',
           strokeOpacity: number(layer, 'line-opacity', zoom, 1),
         },
       });

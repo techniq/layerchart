@@ -86,6 +86,40 @@ describe('vectorTileLines', () => {
     expect([...lines.alphas.slice(0, 2)]).toEqual([0.5, 0.5]);
   });
 
+  it("ends lines as the style's `cap`: not where their segments join, or they're cut", () => {
+    // Its start in the tile, its end past it
+    const line = (geometry: number[]): VectorTileData => ({
+      roads: {
+        ...data.roads,
+        features: [{ ...data.roads.features[0], geometry: [geometry] }],
+      },
+    });
+    const road = line([10, 25, 50, 25, 110, 25]);
+    const red = styleOf('rgb(255 0 0 / 1)');
+    expect(vectorTileLines(road, red, whole)!.caps).toBeNull();
+    const butt = vectorTileLines(road, { ...red, cap: 'butt' }, whole)!;
+    expect([...butt.caps!]).toEqual([1, 0, 0, 0]);
+    // One segment, both its ends
+    const short = vectorTileLines(line([10, 25, 50, 25]), { ...red, cap: 'square' }, whole)!;
+    expect([...short.caps!]).toEqual([2, 2]);
+    // An area's outline has none
+    const area = vectorTileLines({ areas: data.areas }, { ...red, cap: 'butt' }, whole)!;
+    expect([...area.caps!].every((cap) => cap === 0)).toBe(true);
+  });
+
+  it("measures dashes from each line's own start, wherever the part starts", () => {
+    const dashed = { ...styleOf('rgb(255 0 0 / 1)'), dash: [4, 2] };
+    const road = { roads: data.roads };
+    const distances = (part: typeof whole) => {
+      const lines = vectorTileLines(road, dashed, part)!;
+      return [...lines.distances!].map((d) => Math.round(d * part.size * 1000) / 1000);
+    };
+    // Starting a tenth of the tile before it
+    expect(distances(whole)).toEqual([0.1, 0.6, 0.6, 1.1]);
+    expect(distances({ u0: 0.5, v0: 0, size: 0.5 })).toEqual([0.6, 1.1]);
+    expect(vectorTileLines(road, styleOf('rgb(255 0 0 / 1)'), whole)!.distances).toBeNull();
+  });
+
   it('is null for a style without strokes', () => {
     expect(vectorTileLines(data, styleOf(null, 'rgb(0 0 255 / 1)'), whole)).toBeNull();
   });
@@ -108,6 +142,24 @@ describe('drawVectorTile', () => {
     // Its area still filled, but not outlined
     expect(pixel(filled, 0.5, 0.5)).toEqual([0, 0, 255, 255]);
     expect(pixel(filled, 0.4, 0.5)).not.toEqual([255, 0, 0, 255]);
+  });
+
+  it("ends lines as each style's `cap`, rounded without one", () => {
+    const road: VectorTileData = {
+      roads: {
+        ...data.roads,
+        features: [{ ...data.roads.features[0], geometry: [[30, 25, 60, 25]] }],
+      },
+    };
+    const wide = { ...styleOf('rgb(255 0 0 / 1)'), strokeWidth: 20 };
+    const draw = (...styles: VectorTileStyle[]) =>
+      drawVectorTile(road, { styles, background: null }, { u0: 0, v0: 0, size: 1 }, 100, 1);
+    const past = (canvas: HTMLCanvasElement) => pixel(canvas, 0.65, 0.25)[3];
+    expect(past(draw(wide))).toBe(255);
+    expect(past(draw({ ...wide, cap: 'butt' }))).toBe(0);
+    expect(past(draw({ ...wide, cap: 'butt', strokeGap: 4 }))).toBe(0);
+    // Each its own, whichever's before it
+    expect(past(draw({ ...wide, cap: 'butt' }, wide))).toBe(255);
   });
 
   it('draws lines with a gap onto the image either side of it, even without `strokes`', () => {

@@ -13,6 +13,7 @@ import {
 } from 'layerchart/utils/vectorTile';
 
 import { nextTurn } from './frameBudget.js';
+import { LINE_CAP } from './tileLines.js';
 
 // For the pointer to pick a tile's features (loaded with the code drawing them)
 export { getCachedVectorTile, vectorTileFeatureAt };
@@ -46,6 +47,8 @@ export type VectorTileStyle = {
   strokeGap?: number;
   /** In screen pixels */
   dash: number[] | null;
+  /** How its lines end @default 'round' */
+  cap?: CanvasLineCap;
   fillOpacity: number;
   strokeOpacity: number;
 };
@@ -114,10 +117,10 @@ export function drawVectorTile(
     context.fillRect(0, 0, pixels, pixels);
   }
   context.lineJoin = 'round';
-  context.lineCap = 'round';
   /** A layer for lines with a gap, their gap cut out of them there before they're drawn on */
   let gapLayer: CanvasRenderingContext2D | null = null;
   for (const style of styles) {
+    context.lineCap = style.cap ?? 'round';
     const gap = style.strokeGap ?? 0;
     if (gap > 0) {
       gapLayer ??= layerOf(pixels);
@@ -173,10 +176,7 @@ function layerOf(pixels: number) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = pixels;
   const context = canvas.getContext('2d');
-  if (context) {
-    context.lineJoin = 'round';
-    context.lineCap = 'round';
-  }
+  if (context) context.lineJoin = 'round';
   return context;
 }
 
@@ -191,6 +191,7 @@ function drawGapLines(
 ) {
   layer.setTransform(1, 0, 0, 1, 0, 0);
   layer.clearRect(0, 0, pixels, pixels);
+  layer.lineCap = style.cap ?? 'round';
   const gap = style.strokeGap ?? 0;
   for (const pass of ['lines', 'gaps'] as const) {
     layer.globalCompositeOperation = pass === 'gaps' ? 'destination-out' : 'source-over';
@@ -266,13 +267,19 @@ export async function loadVectorTileImage(
 /**
  * A style's strokes across part of a tile, as line segments: each segment's ends as `[u, v]`
  * shares of the part across and down (`[u0, v0, u1, v1, ...]`), and their colors (linear RGB) and
- * alphas at each end
+ * alphas at each end, and how it ends there (as `setLineCaps` takes them; `null` with all round)
  */
 export type VectorTileLines = {
   style: VectorTileStyle;
   segments: Float32Array;
   colors: Float32Array;
   alphas: Float32Array;
+  caps: Float32Array | null;
+  /**
+   * For dashes, how far along its line each segment starts and ends, in shares of the part across:
+   * from the line's own start, in the part or not, for its dashes to be where they are in others
+   */
+  distances: Float32Array | null;
 };
 
 /** Lines built for a tile, by style and part: kept while the tile is */
@@ -320,6 +327,12 @@ export function vectorTileLines(
   const segments: number[] = [];
   const colors: number[] = [];
   const alphas: number[] = [];
+  // Its lines' own ends: where their segments join, or they're cut at the part's edge, round
+  const cap = style.cap === 'butt' ? LINE_CAP.butt : style.cap === 'square' ? LINE_CAP.square : 0;
+  const caps: number[] = [];
+  const distances: number[] = [];
+  /** How far along its line the next segment starts */
+  let along = 0;
   for (const name of style.layers ?? Object.keys(data)) {
     const layer = data[name];
     if (!layer) continue;
@@ -330,11 +343,14 @@ export function vectorTileLines(
       if (!color || color[3] <= 0) continue;
       const [r, g, b, alpha] = color;
       // Each segment, as much of it as is in the part, as shares of the part
-      const add = (ax: number, ay: number, bx: number, by: number) => {
+      const add = (ax: number, ay: number, bx: number, by: number, first = false, last = false) => {
         const x0 = (ax / extent - u0) / size;
         const y0 = (ay / extent - v0) / size;
         const dx = (bx / extent - u0) / size - x0;
         const dy = (by / extent - v0) / size - y0;
+        const length = Math.hypot(dx, dy);
+        const start = along;
+        along += length;
         let t0 = 0;
         let t1 = 1;
         for (const [p, q] of [
@@ -355,12 +371,22 @@ export function vectorTileLines(
         segments.push(x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy);
         colors.push(r, g, b, r, g, b);
         alphas.push(alpha, alpha);
+        if (style.dash) distances.push(start + t0 * length, start + t1 * length);
+        if (cap) caps.push(first && t0 === 0 ? cap : 0, last && t1 === 1 ? cap : 0);
       };
       for (const f of features) {
         for (const points of f.geometry) {
           const n = points.length;
+          along = 0;
           for (let i = 0; i + 3 < n; i += 2)
-            add(points[i], points[i + 1], points[i + 2], points[i + 3]);
+            add(
+              points[i],
+              points[i + 1],
+              points[i + 2],
+              points[i + 3],
+              kind === 'line' && i === 0,
+              kind === 'line' && i + 4 >= n
+            );
           // An area's ring, closed
           if (
             kind === 'fill' &&
@@ -378,6 +404,8 @@ export function vectorTileLines(
         segments: new Float32Array(segments),
         colors: new Float32Array(colors),
         alphas: new Float32Array(alphas),
+        caps: cap ? new Float32Array(caps) : null,
+        distances: style.dash ? new Float32Array(distances) : null,
       }
     : null;
   byPart.set(partKey, result);

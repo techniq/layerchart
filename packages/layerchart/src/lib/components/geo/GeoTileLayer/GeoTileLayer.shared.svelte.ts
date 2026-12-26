@@ -32,6 +32,12 @@ export type GeoTileLayerPropsWithoutHTML = {
   strokeGapWidth?: number;
   /** Dashes along lines and outlines, in pixels (ex. `'4 2'`), as SVG's `stroke-dasharray` */
   strokeDasharray?: string;
+  /**
+   * How lines (and their dashes) end, as SVG's `stroke-linecap`: rounded, so a road's pieces meet
+   * without notches, or flat (ex. a bridge's casing, not to show past the bridge)
+   * @default 'round'
+   */
+  strokeLinecap?: 'butt' | 'round' | 'square';
   fillOpacity?: number;
   strokeOpacity?: number;
   opacity?: number;

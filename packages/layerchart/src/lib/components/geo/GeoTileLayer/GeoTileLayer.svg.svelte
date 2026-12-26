@@ -48,7 +48,7 @@
               fill="none"
               stroke="black"
               stroke-width={props.strokeGapWidth}
-              stroke-linecap="round"
+              stroke-linecap={props.strokeLinecap ?? 'round'}
               stroke-linejoin="round"
               vector-effect="non-scaling-stroke"
             />
@@ -65,7 +65,7 @@
               ? props.strokeGapWidth + 2 * (props.strokeWidth ?? 1)
               : props.strokeWidth}
             stroke-dasharray={props.strokeDasharray}
-            stroke-linecap="round"
+            stroke-linecap={props.strokeLinecap ?? 'round'}
             stroke-linejoin="round"
             fill-opacity={props.fillOpacity}
             stroke-opacity={props.strokeOpacity}

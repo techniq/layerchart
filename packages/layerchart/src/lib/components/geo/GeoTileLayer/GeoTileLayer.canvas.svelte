@@ -62,7 +62,7 @@
       ctx.rect(box.x, box.y, box.width, box.height);
       ctx.clip();
       // Lines meeting (ex. a road's pieces, and their casings) without notches, as Svg's
-      ctx.lineCap = 'round';
+      ctx.lineCap = props.strokeLinecap ?? 'round';
       ctx.lineJoin = 'round';
       for (const path of item.paths) {
         const path2d = (path.path2d ??= new Path2D(path.d));
@@ -119,7 +119,7 @@
         ?.split(/[\s,]+/)
         .map(Number)
         .filter(Number.isFinite) ?? [];
-    layer.lineCap = 'round';
+    layer.lineCap = props.strokeLinecap ?? 'round';
     layer.lineJoin = 'round';
     for (const pass of ['lines', 'gaps'] as const) {
       layer.globalCompositeOperation = pass === 'gaps' ? 'destination-out' : 'source-over';
@@ -188,6 +188,7 @@
         props.strokeWidth,
         props.strokeGapWidth,
         props.strokeDasharray,
+        props.strokeLinecap,
         props.fillOpacity,
         props.strokeOpacity,
         props.opacity,

@@ -12,7 +12,7 @@ components:
 See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fitting, rendering components, tooltips, and pan/zoom on maps.
 :::
 
-Place `GeoTileLayer`s inside a vector `GeoTile` (ex. `format="mvt"`). Each draws one or more source `layer`s, in the order declared. Pick features with `filter`, and style them with `fill`, `stroke`, and `class` like other marks. Stroke widths stay constant in pixels as the map zooms, and `strokeGapWidth` leaves a gap down a line's middle (ex. a tunnel's casing).
+Place `GeoTileLayer`s inside a vector `GeoTile` (ex. `format="mvt"`). Each draws one or more source `layer`s, in the order declared. Pick features with `filter`, and style them with `fill`, `stroke`, and `class` like other marks. Stroke widths stay constant in pixels as the map zooms, and `strokeGapWidth` leaves a gap down a line's middle (ex. a tunnel's casing). Lines end rounded, so a road's pieces meet without notches; `strokeLinecap="butt"` ends them flat.
 
 `GeoTile`'s `children` snippet provides the map's `zoom`, to style by it (ex. `strokeWidth={zoom > 13 ? 3 : 1.5}`).
 

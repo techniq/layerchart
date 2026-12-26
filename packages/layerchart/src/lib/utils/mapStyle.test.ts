@@ -210,6 +210,7 @@ describe('styleLayers', () => {
         source: 'land',
         'source-layer': 'transportation',
         minzoom: 14,
+        layout: { 'line-cap': 'round' },
         paint: { 'line-gap-width': 4 },
       },
       {
@@ -254,8 +255,14 @@ describe('styleLayers', () => {
     const [water, roads, paths, names] = layers;
     if (water.kind !== 'fill' || roads.kind !== 'line' || paths.kind !== 'line') throw new Error();
     // Its lines either side of a gap (ex. a tunnel's outline)
-    expect(paths.props).toMatchObject({ strokeWidth: 1, strokeGapWidth: 4 });
+    expect(paths.props).toMatchObject({
+      strokeWidth: 1,
+      strokeGapWidth: 4,
+      strokeLinecap: 'round',
+    });
     expect(roads.props.strokeGapWidth).toBeUndefined();
+    // Flat ends, a style's default
+    expect(roads.props.strokeLinecap).toBe('butt');
     expect(water.props).toMatchObject({ layer: 'water', fill: 'blue', fillOpacity: 0.5 });
     expect(water.props.stroke).toBe('none');
 
@@ -273,6 +280,22 @@ describe('styleLayers', () => {
     expect(names.props).toMatchObject({ fontSize: 12, stroke: 'white', strokeWidth: 3 });
     expect(names.props.filter(name)).toBe(true);
     expect(names.props.filter({ ...name, type: 'Point' })).toBe(false);
+  });
+
+  it('keeps dashes where they are along the map as it zooms within a level', () => {
+    const dashes = (zoom: number) => {
+      const roads = styleLayers(style, 'land', zoom)[1];
+      if (roads.kind !== 'line') throw new Error();
+      return roads.props.strokeDasharray!.split(' ').map(Number);
+    };
+    // In widths at the level (6 at zoom 15), as much longer as the map is larger since
+    for (const zoom of [15, 15.5, 15.99]) {
+      const [dash, gap] = dashes(zoom);
+      expect(dash / 2 ** (zoom - 15)).toBeCloseTo(12);
+      expect(gap / 2 ** (zoom - 15)).toBeCloseTo(6);
+    }
+    // Then by its width at the next (7)
+    expect(dashes(16)).toEqual([14, 7]);
   });
 
   it('keeps layers off at the zoom in their place, not drawn', () => {

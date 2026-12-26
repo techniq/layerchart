@@ -67,6 +67,14 @@
   } from '../../utils/tiles.js';
   import type { TilePart, VectorTileLook, VectorTileStyle } from '../../utils/vectorTileImage.js';
   import type { LoadedMapStyle, MapStyleSprite } from 'layerchart/utils/mapStyle';
+  import {
+    setLineCaps,
+    setLineDistances,
+    setLinePlane,
+    useLineCaps,
+    useLinePlane,
+    type LinePlane,
+  } from '../../utils/tileLines.js';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import { setGeoTileLayers, type GeoTileData } from './GeoTileLayers.js';
 
@@ -268,6 +276,8 @@
       prop == null ? null : resolveColorProp(prop, f, cScale);
     const opacity = (props.opacity ?? 1) * (style?.opacity ?? 1);
     return {
+  const dashOf = (value: string | null | undefined) => value?.split(/[\s,]+/).map(Number) ?? null;
+
       id,
       order,
       layers: layer == null ? null : Array.isArray(layer) ? layer : [layer],
@@ -289,7 +299,8 @@
       }),
       strokeWidth: props.strokeWidth ?? style?.strokeWidth ?? 1,
       strokeGap: props.strokeGapWidth,
-      dash: (props.strokeDasharray ?? style?.strokeDasharray)?.split(/[\s,]+/).map(Number) ?? null,
+      dash: dashOf(props.strokeDasharray ?? style?.strokeDasharray),
+      cap: props.strokeLinecap,
       fillOpacity: (props.fillOpacity ?? 1) * opacity,
       strokeOpacity: (props.strokeOpacity ?? 1) * opacity,
     };
@@ -1627,11 +1638,13 @@
     };
     const result = new Group();
     result.matrixAutoUpdate = false;
-    let position = 0;
+    // The tile's plane, found once a frame for all its lines
+    const plane: LinePlane = { value: new Vector4() };
+    let planeAt = -1;
+    const styleCount = untrack(() => styled?.style.layers.length) ?? 0;
     for (const style of from.styles) {
       const lines = vectorCode.vectorTileLines(from.data, style, part);
       if (!lines) continue;
-      position++;
       const { segments } = lines;
       const positions = new Float32Array((segments.length / 2) * 3);
       for (let i = 0, j = 0; i < segments.length; i += 2, j += 3) {
@@ -1648,17 +1661,22 @@
         // Each pixel once: a style's lines at one depth, its later ones failing where it's drawn
         depthWrite: true,
         depthFunc: LessDepth,
-        // In front of the tile, and of the styles before it
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -2 * position,
       });
       useLineAlphas(material);
       const object = new LineSegments2(geometry, material);
       object.userData.style = style;
-      if (style.dash) {
+      object.userData.zoom = entry.tile[2];
+      const before = object.onBeforeRender;
+      // (Called with the camera too, as any object's, though `LineSegments2` is typed without it)
+      (object as Object3D).onBeforeRender = (renderer, _scene, camera) => {
+        before.call(object, renderer);
+        if (planeAt === renderer.info.render.frame) return;
+        planeAt = renderer.info.render.frame;
+        setLinePlane(plane, object.matrixWorld, camera, renderer);
+      };
+      if (lines.distances) {
         material.dashed = true;
-        object.computeLineDistances();
+        setLineDistances(geometry, lines.distances);
       }
       // After every tile (fading in or not), so each tile's lines show only where it does, and
       // in their styles' order across tiles (a map style's, then its `GeoTileLayer`s')
@@ -1673,11 +1691,13 @@
   }
 
   /**
-   * A map style's lines' widths and opacities at its zoom now (as the core `GeoTile` draws them),
-   * by its layers' ids: so they widen as the map zooms in, as its own tiles' don't
+   * A map style's lines' widths, dashes and opacities at its zoom now (as the core `GeoTile` draws
+   * them), by its layers' ids: so they widen as the map zooms in, as its own tiles' don't.  Dashes
+   * in pixels of the map as large as it is at zoom 0 (its tiles 512 across): those of the map stay
+   * the same between zoom levels.
    */
   const lineLooks = $derived.by(() => {
-    const result = new Map<string, { width: number; opacity: number }>();
+    const result = new Map<string, { width: number; opacity: number; dash: number[] | null }>();
     if (!vectorLines) return result;
     for (const l of styleLayers) {
       if (l.kind !== 'line' && l.kind !== 'fill') continue;
@@ -1702,10 +1722,13 @@
     material.opacity = alpha;
     lines.visible = width > 0 && alpha > 0;
     if (style.dash) {
-      // A map style's dashes are in its lines' widths
-      const k = now ? Math.max(width, 1) / Math.max(style.strokeWidth, 1) : 1;
-      material.dashSize = style.dash[0] * k;
-      material.gapSize = (style.dash[1] ?? style.dash[0]) * k;
+      // A map style's as shares of the tile (as its lines are measured), to stay where they are
+      // along it however large it's drawn; others in screen pixels (see `placeLines`)
+      const tile = now?.dash ? 512 / 2 ** (lines.userData.zoom as number) : 1;
+      const [dash, gap = dash] = now?.dash ?? style.dash;
+      material.dashSize = dash / tile;
+      material.gapSize = gap / tile;
+      lines.userData.dashesInTile = !!now?.dash;
     }
   }
 
@@ -1752,7 +1775,7 @@
     const pixels = Math.hypot(bx - ax, bz - az) / (scene.unit || 1);
     for (const object of lines.children) {
       const material = (object as LineSegments2).material;
-      if (material.dashed) material.dashScale = pixels;
+      if (material.dashed) material.dashScale = object.userData.dashesInTile ? 1 : pixels;
     }
   }
 
@@ -1954,6 +1977,14 @@
     const kind = material.userData.kind as string;
     let kept = materials.get(kind);
     if (!kept) materials.set(kind, (kept = []));
+      // In front of the tile, and of the styles before it: in other tiles too, whichever of them
+      // each has lines of, where one's reach past its edge (a map style's, then `GeoTileLayer`s')
+      const { order } = style;
+      useLinePlane(material, plane, order >= 1e6 ? styleCount + order - 1e6 : order);
+      if (lines.caps) {
+        setLineCaps(geometry, lines.caps);
+        useLineCaps(material);
+      }
     if (kept.length < materialsKept) kept.push(material);
     else material.dispose();
   }
@@ -1979,12 +2010,14 @@
       entry.mesh.userData.backdrop = entry.backdrop;
       if (untrack(() => pickable) && !entry.backdrop) entry.unpick = pick(entry);
       // Over terrain, swapped in at once: fading in over ground of another shape (finer or coarser
+    const scale = 2 ** styleZoom;
       // than what's beneath) shows its peaks through it, translucent.  And a vector tile's image
       // without a background: what it takes the place of, as see-through, would show through it
       // as it fades in, its areas twice as dark until it's gone
       if (fade && !entry.elevation && !(entry.image && seeThrough.has(entry.image))) fadeIn(entry);
     }
     // (Not the backdrop's: it shows only where a tile is yet to be, its lines over theirs)
+        dash: dashOf(props.strokeDasharray)?.map((d) => d / scale) ?? null,
     if (vectorLines && !entry.backdrop) {
       // On the mesh, so it's scaled with it
       entry.lines ??= linesOf(entry);
