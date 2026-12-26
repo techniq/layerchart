@@ -1,5 +1,6 @@
 <script>
 	import { Button, Table, Tooltip } from 'svelte-ux';
+	import { fromAction } from 'svelte/attachments';
 	import { tableCell } from '@layerstack/svelte-table';
 	import { cls } from '@layerstack/tailwind';
 
@@ -50,9 +51,11 @@
 		{#each data ?? [] as rowData, rowIndex}
 			<tr class="hover:bg-surface-content/5 border-b">
 				{#each columns as column (column.name)}
-					{@const value = getCellValue(column, rowData, rowIndex)}
+					{const value = $derived(getCellValue(column, rowData, rowIndex))}
 
-					<td use:tableCell={{ column, rowData, rowIndex, tableData: data }}>
+					<td
+						{@attach fromAction(tableCell, () => ({ column, rowData, rowIndex, tableData: data }))}
+					>
 						{#if column.name === 'feature'}
 							{getCellContent(column, rowData, rowIndex)}
 						{:else}

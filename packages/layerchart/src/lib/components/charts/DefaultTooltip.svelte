@@ -261,7 +261,7 @@
         {/if}
       </Tooltip.List>
     {:else}
-      {@const facetHeaderLabel = facetHeaderLabelFor(data)}
+      {const facetHeaderLabel = $derived(facetHeaderLabelFor(data))}
       {#if facetHeaderLabel != null}
         <!-- Already formatted above, so `format` is dropped rather than applied a second time -->
         <Tooltip.Header {...tooltipProps?.header} value={facetHeaderLabel} format={undefined} />

@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { computedStyles } from '@layerstack/svelte-actions/styles';
   import { clsx } from 'clsx';
 
@@ -21,7 +22,7 @@
 
 <div
   class={clsx('lc-computed-styles', className)}
-  use:computedStyles={(_styles) => (styles = _styles)}
+  {@attach fromAction(computedStyles, () => (_styles) => (styles = _styles))}
 ></div>
 
 {@render children?.({ styles })}

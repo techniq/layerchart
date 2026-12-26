@@ -49,7 +49,7 @@
 	height={600}
 >
 	{#snippet children({ context })}
-		{@const [yaw, pitch, roll] = context.geo.projection?.rotate() ?? [0, 0, 0]}
+		{const [yaw, pitch, roll] = $derived(context.geo.projection?.rotate() ?? [0, 0, 0])}
 		<Layer>
 			<GeoPath geojson={{ type: 'Sphere' }} class="fill-blue-400/20" />
 

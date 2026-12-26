@@ -70,7 +70,7 @@
 	clip
 >
 	{#snippet children({ context })}
-		{@const strokeWidth = 1 / context.transform.scale}
+		{const strokeWidth = $derived(1 / context.transform.scale)}
 		<TransformContextControls />
 
 		<Layer>
@@ -79,9 +79,9 @@
 			{#each enrichedCountiesFeatures as feature}
 				<GeoPath geojson={feature} {strokeWidth}>
 					{#snippet children({ geoPath })}
-						{@const [x, y] = geoPath?.centroid(feature) ?? [0, 0]}
-						{@const d = feature.properties.data}
-						{@const height = heightScale(d?.population ?? 0)}
+						{const [x, y] = $derived(geoPath?.centroid(feature) ?? [0, 0])}
+						{const d = $derived(feature.properties.data)}
+						{const height = $derived(heightScale(d?.population ?? 0))}
 						<Vector
 							{x}
 							{y}
@@ -118,7 +118,7 @@
 
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const d = data.properties.data}
+				{const d = $derived(data.properties.data)}
 				<Tooltip.Header>{data.properties.name + ' - ' + data.properties.data?.state}</Tooltip.Header
 				>
 				<Tooltip.List>

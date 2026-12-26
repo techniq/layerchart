@@ -3,6 +3,7 @@
 	import { Button, Table, TextField, ToggleButton } from 'svelte-ux';
 
 	import { h2 as H2 } from '@layerstack/docs/markdown/blueprints/default/blueprint.svelte';
+	import { fromAction } from 'svelte/attachments';
 	import { tableCell } from '@layerstack/svelte-table';
 	import { ExampleLink, RelatedLink } from '@layerstack/docs/components';
 	import { allComponents } from 'content-collections';
@@ -171,9 +172,16 @@
 			{#each data ?? [] as rowData, rowIndex}
 				<tr class="hover:bg-surface-content/5 border-b">
 					{#each columns as column (column.name)}
-						{@const value = getCellValue(column, rowData, rowIndex)}
+						{const value = $derived(getCellValue(column, rowData, rowIndex))}
 
-						<td use:tableCell={{ column, rowData, rowIndex, tableData: data }}>
+						<td
+							{@attach fromAction(tableCell, () => ({
+								column,
+								rowData,
+								rowIndex,
+								tableData: data
+							}))}
+						>
 							{#if column.name === 'name'}
 								<div class="flex items-center wrap gap-1">
 									<span class="text-xs font-pixel bg-surface-content/10 px-2 py-1 rounded border"

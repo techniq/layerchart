@@ -142,8 +142,8 @@
     {/if}
 
     {#if shadows && c.shadows.length}
-      {@const { r: _r, ...shadowProps } = typeof shadows === 'object' ? shadows : {}}
-      {@const HighlightShadows = c.ctx.isometric!.HighlightShadows}
+      {const { r: _r, ...shadowProps } = $derived(typeof shadows === 'object' ? shadows : {})}
+      {const HighlightShadows = $derived(c.ctx.isometric!.HighlightShadows)}
       <HighlightShadows {Path} {Rect} shadows={c.shadows} {opacity} props={shadowProps} />
     {/if}
 
@@ -152,13 +152,14 @@
         {@render points({ points: c.points })}
       {:else}
         {#each c.points as point}
-          {@const pointOpacity =
+          {const pointOpacity = $derived(
             opacity ??
-            (point.seriesKey
-              ? c.ctx.series.isHighlighted(point.seriesKey, true)
-                ? 1
-                : 0.1
-              : undefined)}
+              (point.seriesKey
+                ? c.ctx.series.isHighlighted(point.seriesKey, true)
+                  ? 1
+                  : 0.1
+                : undefined)
+          )}
           <Circle
             motion={motion === 'spring' ? 'spring' : undefined}
             cx={point.x}

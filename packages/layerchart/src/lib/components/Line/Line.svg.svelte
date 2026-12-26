@@ -65,12 +65,12 @@
   <MarkerWrapper id={markerMidId} marker={markerMid ?? marker} />
   <MarkerWrapper id={markerEndId} marker={markerEnd ?? marker} />
   {#each c.resolvedItems as item (item.key)}
-    {@const resolvedFill = resolveColorProp(rest.fill, item.d, c.chartCtx.cScale)}
-    {@const resolvedStroke = resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale)}
-    {@const resolvedFillOpacity = resolveStyleProp(rest.fillOpacity, item.d)}
-    {@const resolvedStrokeWidth = resolveStyleProp(rest.strokeWidth, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
+    {const resolvedFill = $derived(resolveColorProp(rest.fill, item.d, c.chartCtx.cScale))}
+    {const resolvedStroke = $derived(resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale))}
+    {const resolvedFillOpacity = $derived(resolveStyleProp(rest.fillOpacity, item.d))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(rest.strokeWidth, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, item.d))}
     <line
       {...attributes}
       x1={item.x1}

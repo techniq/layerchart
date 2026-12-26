@@ -260,7 +260,7 @@
               props: getArcProps(s, i),
             })}
           {:else if labelsConfig}
-            {@const arcProps = getArcProps(s, i)}
+            {const arcProps = $derived(getArcProps(s, i))}
             <Arc {...arcProps}>
               {#snippet children({
                 centroid,
@@ -270,7 +270,7 @@
                 outerRadius: arcOuterRadius,
                 getArcTextProps,
               }: any)}
-                {@const { value: labelValue, ...labelRest } = labelsConfig}
+                {const { value: labelValue, ...labelRest } = $derived(labelsConfig)}
                 <ArcLabel
                   {centroid}
                   {startAngle}

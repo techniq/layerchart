@@ -72,26 +72,28 @@
 </script>
 
 {#each c.items as item (key(item.data, item.index))}
-  {@const onItemEnter = (e: PointerEvent) => {
+  {const onItemEnter = $derived((e: PointerEvent) => {
     onpointerenter?.(e as any);
     if (tooltip) c.ctx.tooltip.show(e, item.data);
-  }}
-  {@const onItemMove = (e: PointerEvent) => {
+  })}
+  {const onItemMove = $derived((e: PointerEvent) => {
     onpointermove?.(e as any);
     if (tooltip) c.ctx.tooltip.show(e, item.data);
-  }}
-  {@const onItemLeave = (e: PointerEvent) => {
+  })}
+  {const onItemLeave = $derived((e: PointerEvent) => {
     onpointerleave?.(e as any);
     if (tooltip) c.ctx.tooltip.hide();
-  }}
-  {@const onItemClick = (e: MouseEvent) => {
+  })}
+  {const onItemClick = $derived((e: MouseEvent) => {
     onclick?.(e as any);
     onWaffleClick?.(e, { data: item.data });
-  }}
-  {@const cellInset = c.gap / 2}
-  {@const innerWidth = Math.max(0, item.cx - 2 * cellInset)}
-  {@const innerHeight = Math.max(0, item.cy - 2 * cellInset)}
-  {@const color = item.fill ?? (typeof fill === 'string' ? fill : undefined) ?? 'currentColor'}
+  })}
+  {const cellInset = $derived(c.gap / 2)}
+  {const innerWidth = $derived(Math.max(0, item.cx - 2 * cellInset))}
+  {const innerHeight = $derived(Math.max(0, item.cy - 2 * cellInset))}
+  {const color = $derived(
+    item.fill ?? (typeof fill === 'string' ? fill : undefined) ?? 'currentColor'
+  )}
   {#snippet symbolPatternContent()}
     <g transform={`translate(${cellInset},${cellInset})`} {color}>
       {@render symbol?.({

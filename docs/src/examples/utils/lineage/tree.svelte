@@ -36,7 +36,7 @@
 				{/each}
 
 				{#each nodes as node}
-					{@const relation = lit?.relation(node)}
+					{const relation = $derived(lit?.relation(node))}
 					<Group
 						x={node.y - nodeWidth / 2}
 						y={node.x - nodeHeight / 2}

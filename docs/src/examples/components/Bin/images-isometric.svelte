@@ -60,15 +60,15 @@
 >
 	{#snippet children({ context })}
 		<!-- The floor is refitted as the view turns, its cells with it, so tiles and heights scale too -->
-		{@const scale = context.floorScale}
+		{const scale = $derived(context.floorScale)}
 		<Layer>
 			<Bin {size}>
 				{#snippet children({ cells })}
 					<!-- Back to front, each column then its tile — keyed by index, as canvas paints in the
 					     order listed -->
 					{#each cells as cell, i (i)}
-						{@const t = terrain(cell)}
-						{@const height = t.height * scale}
+						{const t = $derived(terrain(cell))}
+						{const height = $derived(t.height * scale)}
 						<Path pathData={`M${cell.polygon.join('L')}Z`} z={height} fill={t.ground} />
 						<!-- On the column's top -->
 						<Image

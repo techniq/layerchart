@@ -140,8 +140,7 @@
 
 <div
   bind:this={ref}
-  class={['lc-layout-html', className]}
-  class:disablePointerEvents={pointerEvents === false}
+  class={['lc-layout-html', { disablePointerEvents: pointerEvents === false }, className]}
   style:transform
   style:transform-origin="top left"
   style:clip-path={clipPath}

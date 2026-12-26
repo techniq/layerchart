@@ -397,7 +397,7 @@
 
 {#if startContent || endContent}
   {#each drawn as line, i (i)}
-    {@const ends = pathEnds([line], progress?.[i] ?? 1)}
+    {const ends = $derived(pathEnds([line], progress?.[i] ?? 1))}
     {#if ends}
       <PathEnds start={ends.start} end={ends.end} {startContent} {endContent} />
     {/if}

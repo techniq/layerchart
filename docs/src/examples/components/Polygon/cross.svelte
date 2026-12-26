@@ -14,7 +14,7 @@
 	{#snippet children({ context })}
 		<Layer>
 			<Group x={context.width / 2} y={context.height / 2}>
-				{@const size = 50}
+				{const size = 50}
 				<Polygon
 					points={[
 						{ x: -size, y: -size / 3 },

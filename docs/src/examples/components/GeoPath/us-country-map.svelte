@@ -35,7 +35,7 @@
 			{#each states.features as feature}
 				<GeoPath geojson={feature}>
 					{#snippet children({ geoPath })}
-						{@const [x, y] = geoPath?.centroid(feature) ?? []}
+						{const [x, y] = $derived(geoPath?.centroid(feature) ?? [])}
 						{#if Number.isFinite(x) && Number.isFinite(y)}
 							<Text
 								{x}

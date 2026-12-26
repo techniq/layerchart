@@ -63,17 +63,17 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
-    {@const resolvedFill = resolveColorProp(rest.fill, item.d, c.chartCtx.cScale)}
-    {@const resolvedStroke = resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale)}
-    {@const resolvedFillOpacity = resolveStyleProp(rest.fillOpacity, item.d)}
-    {@const resolvedStrokeOpacity = resolveStyleProp(rest.strokeOpacity, item.d)}
-    {@const resolvedStrokeWidth = resolveStyleProp(rest.strokeWidth, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
-    {@const pathData = c.roundedRectPath(item.x, item.y, item.width, item.height)}
+    {const resolvedFill = $derived(resolveColorProp(rest.fill, item.d, c.chartCtx.cScale))}
+    {const resolvedStroke = $derived(resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale))}
+    {const resolvedFillOpacity = $derived(resolveStyleProp(rest.fillOpacity, item.d))}
+    {const resolvedStrokeOpacity = $derived(resolveStyleProp(rest.strokeOpacity, item.d))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(rest.strokeWidth, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, item.d))}
+    {const pathData = $derived(c.roundedRectPath(item.x, item.y, item.width, item.height))}
     {#if item.faces}
       <!-- Only when the `isometric` view draws boxes in this layer (see `RectState`) -->
-      {@const RectBox = c.chartCtx.isometric!.RectBoxSvg!}
+      {const RectBox = $derived(c.chartCtx.isometric!.RectBoxSvg!)}
       <RectBox
         faces={item.faces}
         attrs={attributes}
@@ -124,7 +124,7 @@
     {/if}
   {/each}
 {:else if c.pixelFaces}
-  {@const RectBox = c.chartCtx.isometric!.RectBoxSvg!}
+  {const RectBox = $derived(c.chartCtx.isometric!.RectBoxSvg!)}
   <RectBox
     faces={c.pixelFaces}
     attrs={attributes}

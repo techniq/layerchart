@@ -41,7 +41,7 @@
 	{/snippet}
 
 	{#snippet marks({ context })}
-		{@const bw = context.xScale.bandwidth?.() ?? 0}
+		{const bw = $derived(context.xScale.bandwidth?.() ?? 0)}
 		<Waffle y={() => TOTAL} fill="currentColor" fillOpacity={0.2} rx="100%" gap={2} />
 		<Waffle fill="orange" rx="100%" gap={2} />
 		<Text

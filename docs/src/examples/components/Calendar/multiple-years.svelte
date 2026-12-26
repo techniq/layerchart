@@ -34,8 +34,8 @@
 >
 	<Layer>
 		{#each range(2021, 2024) as year, i}
-			{@const start = new Date(year, 0, 1)}
-			{@const end = endOfInterval('year', start)}
+			{const start = $derived(new Date(year, 0, 1))}
+			{const end = $derived(endOfInterval('year', start))}
 			<Group y={140 * i}>
 				<Text
 					value={year}

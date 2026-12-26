@@ -127,7 +127,7 @@
 			{#snippet children({ data })}
 				{data.properties.name}
 				<!-- TODO: How to handle scale (when using canvas and not projection transforms) -->
-				<!-- {@const [longitude, latitude] = projection.invert?.([tooltip.x, tooltip.y]) ?? []}
+				<!-- {const [longitude, latitude] = $derived(projection.invert?.([tooltip.x, tooltip.y]) ?? [])}
         <Tooltip.Header>{data.properties.name}</Tooltip.Header>
         <Tooltip.List>
           <Tooltip.Item label="longitude" value={longitude} format="decimal" />

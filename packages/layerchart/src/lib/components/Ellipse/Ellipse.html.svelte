@@ -24,17 +24,18 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
-    {@const resolvedFill = resolveColorProp(rest.fill, item.d, c.chartCtx.cScale)}
-    {@const resolvedStroke = resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale)}
-    {@const resolvedStrokeWidth = resolveStyleProp(rest.strokeWidth, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
-    {@const resolvedBorderWidth =
+    {const resolvedFill = $derived(resolveColorProp(rest.fill, item.d, c.chartCtx.cScale))}
+    {const resolvedStroke = $derived(resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(rest.strokeWidth, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, item.d))}
+    {const resolvedBorderWidth = $derived(
       resolvedStrokeWidth != null
         ? `${resolvedStrokeWidth}px`
         : resolvedStroke != null
           ? '1px'
-          : undefined}
+          : undefined
+    )}
     <div
       {...attributes}
       style:position="absolute"

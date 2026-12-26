@@ -183,8 +183,7 @@
 
 <div
   bind:this={element}
-  class={['lc-layout-webgl', className]}
-  class:disablePointerEvents={pointerEvents === false}
+  class={['lc-layout-webgl', { disablePointerEvents: pointerEvents === false }, className]}
   style:z-index={zIndex}
   style:visibility={sceneState.fitted ? undefined : 'hidden'}
   {...attributes}
@@ -206,7 +205,7 @@
   <svg class="lc-webgl-markers">
     {#each sceneState.markerSets as markers}
       {#each markers as marker (marker.key)}
-        {@const point = sceneState.project(marker.x, marker.y, marker.z)}
+        {const point = $derived(sceneState.project(marker.x, marker.y, marker.z))}
         {#if point}
           <!-- As the core marks' elements, which take handlers but no focus -->
           <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -241,16 +240,20 @@
   <div class="lc-webgl-labels">
     {#each sceneState.labelSets as labels}
       {#each labels as label (label.key)}
-        {@const point = sceneState.project(label.x, label.y, label.z)}
+        {const point = $derived(sceneState.project(label.x, label.y, label.z))}
         {#if point && !(label.clip && sceneState.clipped(label.x, label.y))}
-          {@const anchors = { start: 0, middle: -50, end: -100 }}
-          {@const shift = sceneState.outwardShift(label) ?? {
-            x: anchors[label.textAnchor ?? 'middle'],
-            y: anchors[label.verticalAnchor ?? 'middle'],
-            dx: 0,
-            dy: 0,
-          }}
-          {@const scale = label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1}
+          {const anchors = $derived({ start: 0, middle: -50, end: -100 })}
+          {const shift = $derived(
+            sceneState.outwardShift(label) ?? {
+              x: anchors[label.textAnchor ?? 'middle'],
+              y: anchors[label.verticalAnchor ?? 'middle'],
+              dx: 0,
+              dy: 0,
+            }
+          )}
+          {const scale = $derived(
+            label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1
+          )}
           <!-- Grown about its point, offsets and all, as an `Svg` layer's text is -->
           <div
             class={['lc-webgl-label', label.class]}

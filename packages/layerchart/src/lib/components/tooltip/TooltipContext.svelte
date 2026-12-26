@@ -979,8 +979,7 @@
   style:width="{ctx.box.width}px"
   style:height="{ctx.box.height}px"
   style:--touch-action={touchEvents}
-  class="lc-tooltip-context"
-  class:debug={debug && triggerPointerEvents}
+  class={['lc-tooltip-context', { debug: debug && triggerPointerEvents }]}
   onpointerenter={onPointerEnter}
   onpointermove={onPointerMove}
   onpointerleave={onPointerLeave}

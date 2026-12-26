@@ -654,7 +654,7 @@
     {#if active && (!needsMeasure || chartState.isMeasured)}
       {#if transform && TransformContext}
         <!-- Lazy-load TransformContext only when transform is enabled -->
-        {@const {
+        {const {
           domainExtent: _de,
           constrain: _uc,
           apply: _apply,
@@ -664,7 +664,7 @@
           rotateExtent: _rte,
           tiltExtent: _tie,
           ...transformProps
-        } = transform}
+        } = $derived(transform)}
         <!-- svelte-ignore ownership_invalid_binding -->
         <TransformContext
           bind:state={chartState.transformState}

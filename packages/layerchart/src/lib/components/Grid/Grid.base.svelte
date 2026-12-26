@@ -81,13 +81,13 @@
 
 <Group bind:ref class={clsx('lc-grid', classes.root, className)} {...restProps}>
   {#if x}
-    {@const splineProps = extractLayerProps(x, 'lc-grid-x-line')}
+    {const splineProps = $derived(extractLayerProps(x, 'lc-grid-x-line'))}
 
     <Group {transitionIn} {transitionInParams} class="lc-grid-x">
       {#each c.xTickVals as tick (tick)}
         {#if c.ctx.radial}
-          {@const [x1, y1] = pointRadial(c.ctx.xScale(tick), c.ctx.yRange[0])}
-          {@const [x2, y2] = pointRadial(c.ctx.xScale(tick), c.ctx.yRange[1])}
+          {const [x1, y1] = $derived(pointRadial(c.ctx.xScale(tick), c.ctx.yRange[0]))}
+          {const [x2, y2] = $derived(pointRadial(c.ctx.xScale(tick), c.ctx.yRange[1]))}
           <Line
             {x1}
             {y1}
@@ -125,7 +125,7 @@
   {/if}
 
   {#if y}
-    {@const splineProps = extractLayerProps(y, 'lc-grid-y-line')}
+    {const splineProps = $derived(extractLayerProps(y, 'lc-grid-y-line'))}
     <Group {transitionIn} {transitionInParams} class="lc-grid-y">
       {#each c.yTickVals as tick (tick)}
         {#if c.ctx.radial}
@@ -178,10 +178,9 @@
             class={clsx('lc-grid-y-radial-circle', classes.line, splineProps?.class)}
           />
         {:else}
-          {@const yEnd =
-            c.ctx.yScale(c.yTickVals[c.yTickVals.length - 1])! +
-            c.ctx.yScale.step() +
-            c.yBandOffset}
+          {const yEnd = $derived(
+            c.ctx.yScale(c.yTickVals[c.yTickVals.length - 1])! + c.ctx.yScale.step() + c.yBandOffset
+          )}
           <Line
             x1={c.ctx.xRange[0]}
             y1={yEnd}
@@ -198,7 +197,7 @@
   {/if}
 
   {#if z && c.ctx.isometric}
-    {@const GridWalls = c.ctx.isometric.GridWalls}
+    {const GridWalls = $derived(c.ctx.isometric.GridWalls)}
     <GridWalls
       {Group}
       {Line}

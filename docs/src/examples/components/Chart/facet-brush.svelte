@@ -36,10 +36,12 @@
 		<Points>
 			{#snippet children({ points })}
 				{#each points as point (point.data)}
-					{@const isSelected = context.brush.contains({
-						x: point.data.flipper_length_mm,
-						y: point.data.body_mass_g
-					})}
+					{const isSelected = $derived(
+						context.brush.contains({
+							x: point.data.flipper_length_mm,
+							y: point.data.body_mass_g
+						})
+					)}
 
 					<Circle
 						cx={point.x}

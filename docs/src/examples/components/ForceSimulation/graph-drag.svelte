@@ -14,7 +14,7 @@
 	import { cls } from '@layerstack/tailwind';
 	import { clamp, type Prettify } from '@layerstack/utils';
 
-	import { movable } from '$lib/actions/movable.js';
+	import { movable } from '$lib/attachments/movable.js';
 
 	type NodeDatum = {
 		id: number;
@@ -88,31 +88,23 @@
 					{/each}
 
 					{#each nodes as node, i}
-						{@const thisNode = simulation.nodes()[i]}
+						{const thisNode = $derived(simulation.nodes()[i])}
 						<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 						<circle
 							cx={node.x}
 							cy={node.y}
 							r={12}
-							use:movable={{
+							{@attach movable({
 								onMoveStart: () => {
 									context.tooltip.hide();
 									dragging = true;
 								},
-								onMove: (e) => {
-									thisNode.fx = clamp(
-										(thisNode.fx ?? thisNode.x ?? 0) + e.detail.dx,
-										0,
-										context.width
-									);
-									thisNode.fy = clamp(
-										(thisNode.fy ?? thisNode.y ?? 0) + e.detail.dy,
-										0,
-										context.height
-									);
+								onMove: ({ dx, dy }) => {
+									thisNode.fx = clamp((thisNode.fx ?? thisNode.x ?? 0) + dx, 0, context.width);
+									thisNode.fy = clamp((thisNode.fy ?? thisNode.y ?? 0) + dy, 0, context.height);
 									simulation.alpha(1).restart();
 								},
-								onMoveEnd: (e) => {
+								onMoveEnd: () => {
 									dragging = false;
 									if (!sticky) {
 										const thisNode = simulation.nodes()[i];
@@ -121,7 +113,7 @@
 										simulation.alpha(1).restart();
 									}
 								}
-							}}
+							})}
 							onclick={() => {
 								if (thisNode.fx) {
 									delete thisNode.fx;

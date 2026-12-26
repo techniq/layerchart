@@ -55,7 +55,7 @@
 </script>
 
 {#snippet slot(team: BracketSlot | undefined, game: Game)}
-	{@const followed = !!team && lit?.team === team.name}
+	{const followed = $derived(!!team && lit?.team === team.name)}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class={cls(
@@ -123,7 +123,7 @@
 		{#snippet children({ nodes, links, columns })}
 			<Layer type="svg" pointerEvents={false}>
 				{#each links as link (link.target.id)}
-					{@const on = lit?.hasLink(link.source, link.target)}
+					{const on = $derived(lit?.hasLink(link.source, link.target))}
 					<Link
 						data={link}
 						x="x"
@@ -143,7 +143,7 @@
 
 			<Layer type="html">
 				{#each nodes as node (node.id)}
-					{@const relation = lit?.relation(node)}
+					{const relation = $derived(lit?.relation(node))}
 					<Group
 						x={node.x - cardWidth / 2}
 						y={node.y - cardHeight / 2}

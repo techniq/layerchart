@@ -125,11 +125,11 @@
 
 		<Layer type="svg" pointerEvents={false}>
 			<!-- Background grid lines -->
-			{@const lineCount = 20}
+			{const lineCount = 20}
 			{#each Array.from({ length: lineCount }) as _, i}
-				{@const t = i / (lineCount - 1)}
-				{@const domainVal = domain[0] + (domain[1] - domain[0]) * t}
-				{@const rangeVal = range[0] + (range[1] - range[0]) * t}
+				{const t = $derived(i / (lineCount - 1))}
+				{const domainVal = $derived(domain[0] + (domain[1] - domain[0]) * t)}
+				{const rangeVal = $derived(range[0] + (range[1] - range[0]) * t)}
 				<Line
 					x1={context.xScale(domainVal)}
 					y1={rectHeight}

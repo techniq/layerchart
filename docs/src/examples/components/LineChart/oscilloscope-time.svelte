@@ -117,7 +117,7 @@
 	{#snippet tooltip({ context })}
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const value = context.y(data)}
+				{const value = $derived(context.y(data))}
 				<Tooltip.Header>{format(context.x(data))}</Tooltip.Header>
 				<Tooltip.List>
 					<Tooltip.Item label="value" {value} color={valueColor(value)} />

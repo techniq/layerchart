@@ -7,6 +7,7 @@
 		h2 as H2,
 		h3 as H3
 	} from '@layerstack/docs/markdown/blueprints/default/blueprint.svelte';
+	import { fromAction } from 'svelte/attachments';
 	import { tableCell } from '@layerstack/svelte-table';
 	import { ExampleListing, RelatedLink } from '@layerstack/docs/components';
 	import { page } from '$app/state';
@@ -206,12 +207,19 @@
 	>
 		<tbody slot="data" let:columns let:data let:getCellValue let:getCellContent>
 			{#each data ?? [] as rowData, rowIndex (rowIndex)}
-				{@const row = rowData as PropertyInfo}
+				{const row = $derived(rowData as PropertyInfo)}
 				<tr class="hover:bg-surface-content/5 border-b">
 					{#each columns as column (column.name)}
-						{@const value = getCellValue(column, rowData, rowIndex)}
+						{const value = $derived(getCellValue(column, rowData, rowIndex))}
 
-						<td use:tableCell={{ column, rowData, rowIndex, tableData: data }}>
+						<td
+							{@attach fromAction(tableCell, () => ({
+								column,
+								rowData,
+								rowIndex,
+								tableData: data
+							}))}
+						>
 							{#if column.name === 'name'}
 								<div class="flex items-center wrap gap-1">
 									<span class="text-xs font-pixel bg-surface-content/10 px-2 py-1 rounded border"

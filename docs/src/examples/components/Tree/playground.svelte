@@ -114,18 +114,20 @@
 					</Group>
 
 					{#each nodes as node (getNodeKey(node))}
-						{@const nodeX =
+						{const nodeX = $derived(
 							config.orientation === 'radial'
 								? node.y * Math.sin(node.x)
 								: config.orientation === 'horizontal'
 									? node.y
-									: node.x}
-						{@const nodeY =
+									: node.x
+						)}
+						{const nodeY = $derived(
 							config.orientation === 'radial'
 								? -node.y * Math.cos(node.x)
 								: config.orientation === 'horizontal'
 									? node.x
-									: node.y}
+									: node.y
+						)}
 						<Group
 							x={nodeX - nodeWidth / 2}
 							y={nodeY - nodeHeight / 2}
@@ -145,8 +147,8 @@
 							}}
 							class={cls(node.data.children && 'cursor-pointer')}
 						>
-							{@const isRoot = node.depth === 0}
-							{@const isExpanded = expandedNodeNames.includes(node.data.name)}
+							{const isRoot = $derived(node.depth === 0)}
+							{const isExpanded = $derived(expandedNodeNames.includes(node.data.name))}
 							<Rect
 								width={nodeWidth}
 								height={nodeHeight}

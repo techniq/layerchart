@@ -53,18 +53,18 @@
 	height={500}
 >
 	{#snippet children({ context })}
-		{@const projection = context.geo.projection}
+		{const projection = $derived(context.geo.projection)}
 		<!-- `geoIdentity` only scales and translates, so the room scales by its zoom -->
-		{@const k = projection?.scale() ?? 1}
+		{const k = $derived(projection?.scale() ?? 1)}
 		<Layer>
 			{#each states.features as state (state.id)}
 				<GeoPath geojson={state} class="fill-surface-content/5 stroke-surface-content/30" />
 			{/each}
 
 			{#each labels as label (label.name)}
-				{@const [x, y] = projection?.([label.x, label.y]) ?? [label.x, label.y]}
-				{@const width = label.width * k}
-				{@const height = label.height * k}
+				{const [x, y] = $derived(projection?.([label.x, label.y]) ?? [label.x, label.y])}
+				{const width = $derived(label.width * k)}
+				{const height = $derived(label.height * k)}
 				<!-- The room at the label's position: the largest ellipse (or rect) of `aspect` that fits -->
 				{#if fit === 'circle'}
 					<Ellipse
@@ -87,12 +87,12 @@
 
 			<!-- Each state's centroid, which `centroidWeight` pulls the label towards -->
 			{#each labels as label (label.name)}
-				{@const [cx, cy] = projection?.(label.centroid) ?? label.centroid}
+				{const [cx, cy] = $derived(projection?.(label.centroid) ?? label.centroid)}
 				<Circle {cx} {cy} r={2} class="fill-surface-content/40" />
 			{/each}
 
 			{#each labels as label (label.name)}
-				{@const [x, y] = projection?.([label.x, label.y]) ?? [label.x, label.y]}
+				{const [x, y] = $derived(projection?.([label.x, label.y]) ?? [label.x, label.y])}
 				<Text
 					{x}
 					{y}

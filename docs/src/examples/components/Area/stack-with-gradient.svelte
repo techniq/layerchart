@@ -40,16 +40,20 @@
 	<Layer>
 		<Axis placement="left" grid rule />
 		<Axis placement="bottom" rule />
-		{@const primaryColors = ['var(--color-apples)', 'var(--color-bananas)', 'var(--color-oranges)']}
-		{@const secondaryColors = [
+		{const primaryColors = $derived([
+			'var(--color-apples)',
+			'var(--color-bananas)',
+			'var(--color-oranges)'
+		])}
+		{const secondaryColors = $derived([
 			'color-mix(in lch, var(--color-apples) 10%, transparent)',
 			'color-mix(in lch, var(--color-bananas) 10%, transparent)',
 			'color-mix(in lch, var(--color-oranges) 10%, transparent)'
-		]}
+		])}
 
 		{#each chartDataArray(stackData) as seriesData, index}
-			{@const primaryColor = primaryColors[index]}
-			{@const secondaryColor = secondaryColors[index]}
+			{const primaryColor = $derived(primaryColors[index])}
+			{const secondaryColor = $derived(secondaryColors[index])}
 
 			<LinearGradient stops={[primaryColor, secondaryColor]} vertical>
 				{#snippet children({ gradient })}

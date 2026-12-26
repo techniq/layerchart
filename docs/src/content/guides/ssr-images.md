@@ -354,8 +354,8 @@ These examples are rendered live from the API endpoints in this project.
 				/>
 			{/each}
 			{#each nodes as node (node.id)}
-				{@const nodeWidth = (node.x1 ?? 0) - (node.x0 ?? 0)}
-				{@const nodeHeight = (node.y1 ?? 0) - (node.y0 ?? 0)}
+				{const nodeWidth = $derived((node.x1 ?? 0) - (node.x0 ?? 0))}
+				{const nodeHeight = $derived((node.y1 ?? 0) - (node.y0 ?? 0))}
 				<Group x={node.x0} y={node.y0}>
 					<Rect width={nodeWidth} height={nodeHeight} fill="rgb(59, 130, 246)" />
 					<Text
@@ -438,9 +438,9 @@ These examples are rendered live from the API endpoints in this project.
 	<Treemap hierarchy={root} paddingOuter={4} paddingInner={4} paddingTop={20}>
 		{#snippet children({ nodes })}
 			{#each nodes as node}
-				{@const nodeWidth = node.x1 - node.x0}
-				{@const nodeHeight = node.y1 - node.y0}
-				{@const nodeColor = getNodeColor(node)}
+				{const nodeWidth = $derived(node.x1 - node.x0)}
+				{const nodeHeight = $derived(node.y1 - node.y0)}
+				{const nodeColor = $derived(getNodeColor(node))}
 				<Group x={node.x0} y={node.y0}>
 					<Rect
 						width={nodeWidth}

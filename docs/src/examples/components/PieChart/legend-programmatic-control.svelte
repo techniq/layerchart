@@ -18,7 +18,7 @@
 
 <div class="flex gap-1 mb-2 items-center flex-wrap">
 	{#each slices as s (s.key)}
-		{@const isVisible = context?.series.isVisible(s.key) ?? true}
+		{const isVisible = $derived(context?.series.isVisible(s.key) ?? true)}
 		<!-- Always `outline` (with `--bg-color` set when visible) to keep the border, and thus size, stable -->
 		<Button
 			variant="outline"

@@ -123,8 +123,9 @@
 
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const [longitude, latitude] =
-					context.geo.projection?.invert?.([context.tooltip.x, context.tooltip.y]) ?? []}
+				{const [longitude, latitude] = $derived(
+					context.geo.projection?.invert?.([context.tooltip.x, context.tooltip.y]) ?? []
+				)}
 				<Tooltip.Header>{data.properties.name}</Tooltip.Header>
 				<Tooltip.List>
 					<Tooltip.Item label="longitude" value={longitude} format="decimal" />

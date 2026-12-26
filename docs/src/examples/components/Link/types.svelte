@@ -31,10 +31,10 @@
 					<div class="flex items-center gap-2">
 						<Chart height={chartHeight} padding={pad} class="flex-1">
 							{#snippet children({ context })}
-								{@const x1 = 0}
-								{@const y1 = 0}
-								{@const x2 = context.width}
-								{@const y2 = context.height}
+								{const x1 = 0}
+								{const y1 = 0}
+								{const x2 = $derived(context.width)}
+								{const y2 = $derived(context.height)}
 								<Layer>
 									<Link
 										{x1}

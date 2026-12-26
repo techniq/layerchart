@@ -16,7 +16,7 @@
 <ChartGroup domain={{ axis: 'x' }}>
 	{#snippet children({ group })}
 		<!-- The overview's rectangle: the selection while one is being dragged, else the shared range -->
-		{@const viewport = group.brush.active ? group.brush : group.domain}
+		{const viewport = $derived(group.brush.active ? group.brush : group.domain)}
 
 		<LineChart
 			{data}

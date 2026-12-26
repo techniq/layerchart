@@ -52,17 +52,21 @@
 	height={600}
 >
 	{#snippet marks({ context })}
-		{@const mid = context.width / 2}
-		{@const xMale = scaleLinear()
-			.domain([0, maxValue])
-			.range([mid - gap / 2, labelWidth])}
-		{@const xFemale = scaleLinear()
-			.domain([0, maxValue])
-			.range([mid + gap / 2, context.width - labelWidth])}
+		{const mid = $derived(context.width / 2)}
+		{const xMale = $derived(
+			scaleLinear()
+				.domain([0, maxValue])
+				.range([mid - gap / 2, labelWidth])
+		)}
+		{const xFemale = $derived(
+			scaleLinear()
+				.domain([0, maxValue])
+				.range([mid + gap / 2, context.width - labelWidth])
+		)}
 
 		{#each data as d (d.age)}
-			{@const y = context.yScale(d.age)}
-			{@const h = context.yScale.bandwidth?.() ?? 0}
+			{const y = $derived(context.yScale(d.age))}
+			{const h = $derived(context.yScale.bandwidth?.() ?? 0)}
 			<!-- Male bar (grows left from the center) -->
 			<Rect
 				x={xMale(d.male)}

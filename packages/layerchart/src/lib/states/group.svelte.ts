@@ -143,7 +143,7 @@ export type ChartGroupBrush = {
    * `context.brush.contains()`, for a chart that reads the selection without owning a brush.
    *
    * ```svelte
-   * {@const isSelected = group.brush.contains({ x: d.date, y: d.value })}
+   * {const isSelected = $derived(group.brush.contains({ x: d.date, y: d.value }))}
    * ```
    *
    * An axis with no selection is unconstrained, so an inactive brush contains everything.  The

@@ -25,7 +25,7 @@
 </script>
 
 {#each faces as face}
-  {@const [p0, p1, , p3] = face.points}
+  {const [p0, p1, , p3] = $derived(face.points)}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div

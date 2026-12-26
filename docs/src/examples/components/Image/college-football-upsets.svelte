@@ -153,16 +153,16 @@
 	tooltipContext={{ mode: 'quadtree' }}
 >
 	{#snippet children({ context })}
-		{@const highlightId = context.tooltip.data?.game.id}
+		{const highlightId = $derived(context.tooltip.data?.game.id)}
 		<Layer>
 			<Axis placement="top" rule={false} />
 			<Axis placement="bottom" rule={false} />
 			<Axis placement="left" ticks={range(1, maxRank + 1)} format={(d) => `#${d}`} />
 
 			{#each cells as cell (cell.game.id + cell.team.id)}
-				{@const x = context.xScale(cell.week) ?? 0}
-				{@const y = context.yScale(cell.rank)}
-				{@const style = cellStyle(cell)}
+				{const x = $derived(context.xScale(cell.week) ?? 0)}
+				{const y = $derived(context.yScale(cell.rank))}
+				{const style = $derived(cellStyle(cell))}
 				<Group
 					opacity={highlightId == null || highlightId === cell.game.id ? 1 : 0.2}
 					class="transition-opacity duration-200"
@@ -197,7 +197,7 @@
 		{#if !hideTooltip}
 			<Tooltip.Root {context}>
 				{#snippet children({ data: cell })}
-					{@const result = cell.team.result}
+					{const result = $derived(cell.team.result)}
 					<Tooltip.Header>
 						<div class="flex items-center gap-2">
 							<img src={cell.team[logoKey]} alt="" class="size-5" />

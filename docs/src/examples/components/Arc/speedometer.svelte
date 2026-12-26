@@ -56,11 +56,11 @@
 
 				<!-- Major tick marks -->
 				{#each majorTicks as tick (tick)}
-					{@const angleDeg = angleScale(tick)}
-					{@const angleRad = (angleDeg * Math.PI) / 180}
-					{@const tickInner = innerRadius - 12}
-					{@const tickOuter = innerRadius - 2}
-					{@const labelRadius = innerRadius - 20}
+					{const angleDeg = $derived(angleScale(tick))}
+					{const angleRad = $derived((angleDeg * Math.PI) / 180)}
+					{const tickInner = $derived(innerRadius - 12)}
+					{const tickOuter = $derived(innerRadius - 2)}
+					{const labelRadius = $derived(innerRadius - 20)}
 					<Line
 						x1={Math.sin(angleRad) * tickInner}
 						y1={-Math.cos(angleRad) * tickInner}
@@ -81,10 +81,10 @@
 
 				<!-- Minor tick marks -->
 				{#each minorTicks as tick (tick)}
-					{@const angleDeg = angleScale(tick)}
-					{@const angleRad = (angleDeg * Math.PI) / 180}
-					{@const tickInner = innerRadius - 8}
-					{@const tickOuter = innerRadius - 2}
+					{const angleDeg = $derived(angleScale(tick))}
+					{const angleRad = $derived((angleDeg * Math.PI) / 180)}
+					{const tickInner = $derived(innerRadius - 8)}
+					{const tickOuter = $derived(innerRadius - 2)}
 					<Line
 						x1={Math.sin(angleRad) * tickInner}
 						y1={-Math.cos(angleRad) * tickInner}

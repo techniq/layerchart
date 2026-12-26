@@ -33,12 +33,15 @@
 -->
 <ChartGroup brush={{ axis: 'both' }}>
 	{#snippet children({ group })}
-		{@const counts = bins.map((b) => ({
-			mass: kg(b.x0),
-			total: b.length,
-			selected: b.filter((d) => group.brush.contains({ x: d.flipper_length_mm, y: d.body_mass_g }))
-				.length
-		}))}
+		{const counts = $derived(
+			bins.map((b) => ({
+				mass: kg(b.x0),
+				total: b.length,
+				selected: b.filter((d) =>
+					group.brush.contains({ x: d.flipper_length_mm, y: d.body_mass_g })
+				).length
+			}))
+		)}
 
 		<div class="grid gap-2">
 			<Chart
@@ -57,10 +60,12 @@
 					<Points>
 						{#snippet children({ points })}
 							{#each points as point (point.data)}
-								{@const isSelected = context.brush.contains({
-									x: point.data.flipper_length_mm,
-									y: point.data.body_mass_g
-								})}
+								{const isSelected = $derived(
+									context.brush.contains({
+										x: point.data.flipper_length_mm,
+										y: point.data.body_mass_g
+									})
+								)}
 
 								<Circle
 									cx={point.x}

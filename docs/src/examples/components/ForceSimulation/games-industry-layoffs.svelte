@@ -52,9 +52,10 @@
 			>
 				{#snippet children({ nodes })}
 					{#each nodes as node, index (index)}
-						{@const year = node.date.getUTCFullYear()}
-						{@const color =
-							node.headcount == null ? unknownColor : (yearColor[year] ?? unknownColor)}
+						{const year = $derived(node.date.getUTCFullYear())}
+						{const color = $derived(
+							node.headcount == null ? unknownColor : (yearColor[year] ?? unknownColor)
+						)}
 						<Circle
 							cx={node.x}
 							cy={node.y}

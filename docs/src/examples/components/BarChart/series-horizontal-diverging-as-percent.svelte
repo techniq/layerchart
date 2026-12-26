@@ -59,8 +59,8 @@
 				<Tooltip.Header>Age: {format(context.y(data))}</Tooltip.Header>
 				<Tooltip.List>
 					{#each context.series.series as s}
-						{@const valueAccessor = accessor(s.value ?? s.key)}
-						{@const value = Math.abs(valueAccessor(data))}
+						{const valueAccessor = $derived(accessor(s.value ?? s.key))}
+						{const value = $derived(Math.abs(valueAccessor(data)))}
 						<Tooltip.Item seriesKey={s.key}>
 							{format(value, 'percent')}
 						</Tooltip.Item>

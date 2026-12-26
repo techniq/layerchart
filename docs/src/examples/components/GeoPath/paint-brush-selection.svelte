@@ -349,20 +349,20 @@
 		<div class="flex flex-col items-center gap-1 screenshot-hidden pt-1">
 			{#each palette as color (color)}
 				<button
-					class="h-6 w-6 rounded-sm border-2 transition-transform"
-					class:scale-110={selectedColor === color}
-					class:border-surface-content={selectedColor === color}
-					class:border-transparent={selectedColor !== color}
+					class={[
+						'h-6 w-6 rounded-sm border-2 transition-transform',
+						selectedColor === color ? 'scale-110 border-surface-content' : 'border-transparent'
+					]}
 					style:background-color={color}
 					onclick={() => (selectedColor = color)}
 					aria-label="Select color {color}"
 				></button>
 			{/each}
 			<button
-				class="h-6 w-6 rounded-sm border-2 transition-transform flex items-center justify-center bg-surface-100"
-				class:scale-110={selectedColor === null}
-				class:border-surface-content={selectedColor === null}
-				class:border-transparent={selectedColor !== null}
+				class={[
+					'h-6 w-6 rounded-sm border-2 transition-transform flex items-center justify-center bg-surface-100',
+					selectedColor === null ? 'scale-110 border-surface-content' : 'border-transparent'
+				]}
 				onclick={() => (selectedColor = null)}
 				aria-label="Eraser"
 			>
@@ -397,7 +397,7 @@
 				clip
 			>
 				{#snippet children({ context })}
-					{@const strokeScale = 1 / context.transform.scale}
+					{const strokeScale = $derived(1 / context.transform.scale)}
 					<TransformContextControls />
 					<Layer>
 						{#each counties.features as countyFeature (countyFeature.id)}
@@ -497,9 +497,10 @@
 
 		<Field label="Size" dense>
 			<div
-				class="flex items-center gap-1 transition-opacity"
-				class:opacity-40={!isBrushMode}
-				class:pointer-events-none={!isBrushMode}
+				class={[
+					'flex items-center gap-1 transition-opacity',
+					!isBrushMode && 'opacity-40 pointer-events-none'
+				]}
 				aria-disabled={!isBrushMode}
 			>
 				<Button

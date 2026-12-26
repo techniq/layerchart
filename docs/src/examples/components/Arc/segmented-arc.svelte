@@ -16,7 +16,7 @@
 	<Layer center>
 		<SpringValue {value} let:value>
 			{#each { length: segments } as _, segmentIndex}
-				{@const segmentAngle = (2 * Math.PI) / segments}
+				{const segmentAngle = $derived((2 * Math.PI) / segments)}
 				<Arc
 					startAngle={segmentIndex * segmentAngle}
 					endAngle={(segmentIndex + 1) * segmentAngle}

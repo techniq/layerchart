@@ -64,8 +64,9 @@
 			<GeoPath geojson={countries} class="stroke-surface-100/30 fill-surface-content" />
 
 			{#each cables.features as feature}
-				{@const hasColor =
-					context.tooltip.data == null || context.tooltip.data.id === feature.properties.id}
+				{const hasColor = $derived(
+					context.tooltip.data == null || context.tooltip.data.id === feature.properties.id
+				)}
 				<GeoPath
 					geojson={feature}
 					stroke={hasColor ? feature.properties.color : undefined}
@@ -79,7 +80,7 @@
 			{/each}
 
 			{#each landingPoints.features as feature}
-				{@const [long, lat] = feature.geometry.coordinates}
+				{const [long, lat] = $derived(feature.geometry.coordinates)}
 				<GeoVisible {lat} {long}>
 					<GeoPoint
 						{lat}

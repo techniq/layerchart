@@ -33,7 +33,7 @@
 
 			<!-- Minute markers -->
 			{#each minuteMarkers as i (i)}
-				{@const angleRad = (i * 6 * Math.PI) / 180}
+				{const angleRad = $derived((i * 6 * Math.PI) / 180)}
 				<Line
 					x1={Math.sin(angleRad) * 90}
 					y1={-Math.cos(angleRad) * 90}
@@ -46,7 +46,7 @@
 
 			<!-- Hour markers -->
 			{#each hourMarkers as i (i)}
-				{@const angleRad = (i * 30 * Math.PI) / 180}
+				{const angleRad = $derived((i * 30 * Math.PI) / 180)}
 				<Line
 					x1={Math.sin(angleRad) * 85}
 					y1={-Math.cos(angleRad) * 85}
@@ -59,7 +59,7 @@
 
 			<!-- Hour labels -->
 			{#each hourLabels as label, i (label)}
-				{@const angleRad = (i * 30 * Math.PI) / 180}
+				{const angleRad = $derived((i * 30 * Math.PI) / 180)}
 				<Text
 					x={Math.sin(angleRad) * 75}
 					y={-Math.cos(angleRad) * 75}

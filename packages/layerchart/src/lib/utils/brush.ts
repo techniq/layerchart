@@ -36,7 +36,7 @@ export function isWithinExtent(value: any, extent: Extent): boolean {
  * `group.brush`, or plain domain state.
  *
  * ```svelte
- * {@const isSelected = isWithinSelection(context.brush, { x: d.date, y: d.value })}
+ * {const isSelected = $derived(isWithinSelection(context.brush, { x: d.date, y: d.value }))}
  * ```
  */
 export function isWithinSelection(

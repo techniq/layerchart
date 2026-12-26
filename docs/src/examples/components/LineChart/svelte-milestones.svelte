@@ -87,15 +87,16 @@
 	legend
 >
 	{#snippet aboveContext({ context })}
-		{@const selectedKeys = context.series.selectedKeys}
+		{const selectedKeys = $derived(context.series.selectedKeys)}
 		<Layer>
 			{#each milestones.filter((m) => selectedKeys.isEmpty() || selectedKeys.isSelected(m.category)) as m, i (i)}
-				{@const dotDomainY =
+				{const dotDomainY = $derived(
 					m.category === 'ecosystem'
 						? undefined
-						: cumsumAt(m.category === 'svelte' ? svelteSeries : sveltekitSeries, m.date)}
-				{@const h = m.dx >= 0 ? 'right' : 'left'}
-				{@const v = m.dy >= 0 ? 'bottom' : 'top'}
+						: cumsumAt(m.category === 'svelte' ? svelteSeries : sveltekitSeries, m.date)
+				)}
+				{const h = $derived(m.dx >= 0 ? 'right' : 'left')}
+				{const v = $derived(m.dy >= 0 ? 'bottom' : 'top')}
 
 				<AnnotationPoint
 					x={m.date}

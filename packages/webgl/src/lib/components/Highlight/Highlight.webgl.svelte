@@ -313,7 +313,7 @@
   {#if typeof bar === 'function'}
     {@render bar()}
   {:else}
-    {@const own = typeof bar === 'object' ? bar : {}}
+    {const own = $derived(typeof bar === 'object' ? bar : {})}
     <Bar
       data={row}
       motion={(motionProp ?? 'spring') === 'spring' ? 'spring' : undefined}

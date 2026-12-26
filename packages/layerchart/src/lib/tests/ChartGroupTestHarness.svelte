@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { Component } from 'svelte';
 
   import Chart from '$lib/components/Chart/Chart.svelte';
@@ -67,7 +68,7 @@
 {#if useContext}
   <ChartGroup {pointer} {brush} {domain} {series}>
     {#snippet children({ group: contextGroup })}
-      {@const _ = ongroup?.(contextGroup)}
+      {const _ = untrack(() => ongroup?.(contextGroup))}
       {@render charts()}
     {/snippet}
   </ChartGroup>

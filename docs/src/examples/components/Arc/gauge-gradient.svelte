@@ -100,10 +100,10 @@
 
 			<!-- Tick marks and labels -->
 			{#each ticks as tick (tick)}
-				{@const angleRad = (angleScale(tick) * Math.PI) / 180}
-				{@const tickInner = innerRadius - 0}
-				{@const tickOuter = outerRadius + 0}
-				{@const labelRadius = innerRadius - 14}
+				{const angleRad = $derived((angleScale(tick) * Math.PI) / 180)}
+				{const tickInner = $derived(innerRadius - 0)}
+				{const tickOuter = $derived(outerRadius + 0)}
+				{const labelRadius = $derived(innerRadius - 14)}
 				<Line
 					x1={Math.sin(angleRad) * tickInner}
 					y1={-Math.cos(angleRad) * tickInner}

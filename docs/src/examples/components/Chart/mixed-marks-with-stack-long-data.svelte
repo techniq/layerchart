@@ -75,7 +75,7 @@
 
 		<Tooltip.Root>
 			{#snippet children({ data: hovered })}
-				{@const rows = data.filter((d) => d.month === hovered.month)}
+				{const rows = $derived(data.filter((d) => d.month === hovered.month))}
 				<Tooltip.Header>{hovered.month}</Tooltip.Header>
 				<Tooltip.List>
 					{#each rows as row (row.fruit)}

@@ -18,7 +18,7 @@
 
 {#if layerCtx === 'svg' && rest.z != null && ctx.isometric?.PathExtruded}
   <!-- Stood up by `z`, with the `isometric` view's own component -->
-  {@const PathExtruded = ctx.isometric.PathExtruded}
+  {const PathExtruded = $derived(ctx.isometric.PathExtruded)}
   <PathExtruded bind:pathRef {...rest} />
 {:else if layerCtx === 'svg'}
   <PathSvg bind:pathRef {...rest} />

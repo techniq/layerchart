@@ -97,9 +97,11 @@
 	height={splitByYear ? Math.max(400, years.length * 90) : 400}
 >
 	{#snippet children({ context })}
-		{@const xBandwidth = context.xScale.bandwidth?.() ?? 0}
-		{@const yBandwidth = context.yScale.bandwidth?.() ?? 0}
-		{@const yTarget = splitByYear ? bandCenter(context.yGet, yBandwidth) : middle(context.height)}
+		{const xBandwidth = $derived(context.xScale.bandwidth?.() ?? 0)}
+		{const yBandwidth = $derived(context.yScale.bandwidth?.() ?? 0)}
+		{const yTarget = $derived(
+			splitByYear ? bandCenter(context.yGet, yBandwidth) : middle(context.height)
+		)}
 
 		<Layer>
 			<Axis placement="top" />

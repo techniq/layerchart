@@ -219,7 +219,7 @@ Charts in a group share their [brush](/docs/guides/brush) selection — dragging
 ```svelte
 <ChartGroup>
 	{#snippet children({ group })}
-		{@const selection = group.brush.active ? group.brush : null}
+		{const selection = $derived(group.brush.active ? group.brush : null)}
 
 		<!-- detail: follows the selection -->
 		<Chart {data} x="date" y="value" xDomain={selection?.x}>…</Chart>
@@ -249,7 +249,7 @@ A chart that shares no axis with the selection reads it as a _membership test_ i
 ```svelte
 <ChartGroup>
 	{#snippet children({ group })}
-		{@const selected = data.filter((d) => group.brush.contains({ x: d.date, y: d.value }))}
+		{const selected = $derived(data.filter((d) => group.brush.contains({ x: d.date, y: d.value })))}
 	{/snippet}
 </ChartGroup>
 ```
@@ -307,7 +307,7 @@ Charts using `transform={{ mode: 'domain' }}` publish their zoom but don't curre
 An overview chart shouldn't zoom — it has to keep showing the full extent. Naming `'domain'` in its `publish` makes its brush set the group's domain instead of sharing a selection:
 
 ```svelte
-{@const viewport = group.brush.active ? group.brush : group.domain}
+{const viewport = $derived(group.brush.active ? group.brush : group.domain)}
 
 <Chart
 	{data}
@@ -331,7 +331,7 @@ A chart that zooms by [`transform`](/docs/guides/transform) shares the domain it
 ```svelte
 <ChartGroup domain={{ axis: 'x' }}>
 	{#snippet children({ group })}
-		{@const viewport = group.brush.active ? group.brush : group.domain}
+		{const viewport = $derived(group.brush.active ? group.brush : group.domain)}
 
 		<LineChart {data} x="date" y="value" transform={{ mode: 'domain', axis: 'x' }} clip />
 

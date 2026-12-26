@@ -87,10 +87,10 @@
 
 	{#snippet aboveMarks({ context })}
 		{#each data as d, i (d.label)}
-			{@const bandLeft = context.xScale(d.label)}
-			{@const bandCenter = bandLeft + context.xScale.bandwidth() / 2}
-			{@const bandRight = bandLeft + context.xScale.bandwidth()}
-			{@const isNegative = d.value < 0}
+			{const bandLeft = $derived(context.xScale(d.label))}
+			{const bandCenter = $derived(bandLeft + context.xScale.bandwidth() / 2)}
+			{const bandRight = $derived(bandLeft + context.xScale.bandwidth())}
+			{const isNegative = $derived(d.value < 0)}
 
 			<!-- Link line to next bar -->
 			{#if i < data.length - 1}

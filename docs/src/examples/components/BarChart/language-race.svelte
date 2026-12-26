@@ -197,9 +197,9 @@
 		<Layer>
 			<ChartClipPath>
 				{#each currentData as d (d.name)}
-					{@const barWidth = Math.max(0, context.xScale(d.value))}
-					{@const visible = d.rank < n}
-					{@const logo = logoUrl(d.name)}
+					{const barWidth = $derived(Math.max(0, context.xScale(d.value)))}
+					{const visible = $derived(d.rank < n)}
+					{const logo = $derived(logoUrl(d.name))}
 					<Group x={0} y={yPos(d.rank)} opacity={visible ? 0.8 : 0} motion={tweenMotion}>
 						<Rect
 							x={0}

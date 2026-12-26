@@ -146,7 +146,7 @@
 >
 	<Layer>
 		{#each scaledHistory.toReversed() as frame, i (i)}
-			{@const rowY = step + i * step}
+			{const rowY = $derived(step + i * step)}
 			<Group y={rowY}>
 				<Area
 					data={frame}

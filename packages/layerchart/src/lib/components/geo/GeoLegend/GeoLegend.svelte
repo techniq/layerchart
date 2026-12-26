@@ -316,8 +316,8 @@
 
         {#each Array.from({ length: ticks }) as _, i}
           {#if i % 2 === 0}
-            {@const x1 = padding + (barWidth * i) / ticks}
-            {@const x2 = padding + (barWidth * (i + 1)) / ticks}
+            {const x1 = $derived(padding + (barWidth * i) / ticks)}
+            {const x2 = $derived(padding + (barWidth * (i + 1)) / ticks)}
             <rect
               x={x1}
               y={barY}
@@ -340,7 +340,7 @@
       {/if}
       <g class="lc-geo-legend-ticks">
         {#each tickValues as value, i}
-          {@const x = padding + (barWidth * i) / ticks}
+          {const x = $derived(padding + (barWidth * i) / ticks)}
           <text
             {x}
             y={tickLabelY}

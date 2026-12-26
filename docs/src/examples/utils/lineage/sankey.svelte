@@ -31,8 +31,8 @@
 					/>
 				{/each}
 				{#each nodes as node (node.id)}
-					{@const nodeWidth = (node.x1 ?? 0) - (node.x0 ?? 0)}
-					{@const nodeHeight = (node.y1 ?? 0) - (node.y0 ?? 0)}
+					{const nodeWidth = $derived((node.x1 ?? 0) - (node.x0 ?? 0))}
+					{const nodeHeight = $derived((node.y1 ?? 0) - (node.y0 ?? 0))}
 					<Group
 						x={node.x0}
 						y={node.y0}

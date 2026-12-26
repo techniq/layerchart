@@ -51,12 +51,12 @@
 
 <Group class="lc-rule-g" {seriesKey}>
   {#each c.lines as line}
-    {@const stroke = line.stroke ?? strokeProp}
+    {const stroke = $derived(line.stroke ?? strokeProp)}
 
     {#if c.ctx.radial}
       {#if line.axis === 'x'}
-        {@const [x1, y1] = pointRadial(line.x1, line.y1)}
-        {@const [x2, y2] = pointRadial(line.x2, line.y2)}
+        {const [x1, y1] = $derived(pointRadial(line.x1, line.y1))}
+        {const [x2, y2] = $derived(pointRadial(line.x2, line.y2))}
         <Line
           {...restProps}
           {x1}
