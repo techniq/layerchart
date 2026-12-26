@@ -33,29 +33,75 @@ export const getStringWidth = memoize(_getStringWidth, {
   cacheKey: ([str, style]) => `${str}_${JSON.stringify(style)}`,
 });
 
-/** The font as measured at 100px, without spacing in pixels (added after, at the size asked) */
-const atHundred = new WeakMap<object, CSSStyleDeclaration>();
+/** A font as measured at 100px, whatever size and spacing it's asked for in */
+type FontAtHundred = {
+  /** Its style, for the page to measure in */
+  style: CSSStyleDeclaration;
+  /** As a canvas's `font`, where it can be (else the page measures it) */
+  font: string | null;
+  /** Widths measured so far, shared by every style of the font */
+  widths: Map<string, number>;
+};
+
+const atHundred = new WeakMap<object, FontAtHundred>();
+const widthsByFont = new Map<string, Map<string, number>>();
+let measuring: CanvasRenderingContext2D | null | undefined;
+let measuringFont: string | undefined;
+
+function fontAtHundred(style: Partial<CSSStyleDeclaration>): FontAtHundred {
+  const { fontFamily, fontStyle, fontWeight, fontStretch, fontVariant, textTransform } = style;
+  const plain = (value: string | undefined, ...values: string[]) =>
+    !value || values.includes(value);
+  const font =
+    fontFamily &&
+    plain(fontVariant, 'normal') &&
+    plain(fontStretch, 'normal', '100%') &&
+    plain(textTransform, 'none')
+      ? `${fontStyle || 'normal'} ${fontWeight || 'normal'} 100px ${fontFamily}`
+      : null;
+  const base = {
+    ...style,
+    fontSize: '100px',
+    letterSpacing: 'normal',
+    wordSpacing: '0px',
+  } as CSSStyleDeclaration;
+  const key = font ?? JSON.stringify(base);
+  let widths = widthsByFont.get(key);
+  if (!widths) widthsByFont.set(key, (widths = new Map()));
+  return { style: base, font, widths };
+}
+
+/** A line's width in a font at 100px: on a canvas, which (unlike the page) needn't be laid out for it */
+function widthAtHundred(str: string, { style, font, widths }: FontAtHundred) {
+  let width: number | null | undefined = widths.get(str);
+  if (width != null) return width;
+  if (font && measuring === undefined && typeof document !== 'undefined')
+    measuring = document.createElement('canvas').getContext('2d');
+  if (font && measuring) {
+    // (Told apart by what it was set to, as it's read back in a form of its own)
+    if (measuringFont !== font) measuring.font = measuringFont = font;
+    // (Spaces as the page has them: as one, and none at the ends.  Words kerned each on its own, so
+    // a hair wider than the page has a few, ex. `A T`)
+    width = measuring.measureText(str.replace(/[ \t\r\n]+/g, ' ').replace(/^ | $/g, '')).width;
+  } else {
+    width = getStringWidth(str, style);
+  }
+  if (width != null) widths.set(str, width);
+  return width;
+}
 
 /**
  * How wide a line of text measures in `style`, as `getStringWidth`, but measured once for every
- * size and scaled (text's width follows its font size): for text whose size keeps changing (ex.
- * map labels sized by the zoom), where each new measure lays out the page.  As `getStringWidth`
- * without a font size in pixels.
+ * size and scaled (text's width follows its font size), and without laying out the page: for many
+ * texts, or ones whose size keeps changing (ex. map labels sized by the zoom).  As
+ * `getStringWidth` without a font size in pixels.
  */
 export function getStringWidthAtAnySize(str: string, style: Partial<CSSStyleDeclaration>) {
   const size = style.fontSize?.endsWith('px') ? Number.parseFloat(style.fontSize) : NaN;
   if (!(size > 0)) return getStringWidth(str, style as CSSStyleDeclaration);
-  let base = atHundred.get(style);
-  if (!base) {
-    base = {
-      ...style,
-      fontSize: '100px',
-      letterSpacing: 'normal',
-      wordSpacing: '0px',
-    } as CSSStyleDeclaration;
-    atHundred.set(style, base);
-  }
-  const width = getStringWidth(str, base);
+  let font = atHundred.get(style);
+  if (!font) atHundred.set(style, (font = fontAtHundred(style)));
+  const width = widthAtHundred(str, font);
   if (width == null) return null;
   const pixels = (value: string | undefined) =>
     value?.endsWith('px') ? Number.parseFloat(value) : 0;
@@ -72,6 +118,7 @@ export function getStringWidthAtAnySize(str: string, style: Partial<CSSStyleDecl
 /** Forget measured widths, ex. once a web font has loaded and the same text measures wider */
 export function clearStringWidths() {
   memoizeClear(getStringWidth);
+  for (const widths of widthsByFont.values()) widths.clear();
 }
 
 /** What decides how wide a line of text measures */
