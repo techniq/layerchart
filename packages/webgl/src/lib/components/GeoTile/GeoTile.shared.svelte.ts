@@ -1,4 +1,5 @@
 import type { Snippet } from 'svelte';
+import type { Camera } from 'three';
 import type { GroupProps } from 'layerchart';
 import type { TileLoad, TileUrl } from 'layerchart/utils/tile.svelte';
 import type { VectorTileDecode } from 'layerchart/utils/vectorTile';
@@ -77,6 +78,13 @@ export type GeoTileProps = {
    * @default 0
    */
   zoomDelta?: number;
+  /**
+   * In a 3D view, cameras where the view's about to be (ex. one riding along a route, a moment
+   * further along it): the tiles they'd see load beforehand, in turns those in view don't want, so
+   * they're there to draw as the view gets to them rather than coming in late.  Not drawn
+   * themselves.  Moved in place, they're looked through again as the view's camera moves.
+   */
+  ahead?: Camera | Camera[] | null;
   /**
    * Pixels across a tile, for picking the zoom.
    *

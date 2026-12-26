@@ -6,6 +6,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
+    BufferAttribute,
     BufferGeometry,
     DoubleSide,
     EqualStencilFunc,
@@ -25,6 +26,7 @@
     Mesh,
     MeshBasicMaterial,
     type Object3D,
+    type Camera,
     MeshLambertMaterial,
     OrthographicCamera,
     PerspectiveCamera,
@@ -47,6 +49,8 @@
   import { getSceneContext, groupOpacity, type SceneLabel } from '../../contexts/scene.svelte.js';
   import { getSphere } from '../../utils/globe.js';
   import { rankLayer } from '../../utils/layering.js';
+  import { drapeBoxes, drapeReaches, drapeSignature } from '../../utils/drapes.js';
+  import { nextTurn, TurnDropped } from '../../utils/frameBudget.js';
   import { placer } from '../../utils/marks.js';
   import { setLineAlphas, useLineAlphas } from '../../utils/paint.svelte.js';
   import {
@@ -73,6 +77,7 @@
     format: formatProp,
     background: backgroundProp,
     zoomDelta = 0,
+    ahead,
     tileSize: tileSizeProp,
     maxZoom: maxZoomProp,
     elevation: elevationProp,
@@ -537,12 +542,27 @@
     }
     return image;
   }
-  function loadImageOf(key: string): Promise<HTMLImageElement | HTMLCanvasElement> {
+  /**
+   * What each vector tile's image loading is for: drawn in its turn only if one still is, and in
+   * the turns others don't want if all it's for is `later` (see `ahead`)
+   */
+  const vectorWanted = new Map<string, Set<{ wanted: () => boolean; later: boolean }>>();
+  function loadImageOf(
+    key: string,
+    wanted?: () => boolean,
+    later = false
+  ): Promise<HTMLImageElement | HTMLCanvasElement> {
     if (!vector) return loadTileImage(key, { cache: !disableCache });
     const image = peekImage(key);
     if (image) return Promise.resolve(image);
+    let wanters = vectorWanted.get(key);
+    if (!wanters) vectorWanted.set(key, (wanters = new Set()));
+    // (Wanted by whatever asks without saying)
+    wanters.add({ wanted: wanted ?? (() => true), later });
     let promise = vectorLoading.get(key);
     if (promise) return promise;
+    const stillWanted = () => [...wanters].some(({ wanted }) => wanted());
+    const onlyLater = () => [...wanters].every((wanter) => wanter.later || !wanter.wanted());
     const [id, coords] = key.split(' ');
     const [z, x, y] = coords.split('/').map(Number);
     const withLines = id.endsWith('l');
@@ -560,6 +580,8 @@
       .then(async (code) => {
         vectorCode = code;
         const data = await code.loadVectorTileData(dataUrl, part.tile, vectorFormat);
+        // Drawn in its turn (see `nextTurn`), unless the view's left it by then
+        await nextTurn(stillWanted, { later: onlyLater() });
         const canvas = code.drawVectorTile(
           data,
           drawn,
@@ -584,11 +606,14 @@
         vectorImages.set(key, canvas);
         // Those drawn now (held by their textures anyway), and as many again of those the view
         // left, so turning back to them draws none again
-        const keep = untrack(() => tiles.length + backdropTiles.length) + 48;
+        const keep = untrack(() => tiles.length + backdropTiles.length + aheadTiles.length) + 48;
         while (vectorImages.size > keep) vectorImages.delete(vectorImages.keys().next().value!);
         return canvas;
       })
-      .finally(() => vectorLoading.delete(key));
+      .finally(() => {
+        vectorLoading.delete(key);
+        vectorWanted.delete(key);
+      });
     vectorLoading.set(key, promise);
     return promise;
   }
@@ -688,6 +713,20 @@
   let lastSplit = new Set<string>();
   const hysteresis = 1.25;
 
+  /** Where the camera was when the tiles were last picked, and when: how fast it's moving */
+  let lastPick: { position: Vector3; time: number } | null = null;
+  /** The camera's speed as the tiles were last picked, for those ahead too */
+  let pickSpeed = 0;
+  /** Picked moving, they're picked again a moment on, so stopped, it sees them all */
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => () => clearTimeout(settleTimer));
+  /**
+   * Seconds a tile's parts should stay in view (at the camera's speed, at the least) to be worth
+   * splitting it into: moving fast (ex. following a route), parts the camera's past in a moment
+   * would only be loaded and let go, holding up those it's coming to.  Stopped, it sees them all.
+   */
+  const shortestStay = 0.5;
+
   /**
    * In a 3D view, the tiles the camera sees, each as deep as it needs to be to look about
    * `tileSize` pixels across on screen (with `zoomDelta`, sharper or coarser): sharp up close and
@@ -695,12 +734,43 @@
    * the map, each splits in four while it looks larger than that, and is left out off screen.
    */
   const viewTiles = $derived.by((): Tile[] | null => {
-    const projection = ctx.geo.projection;
     const camera = scene.camera;
-    if (!ctx.view || !projection || !camera || !scene.fitted) return null;
+    if (!ctx.view || !ctx.geo.projection || !camera || !scene.fitted) return null;
     // Follows the camera as it moves, a few times a second (see `looked`)
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     looked;
+    // Scene units a second the camera's moving: none once it's stopped (the pick after it has)
+    const now = performance.now();
+    const speed = lastPick
+      ? camera.position.distanceTo(lastPick.position) / Math.max(0.05, (now - lastPick.time) / 1000)
+      : 0;
+    lastPick = { position: camera.position.clone(), time: now };
+    pickSpeed = speed;
+    clearTimeout(settleTimer);
+    if (speed > 1e-3) settleTimer = setTimeout(() => looked++, 250);
+    const result = tilesSeenBy(camera, true, speed);
+
+    lastLeaves = new Set(result.map((tile) => tile.join('/')));
+    lastSplit = new Set();
+    for (let [x, y, z] of result) {
+      while (z > 0) {
+        x >>= 1;
+        y >>= 1;
+        z--;
+        const key = `${x}/${y}/${z}`;
+        if (lastSplit.has(key)) break;
+        lastSplit.add(key);
+      }
+    }
+    return result;
+  });
+
+  /**
+   * The tiles `camera` sees, each as deep as it needs to be (see `viewTiles`) - though no smaller
+   * than it passes in a moment going at `speed` (see `shortestStay`) - those near the size they
+   * split at kept at the zoom picked last if `sticky`
+   */
+  function tilesSeenBy(camera: Camera, sticky: boolean, speed = 0): Tile[] {
     camera.updateMatrixWorld();
     const frustum = new Frustum().setFromProjectionMatrix(
       new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -765,7 +835,9 @@
         // From the ground to the tallest terrain, so a peak beside the view still counts
         for (const height of [0, lift]) {
           const [px, up, py] = place(lon, lat, height);
-          if (!Number.isFinite(px) || !Number.isFinite(py)) return { visible: false, size: 0 };
+          if (!Number.isFinite(px) || !Number.isFinite(py)) {
+            return { visible: false, size: 0, across: 0 };
+          }
           box.expandByPoint(corner.set(px, up, py).add(origin));
           if (globeCenter && !faces && height === 0) {
             facing.copy(corner).sub(globeCenter);
@@ -773,25 +845,31 @@
           }
         }
       }
-      if (!faces || !frustum.intersectsBox(box)) return { visible: false, size: 0 };
+      if (!faces || !frustum.intersectsBox(box)) return { visible: false, size: 0, across: 0 };
       const across = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-      if (!perspective) return { visible: true, size: across * orthoScale };
+      if (!perspective) return { visible: true, size: across * orthoScale, across };
       const distance = box.clampPoint(camera.position, nearest).distanceTo(camera.position);
-      return { visible: true, size: (across * focal) / Math.max(distance, across * 0.25) };
+      return { visible: true, size: (across * focal) / Math.max(distance, across * 0.25), across };
     };
 
     const result: Tile[] = [];
     const visit = (tile: Tile) => {
-      const { visible, size } = measure(tile);
+      const { visible, size, across } = measure(tile);
       if (!visible) return;
       const [x, y, z] = tile;
       const key = tile.join('/');
-      const splitAt = lastLeaves.has(key)
-        ? target * hysteresis
-        : lastSplit.has(key)
-          ? target / hysteresis
-          : target;
-      if (size > splitAt && z < deepest && result.length < 256) {
+      // Its parts, half as wide, passed too soon to be worth loading - unless they're there
+      // already (split at the last pick): moving never takes detail away, only holds more back
+      const fleeting =
+        speed > 0 && across / 2 / speed < shortestStay && !(sticky && lastSplit.has(key));
+      const splitAt = !sticky
+        ? target
+        : lastLeaves.has(key)
+          ? target * hysteresis
+          : lastSplit.has(key)
+            ? target / hysteresis
+            : target;
+      if (size > splitAt && z < deepest && !fleeting && result.length < 256) {
         for (const [dx, dy] of [
           [0, 0],
           [1, 0],
@@ -804,20 +882,25 @@
     // On a flat Web Mercator map, from the whole world: the map reaches as far as the camera
     // sees, rather than ending a little past the chart
     for (const root of wholeTiles ? [[0, 0, 0] as Tile] : rootTiles) visit(root);
+    return result;
+  }
 
-    lastLeaves = new Set(result.map((tile) => tile.join('/')));
-    lastSplit = new Set();
-    for (let [x, y, z] of result) {
-      while (z > 0) {
-        x >>= 1;
-        y >>= 1;
-        z--;
-        const key = `${x}/${y}/${z}`;
-        if (lastSplit.has(key)) break;
-        lastSplit.add(key);
+  /**
+   * The tiles the cameras `ahead` see that the view's camera doesn't (yet), as the view's camera
+   * moves
+   */
+  const aheadTiles = $derived.by((): Tile[] => {
+    const cameras = ahead ? [ahead].flat() : [];
+    if (!viewTiles || !cameras.length) return [];
+    const inView = new Set(viewTiles.map((tile) => tile.join('/')));
+    const found = new Map<string, Tile>();
+    for (const camera of cameras) {
+      for (const tile of tilesSeenBy(camera, false, pickSpeed)) {
+        const key = tile.join('/');
+        if (!inView.has(key)) found.set(key, tile);
       }
     }
-    return result;
+    return [...found.values()];
   });
 
   /** The tiles drawn: those the camera sees in a 3D view, else those covering the chart */
@@ -964,6 +1047,10 @@
     imagePart: ReturnType<typeof ancestor>;
     /** Marks laid onto it, drawn from above (see `drawDrapes`) */
     drape?: WebGLRenderTarget | null;
+    /** The size and ground its `drape` was drawn for */
+    drapeKey?: string;
+    /** Its own image was left undrawn, the view having left it before its turn (see `nextTurn`) */
+    dropped?: boolean;
     elevation: {
       data: ElevationTile;
       part: ReturnType<typeof ancestor>;
@@ -1022,13 +1109,29 @@
     textures.delete(key);
   }
 
-  /** The grid of points across a tile, placed through the projection (or on the globe) */
+  /**
+   * The grid of points across a tile, placed through the projection (or on the globe).  Built
+   * straight into typed arrays: a tile's made again as it loads, and a 64 × 64 grid's thousands
+   * of points add up across many
+   */
   function geometryOf(entry: Entry) {
     const [x, y, z] = entry.tile;
-    const n = segments ?? (entry.elevation ? 64 : 16);
+    // With elevation, a point for each of its pixels across the tile, up to 64: a tile past the
+    // service's deepest zoom (ex. close to the camera) covers only a few of them, and a finer grid
+    // would only add points along the same slopes
+    const n =
+      segments ??
+      (entry.elevation
+        ? 2 **
+          MathUtils.clamp(
+            Math.ceil(Math.log2(entry.elevation.part.size * entry.elevation.data.width)),
+            2,
+            6
+          )
+        : 16);
+    const row = n + 1;
     const place = placer(ctx, sphere);
     const height = heights(entry);
-    const heightOf = (i: number, j: number) => height(i / n, j / n);
 
     // The grid, then (with elevation) a skirt hanging below each edge, so neighbors' slightly
     // different edge heights don't open cracks between them
@@ -1038,83 +1141,112 @@
       : inMeters
         ? (entry.elevation.range[1] - entry.elevation.range[0]) * 0.05 + 10
         : 4 * scene.unit + 2;
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const valid: boolean[] = [];
-    // Each point's on the grid (a skirt's its edge's), to light it as that
-    const onGrid: number[] = [];
-    // On a flat map placing tiles whole, a point's place across and down from the tile's corners'
-    // (as the projection would place it, without projecting each)
-    const corner = (i: number, j: number) =>
-      place(tileLongitude(x + i, z), tileLatitude(y + j, z), 0);
-    const corners = wholeTiles ? [corner(0, 0), corner(1, 0), corner(0, 1)] : null;
-    const vertex = (i: number, j: number, drop = 0) => {
-      let px: number, up: number, py: number;
-      if (corners) {
-        const a = corners[0];
-        const s = i / n;
-        const t = j / n;
-        px = a[0] + s * (corners[1][0] - a[0]) + t * (corners[2][0] - a[0]);
-        py = a[2] + s * (corners[1][2] - a[2]) + t * (corners[2][2] - a[2]);
-        up = heightOf(i, j) - drop;
-      } else {
-        [px, up, py] = place(
-          tileLongitude(x + i / n, z),
-          tileLatitude(y + j / n, z),
-          heightOf(i, j) - drop
-        );
-      }
-      positions.push(px, up, py);
-      onGrid.push(j * (n + 1) + i);
-      const { u0, v0, size } = entry.imagePart;
-      uvs.push(u0 + (i / n) * size, 1 - (v0 + (j / n) * size));
-      valid.push(Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up));
-      return valid.length - 1;
-    };
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) vertex(i, j);
-    const index: number[] = [];
-    const quad = (a: number, b: number, c: number, d: number) => {
-      if (valid[a] && valid[b] && valid[c] && valid[d]) index.push(a, c, b, b, c, d);
-    };
-    for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) {
-        const a = j * (n + 1) + i;
-        quad(a, a + 1, a + n + 1, a + n + 2);
-      }
-    }
-
     // On a globe, the tiles along the top and bottom of the world reach on to the poles: Web
     // Mercator stops short of them (at about 85°), which would leave a hole at each.  The tile's
     // edge row of pixels is drawn on out to the pole, and its edge's heights level off to their
     // middle there.
     const north = !!sphere && y === 0;
     const south = !!sphere && y === (1 << z) - 1;
+    const capRows = Math.max(2, Math.ceil(n / 8));
+    const sides = skirt ? 4 - (north ? 1 : 0) - (south ? 1 : 0) : 0;
+    const caps = (north ? 1 : 0) + (south ? 1 : 0);
+
+    // Each side's skirt: its edge's points (copies of them, so lighting the edge doesn't take in
+    // the skirt) over the same points dropped
+    const count = row * row + caps * (capRows + 1) * row + sides * 2 * row;
+    // (Placed in doubles, so normals found from them are as precise as before they're stored)
+    const positions = new Float64Array(3 * count);
+    const uvs = new Float32Array(2 * count);
+    const valid = new Uint8Array(count);
+    // Each point's on the grid (a skirt's its edge's), to light it as that
+    const onGrid = new Int32Array(count);
+    const index = new (count > 65535 ? Uint32Array : Uint16Array)(
+      6 * (n * n + caps * capRows * n + sides * n)
+    );
+    let points = 0;
+    let indices = 0;
+
+    const { u0, v0, size } = entry.imagePart;
+    const heightAt = new Float64Array(row * row);
+    for (let j = 0; j <= n; j++)
+      for (let i = 0; i <= n; i++) heightAt[j * row + i] = height(i / n, j / n);
+
+    // On a flat map placing tiles whole, a point's place across and down from the tile's corners'
+    // (as the projection would place it, without projecting each)
+    const corner = (i: number, j: number) =>
+      place(tileLongitude(x + i, z), tileLatitude(y + j, z), 0);
+    const corners = wholeTiles ? [corner(0, 0), corner(1, 0), corner(0, 1)] : null;
+    const push = (px: number, up: number, py: number, u: number, v: number, grid: number) => {
+      const o = points;
+      positions[3 * o] = px;
+      positions[3 * o + 1] = up;
+      positions[3 * o + 2] = py;
+      uvs[2 * o] = u;
+      uvs[2 * o + 1] = v;
+      onGrid[o] = grid;
+      valid[o] = Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up) ? 1 : 0;
+      return points++;
+    };
+    const vertex = (i: number, j: number, drop = 0) => {
+      const up = heightAt[j * row + i] - drop;
+      const u = u0 + (i / n) * size;
+      const v = 1 - (v0 + (j / n) * size);
+      if (corners) {
+        const a = corners[0];
+        const s = i / n;
+        const t = j / n;
+        return push(
+          a[0] + s * (corners[1][0] - a[0]) + t * (corners[2][0] - a[0]),
+          up,
+          a[2] + s * (corners[1][2] - a[2]) + t * (corners[2][2] - a[2]),
+          u,
+          v,
+          j * row + i
+        );
+      }
+      const [px, pup, py] = place(tileLongitude(x + i / n, z), tileLatitude(y + j / n, z), up);
+      return push(px, pup, py, u, v, j * row + i);
+    };
+    const quad = (a: number, b: number, c: number, d: number) => {
+      if (!(valid[a] && valid[b] && valid[c] && valid[d])) return;
+      index[indices++] = a;
+      index[indices++] = c;
+      index[indices++] = b;
+      index[indices++] = b;
+      index[indices++] = c;
+      index[indices++] = d;
+    };
+
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) vertex(i, j);
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const a = j * row + i;
+        quad(a, a + 1, a + row, a + row + 1);
+      }
+    }
+
     const cap = (edge: number, pole: number) => {
       const edgeLatitude = tileLatitude(y + edge / n, z);
-      const rows = Math.max(2, Math.ceil(n / 8));
-      const edgeHeights = Array.from({ length: n + 1 }, (_, i) => heightOf(i, edge));
-      const middle = edgeHeights.reduce((sum, h) => sum + h, 0) / (n + 1);
-      const { u0, v0, size } = entry.imagePart;
+      let middle = 0;
+      for (let i = 0; i <= n; i++) middle += heightAt[edge * row + i];
+      middle /= row;
       const v = 1 - (v0 + (edge / n) * size);
-      const start = valid.length;
-      for (let r = 0; r <= rows; r++) {
-        const t = r / rows;
+      const start = points;
+      for (let r = 0; r <= capRows; r++) {
+        const t = r / capRows;
         const latitude = edgeLatitude + (pole - edgeLatitude) * t;
         for (let i = 0; i <= n; i++) {
           const [px, up, py] = place(
             tileLongitude(x + i / n, z),
             latitude,
-            edgeHeights[i] * (1 - t) + middle * t
+            heightAt[edge * row + i] * (1 - t) + middle * t
           );
-          positions.push(px, up, py);
-          onGrid.push(-1);
-          uvs.push(u0 + (i / n) * size, v);
-          valid.push(Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up));
+          push(px, up, py, u0 + (i / n) * size, v, -1);
         }
       }
       // Row by row from the edge, wound as the grid is (its northern row first)
-      const at = (r: number, i: number) => start + r * (n + 1) + i;
-      for (let r = 0; r < rows; r++) {
+      const at = (r: number, i: number) => start + r * row + i;
+      for (let r = 0; r < capRows; r++) {
         const [above, below] = pole > 0 ? [r + 1, r] : [r, r + 1];
         for (let i = 0; i < n; i++)
           quad(at(above, i), at(above, i + 1), at(below, i), at(below, i + 1));
@@ -1124,31 +1256,32 @@
     if (south) cap(n, -90);
 
     if (skirt) {
-      const edge = (points: [number, number][]) => {
-        for (let k = 0; k < points.length - 1; k++) {
-          const [i0, j0] = points[k];
-          const [i1, j1] = points[k + 1];
-          // Its own copies of the edge's points, so lighting the edge doesn't take in the skirt
-          quad(vertex(i0, j0), vertex(i1, j1), vertex(i0, j0, skirt), vertex(i1, j1, skirt));
+      const side = (at: (k: number) => [number, number]) => {
+        const top = points;
+        for (let k = 0; k <= n; k++) vertex(...at(k));
+        const bottom = points;
+        for (let k = 0; k <= n; k++) {
+          const [i, j] = at(k);
+          vertex(i, j, skirt);
         }
+        for (let k = 0; k < n; k++) quad(top + k, top + k + 1, bottom + k, bottom + k + 1);
       };
-      const side = (f: (k: number) => [number, number]) =>
-        edge(Array.from({ length: n + 1 }, (_, k) => f(k)));
       // (Not along an edge reaching on to a pole)
       if (!north) side((k) => [k, 0]);
       side((k) => [n, k]);
       if (!south) side((k) => [n - k, n]);
       side((k) => [0, n - k]);
     }
+
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
-    geometry.setIndex(index);
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+    geometry.setIndex(new BufferAttribute(index.subarray(0, indices), 1));
     if (sphere) geometry.computeVertexNormals();
     else if (entry.elevation || standing) {
       geometry.setAttribute(
         'normal',
-        new Float32BufferAttribute(gridNormals(positions, valid, onGrid, n), 3)
+        new BufferAttribute(gridNormals(positions, valid, onGrid, n), 3)
       );
     }
     return geometry;
@@ -1159,13 +1292,9 @@
    * grid): each point's the sum of its triangles' (those drawn), and a skirt's points' those of the
    * edge they hang from
    */
-  function gridNormals(positions: number[], valid: boolean[], onGrid: number[], n: number) {
-    const grid = new Float32Array(3 * (n + 1) * (n + 1));
-    const add = (o: number, x: number, y: number, z: number) => {
-      grid[o] += x;
-      grid[o + 1] += y;
-      grid[o + 2] += z;
-    };
+  function gridNormals(positions: Float64Array, valid: Uint8Array, onGrid: Int32Array, n: number) {
+    const row = n + 1;
+    const grid = new Float64Array(3 * row * row);
     // A triangle's normal, `(c - b) × (a - b)` as three.js finds it, added to each of its points
     const face = (a: number, b: number, c: number) => {
       const ia = 3 * a;
@@ -1180,23 +1309,29 @@
       const nx = uy * vz - uz * vy;
       const ny = uz * vx - ux * vz;
       const nz = ux * vy - uy * vx;
-      add(ia, nx, ny, nz);
-      add(ib, nx, ny, nz);
-      add(ic, nx, ny, nz);
+      grid[ia] += nx;
+      grid[ia + 1] += ny;
+      grid[ia + 2] += nz;
+      grid[ib] += nx;
+      grid[ib + 1] += ny;
+      grid[ib + 2] += nz;
+      grid[ic] += nx;
+      grid[ic + 1] += ny;
+      grid[ic + 2] += nz;
     };
     // Each quad's two triangles, as the grid's index winds them
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
-        const a = j * (n + 1) + i;
+        const a = j * row + i;
         const b = a + 1;
-        const c = a + n + 1;
-        const d = a + n + 2;
+        const c = a + row;
+        const d = a + row + 1;
         if (!(valid[a] && valid[b] && valid[c] && valid[d])) continue;
         face(a, c, b);
         face(b, c, d);
       }
     }
-    const normals = new Float32Array(positions.length);
+    const normals = new Float32Array(3 * onGrid.length);
     for (let v = 0; v < onGrid.length; v++) {
       const o = 3 * onGrid[v];
       const length = o < 0 ? 0 : Math.hypot(grid[o], grid[o + 1], grid[o + 2]);
@@ -1684,23 +1819,31 @@
   drapeCamera.near = -1e7;
   drapeCamera.far = 1e7;
   drapeCamera.updateMatrixWorld();
-  const drapeBounds = new Box3();
   const drapeClear = new Color();
   const drapeViewport = new Vector4();
   $effect(() => () => drapeDrawn?.dispose());
 
+  /** The draped marks as last drawn (see `drapeSignature`), and where on the ground they are */
+  let drapeSeen = '';
+  let drapeWhere: number[] = [];
+
   /**
-   * Draw the marks laid onto the ground into the tiles of terrain under them (each frame, so they
-   * change as the marks do), seen from straight above, as many pixels across each as the tile
-   * looks on screen (see `viewTiles`), so their widths read in screen pixels as they would
-   * otherwise
+   * Draw the marks laid onto the ground into the tiles of terrain under them, seen from straight
+   * above, as many pixels across each as the tile looks on screen (see `viewTiles`), so their
+   * widths read in screen pixels as they would otherwise.  Checked each frame, but drawn into a
+   * tile only as the marks change, or it's new or reshaped: the camera moving alone needs none
    */
   function drawDrapes(renderer: WebGLRenderer) {
     const content = scene.draped;
-    drapeBounds.makeEmpty();
+    let signature = '';
     if (content.children.length) {
       content.updateMatrixWorld();
-      drapeBounds.setFromObject(content);
+      signature = drapeSignature(content);
+    }
+    const changed = signature !== drapeSeen;
+    if (changed) {
+      drapeSeen = signature;
+      drapeWhere = signature ? drapeBoxes(content) : [];
     }
     const across = tileSize / 2 ** zoomDelta;
     const pixels = Math.min(2048, Math.ceil(across * renderer.getPixelRatio()));
@@ -1716,15 +1859,21 @@
       const geometry = mesh.geometry;
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       const { min, max } = geometry.boundingBox!;
+      // Drawn already, as the marks are now, over this ground: (re)attached to its material, which
+      // may be new (ex. its mesh made again), with no need to draw it again
+      const key = `${pixels} ${min.x} ${min.z} ${max.x} ${max.z}`;
+      if (!changed && entry.drapeKey === key) {
+        if (entry.drape) {
+          uniforms.drapeRect.value.set(min.x, min.z, max.x, max.z);
+          uniforms.drapeMap.value = entry.drape.texture;
+        }
+        uniforms.drapeOn.value = entry.drape ? 1 : 0;
+        continue;
+      }
+      entry.drapeKey = key;
       // (A margin for the marks' widths, a few pixels past them)
       const margin = ((max.x - min.x) / across) * 16;
-      const under =
-        !entry.backdrop &&
-        !drapeBounds.isEmpty() &&
-        drapeBounds.min.x - margin <= max.x &&
-        drapeBounds.max.x + margin >= min.x &&
-        drapeBounds.min.z - margin <= max.z &&
-        drapeBounds.max.z + margin >= min.z;
+      const under = !entry.backdrop && drapeReaches(drapeWhere, min.x, min.z, max.x, max.z, margin);
       if (!under) {
         uniforms.drapeOn.value = 0;
         entry.drape?.dispose();
@@ -1776,6 +1925,39 @@
     }
   }
 
+  /**
+   * Materials of tiles gone, by kind, to draw new ones with: tiles come and go by the hundred as
+   * the camera moves, and each new material has its program looked up (or made again, once the
+   * last using it is gone)
+   */
+  const materials = new Map<string, (MeshBasicMaterial | MeshLambertMaterial)[]>();
+  const materialsKept = 256;
+  function takeMaterial(lit: boolean, drape: boolean) {
+    const material = materials.get(`${lit} ${drape}`)?.pop();
+    if (material) {
+      material.opacity = opacity;
+      const uniforms = material.userData.drape;
+      if (uniforms) {
+        uniforms.drapeOn.value = 0;
+        uniforms.drapeMap.value = null;
+      }
+      return material;
+    }
+    const options = { side: DoubleSide, transparent: true, opacity };
+    const made = lit ? new MeshLambertMaterial(options) : new MeshBasicMaterial(options);
+    made.userData.kind = `${lit} ${drape}`;
+    if (drape) drapeable(made);
+    return made;
+  }
+  function releaseMaterial(material: MeshBasicMaterial | MeshLambertMaterial) {
+    material.map = null;
+    const kind = material.userData.kind as string;
+    let kept = materials.get(kind);
+    if (!kept) materials.set(kind, (kept = []));
+    if (kept.length < materialsKept) kept.push(material);
+    else material.dispose();
+  }
+
   /** Draw a loaded tile (again, after something it's placed by changed) */
   function draw(entry: Entry, fade = true) {
     if (!entry.image) return;
@@ -1786,9 +1968,7 @@
     } else {
       // Lit over terrain or the globe, or beneath areas standing up (taking their shadows)
       const lit = !!(ctx.view && (entry.elevation || sphere || standing));
-      const options = { side: DoubleSide, transparent: true, opacity };
-      const material = lit ? new MeshLambertMaterial(options) : new MeshBasicMaterial(options);
-      if (entry.elevation) drapeable(material);
+      const material = takeMaterial(lit, !!entry.elevation);
       material.map = takeTexture(entry.imageKey, entry.image);
       entry.mesh = new Mesh(geometry, material);
       entry.mesh.receiveShadow = lit;
@@ -1833,7 +2013,7 @@
     if (entry.mesh) {
       group.remove(entry.mesh);
       entry.mesh.geometry.dispose();
-      entry.mesh.material.dispose();
+      releaseMaterial(entry.mesh.material);
       releaseTexture(entry.imageKey);
     }
     entry.drape?.dispose();
@@ -1890,7 +2070,9 @@
       // are drawn: so moving the camera never opens a hole while tiles load
       for (const [key, entry] of entries) {
         if (wanted.has(key)) {
-          if (entry.stale) setStale(entry, false);
+          // Its own image left undrawn as the view left it: made again (below), from scratch
+          if (entry.dropped) remove(key, entry);
+          else if (entry.stale) setStale(entry, false);
         } else if (!entry.mesh) remove(key, entry);
         else if (!entry.stale) setStale(entry, true);
       }
@@ -1916,11 +2098,21 @@
           Object.assign(entry, early);
           draw(entry, !own);
         }
+        const terrain = elevationKey
+          ? loadElevationTile(elevationKey, elevationEncoding).catch(() => null)
+          : null;
+        // Its stand-in shaped by its own elevation as soon as that's here (usually well before its
+        // image), rather than a coarser ancestor's: standing higher or lower than the tiles
+        // beside it, its skirts would show as walls between them meanwhile
+        terrain?.then((data) => {
+          if (!data || entries.get(key) !== entry || entry.loaded || !entry.mesh) return;
+          if (entry.elevation?.data === data) return;
+          entry.elevation = { data, part, range: rangeOf(data, part) };
+          draw(entry);
+        });
         Promise.all([
-          loadImage(tile),
-          elevationKey
-            ? loadElevationTile(elevationKey, elevationEncoding).catch(() => null)
-            : null,
+          loadImage(tile, () => entries.get(key) === entry && !entry.stale),
+          terrain,
         ]).then(
           ([loaded, data]) => {
             // Gone from the view while loading
@@ -1951,8 +2143,9 @@
             version++;
           },
           // With none of its ancestors' images either, it's left out, or left as its stand-in
-          () => {
+          (error) => {
             entry.loaded = true;
+            if (error instanceof TurnDropped) entry.dropped = true;
             sweep();
           }
         );
@@ -1967,6 +2160,33 @@
 
   let standIns = 0;
 
+  /**
+   * The tiles `ahead` loaded (images and elevation, not drawn) while they're still ahead, so the
+   * view finds them there as it gets to them (see `standIn`): each once at a time
+   */
+  let aheadWanted = new Set<string>();
+  const aheadLoading = new Set<string>();
+  $effect(() => {
+    const none = !!children && !vector;
+    const wanted = new Map<string, Tile>();
+    for (const tile of none ? [] : aheadTiles) wanted.set(tile.join('/'), tile);
+    untrack(() => {
+      aheadWanted = new Set(wanted.keys());
+      for (const [key, tile] of wanted) {
+        if (aheadLoading.has(key)) continue;
+        aheadLoading.add(key);
+        const still = () => aheadWanted.has(key);
+        const elevationKey = elevation
+          ? elevation(...ancestor(tile, elevationZoom(tile)).tile)
+          : null;
+        Promise.allSettled([
+          loadImage(tile, still, true),
+          elevationKey ? loadElevationTile(elevationKey, elevationEncoding) : null,
+        ]).then(() => aheadLoading.delete(key));
+      }
+    });
+  });
+
   /** Images a service doesn't have (ex. open ocean past the zoom it stops at there) */
   const missing = new Set<string>();
 
@@ -1975,16 +2195,18 @@
    * zoom 8 over open ocean), the nearest of its ancestors' (up to 8 zooms up) to show part of,
    * enlarged
    */
-  async function loadImage(tile: Tile) {
+  async function loadImage(tile: Tile, wanted?: () => boolean, later = false) {
     const top = Math.min(tile[2], imageMaxZoom);
     for (let z = top; z >= Math.max(0, top - 8); z--) {
       const imagePart = ancestor(tile, z);
       const imageKey = imageUrl(...imagePart.tile);
       if (missing.has(imageKey)) continue;
       try {
-        const image = await loadImageOf(imageKey);
+        const image = await loadImageOf(imageKey, wanted, later);
         return { image, imageKey, imagePart };
-      } catch {
+      } catch (error) {
+        // (Left out as no longer wanted, rather than missing)
+        if (error instanceof TurnDropped) throw error;
         missing.add(imageKey);
       }
     }
@@ -2033,16 +2255,26 @@
    */
   function standIn(tile: Tile, withElevation: boolean) {
     if (disableCache) return null;
-    const found = <T,>(deepest: number, peek: (part: Entry['imagePart']) => T | undefined) => {
+    const found = <T,>(
+      deepest: number,
+      peek: (part: Entry['imagePart']) => T | undefined,
+      reach = 6
+    ) => {
       const top = Math.min(tile[2], deepest);
-      for (let z = top; z >= Math.max(0, top - 6); z--) {
+      for (let z = top; z >= Math.max(0, top - reach); z--) {
         const part = ancestor(tile, z);
         const value = peek(part);
         if (value) return { part, value };
       }
       return null;
     };
-    const image = found(imageMaxZoom, (part) => peekImage(imageUrl(...part.tile)));
+    // Over terrain, from any ancestor's image (at the least, the backdrop's): blurry for a moment,
+    // but at its own height, rather than leaving the backdrop sunk beneath its neighbors to show
+    const image = found(
+      imageMaxZoom,
+      (part) => peekImage(imageUrl(...part.tile)),
+      withElevation ? Infinity : 6
+    );
     if (!image) return null;
     const terrain = withElevation
       ? found(elevationZoom(tile), (part) =>
@@ -2330,6 +2562,8 @@
     clearTimeout(lookTimer);
     cancelAnimationFrame(fadeFrame);
     for (const [key, entry] of [...entries]) remove(key, entry);
+    for (const kept of materials.values()) for (const material of kept) material.dispose();
+    materials.clear();
     layer.remove(group);
     outlineMaterial.dispose();
     scene.invalidate();

@@ -183,8 +183,9 @@ describe('GeoTile style', () => {
     await expect
       .poll(() => Math.max(...zooms()) - Math.min(...zooms()), { timeout: 5000 })
       .toBeGreaterThan(0);
-    const deepest = Math.max(...zooms());
     const named = await settled(() => all.texts().length);
+    // (Once its tiles have loaded: those loading stand in with a finer tile's names meanwhile)
+    const deepest = Math.max(...zooms());
     document.body.innerHTML = '';
 
     const near = renderStyle(

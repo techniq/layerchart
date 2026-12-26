@@ -12,6 +12,8 @@ import {
   type VectorTileLayer,
 } from 'layerchart/utils/vectorTile';
 
+import { nextTurn } from './frameBudget.js';
+
 // For the pointer to pick a tile's features (loaded with the code drawing them)
 export { getCachedVectorTile, vectorTileFeatureAt };
 
@@ -233,7 +235,9 @@ export async function loadVectorTileData(
   if (data) return data;
   let promise = loading.get(url);
   if (!promise) {
-    promise = loadVectorTile(url, tile, typeof format === 'function' ? format : decodeMvt)
+    const decode = typeof format === 'function' ? format : decodeMvt;
+    // Decoded in its turn (see `nextTurn`), a dozen arriving at once taking several frames
+    promise = loadVectorTile(url, tile, (bytes, at) => nextTurn().then(() => decode(bytes, at)))
       .then((data) => {
         setCachedVectorTile(url, data);
         return data;
