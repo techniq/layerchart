@@ -15,7 +15,7 @@
 <Chart height={320}>
 	<Bracket {data}>
 		{#snippet children({ nodes, links, columns, width })}
-			{@const cardWidth = Math.min(width / columns.length - 24, 180)}
+			{const cardWidth = $derived(Math.min(width / columns.length - 24, 180))}
 			<Layer type="svg">
 				{#each links as link (link.target.id)}
 					<Link

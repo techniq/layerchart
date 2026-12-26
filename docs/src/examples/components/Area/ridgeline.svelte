@@ -77,7 +77,7 @@
 >
 	<Layer>
 		{#each seriesData as series, i (series.name)}
-			{@const rowY = step + i * step}
+			{const rowY = $derived(step + i * step)}
 			<Group y={rowY}>
 				<Area
 					data={series.values}
@@ -91,7 +91,7 @@
 		{/each}
 
 		{#each categories as name, i}
-			{@const rowY = step + i * step}
+			{const rowY = $derived(step + i * step)}
 			<Text
 				value={name}
 				x={-8}

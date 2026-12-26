@@ -59,10 +59,10 @@
 						class="stroke-surface-100"
 					/>
 
-					{@const ticks = groupTicks(group, step)}
+					{const ticks = $derived(groupTicks(group, step))}
 					{#each ticks as tick, i}
-						{@const angle = tick.angle}
-						{@const isBottom = angle > Math.PI}
+						{const angle = $derived(tick.angle)}
+						{const isBottom = $derived(angle > Math.PI)}
 						<g transform="rotate({(angle * 180) / Math.PI - 90}) translate({outerRadius},0)">
 							<line x2="6" stroke="currentColor" />
 							{#if i === 0}

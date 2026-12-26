@@ -12,8 +12,8 @@
 <Chart height={200} padding={20}>
 	{#snippet children({ context })}
 		<Layer center>
-			{@const arcWidth = 20}
-			{@const maxValue = 100}
+			{const arcWidth = 20}
+			{const maxValue = 100}
 			<SpringValue {value} let:value={springValue}>
 				<Arc
 					value={springValue ?? 0}

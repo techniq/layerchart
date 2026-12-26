@@ -23,16 +23,19 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
-    {@const text = c.resolveTextValue(item.d)}
-    {@const resolvedFill = resolveColorProp(rest.fill, item.d, c.chartCtx.cScale)}
-    {@const resolvedFillOpacity = resolveStyleProp(rest.fillOpacity, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
-    {@const textAnchor = rest.textAnchor ?? 'start'}
-    {@const verticalAnchor = rest.verticalAnchor ?? 'end'}
-    {@const translateX = textAnchor === 'middle' ? '-50%' : textAnchor === 'end' ? '-100%' : '0%'}
-    {@const translateY =
-      verticalAnchor === 'middle' ? '-50%' : verticalAnchor === 'end' ? '-100%' : '0%'}
+    {const text = $derived(c.resolveTextValue(item.d))}
+    {const resolvedFill = $derived(resolveColorProp(rest.fill, item.d, c.chartCtx.cScale))}
+    {const resolvedFillOpacity = $derived(resolveStyleProp(rest.fillOpacity, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, item.d))}
+    {const textAnchor = $derived(rest.textAnchor ?? 'start')}
+    {const verticalAnchor = $derived(rest.verticalAnchor ?? 'end')}
+    {const translateX = $derived(
+      textAnchor === 'middle' ? '-50%' : textAnchor === 'end' ? '-100%' : '0%'
+    )}
+    {const translateY = $derived(
+      verticalAnchor === 'middle' ? '-50%' : verticalAnchor === 'end' ? '-100%' : '0%'
+    )}
     <div
       style:position="absolute"
       style:left="{getPixelValue(rest.dx ?? 0) + item.x}px"
@@ -56,11 +59,14 @@
     </div>
   {/each}
 {:else}
-  {@const textAnchor = rest.textAnchor ?? 'start'}
-  {@const verticalAnchor = rest.verticalAnchor ?? 'end'}
-  {@const translateX = textAnchor === 'middle' ? '-50%' : textAnchor === 'end' ? '-100%' : '0%'}
-  {@const translateY =
-    verticalAnchor === 'middle' ? '-50%' : verticalAnchor === 'end' ? '-100%' : '0%'}
+  {const textAnchor = $derived(rest.textAnchor ?? 'start')}
+  {const verticalAnchor = $derived(rest.verticalAnchor ?? 'end')}
+  {const translateX = $derived(
+    textAnchor === 'middle' ? '-50%' : textAnchor === 'end' ? '-100%' : '0%'
+  )}
+  {const translateY = $derived(
+    verticalAnchor === 'middle' ? '-50%' : verticalAnchor === 'end' ? '-100%' : '0%'
+  )}
   <div
     style:position="absolute"
     style:left="{(typeof rest.dx === 'number' ? rest.dx : 0) +

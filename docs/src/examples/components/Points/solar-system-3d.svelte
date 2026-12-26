@@ -197,33 +197,38 @@
 		height={600}
 	>
 		{#snippet children({ context })}
-			{@const sun = [context.xScale(0), context.yScale(0)] as [number, number]}
+			{const sun = $derived([context.xScale(0), context.yScale(0)] as [number, number])}
 			<!-- Pixels to a unit of distance as drawn (the orbits are drawn in a square) -->
-			{@const toPixels = Math.min(context.width, context.height) / (2 * reach)}
+			{const toPixels = $derived(Math.min(context.width, context.height) / (2 * reach))}
 			<!-- As large as each would like, but no more than 40% of the room between orbits -->
-			{@const radiusOf = (planet: Planet) =>
-				Math.max(1, Math.min(size(planet), room.get(planet.name)! * toPixels * 0.4))}
-			{@const sunRadius = Math.max(
-				1.5,
-				Math.min(scale === 'log' ? 14 : 7, out(PLANETS[0].elements[0]) * toPixels * 0.5)
+			{const radiusOf = $derived((planet: Planet) =>
+				Math.max(1, Math.min(size(planet), room.get(planet.name)! * toPixels * 0.4))
+			)}
+			{const sunRadius = $derived(
+				Math.max(
+					1.5,
+					Math.min(scale === 'log' ? 14 : 7, out(PLANETS[0].elements[0]) * toPixels * 0.5)
+				)
 			)}
 			<!-- Every one named, or to scale (where the inner planets huddle), those with room: from the
 			     outside in, where the orbits are far enough apart -->
-			{@const named = (() => {
-				if (scale === 'log') return new Set(PLANETS.map((planet) => planet.name));
-				let last = Infinity;
-				return new Set(
-					[...PLANETS]
-						.reverse()
-						.filter((planet) => {
-							const at = out(planet.elements[0]) * toPixels;
-							if (last - at < 28) return false;
-							last = at;
-							return true;
-						})
-						.map((planet) => planet.name)
-				);
-			})()}
+			{const named = $derived(
+				(() => {
+					if (scale === 'log') return new Set(PLANETS.map((planet) => planet.name));
+					let last = Infinity;
+					return new Set(
+						[...PLANETS]
+							.reverse()
+							.filter((planet) => {
+								const at = out(planet.elements[0]) * toPixels;
+								if (last - at < 28) return false;
+								last = at;
+								return true;
+							})
+							.map((planet) => planet.name)
+					);
+				})()
+			)}
 			<WebGL>
 				<!-- Lit by the Sun alone, with a little light from everywhere so the night sides show -->
 				<Light type="point" x={sun[0]} y={sun[1]} z={0} intensity={1.4} />
@@ -267,7 +272,7 @@
 				/>
 
 				<!-- Saturn's rings, around it as it goes -->
-				{@const saturn = planets.find((p) => p.rings)!}
+				{const saturn = $derived(planets.find((p) => p.rings)!)}
 				<Spline
 					data={rings}
 					g="ring"

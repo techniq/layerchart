@@ -44,8 +44,8 @@
 -->
 <ChartGroup>
 	{#snippet children({ group })}
-		{@const window = group.brush.active ? (group.brush.x as [Date, Date]) : undefined}
-		{@const visible = data.filter((d) => group.brush.contains({ x: d.date }))}
+		{const window = $derived(group.brush.active ? (group.brush.x as [Date, Date]) : undefined)}
+		{const visible = $derived(data.filter((d) => group.brush.contains({ x: d.date })))}
 
 		<div class="grid gap-2">
 			<LineChart

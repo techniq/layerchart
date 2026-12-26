@@ -333,7 +333,7 @@
   d: string,
   z?: [number, number]
 )}
-  {@const cell = item.cell}
+  {const cell = $derived(item.cell)}
   <Path
     pathData={d}
     {z}

@@ -269,7 +269,7 @@
 <Group {...restProps} class={clsx('lc-voronoi-g', classes.root, className)}>
   {#if clippedCells}
     {#each points as point, i}
-      {@const pieces = clippedCells[i]}
+      {const pieces = $derived(clippedCells[i])}
       {#if pieces.length}
         <CircleClipPath cx={point[0]} cy={point[1]} r={r ?? 0} disabled={disableClip}>
           <Path
@@ -292,7 +292,7 @@
   {:else if geo.projection}
     {#if geoPolygons}
       {#each geoPolygons.features as feature}
-        {@const point = r ? geo.projection?.(feature.properties.sitecoordinates) : null}
+        {const point = $derived(r ? geo.projection?.(feature.properties.sitecoordinates) : null)}
         <CircleClipPath
           cx={point?.[0]}
           cy={point?.[1]}
@@ -319,8 +319,10 @@
     {/if}
   {:else if voronoi}
     {#each points as point, i}
-      {@const plotted = toPlot ? plotPolygon(i) : null}
-      {@const pathData = toPlot ? plotted && `M${plotted.join('L')}Z` : voronoi.renderCell(i)}
+      {const plotted = $derived(toPlot ? plotPolygon(i) : null)}
+      {const pathData = $derived(
+        toPlot ? plotted && `M${plotted.join('L')}Z` : voronoi.renderCell(i)
+      )}
       {#if pathData}
         <!-- On an isometric chart, already cut to `r` on screen -->
         <CircleClipPath cx={point[0]} cy={point[1]} r={r ?? 0} disabled={disableClip || !!toPlot}>

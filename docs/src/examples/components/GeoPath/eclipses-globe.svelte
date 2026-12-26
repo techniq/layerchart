@@ -77,8 +77,9 @@
 			<GeoPath geojson={countries} class="stroke-surface-100/30 fill-surface-content" />
 
 			{#each eclipses.features as feature}
-				{@const hasColor =
-					context.tooltip.data == null || context.tooltip.data.ID === feature.properties.ID}
+				{const hasColor = $derived(
+					context.tooltip.data == null || context.tooltip.data.ID === feature.properties.ID
+				)}
 
 				<GeoPath
 					geojson={feature}

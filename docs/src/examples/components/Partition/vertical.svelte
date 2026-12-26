@@ -101,14 +101,15 @@
 						<Partition {hierarchy} bind:nodes orientation="vertical" {padding} {round}>
 							{#snippet children({ nodes })}
 								{#each nodes as node}
-									{@const nodeWidth = xScale(node.x1) - xScale(node.x0)}
-									{@const nodeHeight =
+									{const nodeWidth = $derived(xScale(node.x1) - xScale(node.x0))}
+									{const nodeHeight = $derived(
 										node.children || !fullSizeLeafNodes
 											? yScale(node.y1) - yScale(node.y0)
-											: context.height - yScale(node.y0)}
+											: context.height - yScale(node.y0)
+									)}
 									<Group x={xScale(node.x0)} y={yScale(node.y0)} onclick={() => (selected = node)}>
 										<RectClipPath width={nodeWidth} height={nodeHeight}>
-											{@const nodeColor = getNodeColor(node, colorBy)}
+											{const nodeColor = $derived(getNodeColor(node, colorBy))}
 											<g transition:fade={{ duration: 600 }}>
 												<Rect
 													width={nodeWidth}

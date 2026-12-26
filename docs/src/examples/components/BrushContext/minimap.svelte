@@ -84,7 +84,7 @@
 					<Points>
 						{#snippet children({ points })}
 							{#each points as point}
-								{@const isSelected = context.brush.contains(point.data)}
+								{const isSelected = $derived(context.brush.contains(point.data))}
 
 								<Circle
 									cx={point.x}

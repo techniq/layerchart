@@ -31,12 +31,12 @@
 	padding={20}
 	height={300}
 >
-	{@const dataByGroup = group(data, (d: any) => d.group)}
+	{const dataByGroup = $derived(group(data, (d: any) => d.group))}
 	<Layer>
 		<Axis placement="left" grid rule />
 		<Axis placement="bottom" rule />
 		{#each dataByGroup as [group, data]}
-			{@const color = groupColor(group)}
+			{const color = $derived(groupColor(group))}
 			<Points r={3} {data} fill={color} />
 			<Hull
 				{data}

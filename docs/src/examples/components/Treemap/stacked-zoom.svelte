@@ -96,10 +96,10 @@
 									y={yScale(node.y0)}
 									onclick={() => (node.children ? (selected = node) : null)}
 								>
-									{@const nodeWidth = xScale(node.x1) - xScale(node.x0)}
-									{@const nodeHeight = yScale(node.y1) - yScale(node.y0)}
+									{const nodeWidth = $derived(xScale(node.x1) - xScale(node.x0))}
+									{const nodeHeight = $derived(yScale(node.y1) - yScale(node.y0))}
 									<RectClipPath width={nodeWidth} height={nodeHeight}>
-										{@const nodeColor = getNodeColor(node, config.colorBy)}
+										{const nodeColor = $derived(getNodeColor(node, config.colorBy))}
 										{#if isNodeVisible( node, nodes.find((n) => n.data.name === selected.data.name && n.depth === selected.depth) )}
 											<g transition:fade={{ duration: 600 }}>
 												<Rect

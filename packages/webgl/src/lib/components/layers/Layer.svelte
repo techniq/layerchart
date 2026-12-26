@@ -37,12 +37,12 @@
 {/snippet}
 
 {#if layer === 'webgl'}
-  {@const {
+  {const {
     type: _,
     center,
     children,
     ...rest
-  } = props as { type?: 'webgl'; center?: boolean | 'x' | 'y' } & WebGLProps}
+  } = $derived(props as { type?: 'webgl'; center?: boolean | 'x' | 'y' } & WebGLProps)}
   <!-- `center`, as the core layers take it: what's inside placed about the plot's center -->
   <WebGL {...rest}>
     {#if center}

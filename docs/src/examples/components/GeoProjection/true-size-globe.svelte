@@ -308,8 +308,8 @@
 						padding={{ top: 4, bottom: 4, left: 4, right: 4 }}
 					>
 						{#snippet children({ context })}
-							{@const globeR = Math.min(context.width, context.height) / 2}
-							{@const vp = viewportRectSize(globeR)}
+							{const globeR = $derived(Math.min(context.width, context.height) / 2)}
+							{const vp = $derived(viewportRectSize(globeR))}
 							<Layer>
 								<GeoPath
 									geojson={{ type: 'Sphere' }}
@@ -347,8 +347,8 @@
 						padding={{ top: 4, bottom: 4, left: 4, right: 4 }}
 					>
 						{#snippet children({ context })}
-							{@const globeR = Math.min(context.width, context.height) / 2}
-							{@const vp = viewportRectSize(globeR)}
+							{const globeR = $derived(Math.min(context.width, context.height) / 2)}
+							{const vp = $derived(viewportRectSize(globeR))}
 							<Layer>
 								<GeoPath
 									geojson={{ type: 'Sphere' }}
@@ -388,8 +388,7 @@
 			<div
 				bind:clientWidth={comparisonContainerW}
 				bind:clientHeight={comparisonContainerH}
-				class="h-108 cursor-grab overflow-hidden"
-				class:cursor-grabbing={draggingBoth}
+				class={['h-108 overflow-hidden', draggingBoth ? 'cursor-grabbing' : 'cursor-grab']}
 				role="application"
 				onpointerdown={startBothDrag}
 				onpointermove={onBothDrag}
@@ -412,10 +411,10 @@
 					padding={{ top: 0, bottom: 0, left: 0, right: 0 }}
 				>
 					{#snippet children({ context })}
-						{@const baseScale = Math.min(context.width, context.height) / 2}
-						{@const scale = baseScale * context.transform.scale}
-						{@const cx = context.width / 2}
-						{@const cy = context.height / 2}
+						{const baseScale = $derived(Math.min(context.width, context.height) / 2)}
+						{const scale = $derived(baseScale * context.transform.scale)}
+						{const cx = $derived(context.width / 2)}
+						{const cy = $derived(context.height / 2)}
 
 						<!-- Region A -->
 						<Layer ignoreTransform>

@@ -22,13 +22,12 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
-    {@const resolvedStroke = resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale)}
-    {@const resolvedStrokeWidth = resolveStyleProp(rest.strokeWidth, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
-    {@const { angle, length } = pointsToAngleAndLength(
-      { x: item.x1, y: item.y1 },
-      { x: item.x2, y: item.y2 }
+    {const resolvedStroke = $derived(resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(rest.strokeWidth, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, item.d))}
+    {const { angle, length } = $derived(
+      pointsToAngleAndLength({ x: item.x1, y: item.y1 }, { x: item.x2, y: item.y2 })
     )}
     <div
       style:position="absolute"
@@ -48,9 +47,8 @@
     ></div>
   {/each}
 {:else}
-  {@const { angle, length } = pointsToAngleAndLength(
-    { x: c.motionX1, y: c.motionY1 },
-    { x: c.motionX2, y: c.motionY2 }
+  {const { angle, length } = $derived(
+    pointsToAngleAndLength({ x: c.motionX1, y: c.motionY1 }, { x: c.motionX2, y: c.motionY2 })
   )}
   <!-- STYLE-TODO: Should html use stroke for fill? -->
   <div

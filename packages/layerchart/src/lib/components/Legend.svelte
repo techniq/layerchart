@@ -476,12 +476,12 @@
       seriesItems,
     })}
   {:else if variant === 'ramp'}
-    {@const indicatorSize = 6}
-    {@const tickLabelY = height + tickLengthProp + tickFontSize}
+    {const indicatorSize = 6}
+    {const tickLabelY = $derived(height + tickLengthProp + tickFontSize)}
     <!-- A threshold scale's ticks are the edges between its swatches, by index, each labelled with
          its threshold -->
-    {@const thresholdTicks = scaleConfig.thresholds ? scaleConfig.tickValues : undefined}
-    {@const svgHeight = tickLabelY}
+    {const thresholdTicks = $derived(scaleConfig.thresholds ? scaleConfig.tickValues : undefined)}
+    {const svgHeight = $derived(tickLabelY)}
     <svg
       {width}
       height={svgHeight}

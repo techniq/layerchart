@@ -214,7 +214,7 @@
 	tooltipContext={{ mode: 'quadtree' }}
 >
 	{#snippet children({ context })}
-		{@const highlightId = context.tooltip.data?.teamId}
+		{const highlightId = $derived(context.tooltip.data?.teamId)}
 		<Layer>
 			<LinearGradient
 				id="gradient-improved"
@@ -253,8 +253,8 @@
 			/>
 
 			{#each teamsInDrawOrder(highlightId) as team (team.id)}
-				{@const segments = teamSegments(team.id)}
-				{@const ranks = segments.flat()}
+				{const segments = $derived(teamSegments(team.id))}
+				{const ranks = $derived(segments.flat())}
 				<Group
 					opacity={highlightId == null || highlightId === team.id ? 1 : 0.15}
 					class="transition-opacity duration-200"
@@ -290,11 +290,11 @@
 		{#if !hideTooltip}
 			<Tooltip.Root {context}>
 				{#snippet children({ data: d })}
-					{@const team = teamsById.get(d.teamId)}
-					{@const gameWindow = pollWindow(d.week)}
-					{@const games = gameWindow
-						? getTeamGames({ sport, season: data.season, teamId: d.teamId })
-						: undefined}
+					{const team = $derived(teamsById.get(d.teamId))}
+					{const gameWindow = $derived(pollWindow(d.week))}
+					{const games = $derived(
+						gameWindow ? getTeamGames({ sport, season: data.season, teamId: d.teamId }) : undefined
+					)}
 					<Tooltip.Header>
 						<div class="flex items-center gap-2">
 							<img src={team?.[logoKey]} alt="" class="size-5" />

@@ -31,12 +31,12 @@
 	{#snippet children({ context })}
 		<Layer center>
 			{#each { length: layerCount } as _, layerIndex}
-				{@const layer = layerIndex + 1}
+				{const layer = $derived(layerIndex + 1)}
 				{#each { length: divisions } as _, segmentIndex}
-					{@const segmentAngle = (2 * Math.PI) / divisions}
-					{@const startAngle = segmentIndex * segmentAngle}
-					{@const endAngle = (segmentIndex + 1) * segmentAngle}
-					{@const color = wheelSegmentColor(startAngle, layer)}
+					{const segmentAngle = $derived((2 * Math.PI) / divisions)}
+					{const startAngle = $derived(segmentIndex * segmentAngle)}
+					{const endAngle = $derived((segmentIndex + 1) * segmentAngle)}
+					{const color = $derived(wheelSegmentColor(startAngle, layer))}
 					<Arc
 						{startAngle}
 						{endAngle}

@@ -26,7 +26,7 @@
 	height={300}
 >
 	{#snippet children({ context })}
-		{@const avg = mean(data, (d) => d.value)}
+		{const avg = $derived(mean(data, (d) => d.value))}
 		<Layer>
 			<Axis placement="bottom" grid rule />
 			<Axis placement="left" rule />

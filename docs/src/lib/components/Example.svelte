@@ -54,7 +54,7 @@
 	} from 'layerchart';
 
 	const settings = getSettings();
-	import { movable } from '$lib/actions/movable';
+	import { movable } from '$lib/attachments/movable';
 	import { nativeWebGLExamples, webglExamples } from 'virtual:webgl-examples';
 
 	let {
@@ -394,15 +394,15 @@
 						<div
 							class="absolute top-0 right-0 bottom-0 flex items-center w-3 cursor-ew-resize select-none hover:bg-surface-content/5 transition-opacity screenshot-hidden"
 							title="Drag to resize"
-							use:movable={{
+							{@attach movable({
 								axis: 'x',
-								onMove: (e) => {
-									const newWidth = (containerWidth ?? containerEl?.offsetWidth ?? 0) + e.detail.dx;
+								onMove: ({ dx }) => {
+									const newWidth = (containerWidth ?? containerEl?.offsetWidth ?? 0) + dx;
 									if (newWidth >= minWidth) {
 										containerWidth = newWidth;
 									}
 								}
-							}}
+							})}
 						>
 							<LucideGripVertical class="text-surface-content/50" />
 						</div>

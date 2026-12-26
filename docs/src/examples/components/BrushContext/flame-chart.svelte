@@ -152,14 +152,14 @@
 		<Layer class="cursor-grab">
 			<Axis placement="bottom" rule format={(v) => `${format(v, 'integer')} ms`} />
 			{#each frames as frame (frame.name + '@' + frame.start)}
-				{@const x0 = context.xScale(frame.start)}
-				{@const x1 = context.xScale(frame.end)}
-				{@const nodeWidth = x1 - x0}
+				{const x0 = $derived(context.xScale(frame.start))}
+				{const x1 = $derived(context.xScale(frame.end))}
+				{const nodeWidth = $derived(x1 - x0)}
 				{#if x1 > 0 && x0 < context.width && nodeWidth > 0.3}
 					<!-- Pin the label to the visible-left edge and truncate at the frame's right edge
 					     (or the viewport), so partially-scrolled frames stay readable -->
-					{@const labelLeft = Math.max(0, -x0)}
-					{@const labelRight = Math.min(nodeWidth, context.width - x0)}
+					{const labelLeft = $derived(Math.max(0, -x0))}
+					{const labelRight = $derived(Math.min(nodeWidth, context.width - x0))}
 					<Group
 						x={x0}
 						y={frame.depth * rowHeight}

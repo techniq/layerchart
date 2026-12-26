@@ -122,14 +122,16 @@
 						<Partition hierarchy={root} size={[1, 1]} bind:nodes>
 							{#snippet children({ nodes })}
 								{#each nodes as node (nodeId(node))}
-									{@const x0 = Math.max(0, Math.min(context.width, xScale(node.x0)))}
-									{@const x1 = Math.max(0, Math.min(context.width, xScale(node.x1)))}
-									{@const nodeWidth = x1 - x0}
+									{const x0 = $derived(Math.max(0, Math.min(context.width, xScale(node.x0))))}
+									{const x1 = $derived(Math.max(0, Math.min(context.width, xScale(node.x1))))}
+									{const nodeWidth = $derived(x1 - x0)}
 									{#if nodeWidth > 0.25}
-										{@const id = nodeId(node)}
-										{@const hovered = hoveredId === id}
+										{const id = $derived(nodeId(node))}
+										{const hovered = $derived(hoveredId === id)}
 										<!-- row index, reflected for the bottom-up "flame" layout -->
-										{@const row = layout === 'flame' ? root.height - node.depth : node.depth}
+										{const row = $derived(
+											layout === 'flame' ? root.height - node.depth : node.depth
+										)}
 										<Group
 											x={x0}
 											y={row * rowHeight}
@@ -175,8 +177,8 @@
 
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const self = data.data.value ?? 0}
-				{@const total = data.value ?? 0}
+				{const self = $derived(data.data.value ?? 0)}
+				{const total = $derived(data.value ?? 0)}
 				<Tooltip.Header>{data.data.name}</Tooltip.Header>
 				<Tooltip.List>
 					<Tooltip.Item

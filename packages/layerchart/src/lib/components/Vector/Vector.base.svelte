@@ -189,8 +189,8 @@
 {#if children}
   {#if dataMode}
     {#each resolvedItems as item (item.key)}
-      {@const offset = getAnchorOffset(item.length)}
-      {@const resolvedClass = resolveStyleProp(className, item.d)}
+      {const offset = $derived(getAnchorOffset(item.length))}
+      {const resolvedClass = $derived(resolveStyleProp(className, item.d))}
       <g transform="translate({item.x},{item.y}) rotate({item.rotate})" class={resolvedClass}>
         <g transform="translate(0,{offset})">
           {@render children({ length: item.length, d: item.d })}
@@ -198,7 +198,7 @@
       </g>
     {/each}
   {:else}
-    {@const offset = getAnchorOffset(motionLength.current)}
+    {const offset = $derived(getAnchorOffset(motionLength.current))}
     <g transform="translate({motionX.current},{motionY.current}) rotate({pixelRotate})">
       <g transform="translate(0,{offset})">
         {@render children({ length: motionLength.current })}
@@ -207,12 +207,12 @@
   {/if}
 {:else if dataMode && hasPerItemStyles}
   {#each resolvedItems as item (item.key)}
-    {@const resolvedFill = resolveColorProp(fill, item.d, chartCtx.cScale)}
-    {@const resolvedStroke = resolveColorProp(stroke, item.d, chartCtx.cScale)}
-    {@const resolvedFillOpacity = resolveStyleProp(fillOpacity, item.d)}
-    {@const resolvedStrokeWidth = resolveStyleProp(strokeWidth, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(className, item.d)}
+    {const resolvedFill = $derived(resolveColorProp(fill, item.d, chartCtx.cScale))}
+    {const resolvedStroke = $derived(resolveColorProp(stroke, item.d, chartCtx.cScale))}
+    {const resolvedFillOpacity = $derived(resolveStyleProp(fillOpacity, item.d))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(strokeWidth, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(className, item.d))}
     <Path
       pathData={getAbsolutePathData(item.x, item.y, item.length, item.rotate)}
       fill={resolvedFill}

@@ -86,11 +86,12 @@
 			<GeoPath geojson={states} class="fill-surface-200 stroke-surface-content/20" />
 
 			<!-- Back to front, each pin's stem then its head, so nearer pins stand in front -->
-			{@const at = (pin: (typeof pins)[number]) =>
-				context.geo.projection?.([pin.x, pin.y]) ?? [0, 0]}
+			{const at = $derived(
+				(pin: (typeof pins)[number]) => context.geo.projection?.([pin.x, pin.y]) ?? [0, 0]
+			)}
 			{#each context.backToFront(pins, at) as pin (pin.name)}
-				{@const [x, y] = at(pin)}
-				{@const height = context.zScale(pin.population)}
+				{const [x, y] = $derived(at(pin))}
+				{const height = $derived(context.zScale(pin.population))}
 				<Line x1={x} y1={y} x2={x} y2={y} z2={height} class="stroke-surface-content/50" />
 				<Circle
 					cx={x}

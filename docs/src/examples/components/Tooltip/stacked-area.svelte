@@ -59,7 +59,7 @@
 			<Axis placement="bottom" rule />
 
 			{#each data as seriesData}
-				{@const color = context.cGet(seriesData)}
+				{const color = $derived(context.cGet(seriesData))}
 				<Area
 					data={seriesData}
 					line={{ stroke: color, 'stroke-width': 2 }}

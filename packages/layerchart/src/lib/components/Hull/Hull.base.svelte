@@ -78,7 +78,7 @@
 
 <Group {...restProps} class={clsx('lc-hull-g', classes.root, className)} bind:ref>
   {#if geo.projection}
-    {@const polygon = geoVoronoi().hull(points)}
+    {const polygon = $derived(geoVoronoi().hull(points))}
     <GeoPath
       geojson={polygon}
       {curve}
@@ -94,8 +94,8 @@
       {onpointerleave}
     />
   {:else}
-    {@const delaunay = Delaunay.from(points)}
-    {@const polygon = delaunay.hullPolygon()}
+    {const delaunay = $derived(Delaunay.from(points))}
+    {const polygon = $derived(delaunay.hullPolygon())}
     <Spline
       data={polygon}
       x={(d: any) => d[0]}

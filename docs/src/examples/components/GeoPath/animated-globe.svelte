@@ -19,6 +19,7 @@
 	import { GeoPath, Graticule } from 'layerchart/geo';
 	import { Button } from 'svelte-ux';
 	import { sortFunc } from '@layerstack/utils';
+	import { fromAction } from 'svelte/attachments';
 	import { scrollIntoView } from '@layerstack/svelte-actions';
 	import { cls } from '@layerstack/tailwind';
 	import { TimerState } from '@layerstack/svelte-state';
@@ -165,8 +166,8 @@
 
 	<div class="h-75 sm:h-full overflow-auto scrollbar-none">
 		{#each countries.features.sort(sortFunc('properties.name')) as country (country)}
-			{@const isSelected = selectedFeature?.properties.name === country.properties.name}
-			<div use:scrollIntoView={{ condition: isSelected }}>
+			{const isSelected = $derived(selectedFeature?.properties.name === country.properties.name)}
+			<div {@attach fromAction(scrollIntoView, () => ({ condition: isSelected }))}>
 				<Button
 					variant={isSelected ? 'fill-light' : 'default'}
 					color={isSelected ? 'primary' : 'default'}

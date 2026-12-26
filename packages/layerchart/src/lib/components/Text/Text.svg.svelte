@@ -55,14 +55,14 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
-    {@const text = c.resolveTextValue(item.d)}
-    {@const resolvedFill = resolveColorProp(rest.fill, item.d, c.chartCtx.cScale)}
-    {@const resolvedStroke = resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale)}
-    {@const resolvedFillOpacity = resolveStyleProp(rest.fillOpacity, item.d)}
-    {@const resolvedStrokeWidth = resolveStyleProp(rest.strokeWidth, item.d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
-    {@const dataRotateTransform = rotate ? `rotate(${rotate}, ${item.x}, ${item.y})` : ''}
+    {const text = $derived(c.resolveTextValue(item.d))}
+    {const resolvedFill = $derived(resolveColorProp(rest.fill, item.d, c.chartCtx.cScale))}
+    {const resolvedStroke = $derived(resolveColorProp(rest.stroke, item.d, c.chartCtx.cScale))}
+    {const resolvedFillOpacity = $derived(resolveStyleProp(rest.fillOpacity, item.d))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(rest.strokeWidth, item.d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, item.d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, item.d))}
+    {const dataRotateTransform = $derived(rotate ? `rotate(${rotate}, ${item.x}, ${item.y})` : '')}
     <svg x={dx ?? 0} y={dy ?? 0} {...rest.svgProps} class={['lc-text-svg', rest.svgProps?.class]}>
       <text
         {...attributes}

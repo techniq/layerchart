@@ -110,9 +110,9 @@
 								onpointermove={(e) => context.tooltip.show(e, node)}
 								onpointerleave={context.tooltip.hide}
 							>
-								{@const nodeWidth = node.x1 - node.x0}
-								{@const nodeHeight = node.y1 - node.y0}
-								{@const nodeColor = getNodeColor(node, config.colorBy)}
+								{const nodeWidth = $derived(node.x1 - node.x0)}
+								{const nodeHeight = $derived(node.y1 - node.y0)}
+								{const nodeColor = $derived(getNodeColor(node, config.colorBy))}
 								<g transition:fade={{ duration: 600 }}>
 									<Rect
 										width={nodeWidth}

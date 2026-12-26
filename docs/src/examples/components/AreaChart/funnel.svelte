@@ -58,12 +58,12 @@
 	height={400}
 >
 	{#snippet marks({ context })}
-		{@const segmentWidth = context.width / (funnelSegments.length - 1)}
-		{@const areas = [
+		{const segmentWidth = $derived(context.width / (funnelSegments.length - 1))}
+		{const areas = $derived([
 			{ padding: 0, opacity: 1 },
 			{ padding: 10, opacity: 0.2 },
 			{ padding: 20, opacity: 0.1 }
-		]}
+		])}
 
 		<LinearGradient class="from-primary/50 to-secondary/10">
 			{#snippet children({ gradient })}

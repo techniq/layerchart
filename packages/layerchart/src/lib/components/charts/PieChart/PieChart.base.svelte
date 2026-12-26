@@ -247,7 +247,7 @@
             <Pie {...getPieProps(s, seriesIdx)}>
               {#snippet children({ arcs }: { arcs: PieArcDatum<any>[] })}
                 {#each arcs as arcData, arcIdx (`${seriesIdx}-${arcIdx}`)}
-                  {@const arcProps = getArcProps(s, seriesIdx, arcData, arcIdx)}
+                  {const arcProps = $derived(getArcProps(s, seriesIdx, arcData, arcIdx))}
                   {#if typeof arc === 'function'}
                     {@render arc({
                       ...snippetProps,
@@ -270,7 +270,7 @@
                         outerRadius: arcOuterRadius,
                         getArcTextProps,
                       }: any)}
-                        {@const { value: labelValue, ...labelRest } = labelsConfig}
+                        {const { value: labelValue, ...labelRest } = $derived(labelsConfig)}
                         <ArcLabel
                           {centroid}
                           {startAngle}

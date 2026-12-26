@@ -143,10 +143,15 @@
   width={ctx.containerWidth}
   height={ctx.containerHeight}
   style:z-index={zIndex}
-  class={['lc-layout-svg', className]}
-  class:disablePointerEvents={pointerEvents === false}
-  class:clip={clipped}
-  class:stretched={typeof ignoreTransform === 'string'}
+  class={[
+    'lc-layout-svg',
+    {
+      disablePointerEvents: pointerEvents === false,
+      clip: clipped,
+      stretched: typeof ignoreTransform === 'string',
+    },
+    className,
+  ]}
   role="figure"
   {...attributes}
 >

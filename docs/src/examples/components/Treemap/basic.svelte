@@ -38,8 +38,8 @@
 			{#snippet children({ nodes })}
 				{#each nodes.filter((n) => n.depth > 0) as node}
 					<Group x={node.x0} y={node.y0}>
-						{@const nodeWidth = node.x1 - node.x0}
-						{@const nodeHeight = node.y1 - node.y0}
+						{const nodeWidth = $derived(node.x1 - node.x0)}
+						{const nodeHeight = $derived(node.y1 - node.y0)}
 						<Rect
 							width={nodeWidth}
 							height={nodeHeight}

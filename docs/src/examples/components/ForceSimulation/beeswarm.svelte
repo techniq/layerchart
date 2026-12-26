@@ -29,7 +29,7 @@
 	height={300}
 >
 	{#snippet children({ context })}
-		{@const r = 6}
+		{const r = 6}
 		<Layer>
 			<Axis placement="bottom" format="none" rule grid />
 			<ForceSimulation

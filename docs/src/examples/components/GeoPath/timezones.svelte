@@ -190,7 +190,7 @@
 
 	<Tooltip.Root>
 		{#snippet children({ data })}
-			{@const { tz_name1st, time_zone, places } = data.properties}
+			{const { tz_name1st, time_zone, places } = $derived(data.properties)}
 			<Tooltip.List>
 				<Tooltip.Item label="Name" value={tz_name1st} />
 				<Tooltip.Item label="Places" value={places} classes={{ value: 'max-w-[200px]' }} />

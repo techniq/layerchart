@@ -31,10 +31,11 @@
 			<Pie>
 				{#snippet children({ arcs })}
 					{#each arcs as arc}
-						{@const colors = keyClasses[arc.index]}
-						{@const isHighlighted = context.tooltip.data?.date === arc.data.date}
-						{@const isFaded =
-							context.tooltip.data != null && context.tooltip.data.date !== arc.data.date}
+						{const colors = $derived(keyClasses[arc.index])}
+						{const isHighlighted = $derived(context.tooltip.data?.date === arc.data.date)}
+						{const isFaded = $derived(
+							context.tooltip.data != null && context.tooltip.data.date !== arc.data.date
+						)}
 						<Group
 							onpointerenter={(e) => context.tooltip.show(e, arc.data)}
 							onpointermove={(e) => context.tooltip.show(e, arc.data)}

@@ -31,7 +31,7 @@ Understanding how `<Chart>` is structured helps you place components in the righ
 
 <div class="text-xs font-mono not-prose flex flex-col -space-y-px">
 	{#each layers as layer}
-		{@const ml = layer.indent === 1 ? 'ml-4' : layer.indent === 2 ? 'ml-8' : ''}
+		{const ml = $derived(layer.indent === 1 ? 'ml-4' : layer.indent === 2 ? 'ml-8' : '')}
 		<div class="border border-surface-content/15 {ml} px-3 py-1.5 bg-surface-content/5 text-surface-content/40">
 			{layer.name}
 			{#each layer.types ?? [] as type}

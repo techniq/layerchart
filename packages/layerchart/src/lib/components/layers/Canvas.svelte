@@ -447,8 +447,7 @@
 <canvas
   bind:this={ref}
   style:z-index={zIndex}
-  class={['lc-layout-canvas', className]}
-  class:disablePointerEvents={pointerEvents === false}
+  class={['lc-layout-canvas', { disablePointerEvents: pointerEvents === false }, className]}
   onclick={(e) => {
     const node = getPointerNode(e);
     bubbleEvent(node, 'click', e);
@@ -497,7 +496,7 @@
 </canvas>
 
 <!-- Hit canvas used for hidden context -->
-<canvas bind:this={hitCanvasElement} class="lc-hit-canvas" class:debug></canvas>
+<canvas bind:this={hitCanvasElement} class={['lc-hit-canvas', { debug }]}></canvas>
 
 <Facet>
   {#snippet children({ facet })}

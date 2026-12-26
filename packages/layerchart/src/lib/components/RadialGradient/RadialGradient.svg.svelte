@@ -47,7 +47,7 @@
     {#if stopsContent}
       {@render stopsContent()}
     {:else if stops}
-      {@const stopClass = clsx('lc-radial-gradient-stop', className)}
+      {const stopClass = $derived(clsx('lc-radial-gradient-stop', className))}
       {#each stops as stop, i}
         {#if Array.isArray(stop)}
           <stop offset={stop[0]} stop-color={stop[1]} class={stopClass} />

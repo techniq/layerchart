@@ -746,9 +746,11 @@
 
 {#if pathData == null && (startContent || endContent)}
   {#each groups as members, g (g)}
-    {@const ends = pathEnds(
-      members.map((i) => drawn[i] ?? lines[i].positions),
-      progress[g]
+    {const ends = $derived(
+      pathEnds(
+        members.map((i) => drawn[i] ?? lines[i].positions),
+        progress[g]
+      )
     )}
     {#if ends}
       <PathEnds start={ends.start} end={ends.end} {startContent} {endContent} />

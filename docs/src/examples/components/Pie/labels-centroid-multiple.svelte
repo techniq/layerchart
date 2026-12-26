@@ -23,7 +23,7 @@
 		<Pie>
 			{#snippet children({ arcs })}
 				{#each arcs as arc}
-					{@const colors = keyClasses[arc.index]}
+					{const colors = $derived(keyClasses[arc.index])}
 					<Arc
 						startAngle={arc.startAngle}
 						endAngle={arc.endAngle}
@@ -31,7 +31,7 @@
 						class={colors.shape}
 					>
 						{#snippet children({ getArcTextProps })}
-							{@const textProps = getArcTextProps('centroid')}
+							{const textProps = $derived(getArcTextProps('centroid'))}
 							<Text
 								value={format(arc.data.value / dataSum, 'percent')}
 								{...textProps}

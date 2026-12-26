@@ -43,7 +43,7 @@
 -->
 <ChartGroup brush={{ x: initialRange }}>
 	{#snippet children({ group })}
-		{@const selection = group.brush.active ? (group.brush.x as any) : undefined}
+		{const selection = $derived(group.brush.active ? (group.brush.x as any) : undefined)}
 		<div class="grid grid-cols-2 gap-4">
 			{#each seriesData as data, i (i)}
 				<div class="border rounded-sm p-4 grid gap-1" style:--chart-color={colorScale(String(i))}>

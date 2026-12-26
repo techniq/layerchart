@@ -98,10 +98,10 @@
 		/>
 
 		{#if showControls}
-			{@const xScale = context.xScale as (value: Date | number) => number}
-			{@const yScale = context.yScale as (value: number) => number}
-			{@const xInvert = (context.xScale as any).invert as (value: number) => Date}
-			{@const yInvert = (context.yScale as any).invert as (value: number) => number}
+			{const xScale = $derived(context.xScale as (value: Date | number) => number)}
+			{const yScale = $derived(context.yScale as (value: number) => number)}
+			{const xInvert = $derived((context.xScale as any).invert as (value: number) => Date)}
+			{const yInvert = $derived((context.yScale as any).invert as (value: number) => number)}
 
 			<!-- drag start point -->
 			<Circle

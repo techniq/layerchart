@@ -77,7 +77,7 @@
 		>
 		<Vector x={480} y={120} {length} {rotate} {anchor}>
 			{#snippet children({ length: len })}
-				{@const s = len / 2}
+				{const s = $derived(len / 2)}
 				<Polygon
 					points={[
 						{ x: 0, y: -s },

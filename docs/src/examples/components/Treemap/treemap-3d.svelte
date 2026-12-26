@@ -141,7 +141,7 @@
 						node (a canvas draws in mount order)
 					-->
 					{#each nodes as node}
-						{@const top = context.zScale(node.depth + 1)}
+						{const top = $derived(context.zScale(node.depth + 1))}
 						<Rect
 							x={node.x0}
 							y={node.y0}
@@ -155,7 +155,7 @@
 							onpointerleave={context.tooltip.hide}
 						/>
 						{#if !node.children}
-							{@const label = leafLabel(node)}
+							{const label = $derived(leafLabel(node))}
 							{#if label.fontSize >= 2}
 								<!-- Lying on the box's top, so nearer boxes drawn later cover it -->
 								<Text

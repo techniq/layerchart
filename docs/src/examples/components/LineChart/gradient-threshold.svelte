@@ -12,8 +12,9 @@
 
 <LineChart {data} x="date" y="value" yDomain={null} height={300}>
 	{#snippet marks({ context })}
-		{@const thresholdOffset =
-			context.yScale(50) / (context.height + context.padding.top + context.padding.bottom)}
+		{const thresholdOffset = $derived(
+			context.yScale(50) / (context.height + context.padding.top + context.padding.bottom)
+		)}
 		<LinearGradient
 			stops={[
 				[thresholdOffset, 'var(--color-danger)'],
@@ -42,7 +43,7 @@
 	{#snippet tooltip({ context })}
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const value = context.y(data)}
+				{const value = $derived(context.y(data))}
 				<Tooltip.Header>{format(context.x(data))}</Tooltip.Header>
 				<Tooltip.List>
 					<Tooltip.Item

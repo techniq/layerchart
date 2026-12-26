@@ -28,9 +28,9 @@
 			the group, otherwise the committed domain.  `[null, null]` rather than `undefined` is what
 			clears a controlled brush — `undefined` means "uncontrolled", so the rectangle would stick.
 		-->
-		{@const viewport = group.brush.active ? group.brush : group.domain}
-		{@const viewportX = (viewport.x ?? [null, null]) as any}
-		{@const viewportY = (viewport.y ?? [null, null]) as any}
+		{const viewport = $derived(group.brush.active ? group.brush : group.domain)}
+		{const viewportX = $derived((viewport.x ?? [null, null]) as any)}
+		{const viewportY = $derived((viewport.y ?? [null, null]) as any)}
 
 		<div class="relative">
 			<Chart
@@ -65,7 +65,7 @@
 							<Points>
 								{#snippet children({ points })}
 									{#each points as point}
-										{@const isSelected = context.brush.contains(point.data)}
+										{const isSelected = $derived(context.brush.contains(point.data))}
 
 										<Circle
 											cx={point.x}

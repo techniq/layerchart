@@ -20,7 +20,7 @@
 		<Pie>
 			{#snippet children({ arcs })}
 				{#each arcs as arc}
-					{@const colors = keyClasses[arc.index]}
+					{const colors = $derived(keyClasses[arc.index])}
 					<Arc
 						startAngle={arc.startAngle}
 						endAngle={arc.endAngle}

@@ -22,8 +22,8 @@
 	height={300}
 >
 	{#snippet children({ context })}
-		{@const thresholdValue = 0}
-		{@const thresholdOffset = context.yScale(thresholdValue) / context.containerHeight}
+		{const thresholdValue = 0}
+		{const thresholdOffset = $derived(context.yScale(thresholdValue) / context.containerHeight)}
 		<Layer>
 			<Axis placement="left" grid rule />
 			<Axis placement="bottom" />

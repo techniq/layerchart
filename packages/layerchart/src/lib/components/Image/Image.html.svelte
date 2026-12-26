@@ -67,7 +67,7 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
-    {@const resolvedHrefValue = c.resolveHref(item.d)}
+    {const resolvedHrefValue = $derived(c.resolveHref(item.d))}
     <img
       src={resolvedHrefValue}
       alt=""

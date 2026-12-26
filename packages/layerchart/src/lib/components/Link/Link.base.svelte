@@ -306,9 +306,10 @@
 
 {#if isRowsMode}
   {#each arrayRows as d, i (i)}
-    {@const { source, target } = resolveArrayCoords(d)}
-    {@const resolvedStroke =
-      resolvePerDatum(strokeProp, d) ?? (isArrayMode && ctx.config.c ? ctx.cGet(d) : undefined)}
+    {const { source, target } = $derived(resolveArrayCoords(d))}
+    {const resolvedStroke = $derived(
+      resolvePerDatum(strokeProp, d) ?? (isArrayMode && ctx.config.c ? ctx.cGet(d) : undefined)
+    )}
     <Path
       pathData={linkPath(source, target, d)}
       {marker}

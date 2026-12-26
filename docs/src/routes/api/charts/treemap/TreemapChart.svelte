@@ -48,9 +48,9 @@
 	<Treemap hierarchy={root} paddingOuter={4} paddingInner={4} paddingTop={20}>
 		{#snippet children({ nodes })}
 			{#each nodes as node}
-				{@const nodeWidth = node.x1 - node.x0}
-				{@const nodeHeight = node.y1 - node.y0}
-				{@const nodeColor = getNodeColor(node)}
+				{const nodeWidth = $derived(node.x1 - node.x0)}
+				{const nodeHeight = $derived(node.y1 - node.y0)}
+				{const nodeColor = $derived(getNodeColor(node))}
 				<Group x={node.x0} y={node.y0}>
 					<Rect
 						width={nodeWidth}

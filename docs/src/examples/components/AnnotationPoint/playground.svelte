@@ -213,8 +213,8 @@
 	tooltipContext={false}
 >
 	{#snippet aboveMarks({ context })}
-		{@const ringX = context.xScale(dataX)}
-		{@const ringY = context.yScale(dataY)}
+		{const ringX = $derived(context.xScale(dataX))}
+		{const ringY = $derived(context.yScale(dataY))}
 		<AnnotationPoint
 			x={dataX}
 			y={dataY}
@@ -239,8 +239,8 @@
 		/>
 
 		{#if showControls}
-			{@const labelX = ringX + (radius * dirX) / dirMag + xOffset * signX}
-			{@const labelY = ringY + (radius * dirY) / dirMag + yOffset * signY}
+			{const labelX = $derived(ringX + (radius * dirX) / dirMag + xOffset * signX)}
+			{const labelY = $derived(ringY + (radius * dirY) / dirMag + yOffset * signY)}
 
 			<!-- drag center -->
 			<Circle

@@ -97,7 +97,7 @@
       the single full-size panel, so it's always there to read.
     -->
     {#snippet children({ facet }: { facet: Facet })}
-      {@const layerProps = { context, facet }}
+      {const layerProps = $derived({ context, facet })}
       <FacetAxis />
       {#if typeof grid === 'function'}
         {@render grid(layerProps)}
@@ -190,7 +190,9 @@
           {@render labels(layerProps)}
         {:else if labels}
           {#await LabelsProp ?? import('../Labels/Labels.svelte').then((m) => m.default) then Labels}
-            {@const labelSeriesKey = typeof labels === 'object' ? labels.seriesKey : undefined}
+            {const labelSeriesKey = $derived(
+              typeof labels === 'object' ? labels.seriesKey : undefined
+            )}
             {#each context.series.visibleSeries.filter((s) => !labelSeriesKey || s.key === labelSeriesKey) as s, i (s.key)}
               <Labels seriesKey={s.key} {...getObjectOrNull(labels)} {...props.labels} />
             {/each}

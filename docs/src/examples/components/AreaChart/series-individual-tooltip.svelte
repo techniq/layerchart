@@ -52,8 +52,9 @@
 >
 	{#snippet marks({ context })}
 		{#each context.series.series as s}
-			{@const activeSeries =
-				context.tooltip?.data == null || context.tooltip?.data?.fruit === s.key}
+			{const activeSeries = $derived(
+				context.tooltip?.data == null || context.tooltip?.data?.fruit === s.key
+			)}
 
 			<g class={cls(!activeSeries && 'opacity-20 saturate-0')}>
 				<Area data={s.data} line={{ stroke: s.color }} fill={s.color} fillOpacity={0.3} />
@@ -62,15 +63,15 @@
 	{/snippet}
 
 	{#snippet highlight({ context })}
-		{@const activeSeries = context.series.series.find(
-			(s) => s.key === context.tooltip?.data?.fruit
+		{const activeSeries = $derived(
+			context.series.series.find((s) => s.key === context.tooltip?.data?.fruit)
 		)}
 		<Highlight lines points={{ fill: activeSeries?.color }} />
 	{/snippet}
 
 	{#snippet tooltip({ context })}
-		{@const activeSeries = context.series.series.find(
-			(s) => s.key === context.tooltip?.data?.fruit
+		{const activeSeries = $derived(
+			context.series.series.find((s) => s.key === context.tooltip?.data?.fruit)
 		)}
 		<Tooltip.Root>
 			{#snippet children({ data })}

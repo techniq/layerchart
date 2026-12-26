@@ -17,7 +17,7 @@
 	height={300}
 >
 	{#snippet aboveMarks({ context })}
-		{@const lastPoint = data[data.length - 1]}
+		{const lastPoint = $derived(data[data.length - 1])}
 		<AnnotationPoint
 			x={lastPoint.date}
 			y={lastPoint.value}

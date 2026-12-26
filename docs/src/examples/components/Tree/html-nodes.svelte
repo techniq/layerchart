@@ -90,8 +90,12 @@
 
 			<Layer type="html">
 				{#each nodes as node}
-					{@const x = (config.orientation === 'horizontal' ? node.y : node.x) - nodeWidth / 2}
-					{@const y = (config.orientation === 'horizontal' ? node.x : node.y) - nodeHeight / 2}
+					{const x = $derived(
+						(config.orientation === 'horizontal' ? node.y : node.x) - nodeWidth / 2
+					)}
+					{const y = $derived(
+						(config.orientation === 'horizontal' ? node.x : node.y) - nodeHeight / 2
+					)}
 					<Group
 						{x}
 						{y}

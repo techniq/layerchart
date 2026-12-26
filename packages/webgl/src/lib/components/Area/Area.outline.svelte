@@ -104,7 +104,7 @@
 
 {#if startContent || endContent}
   {#each outlines() as outline, i (i)}
-    {@const ends = pathEnds(outline.subpaths, progress[i])}
+    {const ends = $derived(pathEnds(outline.subpaths, progress[i]))}
     {#if ends}
       <PathEnds start={ends.start} end={ends.end} {startContent} {endContent} />
     {/if}

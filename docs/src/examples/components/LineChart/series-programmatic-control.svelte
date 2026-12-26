@@ -23,7 +23,7 @@
 
 <div class="flex gap-2 mb-2 items-center flex-wrap">
 	{#each series as s (s.key)}
-		{@const isVisible = context?.series?.isVisible(s.key) ?? true}
+		{const isVisible = $derived(context?.series?.isVisible(s.key) ?? true)}
 		<button
 			class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-all"
 			style:background-color={isVisible ? s.color : 'transparent'}

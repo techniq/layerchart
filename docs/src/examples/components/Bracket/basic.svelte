@@ -14,7 +14,7 @@
 	<Layer>
 		<Bracket {data}>
 			{#snippet children({ nodes, links, columns, width })}
-				{@const cardWidth = Math.min(width / columns.length - 24, 180)}
+				{const cardWidth = $derived(Math.min(width / columns.length - 24, 180))}
 				{#each links as link (link.target.id)}
 					<Link
 						data={link}

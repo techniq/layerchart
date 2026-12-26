@@ -55,8 +55,10 @@
 			<Axis placement="left" grid rule />
 			<Axis placement="bottom" rule />
 			{#each dataByFruit as [fruit, data]}
-				{@const active = context.tooltip.data == null || context.tooltip.data.fruit === fruit}
-				{@const color = context.cScale?.(fruit)}
+				{const active = $derived(
+					context.tooltip.data == null || context.tooltip.data.fruit === fruit
+				)}
+				{const color = $derived(context.cScale?.(fruit))}
 				<g class={cls(!active && 'opacity-20 saturate-0')}>
 					<Area {data} fill={color} fillOpacity={0.3} line={{ class: 'stroke-2', stroke: color }} />
 					<Point d={data[data.length - 1]}>

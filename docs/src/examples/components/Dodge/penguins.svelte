@@ -27,15 +27,15 @@
 	props={{ xAxis: { label: 'Body mass (g)' } }}
 >
 	{#snippet marks({ context })}
-		{@const visibleSeries = context.series.visibleSeries}
-		{@const visibleKeys = new Set(visibleSeries.map((s) => s.key))}
-		{@const visibleItems = data.filter((d) => visibleKeys.has(d.species))}
+		{const visibleSeries = $derived(context.series.visibleSeries)}
+		{const visibleKeys = $derived(new Set(visibleSeries.map((s) => s.key)))}
+		{const visibleItems = $derived(data.filter((d) => visibleKeys.has(d.species)))}
 
 		<Dodge data={visibleItems} axis="y" anchor="bottom" r={4} padding={1}>
 			{#snippet children({ items: dodged })}
 				{#each dodged as { data: p, x, y, r, index } (index)}
-					{@const series = visibleSeries.find((s) => s.key === p.species)}
-					{@const opacity = context.series.isHighlighted(p.species, true) ? 1 : 0.2}
+					{const series = $derived(visibleSeries.find((s) => s.key === p.species))}
+					{const opacity = $derived(context.series.isHighlighted(p.species, true) ? 1 : 0.2)}
 					<Circle
 						cx={x}
 						cy={y}

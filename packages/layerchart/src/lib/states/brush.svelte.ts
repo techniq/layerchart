@@ -177,7 +177,7 @@ export class BrushState {
    * inactive brush) are unconstrained.
    *
    * ```svelte
-   * {@const isSelected = context.brush.contains({ x: d.date, y: d.value })}
+   * {const isSelected = $derived(context.brush.contains({ x: d.date, y: d.value }))}
    * ```
    */
   contains(point: { x?: any; y?: any }) {

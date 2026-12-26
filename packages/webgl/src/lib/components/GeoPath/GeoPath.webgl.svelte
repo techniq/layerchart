@@ -369,7 +369,7 @@
     />
   {/if}
   {#if startContent || endContent}
-    {@const ends = pathEnds(outlines.flat(), drawn.progress)}
+    {const ends = $derived(pathEnds(outlines.flat(), drawn.progress))}
     {#if ends}
       <PathEnds start={ends.start} end={ends.end} {startContent} {endContent} />
     {/if}

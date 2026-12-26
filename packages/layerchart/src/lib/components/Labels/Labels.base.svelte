@@ -112,23 +112,25 @@
   {#if layout === 'shape'}
     <!-- Loaded only when used (brings `geoPath` and `shapeLabel`) -->
     {#await import('./Labels.shape.js') then { getShapeLabels }}
-      {@const shapeLabels = getShapeLabels({
-        ctx: c.ctx,
-        projection: geo.projection,
-        markData,
-        data,
-        seriesKey,
-        value,
-        format,
-        fill,
-        fontSize: getPixelValue(restProps.fontSize ?? 12),
-        style: shapeTextStyle,
-        previous: shapeLabelPositions,
-      })}
+      {const shapeLabels = $derived(
+        getShapeLabels({
+          ctx: c.ctx,
+          projection: geo.projection,
+          markData,
+          data,
+          seriesKey,
+          value,
+          format,
+          fill,
+          fontSize: getPixelValue(restProps.fontSize ?? 12),
+          style: shapeTextStyle,
+          previous: shapeLabelPositions,
+        })
+      )}
       {#each shapeLabels as label, i (key(label.data, i))}
         <!-- With `occlude`, only the labels that fit within their shape -->
         {#if Number.isFinite(label.x) && (label.fits || !occlude)}
-          {@const baseProps = {
+          {const baseProps = $derived({
             value: label.value,
             fill: label.fill,
             x: label.x,
@@ -140,17 +142,17 @@
               label.seriesKey != null && !c.ctx.series.isHighlighted(label.seriesKey, true)
                 ? 0.1
                 : undefined,
-          }}
-          {@const textProps = extractLayerProps(baseProps, 'lc-labels-text')}
+          })}
+          {const textProps = $derived(extractLayerProps(baseProps, 'lc-labels-text'))}
           {#if childrenProp}
-            {@const point = {
+            {const point = $derived({
               x: label.x,
               y: label.y,
               r: 0,
               xValue: undefined,
               yValue: undefined,
               data: label.data,
-            }}
+            })}
             {@render childrenProp({ data: point, textProps })}
           {:else}
             <Text
@@ -167,11 +169,11 @@
     <Points {data} {x} {y} {seriesKey}>
       {#snippet children({ points }: { points: Point[] })}
         {#if layout === 'voronoi'}
-          {@const voronoiLabels = c.getVoronoiLabels(points)}
+          {const voronoiLabels = $derived(c.getVoronoiLabels(points))}
           {#each points as point, i (key(point.data, i))}
-            {@const item = voronoiLabels[i]}
+            {const item = $derived(voronoiLabels[i])}
             {#if item.visible}
-              {@const textProps = extractLayerProps(item.textProps, 'lc-labels-text')}
+              {const textProps = $derived(extractLayerProps(item.textProps, 'lc-labels-text'))}
               {#if childrenProp}
                 {@render childrenProp({ data: point, textProps, link: item.link })}
               {:else}
@@ -200,8 +202,8 @@
           {/each}
         {:else}
           {#each points as point, i (key(point.data, i))}
-            {@const baseProps = c.getTextProps(point, points, i)}
-            {@const textProps = extractLayerProps(baseProps, 'lc-labels-text')}
+            {const baseProps = $derived(c.getTextProps(point, points, i))}
+            {const textProps = $derived(extractLayerProps(baseProps, 'lc-labels-text'))}
             {#if childrenProp}
               {@render childrenProp({ data: point, textProps })}
             {:else}

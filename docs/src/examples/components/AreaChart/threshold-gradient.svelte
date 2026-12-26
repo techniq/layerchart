@@ -21,9 +21,10 @@
 
 <AreaChart {data} x="date" y="value" padding={defaultChartPadding({ right: 15 })} height={300}>
 	{#snippet marks({ context })}
-		{@const thresholdValue = 0}
-		{@const thresholdOffset =
-			context.yScale(thresholdValue) / (context.height + context.padding.bottom)}
+		{const thresholdValue = 0}
+		{const thresholdOffset = $derived(
+			context.yScale(thresholdValue) / (context.height + context.padding.bottom)
+		)}
 		<LinearGradient
 			stops={[
 				[thresholdOffset, colors.positive],
@@ -44,14 +45,14 @@
 	{/snippet}
 
 	{#snippet highlight({ context })}
-		{@const value = context.tooltip?.data && context.y(context.tooltip?.data)}
+		{const value = $derived(context.tooltip?.data && context.y(context.tooltip?.data))}
 		<Highlight lines points={{ fill: value < 0 ? colors.negative : colors.positive }} />
 	{/snippet}
 
 	{#snippet tooltip({ context })}
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const value = context.y(data)}
+				{const value = $derived(context.y(data))}
 				<Tooltip.Header>{format(context.x(data), 'day')}</Tooltip.Header>
 				<Tooltip.List>
 					<Tooltip.Item

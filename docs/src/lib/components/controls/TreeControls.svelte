@@ -34,11 +34,7 @@
 	}));
 </script>
 
-<div
-	class="grid gap-2 screenshot-hidden"
-	class:grid-cols-2={!datasetOptions}
-	class:grid-cols-3={datasetOptions}
->
+<div class={['grid gap-2 screenshot-hidden', datasetOptions ? 'grid-cols-3' : 'grid-cols-2']}>
 	{#if datasetOptions}
 		<MenuField
 			label="Dataset"

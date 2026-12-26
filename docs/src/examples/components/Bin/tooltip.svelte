@@ -39,7 +39,7 @@
 		<Tooltip.Root>
 			{#snippet children({ data })}
 				<!-- Shown with the cell under the pointer, rather than a row -->
-				{@const cell = data as BinCell<Athlete>}
+				{const cell = $derived(data as BinCell<Athlete>)}
 				<Tooltip.List>
 					<Tooltip.Item label="Athletes" value={cell.count} />
 					<Tooltip.Item

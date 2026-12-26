@@ -80,14 +80,14 @@
 					<Partition hierarchy={complexHierarchy} size={[1, 1]}>
 						{#snippet children({ nodes })}
 							{#each nodes as node}
-								{@const isRoot = node.depth === 0}
-								{@const nodeColor = getNodeColor(node, colorBy)}
-								{@const startAngle = Math.max(0, Math.min(2 * Math.PI, xScale(node.x0)))}
-								{@const endAngle = Math.max(0, Math.min(2 * Math.PI, xScale(node.x1)))}
-								{@const innerRadius = Math.max(0, yScale(node.y0))}
-								{@const outerRadius = Math.max(0, yScale(node.y1))}
-								{@const angle = endAngle - startAngle}
-								{@const thickness = outerRadius - innerRadius}
+								{const isRoot = $derived(node.depth === 0)}
+								{const nodeColor = $derived(getNodeColor(node, colorBy))}
+								{const startAngle = $derived(Math.max(0, Math.min(2 * Math.PI, xScale(node.x0))))}
+								{const endAngle = $derived(Math.max(0, Math.min(2 * Math.PI, xScale(node.x1))))}
+								{const innerRadius = $derived(Math.max(0, yScale(node.y0)))}
+								{const outerRadius = $derived(Math.max(0, yScale(node.y1)))}
+								{const angle = $derived(endAngle - startAngle)}
+								{const thickness = $derived(outerRadius - innerRadius)}
 								<Arc
 									value={node.value}
 									{startAngle}

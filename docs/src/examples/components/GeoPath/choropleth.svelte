@@ -73,7 +73,7 @@
 	clip
 >
 	{#snippet children({ context })}
-		{@const strokeWidth = 1 / context.transform.scale}
+		{const strokeWidth = $derived(1 / context.transform.scale)}
 		<TransformContextControls />
 
 		<Layer>
@@ -109,7 +109,7 @@
 
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const d = populationByFips.get(data.id)}
+				{const d = $derived(populationByFips.get(data.id))}
 				<Tooltip.Header>
 					{data.properties.name + ' - ' + data.properties.data?.state}
 				</Tooltip.Header>

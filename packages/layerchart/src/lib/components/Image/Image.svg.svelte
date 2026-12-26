@@ -76,9 +76,9 @@
 
 {#if c.dataMode}
   {#each c.resolvedItems as item, i (item.key)}
-    {@const resolvedHrefValue = c.resolveHref(item.d)}
-    {@const renderX = item.x - item.width / 2}
-    {@const renderY = item.y - item.height / 2}
+    {const resolvedHrefValue = $derived(c.resolveHref(item.d))}
+    {const renderX = $derived(item.x - item.width / 2)}
+    {const renderY = $derived(item.y - item.height / 2)}
     {#if item.r !== undefined}
       <defs>
         <clipPath id="{clipId}-{i}">

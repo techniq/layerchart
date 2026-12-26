@@ -21,11 +21,11 @@
 	props={{ tooltip: { context: { mode: 'bounds' } } }}
 >
 	{#snippet marks({ context })}
-		{@const rowHeight = 40}
-		{@const rowPadding = 10}
-		{@const barHeight = rowHeight - rowPadding}
-		{@const startX = (d: { startDate: Date }) => context.xScale(d.startDate)}
-		{@const endX = (d: { endDate: Date }) => context.xScale(d.endDate)}
+		{const rowHeight = 40}
+		{const rowPadding = 10}
+		{const barHeight = $derived(rowHeight - rowPadding)}
+		{const startX = $derived((d: { startDate: Date }) => context.xScale(d.startDate))}
+		{const endX = $derived((d: { endDate: Date }) => context.xScale(d.endDate))}
 
 		<Dodge
 			{data}

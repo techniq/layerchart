@@ -186,6 +186,7 @@
   import { createSubscriber } from 'svelte/reactivity';
   import { on } from 'svelte/events';
   import { clsx } from 'clsx';
+  import { fromAction } from 'svelte/attachments';
   import { portal as portalAction } from '@layerstack/svelte-actions/portal';
 
   import { dataCoords } from '$lib/utils/tooltip.js';
@@ -656,7 +657,7 @@
 -->
 {#if facetAll && ctx.facet.enabled && dataProp === undefined}
   {#each ctx.facet.panels as panel (panel.key)}
-    {@const row = panelDatum(ctx, panel, ctx.tooltip.data)}
+    {const row = $derived(panelDatum(ctx, panel, ctx.tooltip.data))}
     {#if row}
       <Self
         data={row}
@@ -682,10 +683,13 @@
 {:else if tooltipData && !ctx.tooltip.suppressed}
   <div
     {...props.root}
-    use:portalAction={portalProp}
-    class={clsx('lc-tooltip-root', classes.root, props.root?.class)}
-    class:disablePointerEvents={pointerEvents === false}
-    class:portaled={isPortaled}
+    {@attach fromAction(portalAction, () => portalProp)}
+    class={[
+      'lc-tooltip-root',
+      { disablePointerEvents: pointerEvents === false, portaled: isPortaled },
+      classes.root,
+      props.root?.class,
+    ]}
     style:top="{motionY.current}px"
     style:left="{motionX.current}px"
     transition:fade={{ duration: fadeDuration }}

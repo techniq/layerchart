@@ -87,7 +87,7 @@
 						onpointerleave={() => interval.start()}
 					>
 						<ScrollingValue value={interval.current ?? 0} axis="y">
-							{@const intervalIndex = (interval.current ?? 0) % intervals.length}
+							{const intervalIndex = $derived((interval.current ?? 0) % intervals.length)}
 							<div class="text-lg font-bold text-surface-content">
 								{format(query.current.npmDownloads[intervalIndex]!, 'metric', {
 									fractionDigits: 1

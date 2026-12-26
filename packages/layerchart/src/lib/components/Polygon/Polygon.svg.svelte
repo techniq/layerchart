@@ -53,14 +53,14 @@
 
 {#if c.dataMode}
   {#each c.paintedData as d, i (rest.key ? rest.key(d, i) : i)}
-    {@const pathData = c.resolvePolygonPath(d)}
-    {@const raised = c.raise(pathData, d)}
-    {@const resolvedFill = resolveColorProp(rest.fill, d, c.chartCtx.cScale)}
-    {@const resolvedStroke = resolveColorProp(rest.stroke, d, c.chartCtx.cScale)}
-    {@const resolvedFillOpacity = resolveStyleProp(rest.fillOpacity, d)}
-    {@const resolvedStrokeWidth = resolveStyleProp(rest.strokeWidth, d)}
-    {@const resolvedOpacity = resolveStyleProp(rest.opacity, d)}
-    {@const resolvedClass = resolveStyleProp(rest.class, d)}
+    {const pathData = $derived(c.resolvePolygonPath(d))}
+    {const raised = $derived(c.raise(pathData, d))}
+    {const resolvedFill = $derived(resolveColorProp(rest.fill, d, c.chartCtx.cScale))}
+    {const resolvedStroke = $derived(resolveColorProp(rest.stroke, d, c.chartCtx.cScale))}
+    {const resolvedFillOpacity = $derived(resolveStyleProp(rest.fillOpacity, d))}
+    {const resolvedStrokeWidth = $derived(resolveStyleProp(rest.strokeWidth, d))}
+    {const resolvedOpacity = $derived(resolveStyleProp(rest.opacity, d))}
+    {const resolvedClass = $derived(resolveStyleProp(rest.class, d))}
     {@render sides(raised, resolvedFill, resolvedClass)}
     <path
       {...attributes}
@@ -75,7 +75,7 @@
     />
   {/each}
 {:else}
-  {@const raised = c.raise(c.tweenedPathData ?? '')}
+  {const raised = $derived(c.raise(c.tweenedPathData ?? ''))}
   {@render sides(raised, c.staticFill, c.staticClassName)}
   <path
     {...attributes}

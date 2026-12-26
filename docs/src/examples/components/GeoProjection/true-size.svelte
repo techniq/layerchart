@@ -295,11 +295,8 @@
 
 				<Layer>
 					{#each selectedShapes as shape, i (i)}
-						{@const translated = transformFeature(
-							shape.feature,
-							shape.offset[0],
-							shape.offset[1],
-							shape.rotation
+						{const translated = $derived(
+							transformFeature(shape.feature, shape.offset[0], shape.offset[1], shape.rotation)
 						)}
 						<GeoPath
 							geojson={translated}

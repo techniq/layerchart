@@ -100,7 +100,7 @@
 
 		<Layer pointerEvents={false}>
 			{#if context.tooltip.data}
-				{@const countyFeature = countyFeatureByFips.get(context.tooltip.data.fips)}
+				{const countyFeature = $derived(countyFeatureByFips.get(context.tooltip.data.fips))}
 				{#if countyFeature}
 					<GeoPath
 						geojson={countyFeature}

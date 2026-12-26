@@ -85,7 +85,7 @@
 		<Layer>
 			<!-- Back to front by each state's center, so nearer ones cover farther ones -->
 			{#each context.backToFront(states.features, (state) => centroids.get(state)!) as state (state.properties.name)}
-				{@const share = shares.get(state.properties.name)?.[party] ?? 0}
+				{const share = $derived(shares.get(state.properties.name)?.[party] ?? 0)}
 				<GeoPath
 					geojson={state}
 					z={share * 50}
@@ -100,7 +100,7 @@
 
 		<Tooltip.Root>
 			{#snippet children({ data })}
-				{@const share = shares.get(data.properties.name)}
+				{const share = $derived(shares.get(data.properties.name))}
 				<Tooltip.Header>{data.properties.name}</Tooltip.Header>
 				<Tooltip.List>
 					<Tooltip.Item label="Democratic" value={share?.dem} format="percent" />

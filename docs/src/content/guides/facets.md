@@ -333,7 +333,7 @@ A brush gesture belongs to the panel it starts in, so the range it produces is r
 That shared range is what makes a faceted brush worth having: it lets the panels answer one question together. `contains()` asks whether a point falls inside the selection, and a gesture drawn over one panel picks out the matching rows in all of them:
 
 ```svelte
-{@const isSelected = context.brush.contains({ x: d.flipper_length_mm, y: d.body_mass_g })}
+{const isSelected = $derived(context.brush.contains({ x: d.flipper_length_mm, y: d.body_mass_g }))}
 ```
 
 :example{ component="Chart" name="facet-brush" }
@@ -368,8 +368,8 @@ Zooming with `transform` isn't facet-aware yet — a pan or pinch moves the whol
 A [`ChartGroup`](/docs/guides/chart-group) carries the same test to a chart drawn on other scales. The group publishes the selection in the _publisher's_ domain values, so a summary asks about its rows with the faceted chart's accessors rather than with its own:
 
 ```svelte
-{@const selected = data.filter((d) =>
-	group.brush.contains({ x: d.flipper_length_mm, y: d.body_mass_g })
+{const selected = $derived(
+	data.filter((d) => group.brush.contains({ x: d.flipper_length_mm, y: d.body_mass_g }))
 )}
 ```
 

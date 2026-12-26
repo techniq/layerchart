@@ -123,9 +123,9 @@
 										onclick={() => (selected = node)}
 										motion={{ type: 'tween', delay: 600 }}
 									>
-										{@const nodeWidth = xScale(node.y1) - xScale(node.y0)}
-										{@const nodeHeight = yScale(node.x1) - yScale(node.x0)}
-										{@const nodeColor = getNodeColor(node, colorBy)}
+										{const nodeWidth = $derived(xScale(node.y1) - xScale(node.y0))}
+										{const nodeHeight = $derived(yScale(node.x1) - yScale(node.x0))}
+										{const nodeColor = $derived(getNodeColor(node, colorBy))}
 										<Rect
 											width={nodeWidth}
 											height={nodeHeight}

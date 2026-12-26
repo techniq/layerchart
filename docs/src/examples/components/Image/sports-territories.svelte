@@ -300,9 +300,9 @@
 	padding={{ right: 32 }}
 >
 	{#snippet children({ context })}
-		{@const projection = context.geo.projection}
-		{@const strokeWidth = 1 / context.transform.scale}
-		{@const hovered = context.tooltip.data as SportsTeam | null}
+		{const projection = $derived(context.geo.projection)}
+		{const strokeWidth = $derived(1 / context.transform.scale)}
+		{const hovered = $derived(context.tooltip.data as SportsTeam | null)}
 
 		<TransformContextControls />
 
@@ -329,10 +329,12 @@
 									<Path pathData={cell.path} fill={cell.data.color} class="pointer-events-none" />
 									{#if cell.data.logo_key}
 										<!-- In the largest square that fits, so the logo isn't cut off -->
-										{@const { x, y, width, height } = shapeLabel(cell.polygons, {
-											fit: 'rect',
-											centroidWeight: 0.01
-										})}
+										{const { x, y, width, height } = $derived(
+											shapeLabel(cell.polygons, {
+												fit: 'rect',
+												centroidWeight: 0.01
+											})
+										)}
 										<Image
 											href={sportsLogo(cell.data, { variant: 'on-color', size: 192 })}
 											{x}
@@ -363,8 +365,8 @@
 			{/each}
 
 			<!-- The hovered territory's outline, above the state borders -->
-			{@const hoveredTerritory = territories.find(
-				({ teams }) => hovered && teams.includes(hovered)
+			{const hoveredTerritory = $derived(
+				territories.find(({ teams }) => hovered && teams.includes(hovered))
 			)}
 			{#if hoveredTerritory}
 				<Voronoi
@@ -375,7 +377,7 @@
 					class="pointer-events-none"
 				>
 					{#snippet children({ cells })}
-						{@const cell = cells.find((c) => c.data === hovered)}
+						{const cell = $derived(cells.find((c) => c.data === hovered))}
 						{#if cell?.path}
 							<Path
 								pathData={cell.path}
@@ -389,7 +391,7 @@
 
 			<!-- Campus (college) or venue (pro) locations -->
 			{#each teams as team (key(team))}
-				{@const point = projection?.([team.longitude, team.latitude])}
+				{const point = $derived(projection?.([team.longitude, team.latitude]))}
 				{#if point}
 					<Circle
 						cx={point[0]}
@@ -404,7 +406,7 @@
 
 			<!-- Teams outside of every region, as a badge at their location (if on the map) -->
 			{#each outsideTeams as team (key(team))}
-				{@const point = projection?.([team.longitude, team.latitude])}
+				{const point = $derived(projection?.([team.longitude, team.latitude]))}
 				{#if point}
 					<Circle
 						cx={point[0]}

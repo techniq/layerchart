@@ -41,7 +41,7 @@
 			<Calendar start={firstDayOfYear} end={lastDayOfYear}>
 				{#snippet children({ cells, cellSize })}
 					{#each cells as cell}
-						{@const padding = 1}
+						{const padding = 1}
 						<Rect
 							x={cell.x + padding}
 							y={cell.y + padding}

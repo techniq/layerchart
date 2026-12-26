@@ -111,24 +111,28 @@
 	height={600}
 >
 	{#snippet children({ context })}
-		{@const project = context.geo.projection}
-		{@const center = project?.invert?.([context.width / 2, context.height / 2]) ?? [0, 0]}
+		{const project = $derived(context.geo.projection)}
+		{const center = $derived(project?.invert?.([context.width / 2, context.height / 2]) ?? [0, 0])}
 		<!-- The pixels a square meter covers: a small patch of ground at the state's middle, projected -->
-		{@const pixelsPerSqMeter = (() => {
-			if (!project) return 1;
-			const [lon, lat] = center;
-			const d = 0.01;
-			const a = project([lon, lat]);
-			const b = project([lon + d, lat]);
-			const c = project([lon, lat + d]);
-			if (!a || !b || !c) return 1;
-			const pixels = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
-			const meters = d * 111_320 * Math.cos((lat * Math.PI) / 180) * (d * 110_574);
-			return pixels / meters;
-		})()}
+		{const pixelsPerSqMeter = $derived(
+			(() => {
+				if (!project) return 1;
+				const [lon, lat] = center;
+				const d = 0.01;
+				const a = project([lon, lat]);
+				const b = project([lon + d, lat]);
+				const c = project([lon, lat + d]);
+				if (!a || !b || !c) return 1;
+				const pixels = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+				const meters = d * 111_320 * Math.cos((lat * Math.PI) / 180) * (d * 110_574);
+				return pixels / meters;
+			})()
+		)}
 		<!-- A hexagon's people over its ground area -->
-		{@const density = (cell: { count: number; area: number }) =>
-			cell.count / ((cell.area / pixelsPerSqMeter) * SQ_MI)}
+		{const density = $derived(
+			(cell: { count: number; area: number }) =>
+				cell.count / ((cell.area / pixelsPerSqMeter) * SQ_MI)
+		)}
 		<WebGL>
 			<Light azimuth={315} altitude={22} intensity={1.1} shadow />
 			<Light type="ambient" intensity={0.65} />

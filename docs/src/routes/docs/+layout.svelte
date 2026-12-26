@@ -81,7 +81,7 @@
 			{/snippet}
 
 			{#snippet item({ item })}
-				{@const isLast = item === pageContent.breadcrumbs[pageContent.breadcrumbs.length - 1]}
+				{const isLast = $derived(item === pageContent.breadcrumbs[pageContent.breadcrumbs.length - 1])}
 				<span class={cls('font-medium', isLast ? 'text-surface-content' : 'text-surface-800')}>
 					{item.title}
 				</span>

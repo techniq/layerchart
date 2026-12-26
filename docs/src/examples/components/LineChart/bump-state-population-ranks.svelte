@@ -118,7 +118,7 @@
 
 			<!-- Lines (one Spline per state) -->
 			{#each states as state (state.name)}
-				{@const dimmed = hoveredState !== null && hoveredState !== state.name}
+				{const dimmed = $derived(hoveredState !== null && hoveredState !== state.name)}
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<g
 					onmouseenter={() => (hoveredState = state.name)}
@@ -145,12 +145,12 @@
 
 			<!-- Labels at each point -->
 			{#each states as state (state.name)}
-				{@const dimmed = hoveredState !== null && hoveredState !== state.name}
+				{const dimmed = $derived(hoveredState !== null && hoveredState !== state.name)}
 				{#each data as point, i (point.year)}
-					{@const x = context.xScale(point.year)}
-					{@const y = context.yScale(point[state.name])}
-					{@const from = state.ranks[i === 0 ? 0 : i - 1]}
-					{@const to = state.ranks[i === 0 ? 1 : i]}
+					{const x = $derived(context.xScale(point.year))}
+					{const y = $derived(context.yScale(point[state.name]))}
+					{const from = $derived(state.ranks[i === 0 ? 0 : i - 1])}
+					{const to = $derived(state.ranks[i === 0 ? 1 : i])}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<rect
 						x={x - 12}

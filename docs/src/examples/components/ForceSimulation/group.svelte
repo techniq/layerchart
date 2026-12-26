@@ -50,7 +50,7 @@
 
 <Chart data={nodes} x="category" xScale={scaleBand()} r="value" rRange={[3, 12]} height={300}>
 	{#snippet children({ context })}
-		{@const nodeStrokeWidth = 1}
+		{const nodeStrokeWidth = 1}
 		<Layer>
 			<ForceSimulation
 				forces={{

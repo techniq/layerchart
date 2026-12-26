@@ -109,7 +109,7 @@
 					}}
 					class="cursor-pointer hover:contrast-[1.2]"
 				>
-					{@const nodeColor = getNodeColor(node, colorBy)}
+					{const nodeColor = $derived(getNodeColor(node, colorBy))}
 					<Circle
 						r={node.r}
 						stroke={hsl(nodeColor)
@@ -121,15 +121,17 @@
 				</Group>
 			{/each}
 
-			{@const selectedNodes = selected
-				? (selected.children ?? [selected])
-				: nodes[0]
-					? (nodes[0].children ?? [nodes[0]])
-					: []}
+			{const selectedNodes = $derived(
+				selected
+					? (selected.children ?? [selected])
+					: nodes[0]
+						? (nodes[0].children ?? [nodes[0]])
+						: []
+			)}
 
 			{#each selectedNodes as node ([node.data.name, node.parent?.data.name].join('-'))}
-				{@const trueNode = findSelectedNodeInHierarchy(node, nodes)}
-				{@const fontSize = 1 / context.transform.scale}
+				{const trueNode = $derived(findSelectedNodeInHierarchy(node, nodes))}
+				{const fontSize = $derived(1 / context.transform.scale)}
 				<g in:fade|local>
 					<Text
 						value={trueNode.data.name}

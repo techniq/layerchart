@@ -43,24 +43,25 @@
 >
 	{#snippet marks({ context })}
 		{#each context.series.visibleSeries as s}
-			{@const active =
+			{const active = $derived(
 				(context.tooltip.data == null || s.key === context.tooltip.data?.fruit) &&
-				(context.series.highlightKey === null || s.key === context.series.highlightKey)}
+					(context.series.highlightKey === null || s.key === context.series.highlightKey)
+			)}
 			<Spline {data} y={s.key} stroke={s.color} class={cls(!active && 'opacity-20 saturate-0')} />
 		{/each}
 	{/snippet}
 
 	{#snippet highlight({ context })}
-		{@const activeSeriesColor = context.series.series.find(
-			(s) => s.key === context.tooltip.data?.fruit
-		)?.color}
+		{const activeSeriesColor = $derived(
+			context.series.series.find((s) => s.key === context.tooltip.data?.fruit)?.color
+		)}
 		<Highlight lines points={{ fill: activeSeriesColor }} />
 	{/snippet}
 
 	{#snippet tooltip({ context })}
-		{@const activeSeriesColor = context.series.series.find(
-			(s) => s.key === context.tooltip.data?.fruit
-		)?.color}
+		{const activeSeriesColor = $derived(
+			context.series.series.find((s) => s.key === context.tooltip.data?.fruit)?.color
+		)}
 		<Tooltip.Root>
 			{#snippet children({ data })}
 				<Tooltip.Header>{format(context.x(data))}</Tooltip.Header>

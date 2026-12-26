@@ -51,7 +51,7 @@
 			<Axis placement="left" grid rule />
 			<Axis placement="bottom" rule />
 			{#each dataByFruit as [fruit, data]}
-				{@const color = context.cScale?.(fruit)}
+				{const color = $derived(context.cScale?.(fruit))}
 				<Spline {data} class="stroke-2" stroke={color}>
 					{#snippet endContent()}
 						<Circle r={4} fill={color} />

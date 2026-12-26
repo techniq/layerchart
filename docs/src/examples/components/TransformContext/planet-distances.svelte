@@ -233,15 +233,19 @@
 	clip
 >
 	{#snippet children({ context })}
-		{@const zoomFactor = Math.sqrt(context.transform.scale)}
-		{@const minPixelGap = (minDataGap / maxDistance) * context.width * context.transform.scale}
-		{@const maxR = Math.min(25 * zoomFactor, minPixelGap / 2)}
+		{const zoomFactor = $derived(Math.sqrt(context.transform.scale))}
+		{const minPixelGap = $derived(
+			(minDataGap / maxDistance) * context.width * context.transform.scale
+		)}
+		{const maxR = $derived(Math.min(25 * zoomFactor, minPixelGap / 2))}
 		<Layer>
 			{#each planets as planet, i (planet.name)}
-				{@const cx = context.xScale(planet.distance)}
-				{@const r = Math.max(2 * zoomFactor, (rScale(planet.radius) / 25) * maxR)}
-				{@const cy = context.height - 20 - (i / (planets.length - 1)) * (context.height - 50)}
-				{@const labelY = Math.max(10, cy - r)}
+				{const cx = $derived(context.xScale(planet.distance))}
+				{const r = $derived(Math.max(2 * zoomFactor, (rScale(planet.radius) / 25) * maxR))}
+				{const cy = $derived(
+					context.height - 20 - (i / (planets.length - 1)) * (context.height - 50)
+				)}
+				{const labelY = $derived(Math.max(10, cy - r))}
 				<line
 					x1={cx}
 					x2={cx}

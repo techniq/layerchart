@@ -30,7 +30,7 @@
 	{#snippet children({ group })}
 		<div class="grid gap-2">
 			{#each panels as panel (panel.key)}
-				{@const isChartActive = group.pointer.source === panel.key}
+				{const isChartActive = $derived(group.pointer.source === panel.key)}
 				<div class="border rounded-sm p-2">
 					<div class="text-sm text-surface-content/70">{panel.label}</div>
 					<LineChart

@@ -142,7 +142,7 @@
         {/if}
 
         {#if tickMarks}
-          {@const tickClasses = clsx('lc-axis-tick', classes.tick)}
+          {const tickClasses = $derived(clsx('lc-axis-tick', classes.tick))}
           {#if c.orientation === 'horizontal'}
             <Line
               x1={item.tickCoordsX}
