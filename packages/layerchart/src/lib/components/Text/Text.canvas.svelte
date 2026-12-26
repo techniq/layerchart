@@ -7,8 +7,10 @@
   import { merge } from '@layerstack/utils';
   import {
     getComputedStyles,
+    parseStyleString,
     renderText,
     renderTextAlong,
+    setTextFont,
     type ComputedStylesOptions,
   } from '$lib/utils/canvas.js';
   import { glyphsAlongPath } from '$lib/utils/path.js';
@@ -142,10 +144,13 @@
     } else if (rest.path) {
       // Letter by letter along the path, as an SVG layer's `textPath` lays it
       const styles = getTextStyles(styleOverrides);
-      const computedStyles = getComputedStyles(ctx.canvas, styles);
+      const computedStyles = getComputedStyles(ctx.canvas, {
+        ...styles,
+        // (Inline ones too, for measuring as it's drawn)
+        styles: { ...styles.styles, ...parseStyleString(styles.style) },
+      });
       ctx.save();
-      ctx.font =
-        `${computedStyles.fontWeight || ''} ${computedStyles.fontSize} ${computedStyles.fontFamily}`.trim();
+      setTextFont(ctx, computedStyles);
       ctx.translate(getPixelValue(dx), getPixelValue(dy));
       const glyphs = glyphsAlongPath(
         rest.path,
@@ -241,6 +246,7 @@
         rest.strokeWidth,
         rest.opacity,
         rest.class,
+        (rest as any).style,
         c.truncateConfig,
         rest.rotate,
         c.viewportMatrix,

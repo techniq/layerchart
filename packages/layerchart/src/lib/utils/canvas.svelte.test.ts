@@ -636,6 +636,21 @@ describe('renderPath2D', () => {
 });
 
 describe('renderText', () => {
+  it('draws italic and letter-spaced text, and as usual after', () => {
+    const { ctx } = createCanvas();
+    renderText(
+      ctx,
+      'Lake',
+      { x: 0, y: 20 },
+      { style: 'font-style: italic; letter-spacing: 0.2em' }
+    );
+    expect(ctx.font).toContain('italic');
+    expect(ctx.letterSpacing).toBe('0.2em');
+    renderText(ctx, 'Lake', { x: 0, y: 40 }, {});
+    expect(ctx.font).not.toContain('italic');
+    expect(ctx.letterSpacing).toBe('0px');
+  });
+
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
 

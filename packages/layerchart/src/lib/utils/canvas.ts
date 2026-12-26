@@ -33,7 +33,7 @@ const CANVAS_STYLES_ELEMENT_ID = '__layerchart_canvas_styles_id';
  * Parse an inline CSS style string into a StyleOptions object.
  * Converts kebab-case properties to camelCase (e.g., 'stroke-dasharray' -> 'strokeDasharray')
  */
-function parseStyleString(styleString: string | null | undefined): StyleOptions {
+export function parseStyleString(styleString: string | null | undefined): StyleOptions {
   if (!styleString) return {};
 
   const styles: Record<string, string> = {};
@@ -83,9 +83,11 @@ const supportedStyles = [
   'strokeWidth',
   'strokeDasharray',
   'opacity',
+  'fontStyle',
   'fontWeight',
   'fontSize',
   'fontFamily',
+  'letterSpacing',
   'textAnchor',
   'textAlign',
   'paintOrder',
@@ -167,6 +169,36 @@ export const getComputedStyles = memoize(_getComputedStyles, {
   },
 });
 
+/** Set the font (and letter spacing) text is drawn, and measured, in */
+export function setTextFont(
+  ctx: CanvasRenderingContext2D,
+  {
+    fontStyle,
+    fontWeight,
+    fontSize,
+    fontFamily,
+    letterSpacing,
+  }: Pick<
+    StyleOptions,
+    'fontStyle' | 'fontWeight' | 'fontSize' | 'fontFamily' | 'letterSpacing'
+  > = {}
+) {
+  // Built rather than using `computedStyles.font`, to fix/workaround `tabular-nums` returning `null`
+  ctx.font = [
+    fontStyle === 'normal' ? '' : fontStyle,
+    fontWeight,
+    fontSize || '10px',
+    fontFamily || 'sans-serif',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  // (After the font, as an `em` is its size.  Not in every browser, nor on the server)
+  if ('letterSpacing' in ctx) {
+    const spacing = !letterSpacing || letterSpacing === 'normal' ? '0px' : letterSpacing;
+    if (ctx.letterSpacing !== spacing) ctx.letterSpacing = spacing;
+  }
+}
+
 /** Render onto canvas context.  Supports CSS variables and classes by tranferring to hidden `<svg>` element before retrieval) */
 function render(
   ctx: CanvasRenderingContext2D,
@@ -241,10 +273,7 @@ function render(
   // font/text properties can be expensive to set (not sure why), so only apply if needed (renderText())
   if (applyText) {
     // Text properties — use defaults for server-side rendering where computed styles aren't available
-    const fontSize = resolvedStyles.fontSize || '10px';
-    const fontFamily = resolvedStyles.fontFamily || 'sans-serif';
-    const fontWeight = resolvedStyles.fontWeight || '';
-    ctx.font = `${fontWeight} ${fontSize} ${fontFamily}`.trim(); // build string instead of using `computedStyles.font` to fix/workaround `tabular-nums` returning `null`
+    setTextFont(ctx, resolvedStyles);
 
     if (resolvedStyles.textAnchor === 'middle') {
       ctx.textAlign = 'center';
