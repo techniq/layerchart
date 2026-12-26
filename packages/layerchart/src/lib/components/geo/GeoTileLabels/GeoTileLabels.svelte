@@ -22,38 +22,41 @@
 </script>
 
 {#each s.labels as label (label.key)}
-  {@const fade = s.opacityOf(label)}
-  {@const iconOpacity = (label.icon?.opacity ?? props.opacity ?? 1) * fade}
-  {@const textOpacity = (props.opacity ?? 1) * fade}
-  <!-- (Those as yet see-through, ex. a style's fading in as the map zooms, left out) -->
-  {#if label.icon && iconOpacity > 0}
+  {@const { icon } = label}
+  {@const parts = s.partsOf(label)}
+  {@const iconOpacity = (icon?.opacity ?? props.opacity ?? 1) * parts.icon}
+  {#if icon && iconOpacity > 0}
     <Image
-      href={label.icon.href}
-      x={label.icon.x + label.icon.width / 2}
-      y={label.icon.y + label.icon.height / 2}
-      width={label.icon.width}
-      height={label.icon.height}
+      href={icon.href}
+      x={label.x + (icon.dx ?? 0)}
+      y={label.y + (icon.dy ?? 0)}
+      width={icon.width}
+      height={icon.height}
       opacity={iconOpacity}
     />
   {/if}
-  {#if label.value && textOpacity > 0}
-    <Text
-      x={label.path ? undefined : label.x}
-      y={label.path ? undefined : label.y}
-      value={label.value}
-      path={label.path}
-      startOffset={label.path ? '50%' : undefined}
-      truncate={false}
-      dominantBaseline={label.path ? 'middle' : undefined}
-      textAnchor="middle"
-      verticalAnchor="middle"
-      fill={label.fill}
-      stroke={label.stroke}
-      strokeWidth={props.strokeWidth}
-      fontSize={props.fontSize}
-      opacity={textOpacity}
-      class={s.className}
-    />
+  {#if label.value}
+    {#each parts.texts as text (text.key)}
+      <Text
+        x={label.path ? undefined : label.x + text.x}
+        y={label.path ? undefined : label.y + text.y}
+        value={label.value}
+        path={label.path}
+        startOffset={label.path ? '50%' : undefined}
+        truncate={false}
+        lineHeight="{s.lineHeight}px"
+        dominantBaseline={label.path ? 'middle' : undefined}
+        textAnchor={text.anchor}
+        verticalAnchor="middle"
+        fill={label.fill}
+        stroke={label.stroke}
+        strokeWidth={props.strokeWidth}
+        fontSize={props.fontSize}
+        opacity={(props.opacity ?? 1) * text.opacity}
+        class={s.className}
+        style={props.style}
+      />
+    {/each}
   {/if}
 {/each}
 

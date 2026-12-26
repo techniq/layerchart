@@ -97,7 +97,7 @@ describe('GeoTileLabels', () => {
     await renderLabels({
       chart: { geo: { projection: geoMercator, fitGeojson: area } },
       places: [{ name: 'Middle', at: [0.01, 0.01] }],
-      labels: { placement: 'right', dx: 2, icon: () => ({ href, width: 12, height: 12 }) },
+      labels: { placement: 'right', icon: () => ({ href, width: 12, height: 12 }) },
     });
     const icon = () => document.querySelector('.lc-webgl-label img');
     const text = () =>
@@ -108,8 +108,9 @@ describe('GeoTileLabels', () => {
     const box = icon()!.getBoundingClientRect();
     const label = text()!.getBoundingClientRect();
     expect(box.width).toBe(12);
-    // Its text starting `dx` past the icon's middle (its point), level with it
-    expect(label.left - (box.x + box.width / 2)).toBeCloseTo(2, 0);
+    // Its text clear of its icon, level with it, its lines aligned on that side
+    expect(label.left - box.right).toBeCloseTo(4, 0);
+    expect(getComputedStyle(text()!).textAlign).toBe('left');
     expect(label.y + label.height / 2).toBeCloseTo(box.y + box.height / 2, 0);
   });
 
@@ -141,7 +142,7 @@ describe('GeoTileLabels', () => {
       { name: 'A long name reaching onto the chart', at: [13, 0], rank: 9 },
     ];
     const chart = { geo: { projection: geoMercator, fitGeojson: area } };
-    const texts = await renderLabels({ chart, places, labels: { occlude: false } });
+    const texts = await renderLabels({ chart, places, labels: { occlude: false, width: 300 } });
     // (On the chart, where nothing's left out)
     await expect
       .poll(() => texts().sort())
@@ -150,7 +151,7 @@ describe('GeoTileLabels', () => {
 
     // Not drawn, as the one it overlaps (wholly past the edge) isn't, but kept from it, so which
     // is left out doesn't change as the map moves that onto the chart
-    const placed = await renderLabels({ chart, places });
+    const placed = await renderLabels({ chart, places, labels: { width: 300 } });
     await expect.poll(() => placed()).toEqual(['Middle']);
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(placed()).toEqual(['Middle']);
@@ -226,7 +227,7 @@ describe('GeoTileLabels', () => {
           return { place: { name: 'place', extent: 4096, features } };
         },
       },
-      labels: { occlude: false },
+      labels: { occlude: false, width: 600 },
       onScene: (s: SceneState) => (scene = s),
     });
     const tilesOf = () =>

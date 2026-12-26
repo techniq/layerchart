@@ -61,6 +61,50 @@ export function clipLine(
   return parts.filter((p) => p.length >= 4);
 }
 
+/**
+ * Lines of the same text running on from one another (one's end another's start, ex. a street's
+ * blocks) joined into one, so its label fits along them though not along each, and is spaced along
+ * the whole: each with the first's own properties
+ */
+export function joinLines<T extends { text: string; points: ArrayLike<number> }>(lines: T[]): T[] {
+  type Chain = { line: T; parts: ArrayLike<number>[] };
+  const starts = new Map<string, Chain>();
+  const ends = new Map<string, Chain>();
+  const chains = new Set<Chain>();
+  for (const line of lines) {
+    const { text, points } = line;
+    const start = `${text}|${points[0]}|${points[1]}`;
+    const end = `${text}|${points[points.length - 2]}|${points[points.length - 1]}`;
+    const chain: Chain = { line, parts: [points] };
+    chains.add(chain);
+    if (!text) continue;
+    const before = ends.get(start);
+    if (before) {
+      ends.delete(start);
+      chains.delete(chain);
+      before.parts.push(points);
+    }
+    const joined = before ?? chain;
+    const after = starts.get(end);
+    if (after && after !== joined) {
+      starts.delete(end);
+      chains.delete(after);
+      joined.parts.push(...after.parts);
+      const last = after.parts[after.parts.length - 1];
+      ends.set(`${text}|${last[last.length - 2]}|${last[last.length - 1]}`, joined);
+    } else ends.set(end, joined);
+    if (!before) starts.set(start, joined);
+  }
+  return [...chains].map(({ line, parts }) => {
+    if (parts.length === 1) return line;
+    const points = Array.from(parts[0]);
+    for (const part of parts.slice(1)) {
+      for (let i = 2; i < part.length; i++) points.push(part[i]);
+    }
+    return { ...line, points };
+  });
+}
+
 /** How far along a line each of its points is */
 function lengthsAlong(points: ArrayLike<number>) {
   const lengths = [0];
@@ -141,19 +185,37 @@ export type LineLabelPlacement = {
  * out from it either way in turn, as fractional point indices (`i + t`: `t` of the way from point
  * `i` to the next).  Found in the units it's stored in (ex. a tile's), they stay on the same spots
  * however the line is then drawn, so its labels don't slide along it as the map moves.
+ *
+ * Where the line comes in at its start from past it (`comesIn`, ex. from the tile beside it),
+ * they're at least half `spacing` in from there instead (none, on a line shorter than that), so its
+ * labels aren't beside those of the part before: only at its start, as the part before ends there.
  */
-export function anchorsAlongLine(points: ArrayLike<number>, spacing: number): number[] {
+export function anchorsAlongLine(
+  points: ArrayLike<number>,
+  spacing: number,
+  comesIn = false
+): number[] {
   if (points.length < 4) return [];
   const lengths = lengthsAlong(points);
   const total = lengths[lengths.length - 1];
-  const middle = total / 2;
   const anchors: number[] = [];
-  const count = spacing > 0 ? Math.floor(middle / spacing) : 0;
-  for (let k = 0; k <= 2 * count; k++) {
-    const distance = middle + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * spacing;
+  const add = (distance: number) => {
     const { i } = pointAlong(points, lengths, distance);
     const span = lengths[i] - lengths[i - 1];
     anchors.push(i - 1 + (span ? (distance - lengths[i - 1]) / span : 0));
+  };
+  if (comesIn && spacing > 0) {
+    // As many as there's room for, about the middle of what's left
+    const from = spacing / 2;
+    if (total < from) return [];
+    const more = Math.floor((total - from) / spacing);
+    for (let k = 0; k <= more; k++) add((from + total - more * spacing) / 2 + k * spacing);
+    return anchors;
+  }
+  const middle = total / 2;
+  const count = spacing > 0 ? Math.floor(middle / spacing) : 0;
+  for (let k = 0; k <= 2 * count; k++) {
+    add(middle + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * spacing);
   }
   return anchors;
 }

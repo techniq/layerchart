@@ -347,9 +347,91 @@ describe('styleLayers icons and text placement', () => {
       dx: 0,
       dy: -12,
       opacity: 0.5,
+      // Its text kept off it, though its offset may not
+      clear: true,
     });
     expect(asked.at(-1)).toEqual(['bus_11', 2, 'red']);
     expect(stops.props.icon?.({ ...stop, properties: { class: 'tram' } })).toBeNull();
+  });
+
+  it("reads its font's weight and slant, letter spacing, and widths in text sizes", () => {
+    const [stops] = styleLayers(
+      {
+        ...style,
+        layers: [
+          {
+            ...style.layers[0],
+            layout: {
+              'text-field': '{name}',
+              'text-size': 10,
+              'text-font': ['Noto Sans SemiBold Italic'],
+              'text-letter-spacing': 0.2,
+              'text-max-width': 6,
+              'symbol-spacing': 100,
+            },
+          },
+        ],
+      },
+      'land',
+      15
+    );
+    if (stops.kind !== 'labels') throw new Error();
+    expect(stops.props).toMatchObject({
+      style: 'font-weight: 600; font-style: italic; letter-spacing: 0.2em',
+      width: 60,
+      spacing: 100,
+    });
+  });
+
+  it('aligns its lines as its `text-justify` says, else on the side at its point', () => {
+    const anchorOf = (justify?: unknown) => {
+      const layout = { ...style.layers[0].layout, 'text-justify': justify };
+      const layers = [{ ...style.layers[0], layout }];
+      const [stops] = styleLayers({ ...style, layers }, 'land', 15);
+      return stops.kind === 'labels' ? stops.props.textAnchor : null;
+    };
+    expect(anchorOf('left')).toBe('start');
+    expect(anchorOf('center')).toBe('middle');
+    expect(anchorOf('right')).toBe('end');
+    expect(anchorOf(['step', ['zoom'], 'left', 8, 'center'])).toBe('middle');
+    expect(anchorOf('auto')).toBeUndefined();
+    expect(anchorOf()).toBeUndefined();
+  });
+
+  it('reads the sides its text may be on, and how it may overlap', () => {
+    const layersAt = (zoom: number) =>
+      styleLayers(
+        {
+          ...style,
+          layers: [
+            {
+              ...style.layers[0],
+              layout: {
+                'text-field': '{name}',
+                'text-size': 10,
+                'text-variable-anchor': ['top', 'left'],
+                'text-radial-offset': 0.5,
+                'text-optional': true,
+                'icon-overlap': 'always',
+                'icon-padding': [4],
+              },
+            },
+          ],
+        },
+        'land',
+        zoom
+      );
+    const [a] = layersAt(15);
+    if (a.kind !== 'labels') throw new Error();
+    expect(a.props).toMatchObject({
+      placement: ['bottom', 'right'],
+      dx: 5,
+      dy: 5,
+      occlude: {
+        text: { optional: true, overlap: false, padding: 2 },
+        icon: { optional: false, overlap: true, padding: 4 },
+      },
+    });
   });
 
   it('labels icons without text', () => {

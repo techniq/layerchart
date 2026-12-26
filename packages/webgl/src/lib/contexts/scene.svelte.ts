@@ -39,6 +39,8 @@ export type SceneLabel = {
   width?: number;
   /** Its font size (pixels, or a CSS size), in place of what `class` gives it */
   fontSize?: number | string;
+  /** Inline CSS for its text (ex. its weight) */
+  style?: string;
   /**
    * Where it is on the layer, in CSS pixels, in place of where its point projects to (ex. a letter
    * of a label laid along a line on screen)

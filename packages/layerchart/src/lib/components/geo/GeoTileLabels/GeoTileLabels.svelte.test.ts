@@ -209,14 +209,14 @@ describe('GeoTileLabels', () => {
     const screen = render(GeoTileHarness, {
       url: urlOf(),
       format,
-      labels: { layer: 'place', occlude: false },
+      labels: { layer: 'place', occlude: false, width: 300 },
     });
     // (On the chart, where nothing's left out)
     await expect.poll(texts).toEqual(['A long name reaching onto the chart', 'Middle']);
 
     // Not drawn, as the one it overlaps (wholly past the edge) isn't, but kept from it, so which
     // is left out doesn't change as the map moves that onto the chart
-    await screen.rerender({ url: urlOf(), format, labels: { layer: 'place' } });
+    await screen.rerender({ url: urlOf(), format, labels: { layer: 'place', width: 300 } });
     await expect.poll(texts).toEqual(['Middle']);
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(texts()).toEqual(['Middle']);
@@ -264,7 +264,7 @@ describe('GeoTileLabels', () => {
       .toBe(true);
     // Not a text for those of only an icon
     for (const label of labels()) expect(label.textContent).toMatch(/^\d+\/\d+$/);
-    // Each text just right of its icon (the nearest on its row: each tile has one)
+    // Each text `dx` right of its icon's middle, though that's within it (the nearest on its row: each tile has one)
     for (const label of labels()) {
       const text = label.getBoundingClientRect();
       const gaps = images()
@@ -274,6 +274,62 @@ describe('GeoTileLabels', () => {
       const gap = gaps.reduce((a, b) => (Math.abs(b - 2) < Math.abs(a - 2) ? b : a), Infinity);
       expect(gap).toBeCloseTo(2, 0);
     }
+  });
+
+  it("wraps a point's name onto lines within `width`, in its `style`", async () => {
+    render(GeoTileHarness, {
+      url: urlOf(),
+      format: tiles(() => [point('Samuel Merritt University Bookstore', 1000, 1000)]),
+      labels: { layer: 'place', width: 150, style: 'font-style: italic; font-weight: 700' },
+    });
+    await expect.poll(() => labels().length).toBeGreaterThan(0);
+    const [label] = labels();
+    const lines = [...label.querySelectorAll('tspan')].map((line) => line.textContent?.trim());
+    expect(lines).toEqual(['Samuel Merritt', 'University Bookstore']);
+    expect(getComputedStyle(label)).toMatchObject({ fontStyle: 'italic', fontWeight: '700' });
+  });
+
+  it('puts text on the next side of a `placement` list where the first overlaps', async () => {
+    // Beside each other: the second's text has no room to its right, but does to its left
+    render(GeoTileHarness, {
+      url: urlOf(),
+      format: tiles(() => [
+        point('First', 1200, 1000, { rank: 1 }),
+        point('Second', 1100, 1000, { rank: 2 }),
+      ]),
+      labels: { layer: 'place', placement: ['right', 'left'] },
+    });
+    const named = (name: string) => labels().filter((l) => l.textContent?.trim() === name);
+    await expect.poll(() => named('Second').length).toBeGreaterThan(0);
+    expect(named('Second').length).toBe(named('First').length);
+    const box = (name: string) => named(name)[0].getBoundingClientRect();
+    expect(box('Second').right).toBeLessThan(box('First').left);
+  });
+
+  it('keeps an icon where only its text overlaps, if its text is `optional`', async () => {
+    const icon = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+    const props = {
+      layer: 'place',
+      placement: 'right' as const,
+      dx: 6,
+      icon: () => ({ href: icon, width: 10, height: 10 }),
+    };
+    const format = tiles(() => [
+      point('First', 1300, 1000, { rank: 1 }),
+      point('Second', 1000, 1000, { rank: 2 }),
+    ]);
+    const images = () => document.querySelectorAll('image.lc-image').length;
+    const screen = render(GeoTileHarness, { url: urlOf(), format, labels: props });
+    await expect.poll(() => labels().length).toBeGreaterThan(0);
+    // (Its icon drawn once it starts to fade in)
+    await expect.poll(() => images() - labels().length).toBe(0);
+    await screen.rerender({
+      url: urlOf(),
+      format,
+      labels: { ...props, occlude: { text: { optional: true } } },
+    });
+    await expect.poll(() => images()).toBeGreaterThan(labels().length);
+    for (const label of labels()) expect(label.textContent?.trim()).toBe('First');
   });
 
   it("lays a line's name along it, left to right, once per tile's part of it", async () => {

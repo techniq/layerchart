@@ -1,17 +1,32 @@
 import { untrack } from 'svelte';
 import type { OcclusionRect } from './occlusion.js';
 
+/** A part of a label on screen */
+export type LabelBox = OcclusionRect & {
+  /** Pixels of room kept around it, in place of its group's */
+  padding?: number;
+  /** Placed though it overlaps one placed before (and still keeping those after it from it) */
+  overlap?: boolean;
+};
+
 /** A label that may be placed, where it would be on screen */
 export type LabelCandidate = {
   /** Its box (or boxes, ex. along a line) on screen */
-  boxes: OcclusionRect | OcclusionRect[];
+  boxes: LabelBox | LabelBox[];
+  /**
+   * Other ways to place it, tried in turn where `boxes` overlap (ex. its text on another side of its
+   * point): first the one it was placed by last time, unless that's only `part` of it (so what's
+   * left out comes back once it fits)
+   */
+  others?: { boxes: LabelBox[]; part?: boolean }[];
   /** Placed before those of its group with a lower one */
   priority: number;
   /**
    * The same for the same label however the map moves (ex. its feature's name and place on Earth),
    * to know it again between placements: among those of its group with the same `priority`, those
    * placed last time are placed first (so one of a chain of overlapping labels shown isn't swapped
-   * for another as the map moves), then by it; else in the order given
+   * for another as the map moves), then by it; else in the order given.  Its group's own: another
+   * group's may have the same (ex. two of a map style's layers naming the same place).
    */
   id?: string;
   /**
@@ -42,13 +57,18 @@ type Group = {
   candidates: () => readonly LabelCandidate[];
   padding: () => number;
   order: number;
+  /** Each of its labels placed, or fading out, by its key */
+  shown: Map<Key, Shown>;
 };
 
-/** A label's key between placements: its `id`, else itself */
+/** A label's key between placements, in its group: its `id`, else itself */
 type Key = string | LabelCandidate;
 
-/** Whether a label is placed, and how shown it was (0 to 1) at a time, fading toward it since */
-type Shown = { placed: boolean; opacity: number; at: number };
+/**
+ * Which way a label is placed (`0` by its `boxes`, else one of its `others`, `-1` if it isn't), and
+ * how shown it was each way (0 to 1) at a time, fading toward it since
+ */
+type Shown = { placed: number; opacity: Map<number, number>; at: number };
 
 /**
  * How labels are placed while the zoom changes: zooming in, those shown kept (they only spread
@@ -88,8 +108,6 @@ export class LabelCollisions {
   #zoomedAt = -Infinity;
   #zoomedIn = false;
   #placedZooming: Zooming = null;
-  /** Each label placed, or fading out, by its key */
-  #shown = new Map<Key, Shown>();
 
   constructor({
     fadeDuration = 300,
@@ -108,7 +126,7 @@ export class LabelCollisions {
    * so call it as the group is created (ex. as a component is)
    */
   add(candidates: () => readonly LabelCandidate[], padding: () => number = () => 0) {
-    const group: Group = { candidates, padding, order: this.#added++ };
+    const group: Group = { candidates, padding, order: this.#added++, shown: new Map() };
     untrack(() => (this.#groups = [...this.#groups, group]));
     return () => {
       // Not written in a teardown itself (Svelte can lose those writes): just after
@@ -128,7 +146,16 @@ export class LabelCollisions {
 
   /** How shown a label drawn is, from 0 to 1: less while fading in or out */
   opacity(candidate: LabelCandidate) {
-    return this.#result.opacity.get(candidate) ?? 1;
+    const shown = this.#result.shown.get(candidate);
+    return shown ? Math.min(1, total(shown)) : 1;
+  }
+
+  /**
+   * Which ways a label is drawn (`0` by its `boxes`, else one of its `others`), and how shown it is
+   * each way: more than one while it fades from one to another
+   */
+  shown(candidate: LabelCandidate): readonly [way: number, opacity: number][] {
+    return this.#result.shown.get(candidate) ?? [[0, 1]];
   }
 
   #result = $derived.by(() => {
@@ -165,14 +192,16 @@ export class LabelCollisions {
       const placed = this.#place(groups, zooming);
       // Each fading from where it is now (not jumping ahead, which would pop): in if placed, else
       // out
-      for (const [key, shown] of this.#shown) {
-        const opacity = this.#opacityAt(shown, now);
-        this.#shown.set(key, { placed: placed.has(key), opacity, at: now });
-      }
-      for (const key of placed) {
-        // (A new one shown at once the first time, else faded in)
-        if (!this.#shown.has(key))
-          this.#shown.set(key, { placed: true, opacity: first ? 1 : 0, at: now });
+      for (const [i, { shown: labels }] of groups.entries()) {
+        for (const [key, shown] of labels) {
+          const opacity = new Map(this.#shownAt(shown, now));
+          labels.set(key, { placed: placed[i].get(key) ?? -1, opacity, at: now });
+        }
+        for (const [key, way] of placed[i]) {
+          // (A new one shown at once the first time, else faded in)
+          if (!labels.has(key))
+            labels.set(key, { placed: way, opacity: new Map([[way, first ? 1 : 0]]), at: now });
+        }
       }
       this.#placedAt = now;
       this.#placedZoom = zoom;
@@ -182,22 +211,22 @@ export class LabelCollisions {
 
     // Those placed (moved along with their candidates since), and those fading out
     const drawn = new Set<LabelCandidate>();
-    const opacity = new Map<LabelCandidate, number>();
+    const ways = new Map<LabelCandidate, [number, number][]>();
     let fading = false;
     for (const group of groups) {
       for (const candidate of group.candidates()) {
-        const shown = this.#shown.get(candidate.id ?? candidate);
+        const shown = group.shown.get(candidate.id ?? candidate);
         if (!shown) continue;
-        const value = this.#opacityAt(shown, now);
-        if (!shown.placed && value <= 0) continue;
+        const each = this.#shownAt(shown, now);
+        if (!each.length) continue;
         drawn.add(candidate);
-        opacity.set(candidate, value);
-        if (shown.placed ? value < 1 : value > 0) fading = true;
+        ways.set(candidate, each);
+        if (each.some(([way, value]) => way !== shown.placed || value < 1)) fading = true;
       }
-    }
-    // (Forgotten once faded out)
-    for (const [key, shown] of this.#shown) {
-      if (!shown.placed && this.#opacityAt(shown, now) <= 0) this.#shown.delete(key);
+      // (Forgotten once faded out)
+      for (const [key, shown] of group.shown) {
+        if (!this.#shownAt(shown, now).length) group.shown.delete(key);
+      }
     }
 
     // (Looked at again each frame till placed as usual, once zooming)
@@ -210,20 +239,25 @@ export class LabelCollisions {
         this.#tick++;
       });
     }
-    return { drawn, opacity };
+    return { drawn, shown: ways };
   });
 
-  /** How shown a label is at a time: faded toward placed or not since its `at` */
-  #opacityAt({ placed, opacity, at }: Shown, now: number) {
+  /** How shown a label is each way at a time: faded toward the one it's placed by since its `at` */
+  #shownAt({ placed, opacity, at }: Shown, now: number): [number, number][] {
     const fade = this.#fadeDuration;
-    if (fade <= 0) return placed ? 1 : 0;
+    if (fade <= 0) return placed < 0 ? [] : [[placed, 1]];
     const change = (now - at) / fade;
-    return Math.min(1, Math.max(0, placed ? opacity + change : opacity - change));
+    const ways: [number, number][] = [];
+    if (placed >= 0) ways.push([placed, Math.min(1, (opacity.get(placed) ?? 0) + change)]);
+    for (const [way, value] of opacity) {
+      if (way !== placed && value > change) ways.push([way, value - change]);
+    }
+    return ways;
   }
 
-  /** Which labels are placed, by their keys (as `zooming` says) */
+  /** Which of each group's labels are placed, by their keys, and which way each is (as `zooming` says) */
   #place(groups: Group[], zooming: Zooming) {
-    const placed = new Set<Key>();
+    const placed = groups.map(() => new Map<Key, number>());
     // The boxes placed, by the grid cells they cover (so each is checked against those near it)
     const grid = new Map<number, OcclusionRect[]>();
     const cellsOf = (r: OcclusionRect, pad: number, visit: (key: number) => boolean | void) => {
@@ -236,15 +270,28 @@ export class LabelCollisions {
       }
       return false;
     };
-    const shown = (candidate: LabelCandidate) =>
-      this.#shown.get(candidate.id ?? candidate)?.placed ?? false;
+    /** Whether a box is within `padding` of one placed */
+    const overlaps = (r: OcclusionRect, padding: number) =>
+      cellsOf(r, padding, (key) =>
+        grid
+          .get(key)
+          ?.some(
+            (k) =>
+              r.x - padding < k.x + k.width &&
+              r.x + r.width + padding > k.x &&
+              r.y - padding < k.y + k.height &&
+              r.y + r.height + padding > k.y
+          )
+      );
+    const shown = (group: Group, candidate: LabelCandidate) =>
+      (group.shown.get(candidate.id ?? candidate)?.placed ?? -1) >= 0;
     const sorted = groups.map((group) =>
       [...group.candidates()].sort(
         (a, b) =>
           b.priority - a.priority ||
           (a.id == null || b.id == null || a.id === b.id
             ? 0
-            : Number(shown(b)) - Number(shown(a)) || (a.id < b.id ? -1 : 1))
+            : Number(shown(group, b)) - Number(shown(group, a)) || (a.id < b.id ? -1 : 1))
       )
     );
     // Those shown, then (unless zooming out) the others; else all together
@@ -253,23 +300,25 @@ export class LabelCollisions {
       for (const [i, group] of groups.entries()) {
         const padding = group.padding();
         for (const candidate of sorted[i]) {
-          if (candidate.leaving || (pass !== null && shown(candidate) !== pass)) continue;
-          const boxes = Array.isArray(candidate.boxes) ? candidate.boxes : [candidate.boxes];
-          const overlaps = boxes.some((r) =>
-            cellsOf(r, padding, (key) =>
-              grid
-                .get(key)
-                ?.some(
-                  (k) =>
-                    r.x - padding < k.x + k.width &&
-                    r.x + r.width + padding > k.x &&
-                    r.y - padding < k.y + k.height &&
-                    r.y + r.height + padding > k.y
-                )
-            )
-          );
-          if (overlaps || candidate.hidden?.()) continue;
-          placed.add(candidate.id ?? candidate);
+          if (candidate.leaving || (pass !== null && shown(group, candidate) !== pass)) continue;
+          const key = candidate.id ?? candidate;
+          const others = candidate.others ?? [];
+          const last = group.shown.get(key)?.placed ?? -1;
+          let way = -1;
+          let boxes: LabelBox[] = [];
+          // (The one it was placed by last time first, then each in turn)
+          const again = last > 0 && !others[last - 1]?.part;
+          for (let n = again ? -1 : 0; n <= others.length; n++) {
+            const index = n < 0 ? last : n;
+            const tried = index ? others[index - 1]?.boxes : candidate.boxes;
+            if (!tried) continue;
+            boxes = Array.isArray(tried) ? tried : [tried];
+            if (boxes.some((r) => !r.overlap && overlaps(r, r.padding ?? padding))) continue;
+            way = index;
+            break;
+          }
+          if (way < 0 || candidate.hidden?.()) continue;
+          placed[i].set(key, way);
           for (const r of boxes) {
             cellsOf(r, 0, (key) => {
               const cell = grid.get(key);
@@ -282,4 +331,9 @@ export class LabelCollisions {
     }
     return placed;
   }
+}
+
+/** How shown a label is in all, however many ways */
+function total(shown: readonly [number, number][]) {
+  return shown.reduce((sum, [, opacity]) => sum + opacity, 0);
 }

@@ -10,7 +10,7 @@
   those overlapping a higher `priority` one on screen left out.
 -->
 <script lang="ts">
-  import { getChartContext, getTextRect, getTextStyle, resolveColorProp } from 'layerchart';
+  import { getChartContext, getTextStyle, resolveColorProp } from 'layerchart';
   import {
     LabelCollisions,
     offscreenMargin,
@@ -28,11 +28,23 @@
   import { LabelIds } from 'layerchart/utils/labelIds';
   import { glyphsAlongPath } from 'layerchart/utils/path';
   import {
+    drawnParts,
+    layoutBoxes,
     moveBoxes,
-    pointLabelLayout,
+    pointLabelLayouts,
     type PointLabelIcon,
     type PointLabelLayout,
   } from 'layerchart/utils/pointLabel';
+  import {
+    defaultLineSpacing,
+    comesInto,
+    labelLineHeight,
+    labelSpacing,
+    tileLabelLines,
+    tileLabelSizes,
+    tileLabelText,
+    type TileLabelLine,
+  } from 'layerchart/utils/tileLabels';
   import { getStringWidth, getStringWidthAtAnySize } from 'layerchart/utils/string';
   import {
     vectorTileLabelPriority,
@@ -72,16 +84,17 @@
   const stroke = $derived(props.stroke);
   const strokeWidth = $derived(props.strokeWidth ?? 3);
   const opacity = $derived(props.opacity);
+  /** Whether its text can be seen (else it's as if it had none: ex. a style's fading in, by zoom) */
+  const texted = $derived((props.opacity ?? 1) > 0);
+  const width = $derived(props.width);
+  const spacing = $derived(props.spacing ?? defaultLineSpacing);
+  const inline = $derived(props.style);
+  const parts = $derived(typeof props.occlude === 'object' ? props.occlude : undefined);
   const placement = $derived(props.placement);
   const dx = $derived(props.dx);
   const dy = $derived(props.dy);
+  const textAnchor = $derived(props.textAnchor);
   const icon = $derived(props.icon);
-
-  /**
-   * Pixels between the spots along a line its label is tried at, and between those of the same name
-   * in a tile, at least, on a tile at its own zoom (as the core `GeoTileLabels`)
-   */
-  const lineSpacing = 250;
 
   type Candidate = {
     key: string;
@@ -108,18 +121,17 @@
    * A tile's points and lines to label: each in its own square (as neighbors repeat those near
    * their edges), and points past it (see `past`), once, with where it is on Earth.  A line's
    * label is tried only at the spots along it it fits at, those of a name no nearer than
-   * `lineSpacing` to another in the tile (see `spaceAnchors`).
+   * half `spacing` to another in the tile (see `spaceAnchors`).
    */
-  function tileCandidates(tile: GeoTileData['tile'], data: VectorTileData): Candidate[] {
+  function tileCandidates({ tile, data, zoom = tile[2] }: GeoTileData): Candidate[] {
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
-    const textOf =
-      typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
     const iconOf = icon;
     const found = new Map<string, Candidate>();
-    // `lineSpacing` apart on a tile at its own zoom, as a share of it
-    const tileSize = layers?.tileSize ?? 512;
-    const anchorSpacing = lineSpacing / tileSize;
-    const lines: { candidate: Candidate; piece: number[] }[] = [];
+    // `spacing` apart on a tile at its own zoom, as a share of it
+    // (Larger past the service's deepest zoom, so its lines have room for as many as they're drawn
+    // with)
+    const tileSize = (layers?.tileSize ?? 512) * 2 ** Math.max(0, zoom - tile[2]);
+    const anchorSpacing = spacing / tileSize;
     const [tx, ty, tz] = tile;
     // (Keyed as the core `GeoTileLabels` keys them: where they are as a share of the world)
     const world = (px: number, py: number) =>
@@ -131,81 +143,95 @@
       if (!tileLayer) continue;
       const extent = tileLayer.extent;
       for (const feature of tileLayer.features) {
-        if (feature.type === 'Polygon') continue;
+        if (feature.type !== 'Point') continue;
         if (filter && !filter(feature)) continue;
-        const raw = textOf(feature);
-        const text = raw == null ? '' : String(raw);
+        const text = tileLabelText(feature, value);
         const featureIcon = iconOf?.(feature) ?? null;
         if (!text && !featureIcon) continue;
         for (const part of feature.geometry) {
-          if (feature.type === 'Point') {
-            for (let i = 0; i < part.length; i += 2) {
-              const px = part[i] / extent;
-              const py = part[i + 1] / extent;
-              const past = px < 0 || px >= 1 || py < 0 || py >= 1;
-              const [wx, wy] = [(tx + px) / 2 ** tz, (ty + py) / 2 ** tz];
-              // (Not one past the world's edge: the other side's, as a tile there repeats it)
-              if (wx < 0 || wx >= 1 || wy < 0 || wy >= 1) continue;
-              const key = `${name}|${text}|${world(px, py)}`;
-              if (found.has(key)) continue;
-              found.set(key, {
-                key,
-                group: `${name}|${text}`,
-                text,
-                feature,
-                icon: featureIcon,
-                coordinates: lonLat([px, py]),
-                line: false,
-                past: past ? [wx, wy] : undefined,
-              });
-            }
-          } else {
-            const shares = Array.from(part, (n) => n / extent);
-            for (const piece of clipLine(shares, 0, 0, 1, 1)) {
-              const key = `${name}|${text}|${world(piece[0], piece[1])}`;
-              if (found.has(key)) continue;
-              const candidate: Candidate = {
-                key,
-                group: `${name}|${text}|line`,
-                text,
-                feature,
-                icon: featureIcon,
-                coordinates: lonLat(piece),
-                line: true,
-                anchors: anchorsAlongLine(piece, anchorSpacing),
-              };
-              found.set(key, candidate);
-              lines.push({ candidate, piece });
-            }
+          for (let i = 0; i < part.length; i += 2) {
+            const px = part[i] / extent;
+            const py = part[i + 1] / extent;
+            const past = px < 0 || px >= 1 || py < 0 || py >= 1;
+            const [wx, wy] = [(tx + px) / 2 ** tz, (ty + py) / 2 ** tz];
+            // (Not one past the world's edge: the other side's, as a tile there repeats it)
+            if (wx < 0 || wx >= 1 || wy < 0 || wy >= 1) continue;
+            const key = `${name}|${text}|${world(px, py)}`;
+            if (found.has(key)) continue;
+            found.set(key, {
+              key,
+              group: `${name}|${text}`,
+              text,
+              feature,
+              icon: featureIcon,
+              coordinates: lonLat([px, py]),
+              line: false,
+              past: past ? [wx, wy] : undefined,
+            });
           }
         }
       }
     }
-    const spaced = spaceAnchors(
-      lines.map(({ candidate, piece }) => {
-        const text = candidate.text ? sizes(candidate.text) : noText;
-        const own = candidate.icon;
-        const rect = own
-          ? { width: Math.max(text.width, own.width), height: Math.max(text.height, own.height) }
-          : text;
-        return {
-          text: own ? `${own.href}|${candidate.text}` : candidate.text,
-          points: piece,
-          anchors: candidate.anchors!,
-          width: rect.width / tileSize,
-          height: rect.height / tileSize,
+
+    const lines: { candidate: Candidate; piece: number[]; width: number; height: number }[] = [];
+    for (const { name, text, feature, icon: own, points } of joined(data)) {
+      const size = sizes(text, true);
+      const rect = {
+        width: Math.max(size.width, own?.width ?? 0) / tileSize,
+        height: Math.max(size.height, own?.height ?? 0) / tileSize,
+      };
+      for (const piece of clipLine(points, 0, 0, 1, 1)) {
+        const key = `${name}|${text}|${world(piece[0], piece[1])}`;
+        if (found.has(key)) continue;
+        const candidate: Candidate = {
+          key,
+          group: `${name}|${text}|line`,
+          text,
+          feature,
+          icon: own,
+          coordinates: lonLat(piece),
+          line: true,
+          // (Half of it in from the tile's edge, where the line comes in from the tile beside it)
+          anchors: anchorsAlongLine(
+            piece,
+            labelSpacing(anchorSpacing, rect.width),
+            comesInto(piece, 0, 0, 1, 1)
+          ),
         };
-      }),
-      anchorSpacing
+        found.set(key, candidate);
+        lines.push({ candidate, piece, ...rect });
+      }
+    }
+    const spaced = spaceAnchors(
+      lines.map(({ candidate, piece, width, height }) => ({
+        text: candidate.icon ? `${candidate.icon.href}|${candidate.text}` : candidate.text,
+        points: piece,
+        anchors: candidate.anchors!,
+        width,
+        height,
+      })),
+      // (Other lines of the name, ex. a road's other side, may be half as near)
+      anchorSpacing / 2
     );
     lines.forEach(({ candidate }, i) => (candidate.anchors = spaced[i]));
     return [...found.values()].filter((candidate) => !candidate.line || candidate.anchors!.length);
   }
 
+  /** Each tile's lines, those of a name joined: found once, until what picks them changes */
+  const joined = $derived.by(() => {
+    const source = { layer, filter, value, icon };
+    const cache = new WeakMap<VectorTileData, TileLabelLine[]>();
+    return (data: VectorTileData) => {
+      let lines = cache.get(data);
+      if (!lines) cache.set(data, (lines = tileLabelLines(data, source)));
+      return lines;
+    };
+  });
+
   /** Each tile's (by its data), found once while what picks them stays the same */
   const byTile = $derived.by(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    [layer, filter, value, icon, layers?.tileSize, sizes];
+    [joined, spacing, layers?.tileSize, sizes];
     // (By the tile too: one data may be several tiles', ex. a `format` giving the same for each)
     return new WeakMap<VectorTileData, Map<string, Candidate[]>>();
   });
@@ -236,12 +262,13 @@
       }
       return false;
     };
-    for (const { tile, data } of tiles) {
+    for (const labelTile of tiles) {
+      const { tile, data, zoom } = labelTile;
       let byId = cache.get(data);
       if (!byId) cache.set(data, (byId = new Map()));
-      const id = tile.join('/');
+      const id = `${tile.join('/')}@${zoom}`;
       let list = byId.get(id);
-      if (!list) byId.set(id, (list = tileCandidates(tile, data)));
+      if (!list) byId.set(id, (list = tileCandidates(labelTile)));
       for (const candidate of list) {
         if (found.has(candidate.key)) continue;
         // (A place past its tile from the tile that has it, where one does)
@@ -257,31 +284,11 @@
     fontsLoaded();
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     [ctx.containerWidth, scene.themeVersion];
-    return getTextStyle(ctx.containerRef, `lc-text ${className}`, fontSize);
+    return getTextStyle(ctx.containerRef, `lc-text ${className}`, fontSize, inline);
   });
 
-  /** No text's size (a label of only an icon) */
-  const noText = { x: 0, y: 0, width: 0, height: 0 };
-
-  /** Each text's box about its middle, measured once */
-  const sizes = $derived.by(() => {
-    const font = style;
-    const cache = new Map<string, ReturnType<typeof getTextRect>>();
-    return (text: string) => {
-      let rect = cache.get(text);
-      if (!rect) {
-        // (Measured once for every size: its size can follow the map's zoom as it moves)
-        rect = getTextRect(text, 0, 0, {
-          style: font,
-          textAnchor: 'middle',
-          verticalAnchor: 'middle',
-          anySize: true,
-        });
-        cache.set(text, rect);
-      }
-      return rect;
-    };
-  });
+  /** Each text's box, measured once */
+  const sizes = $derived(tileLabelSizes(style, width));
 
   /**
    * Where each is in the chart: its points on the ground (or the globe), just above it, as `x`,
@@ -315,9 +322,11 @@
     along?: number[];
     /** A point's, in the chart */
     point?: [number, number, number];
-    /** Where its text and icon are from `at` (a point's, or one with an icon) */
-    layout?: PointLabelLayout;
-    /** How large a point's reads (see `perspectiveRatio`), its `layout` grown as much */
+    /** Its text, on as many lines as it's wrapped to */
+    text: string;
+    /** The ways its text and icon may be laid out from `at` (a point's, or one with an icon) */
+    layouts?: PointLabelLayout[];
+    /** How large a point's reads (see `perspectiveRatio`), its `layouts` grown as much */
     scale?: number;
     /** Where it would be on screen, to be kept from overlapping others */
     collision: LabelCandidate;
@@ -373,33 +382,29 @@
     for (const candidate of placed) {
       const priority = rank(candidate.feature);
       const { points } = candidate;
-      const size = candidate.text ? sizeOf(candidate.text) : noText;
+      const size = sizeOf(texted ? candidate.text : '', candidate.line);
+      // (Not one as yet see-through, ex. a style's fading in as the map zooms)
+      const icon = candidate.icon?.opacity === 0 ? null : candidate.icon;
+      if (!size.value && !icon) continue;
+      const text = size.value;
       if (!candidate.line) {
         const [x, y, z] = points;
         const at = toScreen(x, y, z, false);
         if (!at) continue;
-        const layout = pointLabelLayout(size.width, size.height, {
+        const layouts = pointLabelLayouts(size.width, size.height, {
           placement,
           dx,
           dy,
-          icon: candidate.icon,
+          textAnchor,
+          icon,
+          occlude: parts,
         });
         // Smaller farther off, and larger nearer, through a tilted camera; and none near the
         // horizon, over 5 times as far as what the camera looks at
         const scale = scene.perspectiveRatio(x, y, z);
         if (scale < 0.6) continue;
-        const rects = moveBoxes(
-          scale === 1
-            ? layout.boxes
-            : layout.boxes.map((box) => ({
-                x: box.x * scale,
-                y: box.y * scale,
-                width: box.width * scale,
-                height: box.height * scale,
-              })),
-          at.x,
-          at.y
-        );
+        const placing = layoutBoxes(layouts, at.x, at.y, scale);
+        const rects = [placing, ...(placing.others ?? [])].flatMap(({ boxes }) => boxes);
         // Drawn while any of it is on screen: cut off at its edge as the map moves, as the tiles
         // are, rather than gone as soon as it reaches it.  Placed (to keep others from it) a while
         // past it too.
@@ -418,11 +423,12 @@
           at,
           point: [x, y, z],
           ...spotOf(candidate.coordinates, 0),
-          layout,
+          text,
+          layouts,
           scale,
           // (Ties placed the same however the map moves, not by which tiles come first)
           collision: {
-            boxes: rects,
+            ...placing,
             priority,
             id: candidate.key,
             // Behind a ridge (found only for those placed otherwise: many are left out anyway)
@@ -446,9 +452,10 @@
         const end = start + line.length / 2 - 1;
         const inRun = anchors.filter((a) => a >= start && a <= end).map((a) => a - start);
         if (candidate.icon) {
+          if (!icon) continue;
           // At spots along it, its text over its icon (ex. a road's number on its shield)
-          const layout = pointLabelLayout(size.width, size.height, { icon: candidate.icon });
-          const { width: w, height: h } = candidate.icon;
+          const layouts = pointLabelLayouts(size.width, size.height, { icon, occlude: parts });
+          const { width: w, height: h } = icon;
           for (const along of placeAtAnchors(line, inRun, w, h, bounds, {
             margin: offscreenMargin,
           })) {
@@ -458,8 +465,9 @@
               key,
               at: { x: along.x, y: along.y },
               ...spotOf(candidate.coordinates, along.anchor + start),
-              layout,
-              collision: { boxes: moveBoxes(layout.boxes, along.x, along.y), priority, id: key },
+              text,
+              layouts,
+              collision: { ...layoutBoxes(layouts, along.x, along.y), priority, id: key },
               drawn: along.drawn,
             });
           }
@@ -476,6 +484,7 @@
             key,
             at: { x: along.x, y: along.y },
             ...spotOf(candidate.coordinates, along.anchor + start),
+            text,
             along: along.points,
             collision: {
               boxes: boxesAlongLine(along.points, size.height),
@@ -552,6 +561,9 @@
     return result;
   });
 
+  /** Its lines aligned on the side of it at its point */
+  const textAlign = { start: 'left', middle: 'center', end: 'right' };
+
   /** Its labels' ids, kept as the tiles they come from change (see `LabelIds`) */
   const labelIds = new LabelIds();
   /** Its labels of the pass before, by id, and those since gone, fading out */
@@ -625,13 +637,15 @@
       along,
       point: at,
       at: onScreen,
-      layout,
+      text,
+      layouts,
       scale,
       collision,
     } of kept) {
       const { feature } = candidate;
       const look = {
         class: className,
+        style: inline,
         textAnchor: 'middle' as const,
         verticalAnchor: 'middle' as const,
         fontSize,
@@ -646,42 +660,44 @@
           'var(--color-surface-100, light-dark(white, black))',
         strokeWidth,
       };
-      if (layout) {
+      if (layouts) {
         // At its point in the chart, or (along a line) on screen
         const where = at
           ? { x: at[0], y: at[1], z: at[2], scale }
           : { x: 0, y: 0, z: 0, screen: onScreen };
-        const box = layout.icon;
-        const iconOpacity =
-          (candidate.icon?.opacity ?? opacity ?? 1) *
-          (placedLabels ? collisions!.opacity(collision) : 1);
-        if (candidate.icon && box && iconOpacity > 0) {
+        const { icon } = candidate;
+        const drawn = drawnParts(layouts, placedLabels ? collisions!.shown(collision) : [[0, 1]]);
+        const iconOpacity = (icon?.opacity ?? opacity ?? 1) * drawn.icon;
+        if (icon && iconOpacity > 0) {
           icons.push({
             ...where,
             key: `${key}:icon`,
             text: '',
-            dx: box.x + box.width / 2,
-            dy: box.y + box.height / 2,
-            image: { href: candidate.icon.href, width: box.width, height: box.height },
+            dx: icon.dx ?? 0,
+            dy: icon.dy ?? 0,
+            image: { href: icon.href, width: icon.width, height: icon.height },
             opacity: iconOpacity,
           });
         }
-        if (candidate.text && look.opacity > 0) {
+        for (const part of drawn.texts) {
           letters.push({
             ...look,
             ...halo,
             ...where,
-            key,
-            text: candidate.text,
-            dx: layout.text.x,
-            dy: layout.text.y,
+            key: `${key}${part.key}`,
+            text,
+            textAnchor: part.anchor,
+            style: `text-align: ${textAlign[part.anchor]}; line-height: ${labelLineHeight}; ${inline ?? ''}`,
+            dx: part.x,
+            dy: part.y,
+            opacity: (opacity ?? 1) * part.opacity,
           });
         }
         continue;
       }
       // Letter by letter along the line on screen, each turned the way it runs; all the halos
       // beneath all the letters, so one's halo doesn't cut into the next
-      const glyphs = glyphsAlongPath(linePath(along!), candidate.text, {
+      const glyphs = glyphsAlongPath(linePath(along!), text, {
         offset: '50%',
         anchor: 'middle',
         measure,

@@ -64,13 +64,13 @@
 			<GeoTileLayer layer="water" filter={(f) => f.type === 'Polygon'} class="fill-sky-400/40" />
 			<GeoTileLayer layer="building" class="fill-surface-content/5" />
 			<GeoTileLayer layer="transportation" class="stroke-surface-content/20" />
-			<!-- Each icon at its point, its name to the right of it -->
+			<!-- Each icon at its point, its name beside it where there's room, else left out -->
 			<GeoTileLabels
 				layer="poi"
 				filter={(f) => !!f.properties.name && !!lookOf(f)}
 				icon={(f) => ({ href: lookOf(f).href, width: 20, height: 20 })}
-				placement="right"
-				dx={12}
+				placement={['right', 'left', 'bottom', 'top']}
+				occlude={{ text: { optional: true } }}
 				priority={(f) => -Number(f.properties.rank ?? 0)}
 				fill={(f) => lookOf(f).fill}
 				fontSize={11}

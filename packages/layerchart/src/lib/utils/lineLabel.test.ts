@@ -3,6 +3,7 @@ import {
   anchorsAlongLine,
   boxesAlongLine,
   clipLine,
+  joinLines,
   linePath,
   placeAtAnchors,
   spaceAnchors,
@@ -32,6 +33,47 @@ describe('anchorsAlongLine', () => {
   it('gives them as fractional point indices', () => {
     expect(anchorsAlongLine([0, 0, 10, 0, 10, 10], 100)).toEqual([1]);
     expect(anchorsAlongLine([0, 0, 10, 0, 10, 30], 100)[0]).toBeCloseTo(4 / 3);
+  });
+});
+
+describe('anchorsAlongLine where the line comes in from past its start', () => {
+  it('starts at least half a spacing in, as many as fit', () => {
+    // 100 long, from 20 on: 3 of them, 40 apart
+    expect(anchorsAlongLine([0, 0, 100, 0], 40, true)).toEqual([0.2, 0.6, 1]);
+    expect(anchorsAlongLine([0, 0, 100, 0], 100, true)).toEqual([0.75]);
+  });
+
+  it('finds none on a line shorter than that', () => {
+    expect(anchorsAlongLine([0, 0, 10, 0], 100, true)).toEqual([]);
+    expect(anchorsAlongLine([0, 0, 10, 0], 100)).toEqual([0.5]);
+  });
+});
+
+describe('joinLines', () => {
+  const block = (text: string, ...points: number[]) => ({ text, points });
+
+  it("joins a street's blocks end to end, whichever order they come in", () => {
+    const joined = joinLines([
+      block('Main', 10, 0, 20, 0),
+      block('Oak', 10, 0, 10, 10),
+      block('Main', 20, 0, 30, 5),
+      block('Main', 0, 0, 10, 0),
+    ]);
+    expect(joined).toEqual([block('Oak', 10, 0, 10, 10), block('Main', 0, 0, 10, 0, 20, 0, 30, 5)]);
+  });
+
+  it('joins two by the one between them, and closes a loop', () => {
+    expect(
+      joinLines([block('A', 0, 0, 1, 0), block('A', 2, 0, 3, 0), block('A', 1, 0, 2, 0)])
+    ).toEqual([block('A', 0, 0, 1, 0, 2, 0, 3, 0)]);
+    expect(joinLines([block('B', 0, 0, 1, 0, 1, 1), block('B', 1, 1, 0, 0)])).toEqual([
+      block('B', 0, 0, 1, 0, 1, 1, 0, 0),
+    ]);
+  });
+
+  it('leaves those without text, and those not meeting, apart', () => {
+    const lines = [block('', 0, 0, 1, 0), block('', 1, 0, 2, 0), block('C', 5, 5, 6, 6)];
+    expect(joinLines(lines)).toEqual(lines);
   });
 });
 

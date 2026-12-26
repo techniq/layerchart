@@ -4,7 +4,7 @@
  */
 import { interpolateHcl, interpolateLab, interpolateNumber, interpolateRgb } from 'd3-interpolate';
 import type { Placement } from '$lib/components/types.js';
-import type { PointLabelIcon } from './pointLabel.js';
+import type { LabelPartOcclusion, PointLabelIcon } from './pointLabel.js';
 import type { VectorTileFeature } from './vectorTile.js';
 import { resolveTemplate, type TileUrl } from './tile.svelte.js';
 
@@ -797,9 +797,14 @@ export type StyledLayer =
         strokeWidth?: number;
         fontSize?: number;
         opacity?: number;
-        placement?: Placement;
+        width?: number;
+        spacing?: number;
+        placement?: Placement | Placement[];
         dx?: number;
         dy?: number;
+        textAnchor?: 'start' | 'middle' | 'end';
+        occlude?: { text: LabelPartOcclusion; icon: LabelPartOcclusion };
+        style?: string;
         icon?: (feature: Feature) => PointLabelIcon | null;
       };
     }
@@ -959,7 +964,6 @@ export function styleLayers(
       const sortKey = layer.layout?.['symbol-sort-key'];
       const halo = number(layer, 'text-halo-width', zoom, 0);
       const fontSize = number(layer, 'text-size', zoom, 16);
-      const offset = pair(constant(layer, 'text-offset', zoom, null));
       layers.push({
         id: layer.id,
         drawn,
@@ -998,9 +1002,12 @@ export function styleLayers(
           fontSize,
           opacity: number(layer, 'text-opacity', zoom, 1),
           // (The style names the side of the text at the point, as `placement` names the other)
-          placement: textPlacement[String(constant(layer, 'text-anchor', zoom, 'center'))],
-          dx: offset[0] * fontSize,
-          dy: offset[1] * fontSize,
+          ...textSides(layer, zoom, fontSize),
+          textAnchor: textAnchors[String(constant(layer, 'text-justify', zoom, 'auto'))],
+          width: number(layer, 'text-max-width', zoom, 10) * fontSize,
+          spacing: number(layer, 'symbol-spacing', zoom, 250),
+          occlude: occlusion(layer, zoom),
+          style: textFont(layer, zoom),
           icon: image == null || !sprite ? undefined : iconOf(layer, sprite, zoom),
         },
       });
@@ -1043,6 +1050,85 @@ function pair(value: unknown): [number, number] {
   return [Number.isFinite(x) ? x : 0, Number.isFinite(y) ? y : 0];
 }
 
+/**
+ * Where its text is about a point: on its `text-anchor`'s other side, moved by its `text-offset`,
+ * or on each side of its `text-variable-anchor` in turn, out from the point by its offset
+ */
+function textSides(layer: MapStyleLayer, zoom: number, fontSize: number) {
+  const sideOf = (anchor: unknown) => textPlacement[String(anchor)] ?? 'center';
+  const sized = ([x, y]: [number, number]) => ({ dx: x * fontSize, dy: y * fontSize });
+  const offset = pair(constant(layer, 'text-offset', zoom, null));
+
+  // (Each side with its own offset, `[side, [x, y], …]`: the furthest of them)
+  const each = constant(layer, 'text-variable-anchor-offset', zoom, null);
+  if (Array.isArray(each) && each.length > 1) {
+    const offsets = each.filter((_, i) => i % 2).map(pair);
+    const furthest = (axis: 0 | 1) => Math.max(...offsets.map((o) => Math.abs(o[axis])));
+    return {
+      placement: once(layer, `sides@${each}`, () => each.filter((_, i) => i % 2 === 0).map(sideOf)),
+      ...sized([furthest(0), furthest(1)]),
+    };
+  }
+  const anchors = constant(layer, 'text-variable-anchor', zoom, null);
+  if (Array.isArray(anchors) && anchors.length) {
+    const radius = number(layer, 'text-radial-offset', zoom, 0);
+    return {
+      placement: once(layer, `sides@${anchors}`, () => anchors.map(sideOf)),
+      ...sized(radius ? [radius, radius] : offset),
+    };
+  }
+  return { placement: sideOf(constant(layer, 'text-anchor', zoom, 'center')), ...sized(offset) };
+}
+
+/** Whether its text and icon may overlap others', or be left out where they would, and the room about each */
+function occlusion(layer: MapStyleLayer, zoom: number) {
+  const part = (name: 'text' | 'icon') => {
+    const padding = constant(layer, `${name}-padding`, zoom, 2);
+    const overlap = constant(layer, `${name}-overlap`, zoom, null);
+    return {
+      // (`cooperative` only with others that are: as `never`)
+      overlap:
+        overlap != null
+          ? overlap === 'always'
+          : constant(layer, `${name}-allow-overlap`, zoom, false) === true,
+      optional: constant(layer, `${name}-optional`, zoom, false) === true,
+      // (An icon's may be each side's own)
+      padding: Number(Array.isArray(padding) ? padding[0] : padding) || 0,
+    };
+  };
+  const parts = { text: part('text'), icon: part('icon') };
+  return once(layer, `occlude@${JSON.stringify(parts)}`, () => parts);
+}
+
+/** Weights by what a font's name says, those naming another within them first */
+const fontWeights: [RegExp, number][] = [
+  [/(extra|ultra) ?light/, 200],
+  [/thin|hairline/, 100],
+  [/light/, 300],
+  [/(semi|demi) ?bold/, 600],
+  [/(extra|ultra) ?bold/, 800],
+  [/bold/, 700],
+  [/medium/, 500],
+  [/black|heavy/, 900],
+];
+
+/**
+ * The weight and slant its `text-font` names (ex. `'Noto Sans Bold Italic'`), and its letter
+ * spacing, as CSS: the chart's own font drawn as the style's is
+ */
+function textFont(layer: MapStyleLayer, zoom: number) {
+  const fonts = constant(layer, 'text-font', zoom, null);
+  const spacing = number(layer, 'text-letter-spacing', zoom, 0);
+  const css: string[] = [];
+  if (Array.isArray(fonts) && fonts.length) {
+    const name = String(fonts[0]).toLowerCase().replace(/[-_]/g, ' ');
+    css.push(`font-weight: ${fontWeights.find(([test]) => test.test(name))?.[1] ?? 400}`);
+    if (/italic|oblique/.test(name)) css.push('font-style: italic');
+  }
+  if (spacing) css.push(`letter-spacing: ${spacing}em`);
+  return css.join('; ') || undefined;
+}
+
 /** A `text-anchor` (the side of the text at its point) as a `placement` (where the text is) */
 const textPlacement: Record<string, Placement> = {
   center: 'center',
@@ -1054,6 +1140,13 @@ const textPlacement: Record<string, Placement> = {
   'top-right': 'bottom-left',
   'bottom-left': 'top-right',
   'bottom-right': 'top-left',
+};
+
+/** A `text-justify` as a `textAnchor` (none for `auto`, or by default: the side nearest its point) */
+const textAnchors: Record<string, 'start' | 'middle' | 'end' | undefined> = {
+  left: 'start',
+  center: 'middle',
+  right: 'end',
 };
 
 /** Where an icon's middle is from its point, for each `icon-anchor`, in its widths / heights */
@@ -1100,6 +1193,8 @@ function iconOf(layer: MapStyleLayer, sprite: MapStyleSprite, zoom: number) {
           opacity: o != null && Number.isFinite(o) ? o : undefined,
           dx: ax * icon.width + ox * scale,
           dy: ay * icon.height + oy * scale,
+          // (Styles' offsets often have text touch it)
+          clear: true,
         };
       }
   );

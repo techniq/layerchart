@@ -34,7 +34,7 @@ Source layer names depend on the service's schema (ex. [OpenMapTiles](https://op
 
 ### Map styles
 
-`style` takes a [MapLibre style](https://maplibre.org/maplibre-style-spec/) (or its URL) and draws its vector source as the style does: its `fill`, `line`, and `symbol` layers (text and sprite icons, via [GeoTileLabels](/docs/components/GeoTileLabels)), with their expressions and filters. `url`, `format`, and `tileSize` come from the style. Patterns, fonts, and raster or hillshade layers aren't supported. Children draw on top.
+`style` takes a [MapLibre style](https://maplibre.org/maplibre-style-spec/) (or its URL) and draws its vector source as the style does: its `fill`, `line`, and `symbol` layers (text and sprite icons, via [GeoTileLabels](/docs/components/GeoTileLabels)), with their expressions and filters. `url`, `format`, and `tileSize` come from the style. Names use the chart's font, in the style's weight, slant, and spacing. Names beside an icon are kept clear of it, and line up on its side unless the style sets `text-justify`. Patterns, and raster or hillshade layers aren't supported. Children draw on top.
 
 :example{ name="style" }
 

@@ -251,6 +251,7 @@
           <!-- Grown about its point, offsets and all, as an `Svg` layer's text is -->
           <div
             class={['lc-webgl-label', label.class]}
+            style={label.style}
             style:transform="translate({point.x}px, {point.y}px){scale === 1
               ? ''
               : ` scale(${scale})`}{label.rotate ? ` rotate(${label.rotate}deg)` : ''} translate({(label.dx ??
@@ -268,7 +269,11 @@
               : alpha('currentColor', label.fillOpacity)}
             style:opacity={label.opacity}
             style:paint-order={label.stroke ? 'stroke fill' : undefined}
-            style:white-space={label.width ? 'normal' : undefined}
+            style:white-space={label.width
+              ? 'normal'
+              : label.text.includes('\n')
+                ? 'pre'
+                : undefined}
           >
             {#if label.image}
               <img

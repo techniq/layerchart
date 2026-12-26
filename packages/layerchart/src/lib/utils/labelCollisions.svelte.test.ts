@@ -31,6 +31,87 @@ describe('LabelCollisions', () => {
     expect(placedOf([second, first])).toEqual([second]);
   });
 
+  it('tells labels of the same `id` in different groups apart, drawing only the one placed', async () => {
+    // Ex. two of a map style's layers naming the same place, one's text beside it, one's below
+    const below = [{ boxes: { ...box, y: 5 }, priority: 0, id: 'poi|12th Street' }];
+    let beside = $state.raw([{ boxes: box, priority: 0, id: 'poi|12th Street' }]);
+    const collisions = new LabelCollisions({ fadeDuration: 100 });
+    const cleanup = $effect.root(() => {
+      collisions.add(() => below);
+      collisions.add(() => beside);
+    });
+    flushSync();
+    expect([...collisions.placed]).toEqual(beside);
+    // Without the one on top, the other fades in
+    beside = [];
+    await expect.poll(() => [...collisions.placed]).toEqual(below);
+    cleanup();
+  });
+
+  it('places a label another way where the first overlaps, keeping it while that fits', () => {
+    const blocker = { boxes: box, priority: 2 };
+    const right = { ...box, x: 10 };
+    const left = { ...box, x: -40 };
+    const label = { boxes: right, others: [{ boxes: [left] }], priority: 1, id: 'a' };
+    let candidates = $state.raw<LabelCandidate[]>([blocker, label]);
+    const collisions = new LabelCollisions({ fadeDuration: 0 });
+    const cleanup = $effect.root(() => {
+      collisions.add(() => candidates);
+    });
+    flushSync();
+    expect(collisions.shown(label)).toEqual([[1, 1]]);
+    // The first fits again: still on the other side, rather than jumping back
+    candidates = [label];
+    flushSync();
+    expect(collisions.shown(label)).toEqual([[1, 1]]);
+    // Overlapped there, back to the first
+    candidates = [{ boxes: left, priority: 2 }, label];
+    flushSync();
+    expect(collisions.shown(label)).toEqual([[0, 1]]);
+    cleanup();
+  });
+
+  it('places part of a label where the whole overlaps, and the whole again once it fits', () => {
+    const icon = { x: 0, y: 0, width: 10, height: 10 };
+    const text = { x: 12, y: 0, width: 40, height: 10 };
+    const label = {
+      boxes: [icon, text],
+      others: [{ boxes: [icon], part: true }],
+      priority: 1,
+      id: 'a',
+    };
+    let candidates = $state.raw<LabelCandidate[]>([
+      { boxes: { ...text, x: 30 }, priority: 2 },
+      label,
+    ]);
+    const collisions = new LabelCollisions({ fadeDuration: 0 });
+    const cleanup = $effect.root(() => {
+      collisions.add(() => candidates);
+    });
+    flushSync();
+    expect(collisions.shown(label)).toEqual([[1, 1]]);
+    candidates = [label];
+    flushSync();
+    expect(collisions.shown(label)).toEqual([[0, 1]]);
+    cleanup();
+  });
+
+  it('places a box that may `overlap` over others, still keeping later ones from it', () => {
+    const first = { boxes: box, priority: 3 };
+    const over = { boxes: { ...box, x: 5, overlap: true }, priority: 2 };
+    const later = { boxes: { ...box, x: 22 }, priority: 1 };
+    expect(placedOf([first, over, later])).toEqual([first, over]);
+  });
+
+  it("keeps a box's own `padding` around it", () => {
+    const first = { boxes: box, priority: 2 };
+    const second = { boxes: { ...box, x: 25 }, priority: 1 };
+    expect(placedOf([first, second])).toHaveLength(2);
+    expect(placedOf([first, { ...second, boxes: { ...second.boxes, padding: 10 } }])).toEqual([
+      first,
+    ]);
+  });
+
   it('keeps those placed last time over ties, so a chain of overlapping ones stays put', () => {
     // a < b < c by id, each overlapping the next: a and c placed
     const at = (x: number, id: string) => ({ boxes: { ...box, x }, priority: 1, id });

@@ -18,13 +18,32 @@ import {
   spaceAnchors,
 } from '$lib/utils/lineLabel.js';
 import { LabelIds, type LabelSpot } from '$lib/utils/labelIds.js';
-import { moveBoxes, pointLabelLayout, type PointLabelIcon } from '$lib/utils/pointLabel.js';
-import { getTextRect, getTextStyle } from '$lib/utils/string.js';
+import {
+  drawnParts,
+  layoutBoxes,
+  moveBoxes,
+  pointLabelLayouts,
+  type LabelPartOcclusion,
+  type PointLabelIcon,
+  type PointLabelLayout,
+} from '$lib/utils/pointLabel.js';
+import { getTextStyle } from '$lib/utils/string.js';
+import {
+  defaultLineSpacing,
+  comesInto,
+  labelFontSize,
+  labelLineHeight,
+  labelSpacing,
+  tileLabelLines,
+  tileLabelSizes,
+  tileLabelText,
+  type TileLabelLine,
+} from '$lib/utils/tileLabels.js';
 import type { Placement } from '$lib/components/types.js';
 import { vectorTileLabelPriority, type VectorTileFeature } from '$lib/utils/vectorTile.js';
 import { getGeoTileContext, type GeoTileDraw } from '../GeoTile/GeoTileContext.js';
 
-export type { PointLabelIcon, VectorTileFeature };
+export type { LabelPartOcclusion, PointLabelIcon, VectorTileFeature };
 
 export type GeoTileLabelsPropsWithoutHTML = {
   /**
@@ -52,12 +71,15 @@ export type GeoTileLabelsPropsWithoutHTML = {
   /**
    * Leave out labels overlapping one placed before: its own (by `priority`), or those of a
    * `GeoTileLabels` declared after it in the same `GeoTile` (placed first, as a map style's label
-   * layers on top are).  Pass an object to keep more room around them (ex. `{ padding: 8 }`).
-   * Off, its labels are all drawn, and keep none of the others out.
+   * layers on top are).  Off, its labels are all drawn, and keep none of the others out.  Pass an
+   * object to say how:
+   * - `padding`: pixels of room kept around them (`2` by default)
+   * - `text` / `icon`: for a label's text or its icon, its own `padding`, whether it's `optional`
+   *   (left out where it overlaps, the other kept if that fits), or may `overlap` those placed before
    *
    * @default true
    */
-  occlude?: boolean | { padding?: number };
+  occlude?: boolean | { padding?: number; text?: LabelPartOcclusion; icon?: LabelPartOcclusion };
   /** Text color: a CSS color, or a data key / function of the feature run through the color scale */
   fill?: ColorProp<VectorTileFeature>;
   /** Halo color (behind the text), as `fill` takes one */
@@ -67,15 +89,39 @@ export type GeoTileLabelsPropsWithoutHTML = {
   /** Text size in pixels (or a CSS size) */
   fontSize?: number | string;
   /**
+   * Pixels across a point's text wraps at, onto lines of about the same width
+   *
+   * @default 10 times the text size
+   */
+  width?: number;
+  /**
+   * Pixels between a line's labels, at least (as its tile is at its own zoom, so they stay put as
+   * the map moves)
+   *
+   * @default 250
+   */
+  spacing?: number;
+  /**
    * Where each point's text is about it: on the side of it named (ex. `'bottom'`, below it, its
-   * top at the point), else centered on it
+   * top at the point), else centered on it.  Of a list, on the first side it fits (ex.
+   * `['right', 'left', 'top']`).
    *
    * @default 'center'
    */
-  placement?: Placement;
-  /** Pixels to move points' text across and down from where `placement` puts it */
+  placement?: Placement | Placement[];
+  /**
+   * Pixels to move points' text across and down from where `placement` puts it (for a list, out
+   * from the point, whichever side it's on).  By default, just enough to be clear of its `icon`.
+   */
   dx?: number;
   dy?: number;
+  /**
+   * Which side a point's wrapped lines are aligned on: their left (`'start'`), right (`'end'`), or
+   * centered (`'middle'`)
+   *
+   * @default the side nearest the point, by `placement`
+   */
+  textAnchor?: 'start' | 'middle' | 'end';
   /**
    * An image drawn at each point (ex. a map style's icon for a kind of place), or along a line at
    * the spots its label is placed, its text over it (ex. a road's number on its shield): a
@@ -86,22 +132,25 @@ export type GeoTileLabelsPropsWithoutHTML = {
   opacity?: number;
   /** CSS classes to style the text by (ex. `font-semibold fill-blue-800`), where its props don't say */
   class?: string;
+  /** Inline CSS for the text (ex. `font-style: italic; letter-spacing: 0.1em`) */
+  style?: string;
 };
 
 export type GeoTileLabelsProps = GeoTileLabelsPropsWithoutHTML;
-
-type GeoTileLabelBounds = OcclusionRect | OcclusionRect[];
 
 /** A label placed on screen */
 export type GeoTileLabel = {
   /** The same for the same point however the map moves (or which tile it's from), to key it by */
   key: string;
+  /** Its text, on as many lines as it's wrapped to */
   value: string;
-  /** Where its text's middle is, in the chart's plot area pixels */
+  /** Where it is, in the chart's plot area pixels: its point, or the middle of its text along a line */
   x: number;
   y: number;
-  /** Its icon, and its box in the plot area */
-  icon?: { href: string; x: number; y: number; width: number; height: number; opacity?: number };
+  /** An image at its point */
+  icon?: PointLabelIcon;
+  /** The ways its text and icon may be laid out about its point (see `pointLabelLayouts`) */
+  layouts?: PointLabelLayout[];
   /** For a line, SVG path data along it for the label to lie along (left to right) */
   path?: string;
   fill?: string;
@@ -109,34 +158,18 @@ export type GeoTileLabel = {
   feature: VectorTileFeature;
 };
 
-/**
- * Pixels between the spots along a line its label is tried at, and between those of the same name
- * in a tile, at least (on a tile at its own zoom)
- */
-const lineSpacing = 250;
-
 /** A tile's line to label: a part of it in the tile's square drawn, as shares of the tile */
-type TileLine = {
-  name: string;
-  text: string;
-  feature: VectorTileFeature;
-  /** Its icon, its label placed at spots along it rather than lying along it */
-  icon: PointLabelIcon | null;
+type TileLine = TileLabelLine & {
   piece: number[];
   /** The spots along it its label is tried at (see `spaceAnchors`) */
   anchors: number[];
 };
 
 /** A label's size for spacing it along a line: its text's, or its icon's where larger */
-function labelSize(
-  sizeOf: (text: string) => { width: number; height: number },
-  text: string,
-  icon: PointLabelIcon | null
-) {
-  const rect = text ? sizeOf(text) : noText;
+function labelSize(text: { width: number; height: number }, icon: PointLabelIcon | null) {
   return icon
-    ? { width: Math.max(rect.width, icon.width), height: Math.max(rect.height, icon.height) }
-    : rect;
+    ? { width: Math.max(text.width, icon.width), height: Math.max(text.height, icon.height) }
+    : text;
 }
 
 /**
@@ -144,9 +177,6 @@ function labelSize(
  * label: as a tile of another zoom has it at a slightly different spot
  */
 const sameLabelPixels = 24;
-
-/** No text's size (a label of only an icon) */
-const noText = { x: 0, y: 0, width: 0, height: 0 };
 
 /** Whether boxes are all past an area `width` × `height` by `margin` */
 function pastBounds(boxes: OcclusionRect[], width: number, height: number, margin: number) {
@@ -157,25 +187,6 @@ function pastBounds(boxes: OcclusionRect[], width: number, height: number, margi
       box.x >= width + margin ||
       box.y >= height + margin
   );
-}
-
-/** A label's icon placed in the plot area, its layout's box at its point `x` / `y` */
-function iconAt(
-  icon: PointLabelIcon | null,
-  box: OcclusionRect | undefined,
-  x: number,
-  y: number
-): GeoTileLabel['icon'] {
-  return icon && box
-    ? {
-        href: icon.href,
-        x: x + box.x,
-        y: y + box.y,
-        width: box.width,
-        height: box.height,
-        opacity: icon.opacity,
-      }
-    : undefined;
 }
 
 /** A label that may be placed, and whether it's drawn if it is (else it's past the plot area) */
@@ -237,9 +248,13 @@ export class GeoTileLabelsState {
     return getTextStyle(
       this.#ctx.containerRef,
       clsx('lc-text', this.className),
-      this.#props().fontSize
+      this.#props().fontSize,
+      this.#props().style
     );
   });
+
+  /** Pixels from one line of a wrapped label to the next */
+  readonly lineHeight = $derived.by(() => labelFontSize(this.#style) * labelLineHeight);
 
   /**
    * What picks its labels, each its own: changing only as their values do (a map style's names get
@@ -249,24 +264,26 @@ export class GeoTileLabelsState {
   #filter = $derived.by(() => this.#props().filter);
   #value = $derived.by(() => this.#props().value ?? 'name');
   #icon = $derived.by(() => this.#props().icon);
+  #spacing = $derived.by(() => this.#props().spacing ?? defaultLineSpacing);
+  /** Whether its text can be seen (else it's as if it had none: ex. a style's fading in, by zoom) */
+  #texted = $derived.by(() => (this.#props().opacity ?? 1) > 0);
 
-  /** Each text's box about its middle, measured once (until the font changes) */
-  #sizes = $derived.by(() => {
-    const style = this.#style;
-    const sizes = new Map<string, ReturnType<typeof getTextRect>>();
-    return (text: string) => {
-      let size = sizes.get(text);
-      if (!size) {
-        // (Measured once for every size: a style's sizes follow the map's zoom)
-        size = getTextRect(text, 0, 0, {
-          style,
-          textAnchor: 'middle',
-          verticalAnchor: 'middle',
-          anySize: true,
-        });
-        sizes.set(text, size);
-      }
-      return size;
+  /** Each text's box, measured once (until the font changes) */
+  #sizes = $derived.by(() => tileLabelSizes(this.#style, this.#props().width));
+
+  /** Each tile's lines, those of a name joined: found once, until what picks them changes */
+  #joined = $derived.by(() => {
+    const source = {
+      layer: this.#layer,
+      filter: this.#filter,
+      value: this.#value,
+      icon: this.#icon,
+    };
+    const cache = new WeakMap<object, TileLabelLine[]>();
+    return (data: GeoTileDraw['data']) => {
+      let lines = cache.get(data);
+      if (!lines) cache.set(data, (lines = tileLabelLines(data, source)));
+      return lines;
     };
   });
 
@@ -276,13 +293,13 @@ export class GeoTileLabelsState {
    */
   #tileLines = $derived.by(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    [this.#layer, this.#filter, this.#value, this.#icon, this.#sizes];
+    [this.#joined, this.#sizes, this.#spacing];
     return new WeakMap<object, Map<string, TileLine[]>>();
   });
 
   /**
    * A tile's lines to label: each part of them in the square of it drawn, with the spots along it
-   * their labels fit at, those of a name no nearer than `lineSpacing` to another in the tile
+   * their labels fit at, those of a name no nearer than half `spacing` to another in the tile
    */
   #linesOf(draw: GeoTileDraw, tileSize: number): TileLine[] {
     const cache = this.#tileLines;
@@ -292,57 +309,37 @@ export class GeoTileLabelsState {
     const cached = byView.get(id);
     if (cached) return cached;
 
-    const layer = this.#layer;
-    const filter = this.#filter;
-    const value = this.#value;
-    const iconOf = this.#icon;
     const sizeOf = this.#sizes;
-    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
-    const textOf =
-      typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
     const [u, v, size] = draw.view;
-    // `lineSpacing` apart on the tile at its own zoom (`tileSize` across), as a share of it: so
-    // fixed as the map zooms
-    const spacing = lineSpacing / tileSize;
+    // `spacing` apart on the tile at its own zoom (`tileSize` across), as a share of it: so fixed
+    // as the map zooms
+    const spacing = this.#spacing / tileSize;
     const lines: TileLine[] = [];
-    for (const name of names ?? Object.keys(draw.data)) {
-      const tileLayer = draw.data[name];
-      if (!tileLayer) continue;
-      const extent = tileLayer.extent;
-      for (const feature of tileLayer.features) {
-        if (feature.type !== 'LineString') continue;
-        if (filter && !filter(feature)) continue;
-        const raw = textOf(feature);
-        const text = raw == null ? '' : String(raw);
-        const icon = iconOf?.(feature) ?? null;
-        if (!text && !icon) continue;
-        for (const part of feature.geometry) {
-          const shares = Array.from(part, (n) => n / extent);
-          for (const piece of clipLine(shares, u, v, u + size, v + size)) {
-            lines.push({
-              name,
-              text,
-              feature,
-              icon,
-              piece,
-              anchors: anchorsAlongLine(piece, spacing),
-            });
-          }
-        }
+    const sized: { width: number; height: number }[] = [];
+    for (const line of this.#joined(draw.data)) {
+      const rect = labelSize(sizeOf(line.text, true), line.icon);
+      const own = { width: rect.width / tileSize, height: rect.height / tileSize };
+      const square = [u, v, u + size, v + size] as const;
+      for (const piece of clipLine(line.points, ...square)) {
+        // (Half of it in from the tile's edge, where the line comes in from the tile beside it)
+        const anchors = anchorsAlongLine(
+          piece,
+          labelSpacing(spacing, own.width),
+          comesInto(piece, ...square)
+        );
+        lines.push({ ...line, piece, anchors });
+        sized.push(own);
       }
     }
     const spaced = spaceAnchors(
-      lines.map(({ text, icon, piece, anchors }) => {
-        const rect = labelSize(sizeOf, text, icon);
-        return {
-          text: icon ? `${icon.href}|${text}` : text,
-          points: piece,
-          anchors,
-          width: rect.width / tileSize,
-          height: rect.height / tileSize,
-        };
-      }),
-      spacing
+      lines.map(({ text, icon, piece, anchors }, i) => ({
+        text: icon ? `${icon.href}|${text}` : text,
+        points: piece,
+        anchors,
+        ...sized[i],
+      })),
+      // (Other lines of the name, ex. a road's other side, may be half as near)
+      spacing / 2
     );
     const kept = lines
       .map((line, i) => ({ ...line, anchors: spaced[i] }))
@@ -353,15 +350,15 @@ export class GeoTileLabelsState {
 
   /** Its labels that fit, each with where it would be on screen */
   #candidates = $derived.by((): Candidate[] => {
-    const { priority, fill, stroke, placement, dx, dy } = this.#props();
+    const { priority, fill, stroke, placement, dx, dy, textAnchor, occlude } = this.#props();
+    const parts = typeof occlude === 'object' ? occlude : undefined;
+    const texted = this.#texted;
     const iconOf = this.#icon;
     const layer = this.#layer;
     const filter = this.#filter;
     const value = this.#value;
     const cScale = this.#ctx.cScale;
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
-    const textOf =
-      typeof value === 'function' ? value : (f: VectorTileFeature) => f.properties[value];
     const width = this.#ctx.width;
     const height = this.#ctx.height;
     const bounds = { width, height };
@@ -370,7 +367,7 @@ export class GeoTileLabelsState {
     const sizeOf = this.#sizes;
 
     const labels = new Map<string, GeoTileLabel>();
-    const boxes = new Map<GeoTileLabel, OcclusionRect | OcclusionRect[]>();
+    const boxes = new Map<GeoTileLabel, Pick<LabelCandidate, 'boxes' | 'others'>>();
     // Where each is in the world, to keep it the same label from one tile's copy to another's
     const spots = new Map<GeoTileLabel, LabelSpot>();
     // A line's label's stretch of it, in the plot area
@@ -394,10 +391,9 @@ export class GeoTileLabelsState {
       feature: VectorTileFeature,
       x: number,
       y: number,
-      bounds: GeoTileLabelBounds,
-      path?: string,
-      drawn = true,
-      icon?: GeoTileLabel['icon']
+      bounds: Pick<LabelCandidate, 'boxes' | 'others'>,
+      drawn: boolean,
+      { path, icon, layouts }: Pick<GeoTileLabel, 'path' | 'icon' | 'layouts'>
     ) => {
       const label: GeoTileLabel = {
         key,
@@ -405,6 +401,7 @@ export class GeoTileLabelsState {
         x,
         y,
         icon,
+        layouts,
         path,
         fill: resolveColorProp(fill, feature, cScale),
         stroke: resolveColorProp(stroke, feature, cScale),
@@ -419,9 +416,11 @@ export class GeoTileLabelsState {
       const [u, v, size] = draw.view;
       const [tx, ty, tz] = draw.tile;
       const { box } = draw;
-      // The tile's size at its own zoom (the `GeoTile`'s `tileSize` across)
-      const tileSize =
-        2 ** Math.round(Math.log2(box.width / size / 2 ** ((this.#geoTile?.zoom ?? tz) - tz)));
+      // The tile's size at its own zoom (the `GeoTile`'s `tileSize` across), or each whole zoom past
+      // it (ex. past the service's deepest), so its lines have room for as many as they're drawn with
+      const zoom = this.#geoTile?.zoom ?? tz;
+      const own = 2 ** Math.round(Math.log2(box.width / size / 2 ** (zoom - tz)));
+      const tileSize = own * 2 ** Math.max(0, Math.floor(zoom) - tz);
       // From a share of the tile to the plot area, and to a share of the world (the same from any
       // tile's data, to key a label by)
       const toX = (px: number) => box.x + ((px - u) / size) * box.width;
@@ -444,10 +443,12 @@ export class GeoTileLabelsState {
         for (const feature of tileLayer.features) {
           if (feature.type !== 'Point') continue;
           if (filter && !filter(feature)) continue;
-          const raw = textOf(feature);
-          const text = raw == null ? '' : String(raw);
-          const icon = iconOf?.(feature) ?? null;
-          if (!text && !icon) continue;
+          const text = tileLabelText(feature, value);
+          const found = iconOf?.(feature) ?? null;
+          // (Not one as yet see-through, ex. a style's fading in as the map zooms)
+          const icon = found?.opacity === 0 ? null : found;
+          const lines = sizeOf(texted ? text : '');
+          if (!lines.value && !icon) continue;
           for (const part of feature.geometry) {
             for (let i = 0; i < part.length; i += 2) {
               // As a share of the tile: those in its own square (the part of it drawn), and those
@@ -470,21 +471,21 @@ export class GeoTileLabelsState {
               // Drawn while any of it is in the plot area: cut off at its edge as the map moves,
               // as the tiles are, rather than gone as soon as it reaches it.  Placed (to keep
               // others from it) a while past it too.
-              const rect = text ? sizeOf(text) : noText;
-              const layout = pointLabelLayout(rect.width, rect.height, { placement, dx, dy, icon });
-              const placed = moveBoxes(layout.boxes, x, y);
-              if (pastBounds(placed, width, height, offscreenMargin)) continue;
-              add(
-                key,
-                text,
-                feature,
-                x + layout.text.x,
-                y + layout.text.y,
-                placed,
-                undefined,
-                !pastBounds(placed, width, height, 0),
-                iconAt(icon, layout.icon, x, y)
-              );
+              const layouts = pointLabelLayouts(lines.width, lines.height, {
+                placement,
+                dx,
+                dy,
+                textAnchor,
+                icon,
+                occlude: parts,
+              });
+              const placed = layoutBoxes(layouts, x, y);
+              const all = [placed, ...(placed.others ?? [])].flatMap(({ boxes }) => boxes);
+              if (pastBounds(all, width, height, offscreenMargin)) continue;
+              add(key, lines.value, feature, x, y, placed, !pastBounds(all, width, height, 0), {
+                icon: icon ?? undefined,
+                layouts,
+              });
             }
           }
         }
@@ -492,29 +493,23 @@ export class GeoTileLabelsState {
       // Along a line: each part of it in the tile's square drawn, at the spots its label fits
       for (const { name, text, feature, icon, piece, anchors } of this.#linesOf(draw, tileSize)) {
         const points = piece.map((n, i) => (i % 2 ? toY(n) : toX(n)));
+        const rect = sizeOf(texted ? text : '', true);
         if (icon) {
+          if (icon.opacity === 0) continue;
           // At spots along it, its text over its icon (ex. a road's number on its shield)
-          const rect = text ? sizeOf(text) : noText;
-          const layout = pointLabelLayout(rect.width, rect.height, { icon });
+          const layouts = pointLabelLayouts(rect.width, rect.height, { icon, occlude: parts });
           for (const at of placeAtAnchors(points, anchors, icon.width, icon.height, bounds, near)) {
             const key = `${name}|${text}|${world(piece[0], piece[1])}|${at.anchor.toFixed(4)}`;
             if (labels.has(key)) continue;
             spot = spotAt(`${name}|${text}|line`, at.x, at.y);
-            add(
-              key,
-              text,
-              feature,
-              at.x + layout.text.x,
-              at.y + layout.text.y,
-              moveBoxes(layout.boxes, at.x, at.y),
-              undefined,
-              at.drawn,
-              iconAt(icon, layout.icon, at.x, at.y)
-            );
+            add(key, rect.value, feature, at.x, at.y, layoutBoxes(layouts, at.x, at.y), at.drawn, {
+              icon,
+              layouts,
+            });
           }
           continue;
         }
-        const rect = sizeOf(text);
+        if (!rect.value) continue;
         for (const placed of placeAtAnchors(
           points,
           anchors,
@@ -533,9 +528,9 @@ export class GeoTileLabelsState {
             feature,
             placed.x,
             placed.y,
-            boxesAlongLine(placed.points, rect.height),
-            linePath(placed.points),
-            placed.drawn
+            { boxes: boxesAlongLine(placed.points, rect.height) },
+            placed.drawn,
+            { path: linePath(placed.points) }
           );
           pointsOf.set(labels.get(key)!, placed.points);
         }
@@ -570,11 +565,12 @@ export class GeoTileLabelsState {
       const id = ids[i];
       if (id == null) return;
       label.key = id;
-      const labelBoxes = boxes.get(label)!;
+      const placing = boxes.get(label)!;
+      const labelBoxes = placing.boxes;
       result.push({
         label,
         candidate: {
-          boxes: labelBoxes,
+          ...placing,
           priority: rank(label.feature),
           // (Ties placed the same however the map moves, not by which tiles are drawn first)
           id,
@@ -610,7 +606,6 @@ export class GeoTileLabelsState {
         ...was,
         x: was.x + dx,
         y: was.y + dy,
-        icon: was.icon && { ...was.icon, x: was.icon.x + dx, y: was.icon.y + dy },
         path: gone.points ? linePath(gone.points.map((n, i) => n + (i % 2 ? dy : dx))) : was.path,
       };
       const moved = moveBoxes(gone.boxes, dx, dy);
@@ -644,20 +639,27 @@ export class GeoTileLabelsState {
     const collisions = this.#occludes ? this.#collisions : null;
     const placed = collisions?.placed;
     const labels: GeoTileLabel[] = [];
-    const opacity = new Map<GeoTileLabel, number>();
+    const ways = new Map<GeoTileLabel, readonly [number, number][]>();
     for (const { label, candidate, drawn } of candidates) {
       if (!drawn || (placed && !placed.has(candidate))) continue;
       labels.push(label);
-      if (collisions) opacity.set(label, collisions.opacity(candidate));
+      if (collisions) ways.set(label, collisions.shown(candidate));
     }
-    return { labels, opacity };
+    return { labels, ways };
   });
 
   readonly labels = $derived.by((): GeoTileLabel[] => this.#shown.labels);
 
-  /** How shown a label is, from 0 to 1: less while fading in or out (as which are placed changes) */
-  opacityOf(label: GeoTileLabel) {
-    return this.#shown.opacity.get(label) ?? 1;
+  /**
+   * What of a label is drawn, and how shown each is, from 0 to 1 (less while fading in or out, as
+   * which are placed changes): its icon, and its text where it's placed (as a line's is, at its spot)
+   */
+  partsOf(label: GeoTileLabel) {
+    const shown = this.#shown.ways.get(label) ?? [[0, 1]];
+    return drawnParts(
+      label.layouts ?? [{ text: { x: 0, y: 0, anchor: 'middle' }, boxes: [] }],
+      shown
+    );
   }
 
   #occludes = $derived.by(() => this.#props().occlude !== false);
