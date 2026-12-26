@@ -48,6 +48,14 @@ describe('tile math', () => {
   it('samples elevation between pixels', () => {
     const tile = { width: 2, height: 1, data: new Float32Array([0, 100]) };
     expect(sampleElevation(tile, 0.5, 0.5)).toBeCloseTo(50);
-    expect(sampleElevation(tile, 0, 0.5)).toBeCloseTo(0);
+    expect(sampleElevation(tile, 0.25, 0.5)).toBeCloseTo(0);
+  });
+
+  it('meets the next tile at their edge, the slope carried on from the last pixels', () => {
+    // One slope, over two tiles
+    const west = { width: 2, height: 2, data: new Float32Array([0, 100, 0, 100]) };
+    const east = { width: 2, height: 2, data: new Float32Array([200, 300, 200, 300]) };
+    expect(sampleElevation(west, 1, 0.5)).toBeCloseTo(150);
+    expect(sampleElevation(east, 0, 0.5)).toBeCloseTo(150);
   });
 });

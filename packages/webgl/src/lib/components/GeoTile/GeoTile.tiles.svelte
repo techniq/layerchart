@@ -10,9 +10,11 @@
     BufferGeometry,
     DoubleSide,
     EqualStencilFunc,
+    FrontSide,
     Float32BufferAttribute,
     Box3,
     Color,
+    type DataTexture,
     Frustum,
     Group,
     KeepStencilOp,
@@ -49,9 +51,30 @@
   import { getSceneContext, groupOpacity, type SceneLabel } from '../../contexts/scene.svelte.js';
   import { getSphere } from '../../utils/globe.js';
   import { rankLayer } from '../../utils/layering.js';
-  import { drapeBoxes, drapeReaches, drapeSignature } from '../../utils/drapes.js';
+  import {
+    drapeBoxes,
+    drapeReaches,
+    drapeSignature,
+    groundPixel,
+    groundTexture,
+    groundView,
+    setLineTile,
+    tileCorners,
+    widenLines,
+    widestIn,
+    type GroundView,
+  } from '../../utils/drapes.js';
+  import { arrangeGround, cutGround, drawnGround, type DrawnGround } from '../../utils/ground.js';
   import { nextTurn, TurnDropped } from '../../utils/frameBudget.js';
   import { placer } from '../../utils/marks.js';
+  import {
+    setLineCaps,
+    setLineDistances,
+    setLinePlane,
+    useLineCaps,
+    useLinePlane,
+    type LinePlane,
+  } from '../../utils/tileLines.js';
   import { setLineAlphas, useLineAlphas } from '../../utils/paint.svelte.js';
   import {
     ancestor,
@@ -67,14 +90,6 @@
   } from '../../utils/tiles.js';
   import type { TilePart, VectorTileLook, VectorTileStyle } from '../../utils/vectorTileImage.js';
   import type { LoadedMapStyle, MapStyleSprite } from 'layerchart/utils/mapStyle';
-  import {
-    setLineCaps,
-    setLineDistances,
-    setLinePlane,
-    useLineCaps,
-    useLinePlane,
-    type LinePlane,
-  } from '../../utils/tileLines.js';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import { setGeoTileLayers, type GeoTileData } from './GeoTileLayers.js';
 
@@ -261,6 +276,8 @@
     backgroundProp ?? (elevationProp && !style ? 'var(--color-surface-100, white)' : undefined)
   );
 
+  const dashOf = (value: string | null | undefined) => value?.split(/[\s,]+/).map(Number) ?? null;
+
   /** How a layer draws onto the vector tiles' images: its props, and what its `class` sets */
   function toStyle(
     props: GeoTileLayerProps,
@@ -276,8 +293,6 @@
       prop == null ? null : resolveColorProp(prop, f, cScale);
     const opacity = (props.opacity ?? 1) * (style?.opacity ?? 1);
     return {
-  const dashOf = (value: string | null | undefined) => value?.split(/[\s,]+/).map(Number) ?? null;
-
       id,
       order,
       layers: layer == null ? null : Array.isArray(layer) ? layer : [layer],
@@ -776,6 +791,34 @@
     return result;
   });
 
+  /** Tiles' elevations' ranges, by what each was read from */
+  const ranges = new WeakMap<ElevationTile, Map<string, [number, number]>>();
+  /**
+   * The lowest and highest a tile's terrain reaches, as the nearest elevation loaded (its own, or
+   * up to 6 zooms up) has it, and somewhat more for what a coarser one smooths over: `null` with
+   * none
+   */
+  function knownRange(tile: Tile): [number, number] | null {
+    if (!elevation) return null;
+    const top = elevationZoom(tile);
+    for (let z = top; z >= Math.max(0, top - 6); z--) {
+      const part = ancestor(tile, z);
+      const data = peekElevationTile(elevation(...part.tile), elevationEncoding);
+      if (!data) continue;
+      let known = ranges.get(data);
+      if (!known) ranges.set(data, (known = new Map()));
+      const key = tile.join('/');
+      let range = known.get(key);
+      if (!range) {
+        const [low, high] = rangeOf(data, part);
+        const more = (high - low) * 0.1 + 20;
+        known.set(key, (range = [low - more, high + more]));
+      }
+      return range;
+    }
+    return null;
+  }
+
   /**
    * The tiles `camera` sees, each as deep as it needs to be (see `viewTiles`) - though no smaller
    * than it passes in a moment going at `speed` (see `shortestStay`) - those near the size they
@@ -836,21 +879,36 @@
     const box = new Box3();
     const corner = new Vector3();
     const nearest = new Vector3();
+    /**
+     * How low and high a tile reaches: from the floor to as high as its terrain does once that's
+     * known, else to the tallest.  Every tile taken to be as tall as the tallest peak, once the
+     * camera's lower than it, those anywhere near would all look right in front of it, and split at
+     * once.  (From the floor, so a camera placed beneath its terrain, before it's there to be placed
+     * above, still sees it to load it)
+     */
+    const reach = (tile: Tile): [number, number] => {
+      const range = sphere ? null : untrack(() => knownRange(tile));
+      if (!range) return [0, lift];
+      const [low, high] = untrack(() => range.map((m) => Number(ctx.zScale(m))));
+      return Number.isFinite(low + high) ? [Math.min(0, low), Math.max(0, high)] : [0, lift];
+    };
     /** Whether a tile is in view, and about how many screen pixels across it looks */
-    const measure = ([x, y, z]: Tile) => {
+    const measure = (tile: Tile) => {
+      const [x, y, z] = tile;
+      const heights = reach(tile);
       box.makeEmpty();
       let faces = !globeCenter;
       for (const [i, j] of samplesAt(z)) {
         const lon = tileLongitude(x + i, z);
         const lat = tileLatitude(y + j, z);
         // From the ground to the tallest terrain, so a peak beside the view still counts
-        for (const height of [0, lift]) {
+        for (const height of heights) {
           const [px, up, py] = place(lon, lat, height);
           if (!Number.isFinite(px) || !Number.isFinite(py)) {
             return { visible: false, size: 0, across: 0 };
           }
           box.expandByPoint(corner.set(px, up, py).add(origin));
-          if (globeCenter && !faces && height === 0) {
+          if (globeCenter && !faces && height === heights[0]) {
             facing.copy(corner).sub(globeCenter);
             faces = facing.dot(toCamera.copy(camera.position).sub(corner)) > 0;
           }
@@ -1060,6 +1118,15 @@
     drape?: WebGLRenderTarget | null;
     /** The size and ground its `drape` was drawn for */
     drapeKey?: string;
+    /** How the camera saw it as its `drape` was drawn, and its ground as a texture, for its lines */
+    drapeView?: GroundView;
+    drapeGround?: { heights: Float32Array; texture: DataTexture } | null;
+    /** Its ground's heights, as drawn (see `arrange`) */
+    ground?: Omit<DrawnGround, 'tile' | 'from'> & { onGrid: Int32Array };
+    /** Drawn anew since the tiles were last arranged */
+    fresh?: boolean;
+    /** Changing from the ground drawn before it (see `morphFrom`) */
+    morph?: Morph | null;
     /** Its own image was left undrawn, the view having left it before its turn (see `nextTurn`) */
     dropped?: boolean;
     elevation: {
@@ -1068,6 +1135,8 @@
       range: [number, number];
     } | null;
     mesh: Mesh<BufferGeometry, MeshBasicMaterial | MeshLambertMaterial> | null;
+    /** The skirt below its terrain's edges, on its mesh (see `skirtOf`) */
+    skirt: Mesh<BufferGeometry, MeshBasicMaterial | MeshLambertMaterial> | null;
     /** Its vector tile's lines, drawn as lines over it (see `vectorLines`) */
     lines: Group | null;
     outline: LineSegments | null;
@@ -1087,6 +1156,15 @@
     backdrop: boolean;
     /** When it began fading in, while it is */
     fading: number | null;
+  };
+  /**
+   * How a tile's ground changes from what was drawn before it: from its heights (on this one's
+   * grid), and its image (by its key), since when
+   */
+  type Morph = {
+    heights: Float32Array | null;
+    imageKey: string | null;
+    progress: (now: number) => number;
   };
   /** Every tile wanted, loaded or loading, by its images' URLs */
   const entries = new Map<string, Entry>();
@@ -1176,9 +1254,11 @@
     );
     let points = 0;
     let indices = 0;
+    // The skirt's triangles, after the ground's (drawn apart from it, see `skirtOf`)
+    let skirtFrom = 0;
 
     const { u0, v0, size } = entry.imagePart;
-    const heightAt = new Float64Array(row * row);
+    const heightAt = new Float32Array(row * row);
     for (let j = 0; j <= n; j++)
       for (let i = 0; i <= n; i++) heightAt[j * row + i] = height(i / n, j / n);
 
@@ -1266,7 +1346,9 @@
     if (north) cap(0, 90);
     if (south) cap(n, -90);
 
+    skirtFrom = indices;
     if (skirt) {
+      // Facing out from the tile, as its neighbors' cracks are seen into
       const side = (at: (k: number) => [number, number]) => {
         const top = points;
         for (let k = 0; k <= n; k++) vertex(...at(k));
@@ -1275,7 +1357,7 @@
           const [i, j] = at(k);
           vertex(i, j, skirt);
         }
-        for (let k = 0; k < n; k++) quad(top + k, top + k + 1, bottom + k, bottom + k + 1);
+        for (let k = 0; k < n; k++) quad(top + k + 1, top + k, bottom + k + 1, bottom + k);
       };
       // (Not along an edge reaching on to a pole)
       if (!north) side((k) => [k, 0]);
@@ -1287,7 +1369,7 @@
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
     geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
-    geometry.setIndex(new BufferAttribute(index.subarray(0, indices), 1));
+    geometry.setIndex(new BufferAttribute(index.subarray(0, skirtFrom), 1));
     if (sphere) geometry.computeVertexNormals();
     else if (entry.elevation || standing) {
       geometry.setAttribute(
@@ -1295,7 +1377,26 @@
         new BufferAttribute(gridNormals(positions, valid, onGrid, n), 3)
       );
     }
-    return geometry;
+    // (Only a flat map's, whose points are straight above each other: see `morphFrom`)
+    const drawn = entry.elevation && inMeters ? { n, heights: heightAt, onGrid } : undefined;
+    geometry.userData.n = n;
+    geometry.userData.whole = geometry.index!.array;
+    if (indices === skirtFrom) return { geometry, skirt: null, ground: drawn };
+
+    // The same points, by triangles of its own
+    const below = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes))
+      below.setAttribute(name, attribute);
+    below.setIndex(new BufferAttribute(index.subarray(skirtFrom, indices), 1));
+    if (sphere) {
+      // Lit as the edge it hangs from (its own points are in no ground's triangle)
+      const normal = geometry.getAttribute('normal');
+      for (let v = 0; v < count; v++) {
+        const o = onGrid[v];
+        if (o >= 0 && o !== v) normal.setXYZ(v, normal.getX(o), normal.getY(o), normal.getZ(o));
+      }
+    }
+    return { geometry, skirt: below, ground: drawn };
   }
 
   /**
@@ -1303,7 +1404,12 @@
    * grid): each point's the sum of its triangles' (those drawn), and a skirt's points' those of the
    * edge they hang from
    */
-  function gridNormals(positions: Float64Array, valid: Uint8Array, onGrid: Int32Array, n: number) {
+  function gridNormals(
+    positions: ArrayLike<number>,
+    valid: Uint8Array,
+    onGrid: Int32Array,
+    n: number
+  ) {
     const row = n + 1;
     const grid = new Float64Array(3 * row * row);
     // A triangle's normal, `(c - b) × (a - b)` as three.js finds it, added to each of its points
@@ -1565,8 +1671,12 @@
    * overlap (ex. tiles left behind under those taking their place, stand-ins, and the backdrop),
    * the sharpest shows, and tiles drawn from their own image over all.  Not by depth: a coarser
    * tile's terrain smooths a canyon over, hundreds of meters above the river a sharper one shows.
+   * With terrain, by leaving out of each the ground another shows (see `arrange`), so which is in
+   * front elsewhere is still by depth.  Without:
    * Each draws, sharpest first, only where none sharper has (marking the stencil with its rank),
-   * so a coarser one fills just what they leave; one fading in draws over them all, last.
+   * so a coarser one fills just what they leave; one fading in draws over them all, last.  Their
+   * skirts come after all but the backdrop, showing only in the cracks left between them: ranked
+   * with its tile, a sharp one's skirt would stand as a wall over the coarser ground before it.
    */
   function fit(entry: Entry) {
     const mesh = entry.mesh;
@@ -1574,8 +1684,12 @@
     const back = entry.stale || !entry.loaded || entry.backdrop;
     // Its own image over all; else by its image's zoom, those left behind over a stand-in from the
     // same zoom
-    const rank = back ? 1 + 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0) : 255;
+    const from = 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0);
+    const terrain = !!entry.elevation && !entry.backdrop;
+    const rank = !back || terrain ? 255 : (entry.backdrop ? backdropRank : skirtRank) + 1 + from;
+    if (terrain) arrangeSoon();
     rankLayer(mesh, rank, entry.fading != null);
+    if (entry.skirt) entry.skirt.renderOrder = -(entry.backdrop ? backdropRank : skirtRank);
     // Its lines only where it's drawn, over all ranked so (not where a sharper tile hides it)
     for (const object of entry.lines?.children ?? []) {
       const material = (object as LineSegments2).material;
@@ -1591,6 +1705,192 @@
       mesh.scale.set(1, 1, 1);
       mesh.position.set(0, 0, 0);
     }
+  }
+
+  /** Whether the tiles are to be arranged before the next frame */
+  let arranging = false;
+  function arrangeSoon() {
+    if (arranging) return;
+    arranging = true;
+    queueMicrotask(() => {
+      arranging = false;
+      arrange();
+    });
+  }
+
+  /** The ground drawn as last arranged: its tiles' heights, and images (kept for those after) */
+  let shown: (DrawnGround & { imageKey: string; imagePart: Entry['imagePart'] })[] = [];
+
+  /**
+   * Show each spot of the terrain from one tile, the sharpest there (see `fit`): others over the
+   * same ground hidden, or that part of them left out.  And those showing now where another did
+   * change from it, rather than all at once (see `morphFrom`)
+   */
+  function arrange() {
+    const terrain: { tile: Tile; order: number; entry: Entry }[] = [];
+    for (const entry of entries.values()) {
+      if (!entry.mesh || !entry.elevation || entry.backdrop) continue;
+      const back = entry.stale || !entry.loaded;
+      const order = back ? 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0) : 255;
+      terrain.push({ tile: entry.tile, order, entry });
+    }
+    const now = performance.now();
+    const before = drawnGround(shown, now);
+    const next: typeof shown = [];
+    for (const [{ entry }, holes] of arrangeGround(terrain)) {
+      const mesh = entry.mesh!;
+      const revealed = holes && (entry.fresh || !mesh.visible);
+      mesh.visible = !!holes;
+      if (!holes) continue;
+      const { userData } = mesh.geometry;
+      const cut = holes.map((hole) => hole.join('/')).join(' ');
+      if (cut !== (userData.cut ?? '')) {
+        userData.cut = cut;
+        const index = holes.length
+          ? cutGround(userData.whole, userData.n, entry.tile, holes)
+          : userData.whole;
+        mesh.geometry.setIndex(new BufferAttribute(index, 1));
+      }
+      if (!entry.ground) continue;
+      if (revealed) morphFrom(entry, before, now);
+      entry.fresh = false;
+      next.push({
+        tile: entry.tile,
+        n: entry.ground.n,
+        heights: entry.ground.heights,
+        from: entry.morph?.heights
+          ? { heights: entry.morph.heights, progress: entry.morph.progress }
+          : null,
+        imageKey: entry.imageKey,
+        imagePart: entry.imagePart,
+      });
+      takeTexture(entry.imageKey, entry.image!);
+    }
+    for (const { imageKey } of shown) releaseTexture(imageKey);
+    shown = next;
+    scene.invalidate();
+  }
+
+  /** How long the ground takes to change from one tile's to another's */
+  const morphDuration = 300;
+  let morphFrame = 0;
+
+  /**
+   * Change a tile now showing from the ground drawn there before it: its heights (and how they're
+   * lit), and where one tile's image covered it, its image.  Each opaque all along, unlike one
+   * fading in over the other, whose peaks would show through
+   */
+  function morphFrom(
+    entry: Entry,
+    before: ReturnType<typeof drawnGround<(typeof shown)[number]>>,
+    now: number
+  ) {
+    endMorph(entry);
+    const uniforms = entry.mesh!.material.userData.drape;
+    const { ground, tile } = entry;
+    if (!shown.length || !uniforms || !ground) return;
+    const { n, heights, onGrid } = ground;
+    const old = before.heightsOn(tile, n, heights);
+    // As good as the same (under a third of a pixel, at the map's own scale)
+    const least = 0.3 / Math.abs(heightScale.k);
+    const reshaped = old.some((height, i) => Math.abs(height - heights[i]) > least);
+    const over = before.over(tile);
+    const repainted = !!over && over.imageKey !== entry.imageKey && textures.has(over.imageKey);
+    if (!reshaped && !repainted) return;
+
+    uniforms.reshaped.value = reshaped ? 1 : 0;
+    if (reshaped) {
+      const { geometry } = entry.mesh!;
+      const position = geometry.getAttribute('position');
+      const from = new Float32Array(position.array);
+      const fromHeight = new Float32Array(position.count);
+      for (let v = 0; v < position.count; v++) {
+        const change = onGrid[v] < 0 ? 0 : old[onGrid[v]] - heights[onGrid[v]];
+        fromHeight[v] = from[3 * v + 1] += change;
+      }
+      const normals = gridNormals(from, new Uint8Array(position.count).fill(1), onGrid, n);
+      for (const part of [geometry, entry.skirt?.geometry]) {
+        part?.setAttribute('lcFromHeight', new BufferAttribute(fromHeight, 1));
+        part?.setAttribute('lcFromNormal', new BufferAttribute(normals, 3));
+      }
+    }
+    if (repainted) {
+      // Where this tile is in that image, from where it is in its own
+      const [x, y, z] = tile;
+      const share = 2 ** (over.tile[2] - z);
+      const size = share * over.imagePart.size;
+      const u = over.imagePart.u0 + (x * share - over.tile[0]) * over.imagePart.size;
+      const v = over.imagePart.v0 + (y * share - over.tile[1]) * over.imagePart.size;
+      const own = entry.imagePart;
+      const k = size / own.size;
+      uniforms.fromMap.value = textures.get(over.imageKey)!.texture;
+      textures.get(over.imageKey)!.users++;
+      // (An image's `v` runs up)
+      uniforms.fromUv.value.set(k, k, u - own.u0 * k, 1 - v - k * (1 - own.v0));
+      uniforms.fromMapOn.value = 1;
+    }
+    uniforms.morph.value = 0;
+    entry.morph = {
+      heights: reshaped ? old : null,
+      imageKey: repainted ? over.imageKey : null,
+      progress: (at) =>
+        MathUtils.smoothstep(MathUtils.clamp((at - now) / morphDuration, 0, 1), 0, 1),
+    };
+    if (!morphFrame) morphFrame = requestAnimationFrame(morphOn);
+  }
+
+  function morphOn(now: number) {
+    morphFrame = 0;
+    let more = false;
+    for (const entry of entries.values()) {
+      if (!entry.morph) continue;
+      const t = entry.morph.progress(now);
+      if (t < 1) {
+        entry.mesh!.material.userData.drape.morph.value = t;
+        more = true;
+      } else endMorph(entry);
+    }
+    scene.invalidate();
+    if (more) morphFrame = requestAnimationFrame(morphOn);
+  }
+
+  /** As it is once changed */
+  function endMorph(entry: Entry) {
+    if (!entry.morph) return;
+    const { imageKey } = entry.morph;
+    entry.morph = null;
+    const uniforms = entry.mesh!.material.userData.drape;
+    uniforms.morph.value = 1;
+    uniforms.reshaped.value = 0;
+    uniforms.fromMapOn.value = 0;
+    uniforms.fromMap.value = null;
+    if (imageKey) releaseTexture(imageKey);
+  }
+
+  /** The backdrop's skirts' rank, its tiles above it, and the rest's skirts above those (see `fit`) */
+  const backdropRank = 1;
+  const skirtRank = 100;
+
+  /**
+   * The skirt below a tile's edges, drawn with its mesh's own material (so its image, light, and
+   * the marks laid onto it) but for its rank, as it's drawn
+   */
+  function skirtOf(entry: Entry, geometry: BufferGeometry) {
+    const mesh = entry.mesh!;
+    const skirt = new Mesh(geometry, mesh.material);
+    skirt.receiveShadow = mesh.receiveShadow;
+    let ranked = 0;
+    skirt.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
+      ranked = material.stencilRef;
+      material.stencilRef = entry.backdrop ? backdropRank : skirtRank;
+    };
+    skirt.onAfterRender = (_renderer, _scene, _camera, _geometry, material) => {
+      material.stencilRef = ranked;
+    };
+    // (Not for the pointer: only its tile's ground is)
+    skirt.raycast = () => {};
+    mesh.add(skirt);
+    return skirt;
   }
 
   /** The tile's edge, following its terrain a little above it, for `debug` */
@@ -1663,6 +1963,14 @@
         depthFunc: LessDepth,
       });
       useLineAlphas(material);
+      // In front of the tile, and of the styles before it: in other tiles too, whichever of them
+      // each has lines of, where one's reach past its edge (a map style's, then `GeoTileLayer`s')
+      const { order } = style;
+      useLinePlane(material, plane, order >= 1e6 ? styleCount + order - 1e6 : order);
+      if (lines.caps) {
+        setLineCaps(geometry, lines.caps);
+        useLineCaps(material);
+      }
       const object = new LineSegments2(geometry, material);
       object.userData.style = style;
       object.userData.zoom = entry.tile[2];
@@ -1699,12 +2007,14 @@
   const lineLooks = $derived.by(() => {
     const result = new Map<string, { width: number; opacity: number; dash: number[] | null }>();
     if (!vectorLines) return result;
+    const scale = 2 ** styleZoom;
     for (const l of styleLayers) {
       if (l.kind !== 'line' && l.kind !== 'fill') continue;
       const props = l.props as GeoTileLayerProps;
       result.set(l.id, {
         width: l.drawn ? (props.strokeWidth ?? 1) : 0,
         opacity: (props.strokeOpacity ?? 1) * (props.opacity ?? 1),
+        dash: dashOf(props.strokeDasharray)?.map((d) => d / scale) ?? null,
       });
     }
     return result;
@@ -1782,13 +2092,20 @@
   /**
    * Terrain taking marks laid onto it (see `SceneState.draped`): an image of them over its own,
    * placed by where on the ground each of its points is (`rect`, across and down), and shown
-   * after it's lit, in their own colors
+   * after it's lit, in their own colors.  And changing from what was drawn there before it (see
+   * `morphFrom`)
    */
   function drapeable(material: MeshBasicMaterial | MeshLambertMaterial) {
     const uniforms = {
       drapeMap: { value: null as Texture | null },
       drapeRect: { value: new Vector4(0, 0, 1, 1) },
       drapeOn: { value: 0 },
+      // How far along it is, and which are changing: its heights, its image
+      morph: { value: 1 },
+      reshaped: { value: 0 },
+      fromMap: { value: null as Texture | null },
+      fromUv: { value: new Vector4(1, 1, 0, 0) },
+      fromMapOn: { value: 0 },
     };
     material.userData.drape = uniforms;
     material.onBeforeCompile = (shader) => {
@@ -1798,11 +2115,21 @@
           '#include <common>',
           `#include <common>
           uniform vec4 drapeRect;
+          uniform float morph;
+          uniform float reshaped;
+          attribute float lcFromHeight;
+          attribute vec3 lcFromNormal;
           varying vec2 vDrapeUv;`
+        )
+        .replace(
+          '#include <beginnormal_vertex>',
+          `#include <beginnormal_vertex>
+          if (reshaped > 0.5) objectNormal = mix(lcFromNormal, objectNormal, morph);`
         )
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
+          if (reshaped > 0.5) transformed.y = mix(lcFromHeight, transformed.y, morph);
           vDrapeUv = vec2(
             (position.x - drapeRect.x) / (drapeRect.z - drapeRect.x),
             (drapeRect.w - position.z) / (drapeRect.w - drapeRect.y)
@@ -1814,7 +2141,18 @@
           `#include <common>
           uniform sampler2D drapeMap;
           uniform float drapeOn;
+          uniform float morph;
+          uniform sampler2D fromMap;
+          uniform vec4 fromUv;
+          uniform float fromMapOn;
           varying vec2 vDrapeUv;`
+        )
+        .replace(
+          '#include <map_fragment>',
+          `vec4 image = texture2D(map, vMapUv);
+          if (fromMapOn > 0.5)
+            image = mix(texture2D(fromMap, vMapUv * fromUv.xy + fromUv.zw), image, morph);
+          diffuseColor *= image;`
         )
         .replace(
           '#include <opaque_fragment>',
@@ -1846,6 +2184,13 @@
   const drapeViewport = new Vector4();
   $effect(() => () => drapeDrawn?.dispose());
 
+  /**
+   * How much wider or narrower than they should be lines laid onto a tile may get as the camera
+   * moves, before they're drawn into it again, and how many tiles are for it a frame
+   */
+  const drapeTolerance = 1.06;
+  const drapesRedrawn = 6;
+
   /** The draped marks as last drawn (see `drapeSignature`), and where on the ground they are */
   let drapeSeen = '';
   let drapeWhere: number[] = [];
@@ -1853,13 +2198,17 @@
   /**
    * Draw the marks laid onto the ground into the tiles of terrain under them, seen from straight
    * above, as many pixels across each as the tile looks on screen (see `viewTiles`), so their
-   * widths read in screen pixels as they would otherwise.  Checked each frame, but drawn into a
-   * tile only as the marks change, or it's new or reshaped: the camera moving alone needs none
+   * widths read in screen pixels as they would otherwise: wider the farther off, and the more the
+   * ground slants away (see `widenLines`), so a line keeps its width all along.  Checked each frame, but
+   * drawn into a tile only as the marks change, it's new or reshaped, or the camera's moved enough
+   * for their widths to show it, a few tiles a frame
    */
   function drawDrapes(renderer: WebGLRenderer) {
     const content = scene.draped;
     let signature = '';
+    let lineMaterials: ReturnType<typeof widenLines> = [];
     if (content.children.length) {
+      lineMaterials = widenLines(content);
       content.updateMatrixWorld();
       signature = drapeSignature(content);
     }
@@ -1875,6 +2224,36 @@
     renderer.getClearColor(drapeClear);
     const clearAlpha = renderer.getClearAlpha();
     let drew = false;
+    const blended: typeof lineMaterials = [];
+    const camera = lineMaterials.length && inMeters ? scene.camera : null;
+    const view =
+      camera && groundView(camera, scene, scene.root.position, heightScale, scene.targetDistance);
+    // Those the camera's moved furthest for, first
+    const outgrown = new Set<Entry>();
+    if (view) {
+      const by = new Map<Entry, number>();
+      for (const entry of entries.values()) {
+        const { drapeView: then, ground, mesh } = entry;
+        // (Shaped anew, it's drawn again as it is)
+        const box = mesh?.visible ? mesh.geometry.boundingBox : null;
+        if (!entry.drape || !then || !ground || !box) continue;
+        let most = 1;
+        for (const [i, j] of tileCorners) {
+          const { heights, n } = ground;
+          const x = i ? box.max.x : box.min.x;
+          const z = j ? box.max.z : box.min.z;
+          const y = heights[j * n * (n + 1) + i * n];
+          const was = groundPixel(then, x, y, z);
+          groundPixel(view, x, y, z).forEach((width, k) => {
+            most = Math.max(most, width / was[k], was[k] / width);
+          });
+        }
+        if (most > drapeTolerance) by.set(entry, most);
+      }
+      const sorted = [...by].sort((a, b) => b[1] - a[1]);
+      for (const [entry] of sorted.slice(0, drapesRedrawn)) outgrown.add(entry);
+      if (sorted.length > drapesRedrawn) scene.invalidate();
+    }
     for (const entry of entries.values()) {
       const mesh = entry.mesh;
       const uniforms = mesh?.material.userData.drape;
@@ -1885,7 +2264,7 @@
       // Drawn already, as the marks are now, over this ground: (re)attached to its material, which
       // may be new (ex. its mesh made again), with no need to draw it again
       const key = `${pixels} ${min.x} ${min.z} ${max.x} ${max.z}`;
-      if (!changed && entry.drapeKey === key) {
+      if (!changed && entry.drapeKey === key && !outgrown.has(entry)) {
         if (entry.drape) {
           uniforms.drapeRect.value.set(min.x, min.z, max.x, max.z);
           uniforms.drapeMap.value = entry.drape.texture;
@@ -1895,7 +2274,9 @@
       }
       entry.drapeKey = key;
       // (A margin for the marks' widths, a few pixels past them)
-      const margin = ((max.x - min.x) / across) * 16;
+      const pixel = (max.x - min.x) / across;
+      const on = view && entry.ground && { ...entry.ground, min, max, pixel };
+      const margin = 16 * pixel * (on ? Math.max(1, widestIn(view, on) / 4) : 1);
       const under = !entry.backdrop && drapeReaches(drapeWhere, min.x, min.z, max.x, max.z, margin);
       if (!under) {
         uniforms.drapeOn.value = 0;
@@ -1925,6 +2306,12 @@
         // Line widths in pixels of a tile `across` pixels on screen (`Line2` reads the viewport)
         renderer.setViewport(0, 0, across, across);
         renderer.setClearColor(0x000000, 0);
+        // Blended, their edges being smoothed by how opaque they are
+        for (const material of lineMaterials) {
+          if (material.transparent || !view) continue;
+          material.transparent = true;
+          blended.push(material);
+        }
         drew = true;
       }
       // Its ground filling the image, east to the right and north up
@@ -1933,6 +2320,14 @@
       drapeCamera.top = -min.z;
       drapeCamera.bottom = -max.z;
       drapeCamera.updateProjectionMatrix();
+      entry.drapeView = on ? view : undefined;
+      if (on && entry.drapeGround?.heights !== on.heights) {
+        entry.drapeGround?.texture.dispose();
+        const texture = groundTexture(on.heights, on.n, max.x - min.x, max.z - min.z);
+        entry.drapeGround = { heights: on.heights, texture };
+      }
+      if (on) setLineTile(view, { ...on, texture: entry.drapeGround!.texture });
+      else setLineTile();
       renderer.setRenderTarget(drapeDrawn);
       renderer.clear(true, false, false);
       renderer.render(content, drapeCamera);
@@ -1942,6 +2337,8 @@
       uniforms.drapeOn.value = 1;
     }
     if (drew) {
+      setLineTile();
+      for (const material of blended) material.transparent = false;
       renderer.setClearColor(drapeClear, clearAlpha);
       renderer.setViewport(drapeViewport);
       renderer.setRenderTarget(target);
@@ -1963,10 +2360,17 @@
       if (uniforms) {
         uniforms.drapeOn.value = 0;
         uniforms.drapeMap.value = null;
+        uniforms.morph.value = 1;
+        uniforms.reshaped.value = 0;
+        uniforms.fromMapOn.value = 0;
+        uniforms.fromMap.value = null;
       }
       return material;
     }
-    const options = { side: DoubleSide, transparent: true, opacity };
+    // Terrain only from above: from beneath, a slope past a tile's edge would show under it, in the
+    // place of its skirt
+    const side = drape ? FrontSide : DoubleSide;
+    const options = { side, shadowSide: DoubleSide, transparent: true, opacity };
     const made = lit ? new MeshLambertMaterial(options) : new MeshBasicMaterial(options);
     made.userData.kind = `${lit} ${drape}`;
     if (drape) drapeable(made);
@@ -1977,14 +2381,6 @@
     const kind = material.userData.kind as string;
     let kept = materials.get(kind);
     if (!kept) materials.set(kind, (kept = []));
-      // In front of the tile, and of the styles before it: in other tiles too, whichever of them
-      // each has lines of, where one's reach past its edge (a map style's, then `GeoTileLayer`s')
-      const { order } = style;
-      useLinePlane(material, plane, order >= 1e6 ? styleCount + order - 1e6 : order);
-      if (lines.caps) {
-        setLineCaps(geometry, lines.caps);
-        useLineCaps(material);
-      }
     if (kept.length < materialsKept) kept.push(material);
     else material.dispose();
   }
@@ -1992,7 +2388,9 @@
   /** Draw a loaded tile (again, after something it's placed by changed) */
   function draw(entry: Entry, fade = true) {
     if (!entry.image) return;
-    const geometry = geometryOf(entry);
+    const { geometry, skirt, ground } = geometryOf(entry);
+    entry.ground = ground;
+    entry.fresh = true;
     if (entry.mesh) {
       entry.mesh.geometry.dispose();
       entry.mesh.geometry = geometry;
@@ -2010,14 +2408,15 @@
       entry.mesh.userData.backdrop = entry.backdrop;
       if (untrack(() => pickable) && !entry.backdrop) entry.unpick = pick(entry);
       // Over terrain, swapped in at once: fading in over ground of another shape (finer or coarser
-    const scale = 2 ** styleZoom;
       // than what's beneath) shows its peaks through it, translucent.  And a vector tile's image
       // without a background: what it takes the place of, as see-through, would show through it
       // as it fades in, its areas twice as dark until it's gone
       if (fade && !entry.elevation && !(entry.image && seeThrough.has(entry.image))) fadeIn(entry);
     }
+    entry.skirt?.removeFromParent();
+    entry.skirt?.geometry.dispose();
+    entry.skirt = skirt && skirtOf(entry, skirt);
     // (Not the backdrop's: it shows only where a tile is yet to be, its lines over theirs)
-        dash: dashOf(props.strokeDasharray)?.map((d) => d / scale) ?? null,
     if (vectorLines && !entry.backdrop) {
       // On the mesh, so it's scaled with it
       entry.lines ??= linesOf(entry);
@@ -2043,14 +2442,19 @@
   function remove(key: string, entry: Entry) {
     entries.delete(key);
     entry.unpick?.();
+    endMorph(entry);
+    if (entry.elevation && !entry.backdrop) arrangeSoon();
     if (entry.mesh) {
       group.remove(entry.mesh);
       entry.mesh.geometry.dispose();
+      entry.skirt?.geometry.dispose();
       releaseMaterial(entry.mesh.material);
       releaseTexture(entry.imageKey);
     }
     entry.drape?.dispose();
     entry.drape = null;
+    entry.drapeGround?.texture.dispose();
+    entry.drapeGround = null;
     if (entry.outline) {
       entry.outline.removeFromParent();
       entry.outline.geometry.dispose();
@@ -2254,6 +2658,7 @@
       imagePart,
       elevation: null,
       mesh: null,
+      skirt: null,
       lines: null,
       outline: null,
       unpick: null,
@@ -2594,7 +2999,10 @@
     clearTimeout(sweepTimer);
     clearTimeout(lookTimer);
     cancelAnimationFrame(fadeFrame);
+    cancelAnimationFrame(morphFrame);
     for (const [key, entry] of [...entries]) remove(key, entry);
+    for (const { imageKey } of shown) releaseTexture(imageKey);
+    shown = [];
     for (const kept of materials.values()) for (const material of kept) material.dispose();
     materials.clear();
     layer.remove(group);

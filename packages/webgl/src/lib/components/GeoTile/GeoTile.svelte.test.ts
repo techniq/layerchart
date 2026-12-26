@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { geoAlbers, geoMercator } from 'd3-geo';
-import type { Object3D } from 'three';
+import {
+  FrontSide,
+  Triangle,
+  Vector3,
+  type BufferGeometry,
+  type Material,
+  type Mesh,
+  type Object3D,
+} from 'three';
 import type { ChartState } from 'layerchart';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
@@ -478,6 +486,45 @@ describe('GeoTile terrain', () => {
     const map = await renderDrape();
     await expect.poll(map.draped, { timeout: 5000 }).toBe(1);
     await expect.poll(map.draping, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  it('fills cracks between its tiles with their skirts, never drawn over the ground or from inside', async () => {
+    const map = await renderDrape();
+    type Tile = Mesh<BufferGeometry, Material>;
+    const tiles = () => {
+      const found: { ground: Tile; skirt: Tile; backdrop: boolean }[] = [];
+      map.scene()?.root.traverse((object: any) => {
+        if (!object.material?.userData?.drape || object.parent.material) return;
+        const skirt = object.children.find((child: any) => child.material === object.material);
+        found.push({ ground: object, skirt, backdrop: object.userData.backdrop });
+      });
+      return found;
+    };
+    await expect.poll(() => tiles().length, { timeout: 5000 }).toBeGreaterThan(1);
+
+    const all = tiles();
+    const orders = (backdrop: boolean, part: 'ground' | 'skirt') =>
+      all.filter((tile) => tile.backdrop === backdrop).map((tile) => tile[part].renderOrder);
+    // Drawn after all the ground, though before the backdrop's
+    const skirts = orders(false, 'skirt');
+    expect(Math.min(...skirts)).toBeGreaterThan(Math.max(...orders(false, 'ground')));
+    for (const order of orders(true, 'ground')) expect(order).toBeGreaterThan(Math.max(...skirts));
+
+    // Facing out from its tile (seen from inside, it's lit as if from beneath)
+    for (const { ground, skirt } of all) {
+      expect(ground.material.side).toBe(FrontSide);
+      ground.geometry.computeBoundingBox();
+      const middle = ground.geometry.boundingBox!.getCenter(new Vector3());
+      const position = skirt.geometry.getAttribute('position');
+      const index = skirt.geometry.index!;
+      const corner = (i: number) => new Vector3().fromBufferAttribute(position, index.getX(i));
+      for (let i = 0; i < index.count; i += 3) {
+        const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)];
+        const facing = new Triangle(a, b, c).getNormal(new Vector3());
+        const out = a.add(b).add(c).divideScalar(3).sub(middle).setY(0);
+        expect(facing.dot(out)).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('lays a GeoPath onto the terrain, as a line without heights', async () => {

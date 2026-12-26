@@ -156,13 +156,17 @@ export function loadElevationTile(
   });
 }
 
-/** Elevation at `u` / `v` (shares across and down) of a tile, between its nearest four pixels */
+/**
+ * Elevation at `u` / `v` (shares across and down) of a tile, between its nearest four pixels.  Its
+ * pixels' middles stop half a pixel short of its edges: from there the slope carries on to them, to
+ * about where its neighbor's does from the other side, rather than leveling off
+ */
 export function sampleElevation({ width, height, data }: ElevationTile, u: number, v: number) {
-  const x = Math.min(width - 1, Math.max(0, u * width - 0.5));
-  const y = Math.min(height - 1, Math.max(0, v * height - 0.5));
-  const i = Math.floor(x);
-  const j = Math.floor(y);
-  // The next pixel across and down, or the same one at the far edge
+  const x = Math.min(1, Math.max(0, u)) * width - 0.5;
+  const y = Math.min(1, Math.max(0, v)) * height - 0.5;
+  const i = Math.max(0, Math.min(width - 2, Math.floor(x)));
+  const j = Math.max(0, Math.min(height - 2, Math.floor(y)));
+  // The next pixel across and down, or the same one where there's only one
   const i1 = Math.min(i + 1, width - 1);
   const j1 = Math.min(j + 1, height - 1);
   const tx = x - i;
