@@ -77,26 +77,6 @@
       "height": 654
     },
     {
-      "name": "globe-3d",
-      "title": "globe 3d",
-      "path": "/docs/components/GeoTile/globe-3d",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 14,
-          "line": "<Chart"
-        },
-        {
-          "component": "GeoTile",
-          "lineNumber": 31,
-          "line": "<GeoTile {url} maxZoom={12} debug={settings.debug} />"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-06T05:43:18.000Z",
-      "height": 600
-    },
-    {
       "name": "terrain-3d",
       "title": "terrain 3d",
       "path": "/docs/components/GeoTile/terrain-3d",
@@ -297,13 +277,6 @@
       "path": "/docs/components/GeoTile/clipped",
       "lineNumber": 46,
       "line": "<GeoTile url={serviceUrl} {zoomDelta} />"
-    },
-    {
-      "example": "globe-3d",
-      "component": "GeoTile",
-      "path": "/docs/components/GeoTile/globe-3d",
-      "lineNumber": 31,
-      "line": "<GeoTile {url} maxZoom={12} debug={settings.debug} />"
     },
     {
       "example": "terrain-3d",

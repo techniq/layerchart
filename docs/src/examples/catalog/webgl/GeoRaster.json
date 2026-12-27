@@ -285,41 +285,6 @@
       "createdAt": "2026-04-07T16:43:26.000Z",
       "updatedAt": "2026-04-27T16:10:53.000Z",
       "height": 570
-    },
-    {
-      "name": "tiles-globe",
-      "title": "tiles globe",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 88,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 106,
-          "line": "<Layer type=\"canvas\">"
-        },
-        {
-          "component": "GeoRaster",
-          "lineNumber": 108,
-          "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 112,
-          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
-        },
-        {
-          "component": "Graticule",
-          "lineNumber": 113,
-          "line": "<Graticule class=\"stroke-surface-content/15\" />"
-        }
-      ],
-      "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
-      "height": 562
     }
   ],
   "usage": [
@@ -385,13 +350,6 @@
       "path": "/docs/components/GeoRaster/textures",
       "lineNumber": 168,
       "line": "<GeoRaster image={texture} interpolate=\"bilinear\" />"
-    },
-    {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 108,
-      "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
     }
   ],
   "updatedAt": "2026-12-06T05:44:48.098Z"

@@ -1816,20 +1816,6 @@
       "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
     },
     {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 112,
-      "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
-    },
-    {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 115,
-      "line": "<GeoPath geojson={feature} class=\"fill-none stroke-surface-content/30\" />"
-    },
-    {
       "example": "draggable-globe",
       "component": "GeoSpline",
       "path": "/docs/components/GeoSpline/draggable-globe",

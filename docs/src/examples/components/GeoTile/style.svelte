@@ -1,34 +1,14 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
-	import { SelectField } from 'svelte-ux';
 	import { Attribution, Chart, Layer } from 'layerchart';
 	import { GeoTile } from 'layerchart/geo';
+	import GeoTileStyleControls from '$lib/components/controls/GeoTileStyleControls.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
-	// Free styles (no key).  Each's tiles say who to credit, which `Attribution` shows
-	const styles = [
-		{ label: 'Liberty', url: 'https://tiles.openfreemap.org/styles/liberty' },
-		{ label: 'Positron', url: 'https://tiles.openfreemap.org/styles/positron' },
-		{ label: 'Dark', url: 'https://tiles.openfreemap.org/styles/dark' },
-		{
-			label: 'Colorful',
-			url: 'https://tiles.versatiles.org/assets/styles/colorful/style.json'
-		}
-	];
-
-	let styleLabel = $state('Liberty');
-	const style = $derived(styles.find((s) => s.label === styleLabel)!);
+	let style = $state('https://tiles.openfreemap.org/styles/liberty');
 </script>
 
-<SelectField
-	label="Style"
-	options={styles.map(({ label }) => ({ label, value: label }))}
-	bind:value={styleLabel}
-	clearable={false}
-	toggleIcon={null}
-	stepper
-	class="mb-2"
-/>
+<GeoTileStyleControls bind:style class="mb-2" />
 
 <Chart
 	geo={{
@@ -44,7 +24,7 @@
 >
 	<TransformControls />
 	<Layer>
-		<GeoTile style={style.url} />
+		<GeoTile {style} />
 	</Layer>
 	<Attribution />
 </Chart>

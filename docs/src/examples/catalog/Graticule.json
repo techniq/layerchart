@@ -214,13 +214,6 @@
       "line": "<Graticule class=\"stroke-surface-content/10\" />"
     },
     {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 113,
-      "line": "<Graticule class=\"stroke-surface-content/15\" />"
-    },
-    {
       "example": "draggable-globe",
       "component": "GeoSpline",
       "path": "/docs/components/GeoSpline/draggable-globe",

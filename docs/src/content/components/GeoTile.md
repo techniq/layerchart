@@ -50,6 +50,14 @@ Tiles follow the projection's center. Rotate it to `180°` and the map runs on f
 
 The map ends half a world either side of its center, so rotate it to the middle of what's in view (ex. `[130, 0]` for the Americas, as the [heatmap](#heatmap) example does).
 
+## Globes and other projections
+
+Tile services draw their tiles for Web Mercator. On any other projection, `GeoTile` bends them to it: ex. around a `geoOrthographic` globe, or onto `geoNaturalEarth1` or `geoAlbersUsa`. Image and [vector](#vector-tiles) tiles both do, along with their names, tooltips, and clicks. Tiles are coarser towards the poles, where Web Mercator is enlarged.
+
+:example{ name="globe" }
+
+In a [`WebGL`](/docs/components/WebGL) layer, choose Perspective for a globe to orbit in 3D: the `globe` projection with a `perspective` view.
+
 ## Vector tiles
 
 With `format="mvt"`, `GeoTile` draws Mapbox Vector Tiles, styled by [GeoTileLayer](/docs/components/GeoTileLayer)s (or a default look without children). They stay sharp at any zoom, including past the service's `maxZoom` (read from its TileJSON when `url` is one). Most vector services expect `tileSize={512}`.
@@ -168,6 +176,4 @@ A `style` works in `WebGL` too. In a 3D `view` of a flat map, its `fill-extrusio
 
 ### Detail that follows the camera
 
-In a 3D view, nearby tiles load sharper and distant ones coarser, with coarser tiles standing in while sharper ones load. This also works on the `globe`.
-
-:example{ name="globe-3d" }
+In a 3D view, nearby tiles load sharper and distant ones coarser, with coarser tiles standing in while sharper ones load. This also works on the `globe`, with image or vector tiles: zoom in on the [example above](#globes-and-other-projections) in its Perspective view.

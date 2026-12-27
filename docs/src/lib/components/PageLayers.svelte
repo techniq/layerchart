@@ -25,6 +25,14 @@
 		own.view = settings.view;
 		own.lazy = settings.lazy;
 	});
+
+	// An example can choose the layer too (ex. a button to draw in WebGL), which the toggle follows
+	$effect(() => {
+		const chosen = own.layer;
+		untrack(() => {
+			if (chosen !== layer && layers.includes(chosen)) settings.layer = chosen;
+		});
+	});
 </script>
 
 {@render children()}

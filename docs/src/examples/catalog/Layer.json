@@ -2892,20 +2892,6 @@
       "line": "<Layer type=\"svg\">"
     },
     {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 106,
-      "line": "<Layer type=\"canvas\">"
-    },
-    {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 111,
-      "line": "<Layer type=\"svg\">"
-    },
-    {
       "example": "draggable-globe",
       "component": "GeoSpline",
       "path": "/docs/components/GeoSpline/draggable-globe",

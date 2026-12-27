@@ -177,6 +177,8 @@ Renders raster map tiles (OpenStreetMap, etc.) that sync with the projection's s
 
 Add an [Attribution](/docs/components/Attribution) to credit the tiles' service.
 
+Tiles are drawn for Web Mercator (`geoMercator`), and bent to any other projection, ex. around a [globe](/docs/components/GeoTile/globe).
+
 Tiles integrate with transform for zoomable maps:
 
 :example{ component="GeoTile" name="zoomable-seamless-layers" }
@@ -420,6 +422,7 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 | Animated globe         | `rotate` + animation                                      | [animated-globe](/docs/components/GeoPath/animated-globe)                         |
 | Map with points        | `Circle` with `cx`/`cy` as longitude/latitude             | [clusters](/docs/components/GeoTile/clusters)                                     |
 | Map with tiles         | `GeoTile` with tile URL                                   | [basic](/docs/components/GeoTile/basic)                                           |
+| Globe with tiles       | `GeoTile` + `geoOrthographic`                             | [globe](/docs/components/GeoTile/globe)                                           |
 | Zoomable tile map      | `GeoTile` + `transform={{ mode: 'projection' }}`          | [zoomable-seamless-layers](/docs/components/GeoTile/zoomable-seamless-layers)     |
 | Markers over tiles     | `GeoTile` + `Group` in `<Layer type="html">`              | [markers](/docs/components/GeoTile/markers)                                       |
 | Clusters over tiles    | `GeoTile` + `Cluster`                                     | [earthquakes](/docs/components/Cluster/earthquakes)                               |

@@ -16,6 +16,8 @@ See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fit
 
 Rendering is pure Canvas 2D (no WebGL). The image must be CORS-readable so its pixels can be sampled via `getImageData`.
 
+For map tiles, use [GeoTile](/docs/components/GeoTile#globes-and-other-projections), which draws them on any projection too, and loads sharper ones as you zoom in.
+
 ## Usage
 
 :example{ name="globe" showCode }

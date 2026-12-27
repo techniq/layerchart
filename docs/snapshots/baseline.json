@@ -2530,10 +2530,6 @@
       "elements": 10,
       "unstable": true
     },
-    "GeoRaster/tiles-globe": {
-      "hash": "ce564c0546f3a881",
-      "elements": 166
-    },
     "GeoSpline/draggable-globe": {
       "hash": "6922f066972b458b",
       "elements": 1124
@@ -2549,11 +2545,6 @@
     "GeoTile/clipped": {
       "hash": "1ceae7a19f7d90ba",
       "elements": 80
-    },
-    "GeoTile/globe-3d": {
-      "hash": "fc37a47a5f9ebe67",
-      "elements": 6,
-      "unstable": true
     },
     "GeoTile/terrain-3d": {
       "hash": "e623807b0fad6030",

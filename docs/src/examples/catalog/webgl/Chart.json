@@ -3807,13 +3807,6 @@
       "line": "<Chart"
     },
     {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 88,
-      "line": "<Chart"
-    },
-    {
       "example": "draggable-globe",
       "component": "GeoSpline",
       "path": "/docs/components/GeoSpline/draggable-globe",
@@ -3839,13 +3832,6 @@
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/clipped",
       "lineNumber": 36,
-      "line": "<Chart"
-    },
-    {
-      "example": "globe-3d",
-      "component": "GeoTile",
-      "path": "/docs/components/GeoTile/globe-3d",
-      "lineNumber": 14,
       "line": "<Chart"
     },
     {

@@ -3868,12 +3868,6 @@
           "path": "/example/GeoRaster/textures",
           "checksum": "1ab0bfdd3c5ed8c2093901ba45be4526",
           "height": 570
-        },
-        {
-          "name": "tiles-globe",
-          "path": "/example/GeoRaster/tiles-globe",
-          "checksum": "8b40e0a3d333bcf8ebc6d4c39bdd8628",
-          "height": 562
         }
       ]
     },
@@ -3910,10 +3904,10 @@
           "height": 654
         },
         {
-          "name": "globe-3d",
-          "path": "/example/GeoTile/globe-3d",
-          "checksum": "04831f2eb06361d118cf8f0a09d275b0",
-          "height": 600
+          "name": "globe",
+          "path": "/example/GeoTile/globe",
+          "checksum": "8b40e0a3d333bcf8ebc6d4c39bdd8628",
+          "height": 562
         },
         {
           "name": "terrain-3d",
