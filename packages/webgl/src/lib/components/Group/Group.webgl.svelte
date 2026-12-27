@@ -18,11 +18,11 @@
 {:else if c.dataMode}
   {#each c.resolvedItems as item (item.key)}
     <GroupBase x={item.x} y={item.y} opacity={c.opacity}>
-      {@render props.children?.()}
+      {@render props.children?.({ data: item.d })}
     </GroupBase>
   {/each}
 {:else}
   <GroupBase x={c.motionX ?? 0} y={c.motionY ?? 0} opacity={c.opacity}>
-    {@render props.children?.()}
+    {@render props.children?.({ data: undefined })}
   </GroupBase>
 {/if}

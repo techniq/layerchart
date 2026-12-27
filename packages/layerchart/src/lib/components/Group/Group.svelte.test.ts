@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { createRawSnippet } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 
+import MarkHarness from '$lib/tests/MarkHarness.svelte';
 import TestHarness, { componentTestId } from '$lib/tests/TestHarness.svelte';
+import Circle from '../Circle/Circle.svelte';
 import Group from './Group.svelte';
 
 describe('Group', () => {
@@ -45,6 +48,57 @@ describe('Group', () => {
 
       const groups = page.getByTestId(componentTestId).elements();
       await expect.poll(() => groups.length).toBe(3);
+    });
+
+    for (const type of ['svg', 'html'] as const) {
+      it(`should give children their row in an ${type} layer`, async () => {
+        render(MarkHarness, {
+          component: Group,
+          layerProps: { type },
+          chartProps: { data, x: 'date', y: 'value', yDomain: [0, 100] },
+          componentProps: {
+            x: 'date',
+            y: 'value',
+            class: 'row',
+            children: createRawSnippet<[{ data: any }]>((row) => ({
+              render: () => `<b>${row().data.value}</b>`,
+            })),
+          },
+        });
+
+        const rows = () => [...document.querySelectorAll('.row')].map((el) => el.textContent);
+        await expect.poll(rows).toEqual(['20', '40', '60']);
+      });
+    }
+
+    it('should draw each row in its place in a canvas layer', async () => {
+      render(TestHarness, {
+        component: Group,
+        layerProps: { type: 'canvas', center: false },
+        chartProps: {
+          data: [
+            { x: 1, y: 1 },
+            { x: 3, y: 3 },
+          ],
+          x: 'x',
+          y: 'y',
+          xDomain: [0, 4],
+          yDomain: [0, 4],
+          width: 400,
+          height: 400,
+        },
+        componentProps: { x: 'x', y: 'y' },
+        childComponents: [{ component: Circle, props: { cx: 0, cy: 0, r: 10, fill: '#ff0000' } }],
+      });
+
+      const drawnAt = (x: number, y: number) => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        const ratio = canvas.width / 400;
+        return canvas.getContext('2d')!.getImageData(x * ratio, y * ratio, 1, 1).data[3] > 0;
+      };
+      await expect.poll(() => [drawnAt(100, 300), drawnAt(300, 100)]).toEqual([true, true]);
+      expect(drawnAt(2, 2)).toBe(false);
     });
 
     it('should use explicit data prop over chart context data', async () => {

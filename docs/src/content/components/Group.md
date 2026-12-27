@@ -15,7 +15,7 @@ Pass numeric pixel values for `x` and `y` to translate the group to an exact pos
 
 ### Data mode
 
-Pass string property names or accessor functions to `x` and `y` to position groups from data. The component renders one group per data item, useful for placing compound elements (e.g. circle + label) at each data point.
+Pass string property names or accessor functions to `x` and `y` to position groups from data. The component renders one group per data item, useful for placing compound elements (e.g. circle + label) at each data point. The `children` snippet is given each group's row as `data`. In a geo chart, `x` and `y` are the longitude and latitude, ex. for [markers on a map](/docs/components/GeoTile/markers).
 
 :example{ name="data-mode" showCode }
 

@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import GroupRow from './GroupRow.canvas.svelte';
   import { GroupState, type GroupProps } from './Group.shared.svelte.js';
 
   let { children, ...rest }: GroupProps = $props();
@@ -32,6 +33,15 @@
   });
 </script>
 
-{#if !c.hidden}
-  {@render children?.()}
+{#if c.hidden}
+  <!-- `seriesKey` names a series the legend has hidden -->
+{:else if c.dataMode}
+  <!-- (Its opacity and events are this group's, around them all) -->
+  {#each c.resolvedItems as item (item.key)}
+    <GroupRow x={item.x} y={item.y}>
+      {@render children?.({ data: item.d })}
+    </GroupRow>
+  {/each}
+{:else}
+  {@render children?.({ data: undefined })}
 {/if}
