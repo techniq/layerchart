@@ -21,8 +21,9 @@
 
   export type CameraProps = CameraView & {
     /**
-     * Milliseconds to fly there, when the view's elsewhere: as it's first added, or once it's been
-     * moved by hand.  Moving on from where it last put the view, it keeps up at once.
+     * Milliseconds to fly there, when the view's elsewhere: as it's first added, once it's been
+     * moved by hand, or given somewhere new to be.  Moving on a little from where it last put the
+     * view (ex. along a route), it keeps up at once.
      *
      * @default 0
      */
@@ -38,6 +39,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { MathUtils, OrthographicCamera, Vector3, type Camera as SceneCamera } from 'three';
+  import { interpolateZoom } from 'd3-interpolate';
   import { getChartContext } from 'layerchart';
 
   import { getSceneContext, type SceneView } from '../../contexts/scene.svelte.js';
@@ -58,10 +60,15 @@
   /** The view it's flying from, and for how long it has been */
   let from: SceneView | null = null;
   let flown = 0;
+  /** Where it's flying by and to, for what's seen there to load on the way */
+  let flight = $state.raw<{ by: SceneView; to: SceneView } | null>(null);
   /** The ground's height where it looks, settled */
   let ground: number | null = null;
-  /** The props last followed */
+  /** The props last followed, and the view they were for */
   let followed = '';
+  let going: SceneView | null = null;
+  /** The chart's size then: resized, the same spot is elsewhere in the plot */
+  let sized = '';
   let last = 0;
   let frame = 0;
   /** Added along with the chart, it starts there rather than flying in */
@@ -94,21 +101,33 @@
     };
   }
 
+  /** How much of the scene a view sees across at what it looks at */
+  const spanOf = (view: SceneView) => (scene.unit * ctx.box.width) / view.scale;
+
   /**
-   * Part way from one view to another.  Its distance changes by the same factor each moment, so the
-   * zoom looks steady, and what it looks at slides over with it, keeping the near one in sight.
+   * Whether a view's somewhere new, rather than a little further on: seen from farther off than
+   * half of what either sees across (having moved, turned, or zoomed)
+   */
+  function isElsewhere(a: SceneView, b: SceneView) {
+    const seenFrom = (view: SceneView) =>
+      viewDirection(view.rotate, view.tilt).multiplyScalar(spanOf(view)).add(view.target);
+    return seenFrom(a).distanceTo(seenFrom(b)) > Math.min(spanOf(a), spanOf(b)) / 2;
+  }
+
+  /**
+   * Part way from one view to another.  Between spots far apart for how near they're seen, it draws
+   * back to see both on the way, so the ground passes at a steady pace on screen.
    */
   function between(a: SceneView, b: SceneView, t: number): SceneView {
     const s = MathUtils.smoothstep(t, 0, 1);
-    const [farA, farB] = [1 / a.scale, 1 / b.scale];
-    const far = farA ** (1 - s) * farB ** s;
-    const even = Math.abs(farA - farB) < 1e-6 * farA;
+    const far = a.target.distanceTo(b.target);
+    const [along, , span] = interpolateZoom([0, 0, spanOf(a)], [far, 0, spanOf(b)])(s);
     const turn = MathUtils.euclideanModulo(b.rotate - a.rotate + 180, 360) - 180;
     return {
-      target: a.target.clone().lerp(b.target, even ? s : (far - farA) / (farB - farA)),
+      target: a.target.clone().lerp(b.target, far ? along / far : s),
       rotate: a.rotate + turn * s,
       tilt: MathUtils.lerp(a.tilt, b.tilt, s),
-      scale: 1 / far,
+      scale: (scene.unit * ctx.box.width) / span,
     };
   }
 
@@ -127,25 +146,30 @@
     // (The frame's time, so stepping again within one goes no further)
     const now = Number(document.timeline.currentTime);
     const passed = MathUtils.clamp(now - last, 0, longestStep);
-    if (put !== transformed()) {
-      if (!changed) return;
-      from = starting ? null : current();
+    const is = current();
+    const byHand = put !== transformed();
+    if (byHand && !changed) return;
+    const size = [ctx.width, ctx.height].join();
+    const moved = changed && size === sized && going && isElsewhere(going, viewOf(view, is));
+    if (byHand || moved) {
+      from = starting ? null : is;
       flown = 0;
       ground = null;
     }
     followed = key;
+    sized = size;
     last = now;
     starting = false;
 
-    const is = current();
     const height = viewOf(view, is).target.y - scene.root.position.y;
     ground ??= height;
     ground += (height - ground) * (1 - Math.exp(-passed / settling));
     const settled = Math.abs(height - ground) < 0.1 * scene.unit;
     if (settled) ground = height;
-    const to = viewOf(view, is, ground);
+    const to = (going = viewOf(view, is, ground));
+    if (from && !flown && duration) flight = { by: between(from, to, 0.5), to };
     flown += passed;
-    if (flown >= duration) from = null;
+    if (flown >= duration) from = flight = null;
     scene.lookAt(from ? between(from, to, flown / duration) : to);
     put = transformed();
     if (from || !settled) frame = requestAnimationFrame(step);
@@ -160,6 +184,24 @@
   });
   $effect(() => () => cancelAnimationFrame(frame));
 
+  /** Have `there`, a copy of the scene's camera, see a view */
+  function aim(there: SceneCamera, { target, rotate, tilt, scale }: SceneView) {
+    if (!ctx.view && there instanceof OrthographicCamera) {
+      panZoomCamera(there, panTo(target, scale, ctx.box), scene, ctx.padding);
+      return;
+    }
+    const distance = scene.targetDistance * ctx.transform.scale;
+    viewDirection(rotate, tilt, there.position);
+    there.position.multiplyScalar(distance / scale).add(target);
+    there.up.set(0, 1, 0);
+    there.lookAt(target);
+    if (there instanceof OrthographicCamera) {
+      there.zoom = scale;
+      there.updateProjectionMatrix();
+    }
+    there.updateMatrixWorld();
+  }
+
   /** The cameras `ahead`, moved in place as it does */
   let cameras: SceneCamera[] = [];
   $effect(() => {
@@ -171,26 +213,23 @@
       const now = current();
       const kept = cameras.length === views.length && cameras[0]?.type === camera.type;
       if (!kept) cameras = views.map(() => camera.clone());
-      const distance = scene.targetDistance * now.scale;
-      for (const [i, view] of views.entries()) {
-        const { target, scale, ...angles } = viewOf(view, now);
-        const there = cameras[i];
-        if (!ctx.view && there instanceof OrthographicCamera) {
-          panZoomCamera(there, panTo(target, scale, ctx.box), scene, ctx.padding);
-          continue;
-        }
-        viewDirection(angles.rotate, angles.tilt, there.position);
-        there.position.multiplyScalar(distance / scale).add(target);
-        there.up.set(0, 1, 0);
-        there.lookAt(target);
-        if (there instanceof OrthographicCamera) {
-          there.zoom = scale;
-          there.updateProjectionMatrix();
-        }
-        there.updateMatrixWorld();
-      }
+      for (const [i, view] of views.entries()) aim(cameras[i], viewOf(view, now));
       if (!kept) scene.ahead = cameras;
     });
   });
   $effect(() => () => (scene.ahead = []));
+
+  $effect(() => {
+    const views = flight;
+    untrack(() => {
+      const { camera } = scene;
+      if (!views || !camera) return;
+      scene.landing = [views.by, views.to].map((view) => {
+        const there = camera.clone();
+        aim(there, view);
+        return there;
+      });
+    });
+    return () => (scene.landing = []);
+  });
 </script>

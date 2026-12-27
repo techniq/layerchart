@@ -27,6 +27,8 @@ type TilePickerOptions = {
   readonly deepest: number;
   /** Cameras to pick tiles for beforehand, too */
   readonly ahead: Camera[];
+  /** Cameras a flight comes to rest at (or nearly), whose tiles are wanted however fast it goes */
+  readonly landing: Camera[];
   /** The lowest and highest a tile's terrain reaches (in meters), once that's known */
   rangeOf(tile: Tile): [number, number] | null;
 };
@@ -114,18 +116,19 @@ export class TilePicker {
   });
 
   /**
-   * The tiles the cameras `ahead` see that the view's camera doesn't (yet), as the view's camera
+   * The tiles the cameras `ahead` (or `landing`) see that the view's camera doesn't (yet), as the view's camera
    * moves
    */
   readonly ahead = $derived.by((): Tile[] => {
-    const cameras = this.#options.ahead;
+    const { ahead, landing } = this.#options;
+    const cameras = [...landing, ...ahead];
     const { ctx } = this.#map;
     if (!cameras.length || (ctx.view && !this.#seen)) return [];
     const inView = new Set(this.tiles.map((tile) => tile.join('/')));
     const found = new Map<string, Tile>();
     for (const camera of cameras) {
       const seen = ctx.view
-        ? this.#seenBy(camera, false, this.#speed)
+        ? this.#seenBy(camera, false, landing.includes(camera) ? 0 : this.#speed)
         : this.#coveredBy(cameraPanZoom(camera as OrthographicCamera, ctx.padding));
       for (const tile of seen) {
         const key = tile.join('/');

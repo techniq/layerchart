@@ -255,6 +255,9 @@
     get ahead() {
       return ahead ? [...scene.ahead, ...[ahead].flat()] : scene.ahead;
     },
+    get landing() {
+      return scene.landing;
+    },
     rangeOf: (tile) => elevation.knownRange(tile),
   });
   /** The tiles drawn, once there's somewhere to load them from */

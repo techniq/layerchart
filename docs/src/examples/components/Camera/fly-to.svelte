@@ -1,20 +1,32 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { ChartState } from 'layerchart';
 	import { Camera, Chart, GeoTile, Light, WebGL, perspective } from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import { cubicOut } from 'svelte/easing';
-	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
+	import { format } from '@layerstack/utils';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
 
-	/** Peaks around Chamonix: where each is, the way it's seen (clockwise from north), and how wide */
-	const places = {
-		'Mont Blanc': { long: 6.8652, lat: 45.8326, facing: 170, meters: 6000 },
-		'Aiguille du Midi': { long: 6.8873, lat: 45.8786, facing: 140, meters: 3500 },
-		'Les Drus': { long: 6.9563, lat: 45.9327, facing: 80, meters: 3500 }
-	};
-	let selected = $state<keyof typeof places | 'Overview'>('Overview');
+	/**
+	 * Peaks around Chamonix: where each is and its height, the way it's seen (clockwise from north),
+	 * and how many meters across
+	 */
+	const peaks = [
+		{ name: 'Mont Blanc', height: 4806, long: 6.8652, lat: 45.8326, facing: 170, across: 6000 },
+		{
+			name: 'Aiguille du Midi',
+			height: 3842,
+			long: 6.8873,
+			lat: 45.8786,
+			facing: 140,
+			across: 3500
+		},
+		{ name: 'Les Drus', height: 3754, long: 6.9563, lat: 45.9327, facing: 80, across: 3500 }
+	];
+	/** The peak flown to, or `null` for the chart's own view */
+	let selected = $state.raw<(typeof peaks)[number] | null>(null);
 
 	const area = {
 		type: 'MultiPoint' as const,
@@ -42,32 +54,22 @@
 	});
 
 	const camera = $derived.by(() => {
-		if (selected === 'Overview') return null;
-		const { long, lat, facing, meters } = places[selected];
+		if (!selected) return null;
+		const { long, lat, facing, across } = selected;
 		const spot = projection?.([long, lat]);
-		return spot && { x: spot[0], y: spot[1], rotate: -facing, tilt: 65, span: meters * scale };
+		return spot && { x: spot[0], y: spot[1], rotate: -facing, tilt: 65, span: across * scale };
 	});
 
-	// Back to the chart's own view
-	function select(value: typeof selected) {
-		selected = value;
-		if (value === 'Overview') context?.transform.reset();
+	async function flyTo(peak: typeof selected) {
+		// Picked again (ex. having looked around), the camera's taken away first, to fly back
+		if (peak === selected) {
+			selected = null;
+			await tick();
+		}
+		selected = peak;
+		if (!peak) context?.transform.reset();
 	}
 </script>
-
-<Field label="Fly to" labelPlacement="left" class="mb-2">
-	<ToggleGroup
-		value={selected}
-		on:change={(e) => select(e.detail.value)}
-		variant="outline"
-		size="sm"
-		inset
-	>
-		{#each ['Overview', ...Object.keys(places)] as place (place)}
-			<ToggleOption value={place}>{place}</ToggleOption>
-		{/each}
-	</ToggleGroup>
-</Field>
 
 <Chart
 	bind:context
@@ -98,6 +100,26 @@
 			<Camera {...camera} duration={2000} />
 		{/if}
 	</WebGL>
+	<div
+		class="absolute top-1 left-1 z-10 grid gap-0.5 rounded-lg border border-surface-content/20 bg-surface-100/80 p-1 text-sm text-surface-content backdrop-blur-sm"
+	>
+		{#each [null, ...peaks] as peak (peak)}
+			<button
+				type="button"
+				class={[
+					'flex items-baseline justify-between gap-4 rounded-md px-2 py-1 text-left',
+					peak === selected ? 'bg-primary text-primary-content' : 'hover:bg-surface-content/10'
+				]}
+				aria-pressed={peak === selected}
+				onclick={() => flyTo(peak)}
+			>
+				{peak?.name ?? 'Overview'}
+				{#if peak}
+					<span class="text-xs tabular-nums opacity-70">{format(peak.height, 'integer')} m</span>
+				{/if}
+			</button>
+		{/each}
+	</div>
 	<TransformContextControls />
 	<MapAttribution>
 		Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> ·

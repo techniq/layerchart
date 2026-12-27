@@ -80,6 +80,36 @@ describe('Camera', () => {
     await expect.poll(() => scene.camera!.position.distanceTo(start)).toBeLessThan(1e-3);
   });
 
+  it('flies on to somewhere new, drawing back on the way, but keeps up at once with a step', async () => {
+    const { rerender } = await view({ camera: { ...spot, span: 10 } });
+    await expect.poll(lookedAt).toEqual([40, 60, 0]);
+    const near = chart.transform.scale;
+    const far = { ...spot, x: 80, span: 10, duration: 400 };
+    await rerender({ camera: far });
+    await tick();
+    expect(lookedAt()[0]).toBeLessThan(45);
+    // What it flies by, and where it lands, for what's seen there to load
+    expect(scene.landing.length).toBe(2);
+    const landing = scene.landing[1].position.clone();
+    let furthest = near;
+    await expect
+      .poll(
+        () => {
+          furthest = Math.min(furthest, chart.transform.scale);
+          return lookedAt();
+        },
+        { interval: 16 }
+      )
+      .toEqual([80, 60, 0]);
+    expect(furthest).toBeLessThan(near / 2);
+    expect(chart.transform.scale).toBeCloseTo(near);
+    expect(landing.distanceTo(scene.camera!.position)).toBeLessThan(1e-3);
+    await expect.poll(() => scene.landing.length).toBe(0);
+    await rerender({ camera: { ...far, x: 81 } });
+    await tick();
+    expect(lookedAt()).toEqual([81, 60, 0]);
+  });
+
   it('is left where it’s moved by hand until it has somewhere new to be', async () => {
     const { rerender } = await view({ camera: spot });
     await expect.poll(lookedAt).toEqual([40, 60, 0]);

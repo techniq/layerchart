@@ -28,14 +28,14 @@ It moves the view through the chart's `transform`, which has to be in `canvas` m
 </Chart>
 ```
 
-With a `duration`, it flies there from wherever the view is. Without the `Camera`, the view stays where it was left; the transform's `reset()` goes back to the chart's own.
+With a `duration`, it flies there from wherever the view is, and on to the next when given somewhere new to be. Between spots far apart, it draws back on the way to see both, then comes in again. A [`GeoTile`](/docs/components/GeoTile) loads the tiles for where it lands as it sets off. Without the `Camera`, the view stays where it was left; the transform's `reset()` goes back to the chart's own.
 
 :example{ name="fly-to" }
 
 ## Following
 
-Changing its props moves the view at once, so following something is a matter of passing where it is. Dragged or zoomed by hand meanwhile, the view is left alone until the props next change, then flown back over the `duration`. So a ride can be paused, looked around from, and ridden on.
+Moving its props a little (less than half of what it sees across) moves the view at once, whatever the `duration`, so following something is a matter of passing where it is. Dragged or zoomed by hand meanwhile, the view is left alone until the props next change, then flown back over the `duration`. So a ride can be paused, looked around from, and ridden on.
 
-Map tiles take a moment to load. Tell it where it's about to be with `ahead`, and a [`GeoTile`](/docs/components/GeoTile) loads the tiles for there too.
+Map tiles take a moment to load. Tell it where it's about to be with `ahead`, and a `GeoTile` loads the tiles for there too.
 
 :example{ component="GeoTile" name="route" }

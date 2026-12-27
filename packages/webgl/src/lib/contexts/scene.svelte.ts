@@ -275,6 +275,8 @@ export class SceneState {
   readonly target = new Vector3();
   /** Cameras where the view's about to be, for what loads as it's seen (see `Camera`'s `ahead`) */
   ahead = $state.raw<Camera[]>([]);
+  /** Cameras midway on a flight, and where it lands: seen there at rest, rather than in passing */
+  landing = $state.raw<Camera[]>([]);
   /**
    * Flat, the chart's `canvas` pan: a point `p` from the plot's corner lands at `pan + zoom * p`
    * (read after `cameraVersion`)
