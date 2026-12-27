@@ -125,6 +125,21 @@ export type MarkEvents = {
   onpointerout?: ((e: PointerEvent, detail: { data: any }) => void) | null;
 };
 
+/**
+ * A mark's own handlers, as `events` calls them: with the row under the pointer, or none for a
+ * mark at pixels, picked by the `pixelRow` standing in for one
+ */
+export function rowEvents(handlers: MarkEvents, pixelRow: unknown): MarkEvents {
+  return Object.fromEntries(
+    Object.entries(handlers).map(([name, handler]) => [
+      name,
+      handler &&
+        ((e: any, { data }: { data: any }) =>
+          handler(e, { data: data === pixelRow ? undefined : data })),
+    ])
+  );
+}
+
 /** Whether any of `events` is set */
 export function hasEvents(events: MarkEvents | undefined) {
   return !!events && Object.values(events).some((handler) => typeof handler === 'function');
