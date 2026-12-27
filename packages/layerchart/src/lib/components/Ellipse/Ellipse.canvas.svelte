@@ -21,7 +21,8 @@
     itemFillOpacity?: number | undefined,
     itemStrokeWidth?: number | undefined,
     itemOpacity?: number | undefined,
-    itemClass?: string | undefined
+    itemClass?: string | undefined,
+    itemStrokeOpacity?: number | undefined
   ) {
     return styleOverrides
       ? merge({ styles: { strokeWidth: itemStrokeWidth ?? c.staticStrokeWidth } }, styleOverrides)
@@ -32,6 +33,7 @@
             fill: itemFill ?? (rest.fill as any),
             fillOpacity: itemFillOpacity ?? c.staticFillOpacity,
             stroke: itemStroke ?? (rest.stroke as any),
+            strokeOpacity: itemStrokeOpacity ?? c.staticStrokeOpacity,
             strokeWidth: itemStrokeWidth ?? c.staticStrokeWidth,
             opacity: itemOpacity ?? c.staticOpacity,
           },
@@ -58,7 +60,8 @@
           resolvedFillOpacity,
           resolvedStrokeWidth,
           resolvedOpacity,
-          resolvedClass
+          resolvedClass,
+          resolveStyleProp(rest.strokeOpacity, item.d)
         );
         renderEllipse(ctx, { ...item, rotate: rest.rotate }, styleOpts);
       }
@@ -99,6 +102,7 @@
         fillKey.current,
         rest.fillOpacity,
         strokeKey.current,
+        rest.strokeOpacity,
         rest.strokeWidth,
         rest.opacity,
         rest.class,

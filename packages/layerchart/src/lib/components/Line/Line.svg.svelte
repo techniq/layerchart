@@ -72,6 +72,7 @@
     {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
     {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
     <line
+      stroke-opacity={resolveStyleProp(rest.strokeOpacity, item.d)}
       {...attributes}
       x1={item.x1}
       y1={item.y1}
@@ -91,6 +92,7 @@
   {/each}
 {:else}
   <line
+    stroke-opacity={c.staticStrokeOpacity}
     {...attributes}
     x1={c.motionX1}
     y1={c.motionY1}

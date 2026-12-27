@@ -30,7 +30,8 @@
     itemFillOpacity?: number | undefined,
     itemStrokeWidth?: number | undefined,
     itemOpacity?: number | undefined,
-    itemClass?: string | undefined
+    itemClass?: string | undefined,
+    itemStrokeOpacity?: number | undefined
   ) {
     return styleOverrides
       ? merge(
@@ -46,6 +47,7 @@
             fill: itemFill ?? (rest.fill as any),
             fillOpacity: itemFillOpacity ?? c.staticFillOpacity,
             stroke: itemStroke ?? (rest.stroke as any),
+            strokeOpacity: itemStrokeOpacity ?? c.staticStrokeOpacity,
             strokeWidth: itemStrokeWidth ?? c.staticStrokeWidth,
             opacity: itemOpacity ?? c.staticOpacity,
             paintOrder: 'stroke',
@@ -123,7 +125,8 @@
           resolvedFillOpacity,
           resolvedStrokeWidth,
           resolvedOpacity,
-          resolvedClass
+          resolvedClass,
+          resolveStyleProp(rest.strokeOpacity, item.d)
         );
         ctx.save();
         faceViewer(ctx, item.x + getPixelValue(dx), item.y + getPixelValue(dy));
@@ -243,6 +246,7 @@
         c.motionY,
         fillKey.current,
         strokeKey.current,
+        rest.strokeOpacity,
         rest.strokeWidth,
         rest.opacity,
         rest.class,

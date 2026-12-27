@@ -63,6 +63,7 @@
     {@const resolvedClass = resolveStyleProp(rest.class, d)}
     {@render sides(raised, resolvedFill, resolvedClass)}
     <path
+      stroke-opacity={resolveStyleProp(rest.strokeOpacity, d)}
       {...attributes}
       transform={raised ? `translate(${raised.shift.x},${raised.shift.y})` : rest.transform}
       d={pathData}
@@ -78,6 +79,7 @@
   {@const raised = c.raise(c.tweenedPathData ?? '')}
   {@render sides(raised, c.staticFill, c.staticClassName)}
   <path
+    stroke-opacity={c.staticStrokeOpacity}
     {...attributes}
     transform={raised ? `translate(${raised.shift.x},${raised.shift.y})` : rest.transform}
     d={c.tweenedPathData}
