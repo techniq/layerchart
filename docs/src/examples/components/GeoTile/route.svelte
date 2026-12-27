@@ -101,7 +101,7 @@
 			]
 		}
 	];
-	let mapLabel = $state('Liberty');
+	let mapLabel = $state('Theme');
 	const map = $derived(maps.find((m) => m.label === mapLabel)!);
 
 	// OpenMapTiles' classes
@@ -241,18 +241,17 @@
 	export { data };
 </script>
 
-<div class="flex flex-wrap gap-2 mb-2">
+<div class="flex flex-wrap items-center gap-2 mb-2">
 	<SelectField
 		label="Map"
-		labelPlacement="left"
 		options={maps.map(({ label, group }) => ({ label, value: label, group }))}
 		bind:value={mapLabel}
 		clearable={false}
 		toggleIcon={null}
 		stepper
-		class="w-72"
+		class="w-56"
 	/>
-	<Field label="View" labelPlacement="left">
+	<Field label="View">
 		<ToggleGroup bind:value={view} variant="outline" size="sm" inset>
 			<ToggleOption value="2d">2D</ToggleOption>
 			<ToggleOption value="3d">3D</ToggleOption>
@@ -275,7 +274,6 @@
 	{#if view === '3d'}
 		<RangeField
 			label="Turning"
-			labelPlacement="left"
 			bind:value={turning.target}
 			max={1}
 			step={0.1}
