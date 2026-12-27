@@ -10,7 +10,12 @@
 </script>
 
 <script lang="ts">
-  import { ImageState, imageMarkInfo, type ImageProps } from './Image.shared.svelte.js';
+  import {
+    ImageState,
+    imageMarkInfo,
+    loadingImages,
+    type ImageProps,
+  } from './Image.shared.svelte.js';
 
   let { ...rest }: ImageProps = $props();
 
@@ -28,6 +33,11 @@
       if (rest.crossOrigin) img.crossOrigin = rest.crossOrigin;
       img.src = src;
       imageCache.set(key, img);
+      if (!img.complete) {
+        loadingImages.add(src);
+        for (const type of ['load', 'error'])
+          img.addEventListener(type, () => loadingImages.delete(src), { once: true });
+      }
     }
     if (img.complete) return img;
     // Still loading, maybe for another `Image`

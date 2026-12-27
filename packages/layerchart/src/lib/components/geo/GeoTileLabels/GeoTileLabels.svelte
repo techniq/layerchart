@@ -13,6 +13,7 @@
 -->
 <script lang="ts">
   import Image from '../../Image/Image.svelte';
+  import { loadingImages } from '../../Image/Image.shared.svelte.js';
   import Text from '../../Text/Text.svelte';
   import { getChartContext } from '$lib/contexts/chart.js';
   import { resolveColorProp } from '$lib/utils/dataProp.js';
@@ -84,6 +85,13 @@
       stroke: resolveColorProp(props.stroke, label.feature, ctx.cScale),
     }))
   );
+
+  // Its `GeoTile` waits for its icons to load (on `Canvas`, which draws them once they have)
+  $effect(() => {
+    const waiting = () => labels.some(({ icon }) => icon && loadingImages.has(icon.href));
+    geoTile?.waits.add(waiting);
+    return () => geoTile?.waits.delete(waiting);
+  });
 </script>
 
 {#each labels as label (label.key)}

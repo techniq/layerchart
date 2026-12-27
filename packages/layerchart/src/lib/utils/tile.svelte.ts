@@ -1,5 +1,7 @@
 import type { GeoProjection } from 'd3-geo';
 
+import { loadError } from './tileIdle.svelte.js';
+
 /**
  * A tile service's tiles: an XYZ URL template (ex. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`),
  * a TileJSON URL describing them (ex. `https://tiles.openfreemap.org/planet`), or a function of a
@@ -144,6 +146,8 @@ export function loadTileJSON(url: string): Promise<TileJSON> {
 export class TileSource {
   #url: () => TileUrl | null | undefined;
   #tileJSON = $state<{ url: string; data: TileJSON }>();
+  /** The TileJSON document that couldn't be loaded last, and why */
+  #failed: { url: string; error: Error } | null = null;
 
   constructor(url: () => TileUrl | null | undefined) {
     this.#url = url;
@@ -155,7 +159,10 @@ export class TileSource {
         .then((data) => {
           if (current) this.#tileJSON = { url: source, data };
         })
-        .catch((e) => console.warn(e));
+        .catch((e) => {
+          console.warn(e);
+          if (current) this.#failed = { url: source, error: loadError(e, `TileJSON ${source}`) };
+        });
       return () => {
         current = false;
       };
@@ -168,6 +175,15 @@ export class TileSource {
     return isTileJSONUrl(source) && this.#tileJSON?.url === source
       ? this.#tileJSON.data
       : undefined;
+  }
+
+  /** Whether its TileJSON document is still loading, or why it couldn't be (see `watchIdle`) */
+  get busy() {
+    const source = this.#url();
+    return isTileJSONUrl(source) && !this.tileJSON && this.#failed?.url !== source;
+  }
+  get errors() {
+    return this.#failed && this.#failed.url === this.#url() ? [this.#failed.error] : [];
   }
 
   readonly url = $derived.by(() => {

@@ -10,6 +10,7 @@
   import { GeoTileStyle, geoTileLook } from 'layerchart/base';
   import { TileSource, tileLoadUrl, wrapTileColumn } from 'layerchart/utils/tile.svelte';
   import { attributionSources } from 'layerchart/utils/attribution.svelte';
+  import { loadError, watchIdle } from 'layerchart/utils/tileIdle.svelte';
   import type { VectorTileFeature } from 'layerchart/utils/vectorTile';
   import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
   import { SiblingOrder } from 'layerchart/utils/siblingOrder.svelte';
@@ -63,6 +64,7 @@
     debug = false,
     tooltip = false,
     onTilesChange,
+    onIdle,
     children,
   }: Omit<GeoTileProps, 'group'> = $props();
 
@@ -590,6 +592,45 @@
 
   let standIns = 0;
 
+  /** Whether names are to be drawn, once what draws them is loaded (and asks for their data) */
+  const named = $derived(
+    vector &&
+      (style
+        ? !!vectorTiles?.styleLayers.some((layer) => layer.kind === 'labels')
+        : !children && !layerProps.length)
+  );
+  watchIdle(
+    () => onIdle,
+    () => [version, tiles, zoom, scene.cameraVersion, ctx.containerWidth, ctx.containerHeight],
+    {
+      get busy() {
+        if (!ctx.containerWidth || !ctx.containerHeight || ctx.transform.moving) return true;
+        if (!scene.camera || (ctx.view && !scene.fitted) || picker.busy) return true;
+        if (mapStyle.busy || source.busy || elevation.busy) return true;
+        if (!load && !source.url) return false;
+        if (vector && (!vectorTiles || vectorTiles.busy || (named && !dataWanters))) return true;
+        if (collisions?.busy) return true;
+        for (const entry of entries.values()) {
+          if (entry.fading != null || entry.morph) return true;
+          if (!entry.loaded && !entry.stale && !entry.backdrop) return true;
+        }
+        return false;
+      },
+      get errors() {
+        const images = tiles.flatMap(
+          (tile) => missing.get(imageUrl(...ancestor(tile, imageMaxZoom).tile)) ?? []
+        );
+        return [
+          ...mapStyle.errors,
+          ...source.errors,
+          ...images,
+          ...(vectorTiles?.errors ?? []),
+          ...elevation.errorsOf(tiles),
+        ];
+      },
+    }
+  );
+
   /**
    * The tiles `ahead` loaded (images and elevation, not drawn) while they're still ahead, so the
    * view finds them there as it gets to them (see `standIn`): each once at a time
@@ -616,8 +657,8 @@
     });
   });
 
-  /** Images a service doesn't have (ex. open ocean past the zoom it stops at there) */
-  const missing = new Set<string>();
+  /** Images a service doesn't have (ex. open ocean past the zoom it stops at there), and why */
+  const missing = new Map<string, Error>();
 
   /**
    * A tile's image, or where the service has none for it (ex. satellite imagery that stops at
@@ -639,7 +680,7 @@
       } catch (error) {
         // (Left out as no longer wanted, rather than missing)
         if (error instanceof TurnDropped) throw error;
-        missing.add(imageKey);
+        missing.set(imageKey, loadError(error, `tile ${imageKey}`));
       }
     }
     throw new Error(`No image for tile ${tile.join('/')}`);

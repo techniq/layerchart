@@ -66,6 +66,8 @@ export class TilePicker {
   #speed = 0;
   /** Picked moving, they're picked again a moment on, so stopped, it sees them all */
   #settling: ReturnType<typeof setTimeout> | undefined;
+  /** The camera's moved since the tiles were last picked */
+  #moved = false;
 
   constructor(map: TileMap, options: TilePickerOptions) {
     this.#map = map;
@@ -77,12 +79,14 @@ export class TilePicker {
       map.scene.cameraVersion;
       const now = performance.now();
       clearTimeout(timer);
+      this.#moved = true;
       if (now - last > 100) {
         last = now;
         untrack(() => this.#looked++);
       }
       timer = setTimeout(() => {
         last = performance.now();
+        this.#moved = false;
         this.#looked++;
       }, 100);
     });
@@ -90,6 +94,11 @@ export class TilePicker {
       clearTimeout(timer);
       clearTimeout(this.#settling);
     });
+  }
+
+  /** Whether they're about to be picked again, the camera having just moved */
+  get busy() {
+    return this.#moved || this.#settling !== undefined;
   }
 
   /** The tiles to draw: those the camera sees in a 3D view, else those covering the chart */
@@ -258,7 +267,12 @@ export class TilePicker {
     this.#lastPick = { position: camera.position.clone(), time: now };
     this.#speed = speed;
     clearTimeout(this.#settling);
-    if (speed > 1e-3) this.#settling = setTimeout(() => this.#looked++, 250);
+    this.#settling = undefined;
+    if (speed > 1e-3)
+      this.#settling = setTimeout(() => {
+        this.#settling = undefined;
+        this.#looked++;
+      }, 250);
     const result = this.#seenBy(camera, true, speed);
 
     const split = new Set<string>();

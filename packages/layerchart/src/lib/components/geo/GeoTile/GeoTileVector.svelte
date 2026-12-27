@@ -26,6 +26,7 @@
   import GeoPath from '../GeoPath/GeoPath.svelte';
   import type { MapWarp } from '$lib/utils/mapWarp.js';
   import type { GeoTileStyle } from './GeoTileStyle.svelte.js';
+  import { loadError, type TileProgress } from '$lib/utils/tileIdle.svelte.js';
 
   let {
     tiles,
@@ -36,6 +37,7 @@
     zoom,
     background: backgroundProp,
     style,
+    progress = $bindable(),
     children,
   }: {
     /** As `d3-tile` lays them out: `[x, y, z]`s, their `translate` and `scale` */
@@ -50,6 +52,8 @@
     background?: string;
     /** Its style (or none) */
     style: GeoTileStyle;
+    /** Whether its tiles and labels are drawn yet, for `onIdle` */
+    progress?: TileProgress;
     children?: Snippet<[{ tiles: any[]; zoom: number }]>;
   } = $props();
 
@@ -70,6 +74,8 @@
   let version = $state(0);
   /** Tiles loading, by URL */
   const pending = new Map<string, AbortController>();
+  /** Those wanted that couldn't be loaded, and why */
+  const failed = new Map<string, Error>();
 
   $effect(() => {
     const wanted = new Set<string>();
@@ -79,13 +85,16 @@
       if (pending.has(key) || getCachedVectorTile(key)) continue;
       const controller = new AbortController();
       pending.set(key, controller);
+      failed.delete(key);
       loadVectorTile(key, [x, y, z], decode, { signal: controller.signal })
         .then((data) => {
           setCachedVectorTile(key, data);
           version++;
         })
         .catch((e) => {
-          if (e?.name !== 'AbortError') console.warn(e);
+          if (e?.name === 'AbortError') return;
+          console.warn(e);
+          failed.set(key, loadError(e, `tile ${key}`));
         })
         .finally(() => {
           if (pending.get(key) === controller) pending.delete(key);
@@ -98,6 +107,7 @@
         pending.delete(key);
       }
     }
+    for (const key of failed.keys()) if (!wanted.has(key)) failed.delete(key);
   });
 
   onDestroy(() => {
@@ -239,6 +249,17 @@
     return { x: x - size / 2, y: y - size / 2, size };
   });
 
+  const collisions = new LabelCollisions({ zoom: () => zoom });
+  const waits = new Set<() => boolean>();
+  progress = {
+    get busy() {
+      return pending.size > 0 || collisions.busy || [...waits].some((waiting) => waiting());
+    },
+    get errors() {
+      return [...failed.values()];
+    },
+  };
+
   setGeoTileContext({
     get draws() {
       return draws;
@@ -255,7 +276,8 @@
     get warp() {
       return warp;
     },
-    collisions: new LabelCollisions({ zoom: () => zoom }),
+    collisions,
+    waits,
     order: new SiblingOrder(),
   });
 </script>

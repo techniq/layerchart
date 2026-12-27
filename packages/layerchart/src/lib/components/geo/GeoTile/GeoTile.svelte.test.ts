@@ -153,6 +153,169 @@ describe('GeoTile', () => {
     expect(at(4)).toEqual([0, (test * 60) % 256, 200]);
   });
 
+  describe('onIdle', () => {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    /** What it was called with, each time */
+    const idles = () => {
+      const calls: { errors: Error[] }[] = [];
+      return { calls, onIdle: (idle: { errors: Error[] }) => void calls.push(idle) };
+    };
+    /** Places near each corner of a tile, so some are in view */
+    const places = (): VectorTileData => ({
+      place: {
+        name: 'place',
+        extent: 4096,
+        features: [300, 3796].flatMap((x) =>
+          [300, 3796].map((y) => ({
+            layer: 'place',
+            type: 'Point' as const,
+            properties: { name: `${x} ${y}` },
+            geometry: [[x, y]],
+          }))
+        ),
+      },
+    });
+    /** A byte for each tile, at a data URL (its own each test), so nothing is fetched */
+    const bytes = () => {
+      const id = ++test;
+      return (x: number, y: number, z: number) =>
+        `data:application/octet-stream;base64,AA==#idle-${id}-${z}/${x}/${y}`;
+    };
+
+    for (const layer of ['svg', 'canvas'] as const) {
+      for (const disableCache of [false, true]) {
+        it(`waits for image tiles, on ${layer}${disableCache ? ' (uncached)' : ''}`, async () => {
+          test++;
+          hold();
+          const { calls, onIdle } = idles();
+          const slow = disableCache
+            ? // (An `<image>`'s `href` can't be held)
+              (x: number, y: number, z: number) => `${tint(z)}#idle-${test}-${z}/${x}/${y}`
+            : (x: number, y: number, z: number) => `hold:idle-${test}/${z}/${x}/${y}`;
+          render(GeoTileHarness, { url: slow, layer, disableCache, onIdle });
+          if (!disableCache) {
+            await expect.poll(() => held.length).toBeGreaterThan(0);
+            await wait(200);
+            expect(calls).toEqual([]);
+            release((url) => tint(Number(url.split('/')[1])));
+          }
+          await expect.poll(() => calls).toEqual([{ errors: [] }]);
+          if (layer === 'canvas') {
+            const context = document.querySelector('canvas')!.getContext('2d')!;
+            const { width, height } = context.canvas;
+            expect(context.getImageData(width / 2, height / 2, 1, 1).data[3]).toBe(255);
+          }
+          // Once, while nothing changes
+          await wait(200);
+          expect(calls).toHaveLength(1);
+        });
+      }
+
+      it(`is called with why tiles couldn't be loaded, on ${layer}`, async () => {
+        test++;
+        const { calls, onIdle } = idles();
+        const url = (x: number, y: number, z: number) =>
+          `${x % 2 ? tint(z) : 'data:image/png;base64,AA=='}#broken-${test}-${z}/${x}/${y}`;
+        render(GeoTileHarness, { url, layer, onIdle });
+        await expect.poll(() => calls.length).toBe(1);
+        expect(calls[0].errors.length).toBeGreaterThan(0);
+        for (const { message } of calls[0].errors) expect(message).toMatch(/broken-/);
+      });
+
+      it(`waits for vector tiles and their names to fade in, on ${layer}`, async () => {
+        const { calls, onIdle } = idles();
+        const waiting: (() => void)[] = [];
+        const format = () =>
+          new Promise<VectorTileData>((resolve) => waiting.push(() => resolve(places())));
+        const url = bytes();
+        const screen = render(GeoTileHarness, { url, format, layer, onIdle });
+        await expect.poll(() => waiting.length).toBeGreaterThan(0);
+        await wait(200);
+        expect(calls).toEqual([]);
+        waiting.splice(0).forEach((arrive) => arrive());
+        await expect.poll(() => calls).toEqual([{ errors: [] }]);
+        if (layer === 'svg') {
+          const names = [...document.querySelectorAll('.lc-geo-tile-labels-text')];
+          expect(names.length).toBeGreaterThan(0);
+          for (const name of names) expect(name.getAttribute('opacity') ?? '1').toBe('1');
+        }
+
+        // Again, once it's settled at another size, and at another zoom (with more tiles to load)
+        await screen.rerender({ url, format, layer, onIdle, width: 380 });
+        await wait(100);
+        waiting.splice(0).forEach((arrive) => arrive());
+        await expect.poll(() => calls.length).toBe(2);
+        await screen.rerender({ url, format, layer, onIdle, width: 380, zoomDelta: 1 });
+        await expect.poll(() => waiting.length).toBeGreaterThan(0);
+        await wait(200);
+        expect(calls).toHaveLength(2);
+        waiting.splice(0).forEach((arrive) => arrive());
+        await expect.poll(() => calls.length).toBe(3);
+      });
+    }
+
+    it("waits for a style's icons to be drawn, on canvas", async () => {
+      const { calls, onIdle } = idles();
+      // Its sprite a red square, its index held back
+      const sheet = document.createElement('canvas');
+      sheet.width = sheet.height = 20;
+      const context = sheet.getContext('2d')!;
+      context.fillStyle = 'rgb(255, 0, 0)';
+      context.fillRect(0, 0, 20, 20);
+      const image = await (await fetch(sheet.toDataURL())).blob();
+      const { fetch: original } = window;
+      let index: (() => void) | undefined;
+      window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input instanceof Request ? input.url : input);
+        if (!url.includes('/idle-sprite')) return original(input, init);
+        if (!url.includes('.json')) return new Response(image);
+        await new Promise<void>((resolve) => (index = resolve));
+        return Response.json({ dot: { x: 0, y: 0, width: 20, height: 20, pixelRatio: 1 } });
+      }) as typeof fetch;
+      try {
+        const url = bytes();
+        const style: MapStyle = {
+          version: 8,
+          sprite: `${location.origin}/idle-sprite-${test}`,
+          sources: {
+            tiles: { type: 'vector', tiles: [url('{x}' as any, '{y}' as any, '{z}' as any)] },
+          },
+          layers: [
+            {
+              id: 'dots',
+              type: 'symbol',
+              source: 'tiles',
+              'source-layer': 'place',
+              layout: { 'icon-image': 'dot', 'icon-allow-overlap': true },
+            },
+          ],
+        };
+        render(GeoTileHarness, { style, format: () => places(), layer: 'canvas', onIdle });
+        await expect.poll(() => index).toBeTruthy();
+        await wait(300);
+        expect(calls).toEqual([]);
+        index!();
+        await expect.poll(() => calls).toEqual([{ errors: [] }]);
+        const canvas = document.querySelector('canvas')!;
+        const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+        let red = 0;
+        for (let i = 0; i < data.length; i += 4)
+          if (data[i] > 250 && data[i + 1] < 5 && data[i + 3] > 250) red++;
+        expect(red).toBeGreaterThan(100);
+      } finally {
+        window.fetch = original;
+      }
+    });
+
+    it("is called with why its style couldn't be loaded, rather than never", async () => {
+      const { calls, onIdle } = idles();
+      const style = 'data:application/json,nonsense' as any;
+      render(GeoTileHarness, { style, layer: 'canvas', onIdle });
+      await expect.poll(() => calls.length).toBe(1);
+      expect(calls[0].errors).toHaveLength(1);
+    });
+  });
+
   describe('on another projection than Web Mercator', () => {
     /** What's drawn, at a point of the 400 × 300 chart */
     const colorAt = async (layer: 'svg' | 'canvas') => {

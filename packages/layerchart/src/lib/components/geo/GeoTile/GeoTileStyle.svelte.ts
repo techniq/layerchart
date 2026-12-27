@@ -1,3 +1,4 @@
+import { loadError } from '$lib/utils/tileIdle.svelte.js';
 import type { LoadedMapStyle, MapStyle, MapStyleSprite, StyledLayer } from '$lib/utils/mapStyle.js';
 
 /** A style loaded, and what it draws */
@@ -22,6 +23,9 @@ export class GeoTileStyle {
   /** Its icons, once loaded (`null` till then, or without any) */
   sprite = $state.raw<MapStyleSprite | null>(null);
 
+  /** The style last loaded, icons and all, and what of it couldn't be */
+  #settled: { from: string | MapStyle; errors: Error[] } | null = null;
+
   constructor(style: () => string | MapStyle | undefined) {
     this.#style = style;
     $effect(() => {
@@ -40,13 +44,27 @@ export class GeoTileStyle {
             background: (zoom) => styleBackground(loaded.style, zoom),
           };
           const icons = await sprite;
-          if (current) this.sprite = icons;
+          if (!current) return;
+          this.sprite = icons;
+          this.#settled = { from, errors: [] };
         })
-        .catch((e) => console.warn(e));
+        .catch((e) => {
+          console.warn(e);
+          if (current) this.#settled = { from, errors: [loadError(e, 'map style')] };
+        });
       return () => {
         current = false;
       };
     });
+  }
+
+  /** Whether it (or its icons) is still loading, or why it couldn't be (see `watchIdle`) */
+  get busy() {
+    const from = this.#style();
+    return !!from && this.#settled?.from !== from;
+  }
+  get errors() {
+    return this.#settled && this.#settled.from === this.#style() ? this.#settled.errors : [];
   }
 
   /** It, once loaded */

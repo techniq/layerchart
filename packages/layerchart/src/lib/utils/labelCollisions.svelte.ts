@@ -98,6 +98,8 @@ export class LabelCollisions {
   /** Bumped each frame while labels fade, or a placement waits */
   #tick = $state(0);
   #frame: number | null = null;
+  /** Whether it looked to again, when last looked at */
+  #waiting = false;
   /** When last placed (none yet), and the candidates and paddings placed then */
   #placedAt = -Infinity;
   #inputs: unknown[] = [];
@@ -142,6 +144,11 @@ export class LabelCollisions {
   /** Milliseconds labels take to fade in or out, and at most between placements */
   get fadeDuration() {
     return this.#fadeDuration;
+  }
+
+  /** Whether labels are fading, or wait to be placed (as it is now, not followed) */
+  get busy() {
+    return this.#waiting && untrack(() => this.#groups).length > 0;
   }
 
   /** The labels drawn, of every group's: those placed, and those fading out */
@@ -235,10 +242,8 @@ export class LabelCollisions {
     }
 
     // (Looked at again each frame till placed as usual, once zooming)
-    if (
-      (fading || (changed && !due) || this.#placedZooming !== null) &&
-      typeof requestAnimationFrame !== 'undefined'
-    ) {
+    this.#waiting = fading || (changed && !due) || this.#placedZooming !== null;
+    if (this.#waiting && typeof requestAnimationFrame !== 'undefined') {
       this.#frame ??= requestAnimationFrame(() => {
         this.#frame = null;
         this.#tick++;

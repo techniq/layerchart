@@ -10,6 +10,7 @@
   import type { GeoTileLabelsProps } from '$lib/components/geo/GeoTileLabels/GeoTileLabels.svelte';
   import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
   import type { MapStyle } from '$lib/utils/mapStyle.js';
+  import type { GeoTileIdle } from '$lib/utils/tileIdle.svelte.js';
   import type { TileLoad } from '$lib/utils/tile.svelte.js';
 
   let {
@@ -23,6 +24,9 @@
     load,
     labels,
     layers,
+    disableCache,
+    width = 400,
+    onIdle,
     projection = geoMercator,
     area = {
       type: 'Polygon' as const,
@@ -49,29 +53,42 @@
     labels?: GeoTileLabelsProps | GeoTileLabelsProps[];
     /** Draws the tiles with a `GeoTileLayer` each */
     layers?: GeoTileLayerProps[];
+    disableCache?: boolean;
+    width?: number;
+    onIdle?: (idle: GeoTileIdle) => void;
     projection?: () => GeoProjection;
     /** What the chart fits (else 10° about the middle of the world) */
     area?: GeoJSON.Geometry;
   } = $props();
 </script>
 
-<Chart geo={{ projection, fitGeojson: area }} width={400} height={300} {padding}>
+<Chart geo={{ projection, fitGeojson: area }} {width} height={300} {padding}>
   <Layer type={layer}>
     <!-- (`debug` outlines each tile, for the test to count them) -->
     {#if layers}
-      <GeoTile {url} {zoomDelta} {format}>
+      <GeoTile {url} {zoomDelta} {format} {onIdle}>
         {#each layers as props, i (i)}
           <GeoTileLayer {...props} />
         {/each}
       </GeoTile>
     {:else if labels}
-      <GeoTile {url} {zoomDelta} {format} {background}>
+      <GeoTile {url} {zoomDelta} {format} {background} {onIdle}>
         {#each Array.isArray(labels) ? labels : [labels] as props, i (i)}
           <GeoTileLabels {...props} />
         {/each}
       </GeoTile>
     {:else}
-      <GeoTile {url} {load} {zoomDelta} {format} {background} {style} debug={layer === 'svg'} />
+      <GeoTile
+        {url}
+        {load}
+        {zoomDelta}
+        {format}
+        {background}
+        {style}
+        {disableCache}
+        {onIdle}
+        debug={layer === 'svg'}
+      />
     {/if}
   </Layer>
 </Chart>

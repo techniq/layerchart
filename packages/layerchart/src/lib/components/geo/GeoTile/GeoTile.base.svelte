@@ -24,9 +24,13 @@
     loadedAncestor,
     loadedTiles,
     loadTileWithAncestor,
+    tileError,
+    tileLoading,
+    trackUncachedTile,
   } from '../TileImage/TileImage.shared.svelte.js';
   import { placesTilesWhole, TileSource, tileLoadUrl } from '$lib/utils/tile.svelte.js';
   import type { TilePixels, WarpTile } from '$lib/utils/mapWarp.js';
+  import { watchIdle, type TileProgress } from '$lib/utils/tileIdle.svelte.js';
   import { GeoTileStyle } from './GeoTileStyle.svelte.js';
 
   let {
@@ -45,6 +49,7 @@
     debug = false,
     group,
     children,
+    onIdle,
   }: GeoTileBaseProps = $props();
 
   const ctx = getChartContext();
@@ -254,14 +259,18 @@
         const image = new Image();
         // Drawn once it loads, after this render: through the canvas's transform as it is now
         const transform = context.getTransform();
+        const key = url(x, y, z);
+        trackUncachedTile(key, 'loading');
+        image.onerror = () => trackUncachedTile(key, 'failed');
         image.onload = () => {
+          trackUncachedTile(key, 'loaded');
           context.save();
           context.setTransform(transform);
           cut();
           context.drawImage(image, dx, dy, width, height);
           context.restore();
         };
-        image.src = url(x, y, z);
+        image.src = key;
         continue;
       }
       const key = url(x, y, z);
@@ -293,6 +302,31 @@
     context.restore();
   }
 
+  /** Its vector tiles', once what draws them is loaded */
+  let vectorProgress = $state.raw<TileProgress>();
+  watchIdle(
+    () => onIdle,
+    () => [tiles, zoom, url, format, style, ctx.containerWidth, ctx.containerHeight],
+    {
+      get busy() {
+        if (!ctx.containerWidth || !ctx.containerHeight || ctx.transform.moving) return true;
+        if (mapStyle.busy || source.busy || (bent && !warp)) return true;
+        // (Without a `url`, there's nothing to draw, nor to wait for)
+        if (!url) return false;
+        if (format !== 'image') return (!style || !!styled) && (vectorProgress?.busy ?? true);
+        return tiles.some(([x, y, z]: number[]) => tileLoading(url(x, y, z)));
+      },
+      get errors() {
+        const own = !url
+          ? []
+          : format !== 'image'
+            ? (vectorProgress?.errors ?? [])
+            : tiles.flatMap(([x, y, z]: number[]) => tileError(url(x, y, z)) ?? []);
+        return [...mapStyle.errors, ...source.errors, ...own];
+      },
+    }
+  );
+
   // Images only: a mark's children aren't drawn, and vector tiles' `GeoTileLayer`s draw themselves
   // (`GeoTile.canvas` mounts it anew as `format` switches between them)
   if (layerCtx === 'canvas' && untrack(() => format) === 'image') {
@@ -321,6 +355,7 @@
         {zoom}
         {background}
         style={mapStyle}
+        bind:progress={vectorProgress}
         {children}
       />
     {/await}

@@ -97,6 +97,32 @@ For production, serve the archive as Z/X/Y tiles instead, with [Protomaps' Cloud
 
 Locally, `pmtiles serve` (from the [`pmtiles` CLI](https://docs.protomaps.com/pmtiles/cli)) does the same, with `--public-url` for its TileJSON and `--cors` for your dev server.
 
+## When it's ready
+
+`onIdle` is called once everything in view is loaded and drawn: its tiles, and with a `style`, its names and icons. It's called again each time the view or its size changes, once it settles. Use it to swap a placeholder for the map, or to export it with [`getChartImageBlob`](/docs/utils/download#getchartimageblob).
+
+```svelte
+<script>
+	let ref = $state();
+	let ready = $state(false);
+
+	async function onIdle({ errors }) {
+		ready = true;
+		if (!errors.length) thumbnail = await getChartImageBlob(ref);
+	}
+</script>
+
+<Chart bind:ref ...>
+	<Layer type="canvas">
+		<GeoTile style="https://tiles.openfreemap.org/styles/positron" {onIdle} />
+	</Layer>
+</Chart>
+
+{#if !ready}<Placeholder />{/if}
+```
+
+What couldn't be loaded doesn't hold it up: `errors` says why, and is empty when everything was.
+
 ## Markers
 
 Marks draw over the tiles at their longitude and latitude, with any of the map's looks beneath them. Use tiles without names (your own [GeoTileLayer](/docs/components/GeoTileLayer)s, leaving out [GeoTileLabels](/docs/components/GeoTileLabels)) where the marks have names of their own.

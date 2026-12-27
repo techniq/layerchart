@@ -2,6 +2,7 @@ import type { Snippet } from 'svelte';
 import type { Camera } from 'three';
 import type { GroupProps } from 'layerchart';
 import type { TileLoad, TileUrl } from 'layerchart/utils/tile.svelte';
+import type { GeoTileIdle } from 'layerchart/utils/tileIdle.svelte';
 import type { AttributionCredits } from 'layerchart';
 import type { VectorTileDecode } from 'layerchart/utils/vectorTile';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
@@ -152,4 +153,11 @@ export type GeoTileProps = {
   tooltip?: boolean;
   /** The tiles drawn, as `[x, y, z]`, when they change */
   onTilesChange?: (tiles: Tile[]) => void;
+  /**
+   * Called once everything in view is loaded and drawn (its tiles and their `elevation`, and with a
+   * `style`, its names and icons), and again each time the view or its size changes, once it
+   * settles.  What couldn't be loaded doesn't hold it up: its `errors` say why, and are empty when
+   * all was.
+   */
+  onIdle?: (idle: GeoTileIdle) => void;
 };

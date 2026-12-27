@@ -41,6 +41,8 @@ export type GeoTileContext = {
   readonly warp: MapWarp | null;
   /** Its `GeoTileLabels`' labels, kept from overlapping one another's */
   readonly collisions: LabelCollisions;
+  /** What else it waits for to be idle (ex. labels' icons loading): whether each is, as it is now */
+  readonly waits: Set<() => boolean>;
   /** Where its `GeoTileLabels` are declared, for the later ones' to be placed first */
   readonly order: SiblingOrder;
 };

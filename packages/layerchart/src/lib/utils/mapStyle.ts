@@ -1403,7 +1403,9 @@ export async function loadMapStyle(style: string | MapStyle): Promise<LoadedMapS
     throw new Error(`Map style source ${source.id} has no \`url\` or \`tiles\``);
   }
   // (Started now, alongside the tiles, but not waited for: names are drawn without their icons)
-  const sprite = loadMapStyleSprite(doc, styleUrl).catch(() => null);
+  const sprite = loadMapStyleSprite(doc, styleUrl);
+  // (For whoever waits for it to handle, if any)
+  sprite.catch(() => {});
   const { id, maxzoom: maxZoom, attribution } = source;
   return { style: doc, source: id, url, maxZoom, attribution, sprite };
 }

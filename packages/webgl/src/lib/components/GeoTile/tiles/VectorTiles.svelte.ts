@@ -14,6 +14,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { geoTileLook, type GeoTileStyle } from 'layerchart/base';
 import { resolveColorProp } from 'layerchart/utils/dataProp';
 import { wrapTileColumn } from 'layerchart/utils/tile.svelte';
+import { loadError } from 'layerchart/utils/tileIdle.svelte';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 
 import { nextTurn } from '../../../utils/frameBudget.js';
@@ -661,6 +662,17 @@ export class VectorTiles {
   /** Their data, as it arrives (those the view has left let go of) */
   readonly #data = new Map<string, VectorTileData>();
   #dataVersion = $state(0);
+  /** Those of it that couldn't be loaded, and why */
+  readonly #dataFailed = new Map<string, Error>();
+
+  /** Whether any of it is still loading, or why it couldn't be (as it is now, not followed) */
+  get busy() {
+    const wanted = untrack(() => this.#dataWanted);
+    return [...wanted.keys()].some((key) => !this.#data.has(key) && !this.#dataFailed.has(key));
+  }
+  get errors() {
+    return [...this.#dataFailed.values()];
+  }
 
   /** Load the data wanted, and let go of the rest: called from an effect, till its cleanup */
   loadData() {
@@ -668,6 +680,7 @@ export class VectorTiles {
     let current = true;
     const { format } = this.#options;
     for (const key of [...this.#data.keys()]) if (!wanted.has(key)) this.#data.delete(key);
+    this.#dataFailed.clear();
     // Those loaded already (for their tiles' images) all arrive at once.  With areas to stand up
     // (ex. buildings), one is taken at a time, each in its turn with what's drawn from it, rather
     // than all in one long frame.  For names alone, they're all taken together, to place them once
@@ -694,7 +707,9 @@ export class VectorTiles {
           arrived.push([key, data]);
           return take();
         })
-        .catch(() => {});
+        .catch((error) => {
+          if (current) this.#dataFailed.set(key, loadError(error, `tile ${key}`));
+        });
     }
     return () => {
       current = false;

@@ -1,4 +1,5 @@
 import { TileSource, tileLoadUrl } from 'layerchart/utils/tile.svelte';
+import { loadError } from 'layerchart/utils/tileIdle.svelte';
 
 import {
   ancestor,
@@ -65,7 +66,24 @@ export class TileElevation {
 
   /** Load the elevation tile at a URL */
   load(key: string) {
-    return loadElevationTile(key, this.#encoding);
+    const promise = loadElevationTile(key, this.#encoding);
+    promise.then(
+      () => this.#failed.delete(key),
+      (error) => this.#failed.set(key, loadError(error, `elevation tile ${key}`))
+    );
+    return promise;
+  }
+
+  /** Those that couldn't be loaded, and why */
+  readonly #failed = new Map<string, Error>();
+  /** Whether their TileJSON is still loading */
+  get busy() {
+    return this.#source.busy;
+  }
+  /** Why any of `tiles`' couldn't be loaded */
+  errorsOf(tiles: Tile[]) {
+    const failed = tiles.flatMap((tile) => this.#failed.get(this.keyOf(tile) ?? '') ?? []);
+    return [...this.#source.errors, ...failed];
   }
 
   /** An elevation tile, if it's loaded already */

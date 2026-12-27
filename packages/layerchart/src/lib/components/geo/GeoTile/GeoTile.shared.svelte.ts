@@ -3,6 +3,7 @@ import type Group from '../../Group/Group.svelte';
 import type { TileLoad, TileUrl } from '$lib/utils/tile.svelte.js';
 import type { AttributionCredits } from '$lib/utils/attribution.svelte.js';
 import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
+import type { GeoTileIdle } from '$lib/utils/tileIdle.svelte.js';
 import type { MapStyle } from '$lib/utils/mapStyle.js';
 
 export type GeoTilePropsWithoutHTML = {
@@ -69,4 +70,10 @@ export type GeoTilePropsWithoutHTML = {
    * from `2 ** z`)
    */
   children?: Snippet<[{ tiles: any[]; zoom: number }]>;
+  /**
+   * Called once everything in view is loaded and drawn (its tiles, and with a `style`, its names and
+   * icons), and again each time the view or its size changes, once it settles.  What couldn't be
+   * loaded doesn't hold it up: its `errors` say why, and are empty when all was.
+   */
+  onIdle?: (idle: GeoTileIdle) => void;
 };

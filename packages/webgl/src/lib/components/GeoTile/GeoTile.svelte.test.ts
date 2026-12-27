@@ -15,7 +15,7 @@ import { attributionSources } from 'layerchart/utils/attribution.svelte';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 import type { SceneState } from '../../contexts/scene.svelte.js';
-import { perspective } from '../../index.js';
+import { globe, perspective } from '../../index.js';
 import GeoTileStyle from '../__fixtures__/GeoTileStyle.svelte';
 import GeoTileToggle from '../__fixtures__/GeoTileToggle.svelte';
 import GeoTileDrape from '../__fixtures__/GeoTileDrape.svelte';
@@ -752,5 +752,65 @@ describe('GeoTile terrain', () => {
     await expect.poll(() => flat.scene() != null, { timeout: 5000 }).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(flat.draped(), 'flat: draped').toBe(0);
+  });
+});
+
+describe('GeoTile onIdle', () => {
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  for (const [view, chart] of [
+    ['a flat map', {}],
+    ['a 3D view', { view: perspective({ rotate: 20, tilt: 50 }) }],
+    [
+      'a globe',
+      {
+        view: perspective({ rotate: 0, tilt: 60 }),
+        geo: { projection: globe, domain: { type: 'Sphere' } },
+      },
+    ],
+    [
+      'a flat map of another projection',
+      { geo: { projection: geoAlbers, fitGeojson: { type: 'Sphere' } } },
+    ],
+  ] as const) {
+    it(`waits for the tiles and names of ${view}, once`, async () => {
+      const waiting: (() => void)[] = [];
+      const calls: { errors: Error[] }[] = [];
+      let arrived = false;
+      const { images, texts } = renderStyle(chart, {
+        // (Any that come after as they do)
+        format: () =>
+          arrived
+            ? data
+            : new Promise<VectorTileData>((resolve) => waiting.push(() => resolve(data))),
+        onIdle: (idle: { errors: Error[] }) => calls.push(idle),
+      });
+      await expect.poll(() => waiting.length, { timeout: 5000 }).toBeGreaterThan(0);
+      await wait(400);
+      expect(calls).toEqual([]);
+      arrived = true;
+      waiting.splice(0).forEach((arrive) => arrive());
+      await expect.poll(() => calls, { timeout: 8000 }).toEqual([{ errors: [] }]);
+      const [drawn, named] = [images().length, texts().length];
+      if (view !== 'a flat map of another projection') expect(drawn).toBeGreaterThan(0);
+      await wait(600);
+      expect(calls).toHaveLength(1);
+      expect([images().length, texts().length]).toEqual([drawn, named]);
+    });
+  }
+
+  it("is called with why tiles couldn't be loaded, rather than never", async () => {
+    const calls: { errors: Error[] }[] = [];
+    renderStyle(
+      {},
+      {
+        format: () => {
+          throw new Error('Not a tile');
+        },
+        onIdle: (idle: { errors: Error[] }) => calls.push(idle),
+      }
+    );
+    await expect.poll(() => calls.length, { timeout: 8000 }).toBe(1);
+    expect(new Set(calls[0].errors.map(({ message }) => message))).toEqual(new Set(['Not a tile']));
   });
 });
