@@ -26,6 +26,8 @@ export type Entry = {
   imageKey: string;
   /** The ancestor its image comes from, and where in it this tile is */
   imagePart: AncestorPart;
+  /** How sharp its image is, as a zoom: a stand-in's (see `VectorTiles.standIn`), its ancestor's */
+  imageZoom: number;
   /** Marks laid onto it, drawn from above (see `TileDrapes`) */
   drape?: WebGLRenderTarget | null;
   /** The size and ground its `drape` was drawn for */
@@ -86,6 +88,7 @@ export function blankEntry(tile: Tile, imageKey: string, imagePart: AncestorPart
     image: null,
     imageKey,
     imagePart,
+    imageZoom: imagePart.tile[2],
     elevation: null,
     mesh: null,
     skirt: null,

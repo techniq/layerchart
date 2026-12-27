@@ -421,6 +421,63 @@ describe('GeoTile style', () => {
     await expect.poll(() => Math.max(...zooms()), { timeout: 5000 }).toBeGreaterThan(deepest);
   });
 
+  it("draws a tile over terrain from a coarser one's data until its own loads, its lines no wider", async () => {
+    test++;
+    const png = await seaLevel();
+    const lines = Array.from({ length: 31 }, (_, i) => [0, (i + 1) * 128, 4096, (i + 1) * 128]);
+    let holding = false;
+    let scene: SceneState | undefined;
+    let chart: ChartState<any> | undefined;
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area }, transform: { mode: 'canvas' } },
+      geotile: {
+        load: async () => (holding ? new Promise<never>(() => {}) : new Uint8Array([test])),
+        format: (): VectorTileData => ({
+          road: {
+            name: 'road',
+            extent: 4096,
+            features: [{ layer: 'road', type: 'LineString', properties: {}, geometry: lines }],
+          },
+        }),
+        background: 'rgb(0, 0, 0)',
+        elevation: { load: async () => png },
+      },
+      layers: [{ layer: 'road', stroke: 'rgb(255, 0, 0)', strokeWidth: 2 }],
+      onScene: (s: SceneState, c: ChartState<any>) => ([scene, chart] = [s, c]),
+      onLayers: () => {},
+    });
+    /** Each image drawn, and how much of a tile its widest line spans as it's shown */
+    const widths = () => {
+      const found = new Map<HTMLCanvasElement, number>();
+      scene?.root.traverse((object: any) => {
+        const image = object.material?.map?.image;
+        if (!(image instanceof HTMLCanvasElement) || object.parent.material) return;
+        if (object.userData.backdrop) return;
+        const { data } = image.getContext('2d')!.getImageData(image.width / 2, 0, 1, image.height);
+        let widest = 0;
+        for (let i = 0, run = 0; i < data.length; i += 4) {
+          run = data[i] > 127 ? run + 1 : 0;
+          widest = Math.max(widest, run);
+        }
+        const v = object.geometry.getAttribute('uv').array.filter((_: number, i: number) => i % 2);
+        const shown = Math.max(...v) - Math.min(...v);
+        found.set(image, Math.max(widest / image.height / shown, found.get(image) ?? 0));
+      });
+      return found;
+    };
+    await expect.poll(() => widths().size, { timeout: 5000 }).toBeGreaterThan(0);
+    await settled(() => widths().size);
+    const before = widths();
+    const own = Math.max(...before.values());
+    expect(own).toBeGreaterThan(0);
+
+    holding = true;
+    chart!.transform.setScale(8, { instant: true });
+    const standIns = () => [...widths()].filter(([image]) => !before.has(image));
+    await expect.poll(() => standIns().length, { timeout: 5000 }).toBeGreaterThan(0);
+    expect(Math.max(...[...widths().values()])).toBeLessThan(own * 2);
+  });
+
   it('loads elevation tiles with `elevation.load`, in place of fetching a URL', async () => {
     // A pixel at sea level, as terrarium packs it
     const canvas = new OffscreenCanvas(1, 1);

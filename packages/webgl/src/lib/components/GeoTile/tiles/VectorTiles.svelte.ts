@@ -400,6 +400,26 @@ export class VectorTiles {
     return promise;
   }
 
+  /**
+   * A tile's image drawn from a coarser one's data (`from`, whose own image is drawn), until its own
+   * is: its lines as wide as they'll be, where part of that image enlarged would show them many
+   * times as wide for a moment (ex. zooming out).  `null` with lines drawn as lines, which stay
+   * their width, or without the data any more.
+   */
+  standIn(tile: Tile, from: Tile) {
+    if (this.drawsLines) return null;
+    const { url, maxZoom, tileSize } = this.#options;
+    const part = ancestor(tile, Math.min(from[2], maxZoom));
+    const data = getCachedVectorTile(url(...part.tile));
+    const look = data && this.#lookAt?.(from[2] + Math.log2(tileSize / 512));
+    if (!look) return null;
+    // (Soon replaced, so a pixel for each on screen will do)
+    const pixels = Math.min(512, tileSize);
+    const canvas = drawVectorTile(data, look, part, pixels, pixels / tileSize);
+    if (!look.background) this.#seeThrough.add(canvas);
+    return canvas;
+  }
+
   // Their lines
 
   /**

@@ -53,7 +53,7 @@ export class TileTerrain {
     for (const entry of this.#entries.values()) {
       if (!entry.mesh || !entry.elevation || entry.backdrop) continue;
       const back = entry.stale || !entry.loaded;
-      const order = back ? 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0) : 255;
+      const order = back ? 2 * entry.imageZoom + (entry.stale ? 1 : 0) : 255;
       terrain.push({ tile: entry.tile, order, entry });
     }
     const now = performance.now();

@@ -314,7 +314,7 @@
     const back = entry.stale || !entry.loaded || entry.backdrop;
     // Its own image over all; else by its image's zoom, those left behind over a stand-in from the
     // same zoom
-    const from = 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0);
+    const from = 2 * entry.imageZoom + (entry.stale ? 1 : 0);
     const onTerrain = !!entry.elevation && !entry.backdrop;
     const rank = !back || onTerrain ? 255 : (entry.backdrop ? backdropRank : skirtRank) + 1 + from;
     if (onTerrain) terrain.arrange();
@@ -655,10 +655,15 @@
       ? found(elevation.zoomOf(tile), (part) => elevation.peek(part.tile))
       : null;
     if (withElevation && !terrain) return null;
+    const from = image.part.tile;
+    const imageKey = imageUrl(...from);
+    // A vector tile's drawn again for its part of it, rather than its lines enlarged with it
+    const drawn = vector && from[2] < tile[2] ? vectorTiles?.standIn(tile, from) : null;
     return {
-      image: image.value,
-      imageKey: imageUrl(...image.part.tile),
-      imagePart: image.part,
+      image: drawn ?? image.value,
+      imageKey: drawn ? `${imageKey} for ${tile.join('/')}` : imageKey,
+      imagePart: drawn ? ancestor(tile, tile[2]) : image.part,
+      imageZoom: from[2],
       elevation: terrain
         ? {
             data: terrain.value,
@@ -680,9 +685,9 @@
     const wanted = [...entries.values()].filter((e) => !e.stale && !e.backdrop);
     for (const [key, entry] of [...entries]) {
       if (!entry.stale) continue;
-      const from = entry.imagePart.tile[2];
+      const from = entry.imageZoom;
       const covered = (e: Entry) =>
-        e.fading == null && (e.loaded || (!!e.mesh && e.imagePart.tile[2] >= from));
+        e.fading == null && (e.loaded || (!!e.mesh && e.imageZoom >= from));
       if (now || wanted.every((e) => !overlaps(e.tile, entry.tile) || covered(e)))
         remove(key, entry);
     }
