@@ -208,7 +208,7 @@
       kind: 'mark',
       canvasRender: {
         render,
-        deps: () => [tiles, arrived],
+        deps: () => [tiles, url, arrived],
       },
     });
   }
