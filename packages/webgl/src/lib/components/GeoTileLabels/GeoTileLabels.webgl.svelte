@@ -13,6 +13,7 @@
   import { getChartContext, resolveColorProp } from 'layerchart';
   import { GeoTileLabelsState } from 'layerchart/base';
   import { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
+  import { siblingPosition } from 'layerchart/utils/siblingOrder.svelte';
   import { linePath } from 'layerchart/utils/lineLabel';
   import { labelLineHeight } from 'layerchart/utils/tileLabels';
   import { Vector3 } from 'three';
@@ -109,8 +110,9 @@
       };
     },
   });
-  // Placed among them (in the order declared, as each's effect runs), until it's gone
-  $effect(() => collisions && s.addTo(collisions));
+  // Placed among them (in the order declared), until it's gone
+  const order = layers && siblingPosition(layers.order);
+  $effect(() => collisions && s.addTo(collisions, order));
 
   /** Its lines aligned on the side of it at its point */
   const textAlign = { start: 'left', middle: 'center', end: 'right' };
@@ -119,6 +121,10 @@
   const labels = $derived.by((): SceneLabel[] => {
     const { fill, stroke, strokeWidth = 3, fontSize, opacity = 1, style } = props;
     const cScale = ctx.cScale;
+    // A class's own fill and stroke win over the props, as CSS does in core's layers
+    const look = scene.style(props.class);
+    const classFill = look?.fillSet && look.fill !== 'currentColor' ? look.fill : null;
+    const classStroke = look?.strokeSet ? look.stroke : null;
     const icons: SceneLabel[] = [];
     const texts: SceneLabel[] = [];
     const lines: SceneLabel[] = [];
@@ -150,12 +156,13 @@
           textAnchor: text.anchor,
           verticalAnchor: 'middle',
           fontSize,
-          // Else the color its class gives it
-          color: fill == null ? undefined : resolveColorProp(fill, feature, cScale),
+          // Else the text color its class gives it
+          color: classFill ?? (fill == null ? undefined : resolveColorProp(fill, feature, cScale)),
           stroke:
+            classStroke ??
             (stroke == null ? undefined : resolveColorProp(stroke, feature, cScale)) ??
             'var(--color-surface-100, light-dark(white, black))',
-          strokeWidth,
+          strokeWidth: look?.strokeNone ? 0 : strokeWidth,
           opacity: opacity * text.opacity,
         };
         if (along) {

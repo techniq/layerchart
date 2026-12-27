@@ -16,6 +16,15 @@ export type TileLoad = (
   options: { signal?: AbortSignal }
 ) => Promise<ArrayBuffer | Uint8Array | Blob | null | undefined>;
 
+/**
+ * A tile's column within the world (`0` to `2 ** z`): around from one past its edge, as on a map
+ * centered elsewhere than longitude 0 (ex. on the Pacific), whose columns run on past 180°
+ */
+export function wrapTileColumn(x: number, z: number) {
+  const columns = 2 ** z;
+  return x - Math.floor(x / columns) * columns;
+}
+
 /** Each `load` function, by the id in its tiles' keys */
 export const tileLoaders = new Map<string, TileLoad>();
 const loaderIds = new WeakMap<TileLoad, string>();
@@ -32,7 +41,7 @@ export function tileLoadUrl(load: TileLoad): (x: number, y: number, z: number) =
     loaderIds.set(load, id);
     tileLoaders.set(id, load);
   }
-  return (x, y, z) => `${loadScheme}${id}/${z}/${x}/${y}`;
+  return (x, y, z) => `${loadScheme}${id}/${z}/${wrapTileColumn(x, z)}/${y}`;
 }
 
 /**
@@ -139,11 +148,16 @@ export class TileSource {
   readonly url = $derived.by(() => {
     const source = this.#url();
     if (!source) return undefined;
-    if (!isTileJSONUrl(source)) return tileUrl(source);
+    // (Around the world, for a tile past its edge)
+    const wrapped =
+      (url: ReturnType<typeof tileUrl>): typeof url =>
+      (x, y, z) =>
+        url(wrapTileColumn(x, z), y, z);
+    if (!isTileJSONUrl(source)) return wrapped(tileUrl(source));
     const data = this.tileJSON;
     if (!data?.tiles?.[0]) return undefined;
     const template = resolveTemplate(data.tiles[0], source);
-    return tileUrl(data.scheme === 'tms' ? template.replace('{y}', '{-y}') : template);
+    return wrapped(tileUrl(data.scheme === 'tms' ? template.replace('{y}', '{-y}') : template));
   });
 
   /** The deepest zoom the TileJSON document states, if any */

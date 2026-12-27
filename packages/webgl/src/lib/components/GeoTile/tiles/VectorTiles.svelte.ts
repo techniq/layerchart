@@ -13,6 +13,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { geoTileLook, type GeoTileStyle } from 'layerchart/base';
 import { resolveColorProp } from 'layerchart/utils/dataProp';
+import { wrapTileColumn } from 'layerchart/utils/tile.svelte';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 
 import { nextTurn } from '../../../utils/frameBudget.js';
@@ -767,7 +768,7 @@ export class VectorTiles {
     const [px, py, pz] = part.tile;
     // Where in the data's tile, as a share of it across
     const [wx, wy] = mercatorWorld(longitude, latitude);
-    const [u, v] = [wx * 2 ** pz - px, wy * 2 ** pz - py];
+    const [u, v] = [wx * 2 ** pz - wrapTileColumn(px, pz), wy * 2 ** pz - py];
     for (let i = layers.length - 1; i >= 0; i--) {
       const props = layers[i];
       const { layer } = props;

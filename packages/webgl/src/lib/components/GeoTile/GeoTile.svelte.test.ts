@@ -16,6 +16,7 @@ import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorT
 import type { SceneState } from '../../contexts/scene.svelte.js';
 import { perspective } from '../../index.js';
 import GeoTileStyle from '../__fixtures__/GeoTileStyle.svelte';
+import GeoTileToggle from '../__fixtures__/GeoTileToggle.svelte';
 import GeoTileDrape from '../__fixtures__/GeoTileDrape.svelte';
 import type { GeoTileLayers } from './GeoTileLayers.js';
 
@@ -259,6 +260,23 @@ describe('GeoTile style', () => {
     await expect.poll(texts, { timeout: 5000 }).toContain('HERE');
   });
 
+  it('draws a `GeoTileLayer` turned off and on again where it is declared, not on top', async () => {
+    let layers: GeoTileLayers | undefined;
+    const props = {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: { url: () => '', format: () => ({}) },
+      shown: true,
+      onLayers: (l: GeoTileLayers) => (layers = l),
+    };
+    const names = () => layers?.layers.map((layer) => layer().layer);
+    const { rerender } = render(GeoTileToggle, props);
+    await expect.poll(names, { timeout: 5000 }).toEqual(['water', 'roads', 'rail']);
+    await rerender({ ...props, shown: false });
+    await expect.poll(names).toEqual(['water', 'rail']);
+    await rerender({ ...props, shown: true });
+    await expect.poll(names).toEqual(['water', 'roads', 'rail']);
+  });
+
   it("calls a `GeoTileLayer`'s `onclick` with the feature clicked in", async () => {
     test++;
     // Each tile with an area in its top left quarter
@@ -390,6 +408,106 @@ describe('GeoTile style', () => {
     });
     await expect.poll(() => asked.length, { timeout: 5000 }).toBeGreaterThan(0);
     await expect.poll(() => scene?.pickables.size ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+  });
+
+  for (const view of [undefined, perspective({ tilt: 50 })]) {
+    it(`carries on across 180° on a map centered there${view ? ', in a 3D view' : ''}`, async () => {
+      test++;
+      const png = await seaLevel();
+      const asked: number[] = [];
+      let scene: SceneState | undefined;
+      const load = async (x: number, _y: number, z: number) => {
+        asked.push(x / 2 ** z);
+        return new Uint8Array([test]);
+      };
+      render(GeoTileStyle, {
+        chart: {
+          geo: {
+            projection: () => geoMercator().rotate([180, 0]),
+            fitGeojson: {
+              type: 'MultiPoint',
+              coordinates: [
+                [170, -10],
+                [-170, 10],
+              ],
+            },
+          },
+          view,
+        },
+        geotile: {
+          load,
+          format: () => data,
+          ...(view && {
+            elevation: {
+              load: async (x: number, y: number, z: number) => {
+                await load(x, y, z);
+                return png;
+              },
+            },
+          }),
+        },
+        onScene: (s: SceneState) => (scene = s),
+        onLayers: () => {},
+      });
+      /** How far across the chart its tiles reach, and the widest of them */
+      const reach = () => {
+        let [from, to, widest] = [Infinity, -Infinity, 0];
+        scene?.root.traverse((object: any) => {
+          if (!object.isMesh || !object.material?.map || object.userData.backdrop) return;
+          object.geometry.computeBoundingBox();
+          const { min, max } = object.geometry.boundingBox;
+          from = Math.min(from, min.x);
+          to = Math.max(to, max.x);
+          widest = Math.max(widest, max.x - min.x);
+        });
+        return { from, to, widest };
+      };
+      await expect.poll(() => reach().from, { timeout: 8000 }).toBeLessThanOrEqual(0);
+      await expect.poll(() => reach().to, { timeout: 8000 }).toBeGreaterThanOrEqual(400);
+      // (None stretched back across the map, from one side of the world to the other)
+      const world = (300 / (2 * Math.log(Math.tan(Math.PI / 4 + Math.PI / 36)))) * 2 * Math.PI;
+      expect(reach().widest).toBeLessThanOrEqual(world / 2 + 1);
+      // Asked for as the service has them, either side of 180°
+      expect(asked.every((x) => x >= 0 && x < 1)).toBe(true);
+      expect(asked.some((x) => x < 0.1) && asked.some((x) => x > 0.8)).toBe(true);
+    });
+  }
+
+  it('draws tiles only as far as the edges of a map centered elsewhere, within a tile', async () => {
+    test++;
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: {
+        geo: {
+          projection: () => geoMercator().rotate([100, 0]),
+          // (The chart wider than the world)
+          fitGeojson: {
+            type: 'MultiPoint',
+            coordinates: [
+              [-100, -80],
+              [-100, 80],
+            ],
+          },
+        },
+      },
+      geotile: { load: async () => new Uint8Array([test]), format: () => data },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    const reach = () => {
+      let [from, to] = [Infinity, -Infinity];
+      scene?.root.traverse((object: any) => {
+        if (!object.isMesh || !object.material?.map || object.userData.backdrop) return;
+        object.geometry.computeBoundingBox();
+        from = Math.min(from, object.geometry.boundingBox.min.x);
+        to = Math.max(to, object.geometry.boundingBox.max.x);
+      });
+      return [from, to];
+    };
+    const world =
+      (300 / (2 * Math.log(Math.tan(Math.PI / 4 + (40 * Math.PI) / 180)))) * 2 * Math.PI;
+    await expect.poll(() => reach()[0], { timeout: 5000 }).toBeCloseTo(200 - world / 2, 1);
+    await expect.poll(() => reach()[1], { timeout: 5000 }).toBeCloseTo(200 + world / 2, 1);
   });
 
   it("loads a flat map's tiles for what the chart's canvas zoom shows: wider zoomed out, deeper zoomed in", async () => {

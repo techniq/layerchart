@@ -2,6 +2,7 @@
  * Vector tiles: reading Mapbox Vector Tiles (MVT, spec 2.x), loading and caching them, and
  * turning their features into paths.  Loaded only by charts drawing vector tiles.
  */
+import { wrapTileColumn } from './tile.svelte.js';
 import { loadTileBytes } from './tileLoad.js';
 
 /** A tile, as `[x, y, z]` */
@@ -247,7 +248,7 @@ export async function loadVectorTile(
   let buf = await loadTileBytes(url, { signal });
   if (!buf?.length) return {};
   if (isGzip(buf)) buf = await gunzip(buf);
-  const data = await decode(buf, tile);
+  const data = await decode(buf, [wrapTileColumn(tile[0], tile[2]), tile[1], tile[2]]);
   // Decoders other than ours may leave out which layer a feature is from
   for (const [name, layer] of Object.entries(data)) {
     for (const f of layer.features) f.layer ??= name;

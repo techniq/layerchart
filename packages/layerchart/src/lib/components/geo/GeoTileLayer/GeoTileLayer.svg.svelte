@@ -21,13 +21,16 @@
   {#each s.items as item, i (item.key)}
     {@const e = item.extent}
     {@const [u, v, size] = item.view}
+    <!-- (Less of it across where the map's edge cuts through it) -->
+    {@const from = u + ((item.shown.x - item.box.x) / item.box.width) * size}
+    {@const across = (item.shown.width / item.box.width) * size}
     <!-- The tile's own units, clipped to its square (an `<svg>` clips by default) -->
     <svg
-      x={item.box.x}
+      x={item.shown.x}
       y={item.box.y}
-      width={item.box.width}
+      width={item.shown.width}
       height={item.box.height}
-      viewBox="{u * e} {v * e} {size * e} {size * e}"
+      viewBox="{from * e} {v * e} {across * e} {size * e}"
       preserveAspectRatio="none"
       style:overflow="hidden"
     >

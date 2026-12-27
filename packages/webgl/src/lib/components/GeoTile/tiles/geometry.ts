@@ -82,9 +82,12 @@ export function tileGeometry(map: TileMap, entry: Entry, options: TileGeometryOp
   let skirtFrom = 0;
 
   const { u0, v0, size } = entry.imagePart;
+  // How far across it each column of points is: those past the map's edge brought back to it
+  const [from, to] = map.shown(entry.tile);
+  const across = (i: number) => Math.min(to, Math.max(from, i / n));
   const heightAt = new Float32Array(row * row);
   for (let j = 0; j <= n; j++)
-    for (let i = 0; i <= n; i++) heightAt[j * row + i] = height(i / n, j / n);
+    for (let i = 0; i <= n; i++) heightAt[j * row + i] = height(across(i), j / n);
 
   // On a flat map placing tiles whole, a point's place across and down from the tile's corners'
   // (as the projection would place it, without projecting each)
@@ -104,11 +107,11 @@ export function tileGeometry(map: TileMap, entry: Entry, options: TileGeometryOp
   };
   const vertex = (i: number, j: number, drop = 0) => {
     const up = heightAt[j * row + i] - drop;
-    const u = u0 + (i / n) * size;
+    const u = u0 + across(i) * size;
     const v = 1 - (v0 + (j / n) * size);
     if (corners) {
       const a = corners[0];
-      const s = i / n;
+      const s = across(i);
       const t = j / n;
       return push(
         a[0] + s * (corners[1][0] - a[0]) + t * (corners[2][0] - a[0]),

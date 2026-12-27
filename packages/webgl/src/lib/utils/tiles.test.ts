@@ -28,6 +28,28 @@ describe('tileCover', () => {
     expect(tiles[0]).toEqual([2, 2, 3]);
     expect(tiles.at(-1)).toEqual([5, 5, 3]);
   });
+
+  it("runs on past the world's edge on a map centered elsewhere than longitude 0", () => {
+    // Centered on 180°, longitude 0 half a world left of the middle
+    const world = 1024;
+    const tiles = tileCover({
+      scale: world / (2 * Math.PI),
+      center: [200 - world / 2, 150],
+      width: 400,
+      height: 300,
+      turn: 0.5,
+    });
+    expect([...new Set(tiles.map(([x]) => x))]).toEqual([3, 4]);
+    // One world of them, however wide the view
+    const wide = tileCover({
+      scale: world / (2 * Math.PI),
+      center: [2000 - world / 2, 150],
+      width: 4000,
+      height: 300,
+      turn: 0.5,
+    });
+    expect([...new Set(wide.map(([x]) => x))]).toEqual([2, 3, 4, 5]);
+  });
 });
 
 describe('tile math', () => {

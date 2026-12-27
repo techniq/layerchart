@@ -272,16 +272,17 @@ export class GeoTileLabelsState {
   }
 
   /**
-   * Place its labels among those of `collisions`, until the returned cleanup runs.  Called in the
-   * order `GeoTileLabels` are declared.
+   * Place its labels among those of `collisions`, until the returned cleanup runs, by the `order`
+   * `GeoTileLabels` are declared in.
    */
-  addTo(collisions: LabelCollisions) {
+  addTo(collisions: LabelCollisions, order?: () => number) {
     return collisions.add(
       () => (this.#occludes ? this.#items.map(({ candidate }) => candidate) : []),
       () => {
         const { occlude } = this.#props();
         return (typeof occlude === 'object' ? occlude.padding : undefined) ?? 2;
-      }
+      },
+      order
     );
   }
 
@@ -346,6 +347,8 @@ export class GeoTileLabelsState {
 
       const [tx, ty, tz] = tile;
       const [u, v, size] = view;
+      // Which time around the world it is, on a map running on past its edge
+      const around = Math.floor(tx / 2 ** tz);
       const found = new Map<string, Source>();
       for (const name of names ?? Object.keys(data)) {
         const tileLayer = data[name];
@@ -362,7 +365,7 @@ export class GeoTileLabelsState {
               const [px, py] = [part[i] / extent, part[i + 1] / extent];
               const [wx, wy] = [(tx + px) / 2 ** tz, (ty + py) / 2 ** tz];
               // (Not one past the world's edge: the other side's, as a tile there repeats it)
-              if (wx < 0 || wx >= 1 || wy < 0 || wy >= 1) continue;
+              if (wx < around || wx >= around + 1 || wy < 0 || wy >= 1) continue;
               const key = tileLabelKey(group, wx, wy);
               const past = px < u || px >= u + size || py < v || py >= v + size;
               if (!found.has(key))
@@ -417,16 +420,18 @@ export class GeoTileLabelsState {
     // The squares drawn, by zoom (each keyed by a number, quick to find), to tell whether one has a
     // spot of the world
     const byZoom = new Map<number, Set<number>>();
+    // (Columns up to a world past either edge, on a map running on around it)
+    const squareKey = (x: number, y: number, k: number) => y * 4 * k + x;
     for (const { tile, view = [0, 0, 1] } of tiles) {
       const [x, y] = [(tile[0] + view[0]) / view[2], (tile[1] + view[1]) / view[2]];
       const k = Math.round(2 ** tile[2] / view[2]);
       let squares = byZoom.get(k);
       if (!squares) byZoom.set(k, (squares = new Set()));
-      squares.add(Math.round(y) * k + Math.round(x));
+      squares.add(squareKey(Math.round(x), Math.round(y), k));
     }
     const drawnAt = ([x, y]: number[]) => {
       for (const [k, squares] of byZoom) {
-        if (squares.has(Math.floor(y * k) * k + Math.floor(x * k))) return true;
+        if (squares.has(squareKey(Math.floor(x * k), Math.floor(y * k), k))) return true;
       }
       return false;
     };

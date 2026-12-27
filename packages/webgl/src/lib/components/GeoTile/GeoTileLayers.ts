@@ -1,5 +1,6 @@
 import { getContext, setContext } from 'svelte';
 import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
+import type { SiblingOrder } from 'layerchart/utils/siblingOrder.svelte';
 import type { VectorTileData } from 'layerchart/utils/vectorTile';
 import type { Tile } from '../../utils/tiles.js';
 import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
@@ -19,8 +20,10 @@ export type GeoTileData = {
 /** A `GeoTile` drawing vector tiles in a `WebGL` scene: its `GeoTileLayer`s' props, in order */
 export type GeoTileLayers = {
   readonly layers: (() => GeoTileLayerProps)[];
-  /** Draw the tiles with a layer's props too (after those before it), until the returned cleanup runs */
-  add(props: () => GeoTileLayerProps): () => void;
+  /** Where its `GeoTileLayer`s and `GeoTileLabels` are declared */
+  readonly order: SiblingOrder;
+  /** Draw the tiles with a layer's props too, by its `order`, until the returned cleanup runs */
+  add(props: () => GeoTileLayerProps, order: () => number): () => void;
   /** The vector tiles under the view, once loaded (with a layer standing its areas up, by `z`) */
   readonly data: GeoTileData[];
   /**

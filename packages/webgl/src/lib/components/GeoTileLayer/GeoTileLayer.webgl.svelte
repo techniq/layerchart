@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import type { ColorProp, DataProp } from 'layerchart';
+  import { siblingPosition } from 'layerchart/utils/siblingOrder.svelte';
   import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
   import GeoPath from '../GeoPath/GeoPath.webgl.svelte';
   import { getGeoTileLayers } from '../GeoTile/GeoTileLayers.js';
@@ -16,7 +17,8 @@
   if (!layers) {
     console.warn('GeoTileLayer: draw it in a `GeoTile` with a vector `format` (ex. `"mvt"`)');
   }
-  $effect(() => layers?.add(() => props));
+  const order = layers && siblingPosition(layers.order);
+  $effect(() => order && layers?.add(() => props, order));
 
   /** Its areas in each tile's data as GeoJSON: built once per tile, and again as what picks them changes */
   const built = $derived.by(() => {

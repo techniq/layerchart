@@ -205,6 +205,7 @@ export class TilePicker {
       height: ctx.containerHeight,
       tileSize: this.#options.tileSize,
       zoomDelta: this.#options.zoomDelta,
+      turn: this.#map.turn,
     });
   }
 
@@ -228,8 +229,7 @@ export class TilePicker {
       for (let dy = -spread; dy <= spread; dy++) {
         for (let dx = -spread; dx <= spread; dx++) {
           const tile: Tile = [Math.floor(x / n) + dx, Math.floor(y / n) + dy, z0];
-          if (tile[0] >= 0 && tile[1] >= 0 && tile[0] < 1 << z0 && tile[1] < 1 << z0)
-            roots.set(tile.join('/'), tile);
+          if (this.#map.onMap(tile)) roots.set(tile.join('/'), tile);
         }
       }
     }
@@ -282,7 +282,7 @@ export class TilePicker {
    * split at kept at the zoom picked last if `sticky`
    */
   #seenBy(camera: Camera, sticky: boolean, speed = 0): Tile[] {
-    const { ctx, scene, sphere, wholeTiles } = this.#map;
+    const { ctx, scene, sphere, wholeTiles, turn } = this.#map;
     const { tileSize, zoomDelta, deepest } = this.#options;
     const { leaves, split } = this.#last;
     camera.updateMatrixWorld();
@@ -383,6 +383,7 @@ export class TilePicker {
 
     const result: Tile[] = [];
     const visit = (tile: Tile) => {
+      if (turn && !this.#map.onMap(tile)) return;
       const { visible, size, across } = measure(tile);
       if (!visible) return;
       const [x, y, z] = tile;
@@ -408,9 +409,16 @@ export class TilePicker {
           visit([x * 2 + dx, y * 2 + dy, z + 1]);
       } else result.push(tile);
     };
-    // On a flat Web Mercator map, from the whole world: the map reaches as far as the camera
-    // sees, rather than ending a little past the chart
-    for (const root of wholeTiles ? [[0, 0, 0] as Tile] : this.#roots) visit(root);
+    // On a flat Web Mercator map, from the whole world (part of it from the next time around, on one
+    // centered elsewhere than longitude 0): the map reaches as far as the camera sees, rather than
+    // ending a little past the chart
+    const worlds: Tile[] = turn
+      ? [
+          [Math.floor(turn), 0, 0],
+          [Math.floor(turn) + 1, 0, 0],
+        ]
+      : [[0, 0, 0]];
+    for (const root of wholeTiles ? worlds : this.#roots) visit(root);
     return result;
   }
 }

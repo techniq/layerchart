@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { geoMercator } from 'd3-geo';
 
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
 import type { VectorTileCoords, VectorTileData, VectorTileFeature } from '$lib/utils/vectorTile.js';
@@ -111,6 +112,44 @@ describe('GeoTileLabels', () => {
     });
     await expect.poll(() => labels().map((label) => label.textContent)).toContain('inside');
     expect(labels().map((label) => label.textContent)).not.toContain('wrapped');
+  });
+
+  it('labels places either side of 180° on a map centered there, each once', async () => {
+    render(GeoTileHarness, {
+      url: urlOf(),
+      projection: () => geoMercator().rotate([180, 0]),
+      area: {
+        type: 'MultiPoint',
+        coordinates: [
+          [170, -10],
+          [-170, 10],
+        ],
+      },
+      // Each side's tiles repeating the other's place, as services do
+      format: tiles((tile) =>
+        (
+          [
+            ['Taveuni', [179.5, -5]],
+            ['Lau', [-179, 5]],
+          ] as [string, [number, number]][]
+        ).flatMap(([name, at]) => {
+          const world = 4096 * 2 ** tile[2];
+          const [x, y] = inTile(at, tile);
+          return [x - world, x, x + world]
+            .filter((x) => x > -256 && x < 4352 && y >= 0 && y < 4096)
+            .map((x) => point(name, x, y));
+        })
+      ),
+      labels: { layer: 'place', occlude: false },
+    });
+    const drawn = () => labels().map((label) => label.textContent);
+    await expect.poll(() => drawn().sort()).toEqual(['Lau', 'Taveuni']);
+    // The one just west of 180° left of the other
+    const at = (name: string) =>
+      labels()
+        .find((label) => label.textContent === name)!
+        .getBoundingClientRect().left;
+    expect(at('Taveuni')).toBeLessThan(at('Lau'));
   });
 
   it("labels a place past the map's edge from the tile beside it, as its name reaches on", async () => {

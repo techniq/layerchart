@@ -57,7 +57,9 @@ export type GeoTilePropsWithoutHTML = {
   debug?: boolean;
   /**
    * In place of the image tiles, or with `format` a vector one, the layers to draw (ex.
-   * `GeoTileLayer`s): with the tiles covering the view, and the map's zoom (for `tileSize`)
+   * `GeoTileLayer`s): with the tiles covering the view, and the map's zoom (for `tileSize`).  On a
+   * map centered elsewhere than longitude 0, columns run on past the world's edge (below `0`, or
+   * from `2 ** z`)
    */
   children?: Snippet<[{ tiles: any[]; zoom: number }]>;
 };

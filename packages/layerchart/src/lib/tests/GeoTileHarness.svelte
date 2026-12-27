@@ -1,6 +1,6 @@
 <script lang="ts">
   /** A `GeoTile` over a small area, in a layer of the given type */
-  import { geoMercator } from 'd3-geo';
+  import { geoMercator, type GeoProjection } from 'd3-geo';
   import Chart from '$lib/components/Chart/Chart.svelte';
   import Layer from '$lib/components/layers/Layer.svelte';
   import GeoTile from '$lib/components/geo/GeoTile/GeoTile.svelte';
@@ -23,6 +23,7 @@
     load,
     labels,
     layers,
+    projection = geoMercator,
     area = {
       type: 'Polygon' as const,
       coordinates: [
@@ -48,12 +49,13 @@
     labels?: GeoTileLabelsProps | GeoTileLabelsProps[];
     /** Draws the tiles with a `GeoTileLayer` each */
     layers?: GeoTileLayerProps[];
+    projection?: () => GeoProjection;
     /** What the chart fits (else 10° about the middle of the world) */
     area?: GeoJSON.Geometry;
   } = $props();
 </script>
 
-<Chart geo={{ projection: geoMercator, fitGeojson: area }} width={400} height={300} {padding}>
+<Chart geo={{ projection, fitGeojson: area }} width={400} height={300} {padding}>
   <Layer type={layer}>
     <!-- (`debug` outlines each tile, for the test to count them) -->
     {#if layers}

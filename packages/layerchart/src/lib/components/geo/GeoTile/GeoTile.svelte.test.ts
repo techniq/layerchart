@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { geoMercator } from 'd3-geo';
 
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
 import type { MapStyle } from '$lib/utils/mapStyle.js';
@@ -150,6 +151,128 @@ describe('GeoTile', () => {
     };
     await expect.poll(() => at(-4)).toEqual([200, (test * 60) % 256, 0]);
     expect(at(4)).toEqual([0, (test * 60) % 256, 200]);
+  });
+
+  describe('on a map centered elsewhere than longitude 0', () => {
+    it('carries on across 180°, on canvas', async () => {
+      test++;
+      const [east, west] = [`rgb(200, ${test}, 0)`, `rgb(0, ${test}, 200)`];
+      const asked: number[] = [];
+      const url = (x: number, y: number, z: number) => {
+        asked.push(x / 2 ** z);
+        return `${solid(x < 2 ** (z - 1) ? west : east)}#${z}/${x}/${y}`;
+      };
+      render(GeoTileHarness, {
+        url,
+        layer: 'canvas',
+        projection: () => geoMercator().rotate([180, 0]),
+        area: {
+          type: 'MultiPoint',
+          coordinates: [
+            [170, -10],
+            [-170, 10],
+          ],
+        },
+      });
+      const c = document.querySelector('canvas')!;
+      const ratio = c.width / c.clientWidth;
+      const at = (x: number) => [
+        ...c.getContext('2d')!.getImageData(x * ratio, 150 * ratio, 1, 1).data,
+      ];
+      // The east's last tiles, then the west's first, each to the chart's edge
+      await expect.poll(() => at(2)).toEqual([200, test, 0, 255]);
+      await expect.poll(() => at(398)).toEqual([0, test, 200, 255]);
+      expect(at(196)).toEqual([200, test, 0, 255]);
+      expect(at(204)).toEqual([0, test, 200, 255]);
+      // Asked for as the service has them
+      expect(asked.every((x) => x >= 0 && x < 1)).toBe(true);
+    });
+
+    it('draws one world, a tile its edge cuts through in part at both ends', async () => {
+      test++;
+      const url = (x: number, y: number, z: number) => `${tint(z)}#one-${test}-${z}/${x}/${y}`;
+      render(GeoTileHarness, {
+        url,
+        // (Its edges at 80°, within a tile)
+        projection: () => geoMercator().rotate([100, 0]),
+        area: {
+          type: 'MultiPoint',
+          coordinates: [
+            [81, -30],
+            [79, 30],
+          ],
+        },
+        // Tiles about 100 pixels across, on a world 400
+        zoomDelta: 1,
+      });
+      await expect.poll(() => outlines().length).toBeGreaterThan(0);
+      const spans = [...outlines()].map((rect) => {
+        const x = Number(rect.getAttribute('x'));
+        return [x, x + Number(rect.getAttribute('width'))];
+      });
+      // (Cut to the world: 400 pixels across, 358° of it)
+      const world = document.querySelector('.lc-geo-tile-group clipPath rect')!;
+      const [x, width] = ['x', 'width'].map((name) => Number(world.getAttribute(name)));
+      expect(width).toBeCloseTo((400 * 360) / 358, 0);
+      expect(x).toBeCloseTo(200 - width / 2, 0);
+      expect(Math.min(...spans.map(([from]) => from))).toBeLessThanOrEqual(x + 0.01);
+      expect(Math.max(...spans.map(([, to]) => to))).toBeGreaterThanOrEqual(x + width - 0.01);
+    });
+
+    it('draws vector tiles, and names, only as far as its edges', async () => {
+      test++;
+      const url = (x: number, y: number, z: number) =>
+        `data:application/octet-stream;base64,AA==#edges-${test}-${z}/${x}/${y}`;
+      // (Its edges at 80°, within a tile, and the chart twice as wide as the world)
+      const around = { projection: () => geoMercator().rotate([100, 0]) };
+      const area = {
+        type: 'MultiPoint' as const,
+        coordinates: [
+          [-100, -80],
+          [-100, 80],
+        ],
+      };
+      const whole = (_: Uint8Array, [x, y, z]: VectorTileCoords): VectorTileData => ({
+        land: {
+          name: 'land',
+          extent: 4096,
+          features: [
+            {
+              layer: 'land',
+              type: 'Polygon',
+              properties: {},
+              geometry: [[0, 0, 4096, 0, 4096, 4096, 0, 4096, 0, 0]],
+            },
+            {
+              layer: 'land',
+              type: 'Point',
+              properties: { name: `${z}/${x}/${y}` },
+              geometry: [[2048, 2048]],
+            },
+          ],
+        },
+      });
+      const shared = { ...around, area, url, format: whole, zoomDelta: 1 };
+      const screen = render(GeoTileHarness, { ...shared, layers: [{ layer: 'land' }] });
+      const pieces = () => [...document.querySelectorAll('.lc-geo-tile-layer > svg')];
+      await expect.poll(() => pieces().length).toBeGreaterThan(0);
+      const spans = pieces().map((piece) => {
+        const x = Number(piece.getAttribute('x'));
+        return [x, x + Number(piece.getAttribute('width'))];
+      });
+      const [from, to] = [Math.min(...spans.map(([x]) => x)), Math.max(...spans.map(([, x]) => x))];
+      const world =
+        (300 / (2 * Math.log(Math.tan(Math.PI / 4 + (40 * Math.PI) / 180)))) * 2 * Math.PI;
+      expect(Math.abs(from - (200 - world / 2))).toBeLessThanOrEqual(1);
+      expect(Math.abs(to - (200 + world / 2))).toBeLessThanOrEqual(1);
+
+      // Each tile's name once, on the map
+      await screen.rerender({ ...shared, layers: undefined, labels: { occlude: false } });
+      const names = () =>
+        [...document.querySelectorAll('text.lc-geo-tile-labels-text')].map((l) => l.textContent);
+      await expect.poll(() => names().length).toBeGreaterThan(0);
+      expect(new Set(names()).size).toBe(names().length);
+    });
   });
 
   it('draws a vector tile from those it holds, however few have loaded (zooming out)', async () => {

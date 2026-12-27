@@ -65,7 +65,7 @@ export type GeoTileLayerPath = {
 };
 
 /** One tile's paths for the layer, and where they go */
-export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'view'> & {
+export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'shown' | 'view'> & {
   key: string;
   extent: number;
   paths: GeoTileLayerPath[];
@@ -158,6 +158,7 @@ export class GeoTileLayerState {
         items.push({
           key: `${draw.key}|${name}`,
           box: draw.box,
+          shown: draw.shown,
           view: draw.view,
           extent: tileLayer.extent,
           paths,
@@ -192,8 +193,9 @@ export class GeoTileLayerState {
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
     const draws = this.#geoTile?.draws ?? [];
     for (let d = draws.length - 1; d >= 0; d--) {
-      const { box, view, data } = draws[d];
-      if (x < box.x || x >= box.x + box.width || y < box.y || y >= box.y + box.height) continue;
+      const { box, shown, view, data } = draws[d];
+      if (x < shown.x || x >= shown.x + shown.width || y < box.y || y >= box.y + box.height)
+        continue;
       const [u, v, size] = view;
       const layers = names ?? Object.keys(data);
       for (let l = layers.length - 1; l >= 0; l--) {

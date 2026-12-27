@@ -72,18 +72,51 @@
     geo.projection ? Math.log2((geo.projection.scale() * 2 * Math.PI) / tileSize) : 0
   );
 
-  const tiles = $derived(
+  /** Pixels across the world */
+  const world = $derived(geo.projection ? geo.projection.scale() * 2 * Math.PI : undefined);
+
+  /**
+   * How far around the world (as a share of it) the map's center is from longitude 0: none, unless
+   * its projection is rotated (ex. `geoMercator().rotate([180, 0])`, centered on the Pacific)
+   */
+  const turn = $derived.by(() => {
+    const [yaw] = geo.projection?.rotate?.() ?? [0];
+    if (!yaw || !world) return 0;
+    return ((geo.projection!([-yaw, 0])?.[0] ?? center[0]) - center[0]) / world;
+  });
+
+  const allTiles = $derived(
     d3Tile()
       .size([ctx.containerWidth, ctx.containerHeight])
       .translate([center[0] + ctx.padding.left, center[1] + ctx.padding.top])
-      .scale(geo.projection ? geo.projection.scale() * 2 * Math.PI : undefined)
+      .scale(world)
+      // (Around past the world's edge, when the map's center isn't its middle)
+      .clampX(!turn)
       .tileSize(tileSize)
       // No deeper than the service goes: its deepest tiles, enlarged
       .zoomDelta(Math.min(zoomDelta, maxZoom - zoom))()
   );
+  /** Those of the one world the projection draws, half of it either side of its center */
+  const tiles = $derived.by(() => {
+    if (!turn) return allTiles;
+    const { translate, scale } = allTiles;
+    const within = allTiles.filter(([x, , z]: number[]) => {
+      const from = x / 2 ** z - turn;
+      return from < 1 - 1e-9 && from + 2 ** -z > 1e-9;
+    });
+    return Object.assign(within, { translate, scale });
+  });
 
   const translate = $derived(tiles.translate);
   const scale = $derived(tiles.scale);
+
+  /** Where that world is across the chart, to cut the tiles at its edges to (else they're on them) */
+  const edges = $derived.by(() => {
+    if (!turn || !tiles.length) return null;
+    const columns = 2 ** tiles[0][2];
+    return { x: (turn * columns + translate[0]) * scale, width: columns * scale };
+  });
+  const id = $props.id();
 
   /** Bumped as tiles arrive, to draw the canvas again */
   let arrived = $state(0);
@@ -96,6 +129,14 @@
     // padding.  Rounded to whole pixels, so neighbors share an edge exactly (no seams between them)
     const px = (column: number) => Math.round((column + translate[0]) * scale - ctx.padding.left);
     const py = (row: number) => Math.round((row + translate[1]) * scale - ctx.padding.top);
+    const cut = () => {
+      if (!edges) return;
+      context.beginPath();
+      context.rect(edges.x - ctx.padding.left, -ctx.padding.top, edges.width, ctx.containerHeight);
+      context.clip();
+    };
+    context.save();
+    cut();
     for (const [x, y, z] of tiles) {
       const dx = px(x);
       const dy = py(y);
@@ -108,6 +149,7 @@
         image.onload = () => {
           context.save();
           context.setTransform(transform);
+          cut();
           context.drawImage(image, dx, dy, width, height);
           context.restore();
         };
@@ -148,6 +190,7 @@
         );
       }
     }
+    context.restore();
   }
 
   // Images only: a mark's children aren't drawn, and vector tiles' `GeoTileLayer`s draw themselves
@@ -169,7 +212,16 @@
   {#if layerCtx !== 'html' && url && (!style || styled)}
     <!-- Only charts drawing vector tiles load what draws them -->
     {#await import('./GeoTileVector.svelte') then { default: GeoTileVector }}
-      <GeoTileVector {tiles} {url} {format} {zoom} {background} style={mapStyle} {children} />
+      <GeoTileVector
+        {tiles}
+        {turn}
+        {url}
+        {format}
+        {zoom}
+        {background}
+        style={mapStyle}
+        {children}
+      />
     {/await}
   {/if}
 {:else if layerCtx === 'svg' && url}
@@ -179,9 +231,15 @@
     <Group
       x={-ctx.padding.left}
       y={-ctx.padding.top}
+      clip-path={edges ? `url(#${id}-edges)` : undefined}
       {...extractLayerProps(group, 'lc-geo-tile-group')}
     >
-      {#each tiles as [x, y, z] (url(x, y, z))}
+      {#if edges}
+        <clipPath id="{id}-edges">
+          <rect x={edges.x} y={0} width={edges.width} height={ctx.containerHeight} />
+        </clipPath>
+      {/if}
+      {#each tiles as [x, y, z] (`${x} ${url(x, y, z)}`)}
         <TileImage
           {url}
           {x}

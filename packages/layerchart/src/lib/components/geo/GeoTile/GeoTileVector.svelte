@@ -20,12 +20,14 @@
   import Rect from '../../Rect/Rect.svelte';
   import { setGeoTileContext, type GeoTileDraw } from './GeoTileContext.js';
   import { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
+  import { SiblingOrder } from '$lib/utils/siblingOrder.svelte.js';
   import { getGeoContext } from '$lib/contexts/geo.js';
   import { geoTileLook } from './GeoTileLook.js';
   import type { GeoTileStyle } from './GeoTileStyle.svelte.js';
 
   let {
     tiles,
+    turn,
     url,
     format,
     zoom,
@@ -35,6 +37,8 @@
   }: {
     /** As `d3-tile` lays them out: `[x, y, z]`s, their `translate` and `scale` */
     tiles: [number, number, number][] & { translate: [number, number]; scale: number };
+    /** How far around the world the map's center is from longitude 0, as a share of it */
+    turn: number;
     url: (x: number, y: number, z: number) => string;
     format: 'mvt' | VectorTileDecode;
     zoom: number;
@@ -114,6 +118,17 @@
     };
   });
 
+  /** The part of a square across that's on the map, whose edges can cut through a tile */
+  const shownOf = $derived.by(() => {
+    if (!turn) return ({ x, width }: GeoTileDraw['box']) => ({ x, width });
+    const from = Math.round(world.x + turn * world.size);
+    const to = Math.round(world.x + (1 + turn) * world.size);
+    return (box: GeoTileDraw['box']) => {
+      const x = Math.max(box.x, from);
+      return { x, width: Math.max(0, Math.min(box.x + box.width, to) - x) };
+    };
+  });
+
   /** How many zooms down to look for loaded tiles to stand in for one loading (zoomed out) */
   const descendantDepth = 3;
 
@@ -122,6 +137,11 @@
     version;
 
     const result: GeoTileDraw[] = [];
+    // (A tile the map's edge cuts through is drawn at both ends of it)
+    const keyOf = (x: number, y: number, z: number) => {
+      const around = Math.floor(x / 2 ** z);
+      return around ? `${url(x, y, z)}@${around}` : url(x, y, z);
+    };
 
     /**
      * Draws the loaded tiles within `[x, y, z]` (it, else its descendants `depth` zooms down), and
@@ -134,16 +154,17 @@
       depth: number,
       bare: [number, number, number][]
     ): boolean => {
-      const key = url(x, y, z);
-      const data = getCachedVectorTile(key);
+      const data = getCachedVectorTile(url(x, y, z));
       if (data) {
         // Its square, in the map's tiles
         const n = 2 ** (z - tiles[0][2]);
+        const box = boxOf(x / n, y / n, 1 / n);
         result.push({
-          key,
+          key: keyOf(x, y, z),
           tile: [x, y, z],
           data,
-          box: boxOf(x / n, y / n, 1 / n),
+          box,
+          shown: shownOf(box),
           view: [0, 0, 1],
         });
         return true;
@@ -183,25 +204,27 @@
       for (let d = 1; d <= Math.min(ancestorDepth, z); d++) {
         const ax = Math.floor(x / 2 ** d);
         const ay = Math.floor(y / 2 ** d);
-        const ancestorKey = url(ax, ay, z - d);
-        const ancestor = getCachedVectorTile(ancestorKey);
+        const ancestorKey = keyOf(ax, ay, z - d);
+        const ancestor = getCachedVectorTile(url(ax, ay, z - d));
         if (!ancestor) continue;
         for (const [bx, by, bz] of bare) {
           const n = 2 ** (bz - (z - d));
           const view: GeoTileDraw['view'] = [(bx - ax * n) / n, (by - ay * n) / n, 1 / n];
           const k = 2 ** (bz - z);
+          const box = boxOf(bx / k, by / k, 1 / k);
           result.push({
             key: `${ancestorKey}#${view.join(',')}`,
             tile: [ax, ay, z - d],
             data: ancestor,
-            box: boxOf(bx / k, by / k, 1 / k),
+            box,
+            shown: shownOf(box),
             view,
           });
         }
         break;
       }
     }
-    return result;
+    return turn ? result.filter(({ shown }) => shown.width) : result;
   });
 
   const world = $derived.by(() => {
@@ -220,7 +243,11 @@
     get zoom() {
       return zoom;
     },
+    get turn() {
+      return turn;
+    },
     collisions: new LabelCollisions({ zoom: () => zoom }),
+    order: new SiblingOrder(),
   });
 </script>
 
@@ -228,10 +255,11 @@
   <!-- Every tile's, loaded or not -->
   {#each tiles as [x, y, z] (`${z}/${x}/${y}`)}
     {@const box = boxOf(x, y, 1)}
+    {@const shown = shownOf(box)}
     <Rect
-      x={box.x}
+      x={shown.x}
       y={box.y}
-      width={box.width}
+      width={shown.width}
       height={box.height}
       fill={background}
       class="lc-geo-tile-background"

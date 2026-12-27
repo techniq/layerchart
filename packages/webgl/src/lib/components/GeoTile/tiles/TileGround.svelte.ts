@@ -1,4 +1,5 @@
 import { isScaleLinear } from 'layerchart';
+import { wrapTileColumn } from 'layerchart/utils/tile.svelte';
 
 import { mercatorWorld, sampleElevation } from '../../../utils/tiles.js';
 import type { Entry } from './entry.js';
@@ -43,7 +44,7 @@ export class TileGround {
     for (const entry of this.#entries()) {
       if (!entry.elevation || !entry.mesh || entry.backdrop) continue;
       const [x, y, z] = entry.tile;
-      byKey.set(groundKey(x, y, z), entry);
+      byKey.set(groundKey(wrapTileColumn(x, z), y, z), entry);
       zooms.add(z);
       top = Math.max(top, entry.elevation.range[1]);
     }
@@ -67,7 +68,8 @@ export class TileGround {
     // Each zoom's tiles' bounds (as shares of the world), to pass over those far from a spot
     const bounds = zooms.map(() => [Infinity, Infinity, -Infinity, -Infinity]);
     for (const [, entry] of byKey) {
-      const [x, y, z] = entry.tile;
+      const [column, y, z] = entry.tile;
+      const x = wrapTileColumn(column, z);
       const b = bounds[zooms.indexOf(z)];
       const size = 2 ** -z;
       b[0] = Math.min(b[0], x * size);
@@ -75,7 +77,10 @@ export class TileGround {
       b[2] = Math.max(b[2], (x + 1) * size);
       b[3] = Math.max(b[3], (y + 1) * size);
     }
-    return (wx: number, wy: number) => {
+    // Around the world, on a map running on past its edge
+    const wraps = this.#map.turn !== 0;
+    return (across: number, wy: number) => {
+      const wx = wraps ? across - Math.floor(across) : across;
       for (let z = 0; z < zooms.length; z++) {
         const b = bounds[z];
         if (wx < b[0] || wy < b[1] || wx >= b[2] || wy >= b[3]) continue;
@@ -120,8 +125,10 @@ export class TileGround {
     const middle = invert([mx, my]);
     const [o, across, down] = [viaInvert(mx, my), viaInvert(mx + 1, my), viaInvert(mx, my + 1)];
     if (!middle || !o || !across || !down) return null;
-    const [ax, ay] = [across[0] - o[0], across[1] - o[1]];
-    const [bx, by] = [down[0] - o[0], down[1] - o[1]];
+    // (The short way, from one side of 180° to the other)
+    const short = (d: number) => d - Math.round(d);
+    const [ax, ay] = [short(across[0] - o[0]), across[1] - o[1]];
+    const [bx, by] = [short(down[0] - o[0]), down[1] - o[1]];
     const ground = this.#at;
     const heightAt = wholeTiles
       ? (x: number, y: number) =>

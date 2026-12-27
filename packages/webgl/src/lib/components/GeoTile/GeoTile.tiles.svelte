@@ -8,9 +8,10 @@
   import type { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
   import { getChartContext } from 'layerchart';
   import { GeoTileStyle, geoTileLook } from 'layerchart/base';
-  import { TileSource, tileLoadUrl } from 'layerchart/utils/tile.svelte';
+  import { TileSource, tileLoadUrl, wrapTileColumn } from 'layerchart/utils/tile.svelte';
   import type { VectorTileFeature } from 'layerchart/utils/vectorTile';
   import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
+  import { SiblingOrder } from 'layerchart/utils/siblingOrder.svelte';
 
   import { getSceneContext, groupOpacity, type SceneLabel } from '../../contexts/scene.svelte.js';
   import { rankLayer } from '../../utils/layering.js';
@@ -168,16 +169,21 @@
   $effect(() => vectorTiles?.followLines(entries.values()));
 
   /** With a vector `format`, its `GeoTileLayer` children's props, in order */
-  let layerProps = $state.raw<(() => GeoTileLayerProps)[]>([]);
+  let addedLayers = $state.raw<{ props: () => GeoTileLayerProps; order: () => number }[]>([]);
+  const layerProps = $derived(
+    [...addedLayers].sort((a, b) => a.order() - b.order()).map(({ props }) => props)
+  );
   setGeoTileLayers({
     get layers() {
       return layerProps;
     },
     // (Not following the layers already there: a layer's effect adds it)
-    add(props) {
-      layerProps = [...untrack(() => layerProps), props];
-      return () => (layerProps = untrack(() => layerProps).filter((p) => p !== props));
+    add(props, order) {
+      const added = { props, order };
+      addedLayers = [...untrack(() => addedLayers), added];
+      return () => (addedLayers = untrack(() => addedLayers).filter((l) => l !== added));
     },
+    order: new SiblingOrder(),
     get data() {
       return vectorTiles?.standData ?? [];
     },
@@ -224,7 +230,9 @@
   /** A tile's image's URL, or what `vectorTiles` draws it by */
   const imageUrl = $derived.by(() => {
     const drawn = vector && vectorTiles;
-    return drawn ? (x: number, y: number, z: number) => drawn.keyOf(x, y, z) : url;
+    return drawn
+      ? (x: number, y: number, z: number) => drawn.keyOf(wrapTileColumn(x, z), y, z)
+      : url;
   });
   /** As deep as tiles' images go: vector tiles' are drawn for any tile */
   const imageMaxZoom = $derived(vector ? Infinity : maxZoom);
@@ -876,7 +884,8 @@
           const { data, part } = entry.elevation;
           meters = sampleElevation(data, part.u0 + u * part.size, part.v0 + v * part.size);
         }
-        return { longitude, latitude, elevation: meters, tile: entry.tile };
+        const [x, y, z] = entry.tile;
+        return { longitude, latitude, elevation: meters, tile: [wrapTileColumn(x, z), y, z] };
       },
     });
   }

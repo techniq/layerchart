@@ -1,16 +1,22 @@
 import { createContext } from 'svelte';
 import type { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
+import type { SiblingOrder } from '$lib/utils/siblingOrder.svelte.js';
 import type { VectorTileData } from '$lib/utils/vectorTile.js';
 
 /** A loaded vector tile to draw, and where */
 export type GeoTileDraw = {
   /** Its URL, and (when drawn in place of another tile) which part of it */
   key: string;
-  /** The tile it is, `[x, y, z]` (an ancestor, when drawn in place of a tile still loading) */
+  /**
+   * The tile it is, `[x, y, z]` (an ancestor, when drawn in place of a tile still loading), its
+   * column past the world's edge where the map runs on around it
+   */
   tile: [x: number, y: number, z: number];
   data: VectorTileData;
   /** The pixels it fills (of the chart's plot area, whole pixels so tiles meet without seams) */
   box: { x: number; y: number; width: number; height: number };
+  /** The part of them across that's on the map: all, but where its edge cuts through the tile */
+  shown: { x: number; width: number };
   /**
    * The part of the tile shown there, as shares of it across: its corner `[u, v]` and `size`
    * (all of it, or one of its corners while it stands in for a deeper tile still loading)
@@ -25,8 +31,15 @@ export type GeoTileContext = {
   readonly zoom: number;
   /** Where the world is (its top left corner, and pixels across it), in the chart's plot area */
   readonly world: { x: number; y: number; size: number };
+  /**
+   * How far around the world (as a share of it) the map's center is from longitude 0: it shows half
+   * a world either side of there
+   */
+  readonly turn: number;
   /** Its `GeoTileLabels`' labels, kept from overlapping one another's */
   readonly collisions: LabelCollisions;
+  /** Where its `GeoTileLabels` are declared, for the later ones' to be placed first */
+  readonly order: SiblingOrder;
 };
 
 const [_getGeoTile, _setGeoTile, _hasGeoTile] = createContext<GeoTileContext>();

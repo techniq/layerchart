@@ -17,6 +17,7 @@
   import { getChartContext } from '$lib/contexts/chart.js';
   import { resolveColorProp } from '$lib/utils/dataProp.js';
   import { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
+  import { siblingPosition } from '$lib/utils/siblingOrder.svelte.js';
   import { linePath } from '$lib/utils/lineLabel.js';
   import { getGeoTileContext } from '../GeoTile/GeoTileContext.js';
   import { GeoTileLabelsState, type GeoTileLabelsProps } from './GeoTileLabels.shared.svelte.js';
@@ -51,16 +52,21 @@
     },
     view() {
       const { x, y, size } = geoTile?.world ?? { x: 0, y: 0, size: 1 };
+      const turn = geoTile?.turn ?? 0;
       return {
         width: ctx.width,
         height: ctx.height,
         world: size,
-        project: (spots, i) => ({ x: x + spots[2 * i] * size, y: y + spots[2 * i + 1] * size }),
+        project(spots, i) {
+          // (Past the map's edge, where a tile it cuts through isn't drawn)
+          if (turn && (spots[2 * i] < turn || spots[2 * i] >= 1 + turn)) return null;
+          return { x: x + spots[2 * i] * size, y: y + spots[2 * i + 1] * size };
+        },
       };
     },
   });
   // Placed among them now (in the order declared), until it's gone
-  const remove = s.addTo(collisions);
+  const remove = s.addTo(collisions, geoTile && siblingPosition(geoTile.order));
   $effect(() => remove);
 
   const labels = $derived(

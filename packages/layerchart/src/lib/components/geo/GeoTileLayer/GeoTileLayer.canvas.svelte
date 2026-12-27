@@ -52,14 +52,14 @@
       return;
     }
     for (const item of s.items) {
-      const { box } = item;
+      const { box, shown } = item;
       // The tile's units to the chart's pixels: paths built once, placed anew as the map moves
       const matrix = tileMatrix(item);
       const scale = matrix.a;
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(box.x, box.y, box.width, box.height);
+      ctx.rect(shown.x, box.y, shown.width, box.height);
       ctx.clip();
       // Lines meeting (ex. a road's pieces, and their casings) without notches, as Svg's
       ctx.lineCap = props.strokeLinecap ?? 'round';
@@ -124,12 +124,12 @@
     for (const pass of ['lines', 'gaps'] as const) {
       layer.globalCompositeOperation = pass === 'gaps' ? 'destination-out' : 'source-over';
       for (const item of s.items) {
-        const { box } = item;
+        const { box, shown } = item;
         const matrix = tileMatrix(item);
         const scale = matrix.a;
         layer.save();
         layer.beginPath();
-        layer.rect(box.x, box.y, box.width, box.height);
+        layer.rect(shown.x, box.y, shown.width, box.height);
         layer.clip();
         // (In the tile's units: its widths and dashes scaled down to stay as many pixels)
         layer.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);

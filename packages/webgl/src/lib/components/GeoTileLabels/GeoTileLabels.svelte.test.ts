@@ -92,6 +92,26 @@ describe('GeoTileLabels', () => {
     await expect.poll(() => texts().sort(), { timeout: 5000 }).toEqual(['Middle', 'West']);
   });
 
+  it("colors the text and its halo by its `class`, as the core layers' CSS does", async () => {
+    const sheet = document.createElement('style');
+    sheet.textContent = '.test-park { fill: rgb(0, 128, 0); stroke: rgb(255, 255, 0); }';
+    document.head.append(sheet);
+    try {
+      await renderLabels({
+        chart: { geo: { projection: geoMercator, fitGeojson: area } },
+        places: [{ name: 'Middle', at: [0.01, 0.01] }],
+        labels: { class: 'test-park', fill: 'red' },
+      });
+      const label = () => document.querySelector<HTMLElement>('.lc-webgl-label.test-park');
+      await expect
+        .poll(() => label() && getComputedStyle(label()!).color, { timeout: 5000 })
+        .toBe('rgb(0, 128, 0)');
+      expect(getComputedStyle(label()!).webkitTextStrokeColor).toBe('rgb(255, 255, 0)');
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it("draws each point's icon at it, its text on the side `placement` names", async () => {
     const href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
     await renderLabels({
@@ -364,5 +384,40 @@ describe('GeoTile terrain, for labels', () => {
     const middle = { x: 200, y: 150 };
     expect(layers!.hidden(middle.x, middle.y, ground - 20)).toBe(true);
     expect(layers!.hidden(middle.x, middle.y, ground + 1)).toBe(false);
+  });
+
+  it('tells how high the ground is either side of 180°, on a map centered there', async () => {
+    test++;
+    let layers: GeoTileLayers | undefined;
+    render(GeoTileGround, {
+      chart: {
+        geo: {
+          projection: () => geoMercator().rotate([180, 0]),
+          fitGeojson: {
+            type: 'MultiPoint',
+            coordinates: [
+              [170, -10],
+              [-170, 10],
+            ],
+          },
+        },
+        view: perspective,
+      },
+      geotile: {
+        url: (x: number, y: number, z: number) =>
+          `data:application/octet-stream;base64,AA==#ground-${test}-${z}/${x}/${y}`,
+        format: () => ({}),
+        elevation: { url: () => thousandMeters },
+      },
+      onScene: () => {},
+      onLayers: (l: GeoTileLayers) => (layers = l),
+    });
+    await expect.poll(() => layers?.ground(178, 0) ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+    await expect.poll(() => layers?.ground(-178, 0) ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+    const ground = layers!.ground(178, 0);
+    for (const x of [150, 200, 250]) {
+      expect(layers!.hidden(x, 150, ground - 20)).toBe(true);
+      expect(layers!.hidden(x, 150, ground + 1)).toBe(false);
+    }
   });
 });

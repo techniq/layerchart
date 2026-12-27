@@ -11,7 +11,8 @@ export type Tile = [x: number, y: number, z: number];
  * The tiles covering a `width` × `height` view of a Mercator projection with this `scale` (its
  * `scale()`, the world's radius in pixels) whose `[0, 0]` is at `center`, as `d3-tile` picks
  * them (and so the core `GeoTile`): at the zoom where a tile is nearest `tileSize` pixels,
- * plus `zoomDelta`.  Tiles off the world's edge are left out.
+ * plus `zoomDelta`.  Tiles off the world's edge are left out: `turn` worlds around from longitude 0's
+ * (see `TileMap.turn`).
  */
 export function tileCover({
   scale,
@@ -20,6 +21,7 @@ export function tileCover({
   height,
   tileSize = 256,
   zoomDelta = 0,
+  turn = 0,
 }: {
   scale: number;
   center: [number, number];
@@ -27,6 +29,7 @@ export function tileCover({
   height: number;
   tileSize?: number;
   zoomDelta?: number;
+  turn?: number;
 }): Tile[] {
   const world = scale * 2 * Math.PI;
   const z = Math.log2(world / tileSize);
@@ -39,8 +42,8 @@ export function tileCover({
   const tiles: Tile[] = [];
   const ymin = Math.max(0, Math.floor(-y / k));
   const ymax = Math.min(count, Math.ceil((height - y) / k));
-  const xmin = Math.max(0, Math.floor(-x / k));
-  const xmax = Math.min(count, Math.ceil((width - x) / k));
+  const xmin = Math.max(Math.floor(turn * count + 1e-6), Math.floor(-x / k));
+  const xmax = Math.min(Math.ceil((1 + turn) * count - 1e-6), Math.ceil((width - x) / k));
   for (let ty = ymin; ty < ymax; ty++)
     for (let tx = xmin; tx < xmax; tx++) tiles.push([tx, ty, z0]);
   return tiles;
