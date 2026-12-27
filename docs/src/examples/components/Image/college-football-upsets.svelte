@@ -5,9 +5,9 @@
 </script>
 
 <script lang="ts">
-	import { Axis, Chart, Group, Image, Layer, Rect, Tooltip } from 'layerchart';
+	import { Axis, Chart, Group, Image, Layer, Legend, Rect, Tooltip } from 'layerchart';
 	import { Kbd, SelectField, getSettings } from 'svelte-ux';
-	import { scalePoint } from 'd3-scale';
+	import { scaleOrdinal, scalePoint } from 'd3-scale';
 	import { range } from 'd3-array';
 	import { cls } from '@layerstack/tailwind';
 	import { getRankedMatchups, type Matchup, type MatchupTeam } from '$lib/sports.remote';
@@ -76,29 +76,35 @@
 	const { currentTheme } = getSettings();
 	const logoKey = $derived($currentTheme.dark ? 'logoDark' : 'logo');
 
-	/** Upsets stand out, while expected results recede (`cell` for the chart, `swatch` for the legend) */
+	/** Upsets stand out, while expected results recede (`cell` for the chart, `color` and `swatch` for the legend) */
 	const styles = {
 		win: {
 			label: 'Win',
 			cell: 'fill-surface-content/5 stroke-surface-content/20',
-			swatch: 'border bg-surface-content/5 border-surface-content/20'
+			color: 'color-mix(in oklab, var(--color-surface-content) 5%, transparent)',
+			swatch: '*:first:border *:first:border-surface-content/20'
 		},
 		loss: {
 			label: 'Loss',
 			cell: 'fill-danger/10 stroke-danger/40',
-			swatch: 'border bg-danger/10 border-danger/40'
+			color: 'color-mix(in oklab, var(--color-danger) 10%, transparent)',
+			swatch: '*:first:border *:first:border-danger/40'
 		},
 		upsetLoss: {
 			label: 'Upset loss',
 			cell: 'fill-danger/40 stroke-danger',
-			swatch: 'border-2 bg-danger/40 border-danger'
+			color: 'color-mix(in oklab, var(--color-danger) 40%, transparent)',
+			swatch: '*:first:border-2 *:first:border-danger'
 		},
 		upsetWin: {
 			label: 'Upset win',
 			cell: 'fill-success/40 stroke-success',
-			swatch: 'border-2 bg-success/40 border-success'
+			color: 'color-mix(in oklab, var(--color-success) 40%, transparent)',
+			swatch: '*:first:border-2 *:first:border-success'
 		}
 	};
+
+	const outcomes = Object.values(styles);
 
 	function cellStyle(cell: Cell) {
 		if (cell.upset) return cell.team.result === 'W' ? styles.upsetWin : styles.upsetLoss;
@@ -131,12 +137,18 @@
 		stepper
 	/>
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-surface-content/70 pb-2">
-		{#each Object.values(styles) as style (style.label)}
-			<span class="flex items-center gap-1">
-				<span class={cls('inline-block w-4 h-3 rounded-full', style.swatch)}></span>
-				{style.label}
-			</span>
-		{/each}
+		<Legend
+			scale={scaleOrdinal(
+				outcomes.map((d) => d.label),
+				outcomes.map((d) => d.color)
+			)}
+			variant="swatches"
+			classes={{
+				items: 'flex-wrap',
+				item: ({ value }) => outcomes.find((d) => d.label === value)?.swatch ?? '',
+				swatch: 'h-3'
+			}}
+		/>
 		<span>{upsetCount} upsets</span>
 	</div>
 </div>
