@@ -140,6 +140,22 @@ Renders GeoJSON features as SVG `<path>` elements (or canvas paths). This is the
 - **Custom curves** — pass a d3 `curve` factory for non-standard path rendering
 - **Geo transforms** — apply `geoTransform` for straight lines on projected maps
 
+#### Simplified shapes
+
+Simplifying a map (ex. with `topojson-simplify`) can squash small islands to a line or a point. They are kept as polygons with no area, and now and then one at the edge of a globe fills the rest of it. Drop them with `filterWeight` (`filter` alone keeps them), measuring with `sphericalRingArea`: by default it measures a flat map, where one squashed along the 180° line looks as wide as the world.
+
+```ts
+import { feature } from 'topojson-client';
+import { filter, filterWeight, presimplify, simplify, sphericalRingArea } from 'topojson-simplify';
+
+const simplified = simplify(presimplify(topology), minWeight);
+const area = (ring) => sphericalRingArea(ring, false);
+const cleaned = filter(simplified, filterWeight(simplified, 1e-9, area));
+const land = feature(cleaned, cleaned.objects.land);
+```
+
+:example{ component="GeoPath" name="sketchy-globe" }
+
 ### `Circle` and `Group` — locations
 
 Plot points with a [Circle](/docs/components/Circle), its `cx` and `cy` each row's longitude and latitude ([geo mode](#primitives-in-geo-mode)):
