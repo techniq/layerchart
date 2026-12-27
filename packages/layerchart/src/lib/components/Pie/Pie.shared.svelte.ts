@@ -2,6 +2,7 @@ import type { Snippet } from 'svelte';
 import { pie as d3pie, type PieArcDatum } from 'd3-shape';
 import { min, max } from 'd3-array';
 
+import { accessor, type Accessor } from '$lib/utils/common.js';
 import { degreesToRadians } from '$lib/utils/math.js';
 import { createMotion, type MotionProp } from '$lib/utils/motion.svelte.js';
 import { getChartContext } from '$lib/contexts/chart.js';
@@ -11,6 +12,8 @@ import type { ChartState } from '$lib/states/chart.svelte.js';
 
 export type PiePropsWithoutHTML = {
   data?: any[];
+  /** How much of the circle each row takes. Defaults to the chart's `x` */
+  value?: Accessor;
   /** Range [min,max] in degrees. See also startAngle/endAngle @default [0, 360] */
   range?: [number, number] | number[];
   /** Start angle in radians */
@@ -85,7 +88,7 @@ export class PieState {
       )
       .endAngle(this.#motionEndAngle.current)
       .padAngle(props.padAngle ?? 0)
-      .value(this.ctx.x);
+      .value(props.value != null ? accessor(props.value) : this.ctx.x);
 
     if (props.sort === null) {
       _pie = _pie.sort(null);
