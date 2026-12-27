@@ -280,127 +280,41 @@
     const de = transform?.domainExtent;
     if (!de) return undefined;
 
-    return (t: { scale: number; translate: { x: number; y: number } }) => {
-      let { scale, translate } = t;
+    /** A bound's value, `'data'` being the whole domain's end on that side */
+    const valueOf = (bound: number | Date | 'data' | undefined, domain: any[], side: 0 | 1) =>
+      bound === 'data' ? [...domain].sort((a, b) => +a - +b)[side] : bound;
 
-      const resolveValue = (
-        val: number | Date | 'data' | undefined,
-        baseDomainValue: unknown
-      ): number | undefined => {
-        if (val === undefined) return undefined;
-        if (val === 'data') {
-          if (baseDomainValue instanceof Date) return baseDomainValue.getTime();
-          return baseDomainValue as number;
-        }
-        if (val instanceof Date) return val.getTime();
-        return val;
-      };
+    return ({ scale, translate }: { scale: number; translate: { x: number; y: number } }) => {
+      const zoomed = transform?.axis ?? 'both';
+      const axes = (['x', 'y'] as const).flatMap((name) => {
+        const extent = de[name];
+        const axis = name === 'x' ? chartState._domainAxisX : chartState._domainAxisY;
+        const domain = (name === 'x' ? chartState._baseXDomain : chartState._baseYDomain) as any[];
+        if (!extent || !axis || domain.length < 2) return [];
+        if (zoomed !== name && zoomed !== 'both') return [];
+        return [{ name, extent, axis, domain }];
+      });
 
-      const constrainAxis = (
-        axisTranslate: number,
-        axisScale: number,
-        dimension: number,
-        baseDomain: number[],
-        extent:
-          | { min?: number | Date | 'data'; max?: number | Date | 'data'; minRange?: number }
-          | undefined
-      ): number => {
-        if (!extent || baseDomain.length < 2 || dimension <= 0) return axisTranslate;
-
-        const d0 = baseDomain[0] as unknown;
-        const d1 = baseDomain[1] as unknown;
-
-        if (typeof d0 === 'string') return axisTranslate;
-        const isDate = d0 instanceof Date;
-        const rawD0 = isDate ? (d0 as Date).getTime() : (d0 as number);
-        const rawD1 = isDate ? (d1 as Date).getTime() : (d1 as number);
-        const range = Math.abs(rawD1 - rawD0);
-        if (!isFinite(range) || range === 0) return axisTranslate;
-
-        const reversed = rawD0 > rawD1;
-        const normTranslate = reversed
-          ? dimension * axisScale - axisTranslate - dimension
-          : axisTranslate;
-        const numMin = Math.min(rawD0, rawD1);
-
-        const rawMinVal = resolveValue(extent.min, baseDomain[0]);
-        const rawMaxVal = resolveValue(extent.max, baseDomain[1]);
-        const minVal =
-          rawMinVal != null && rawMaxVal != null ? Math.min(rawMinVal, rawMaxVal) : rawMinVal;
-        const maxVal =
-          rawMinVal != null && rawMaxVal != null ? Math.max(rawMinVal, rawMaxVal) : rawMaxVal;
-
-        const f0 = -normTranslate / axisScale / dimension;
-        const f1 = (dimension - normTranslate) / axisScale / dimension;
-        let visMin = numMin + f0 * range;
-        let visMax = numMin + f1 * range;
-        const visRange = visMax - visMin;
-
-        if (extent.minRange != null && visRange < extent.minRange) {
-          const center = (visMin + visMax) / 2;
-          visMin = center - extent.minRange / 2;
-          visMax = center + extent.minRange / 2;
-        }
-
-        if (minVal != null && visMin < minVal) {
-          visMin = minVal;
-          visMax =
-            visMin +
-            (extent.minRange != null && visRange < extent.minRange ? extent.minRange : visRange);
-        }
-        if (maxVal != null && visMax > maxVal) {
-          visMax = maxVal;
-          visMin =
-            visMax -
-            (extent.minRange != null && visRange < extent.minRange ? extent.minRange : visRange);
-          if (minVal != null && visMin < minVal) visMin = minVal;
-        }
-
-        const newF0 = (visMin - numMin) / range;
-        const result = -newF0 * axisScale * dimension;
-        return reversed ? dimension * axisScale - result - dimension : result;
-      };
-
-      const transformAxis = transform?.axis ?? 'both';
-
-      if (de.x && (transformAxis === 'x' || transformAxis === 'both') && chartState.width > 0) {
-        if (de.x.minRange != null && chartState._baseXDomain.length >= 2) {
-          const d0 = chartState._baseXDomain[0] as unknown;
-          const d1 = chartState._baseXDomain[1] as unknown;
-          const isDate = d0 instanceof Date;
-          const numD0 = isDate ? (d0 as Date).getTime() : (d0 as number);
-          const numD1 = isDate ? (d1 as Date).getTime() : (d1 as number);
-          const fullRange = Math.abs(numD1 - numD0);
-          if (fullRange > 0) {
-            const maxScale = fullRange / de.x.minRange;
-            scale = Math.min(scale, maxScale);
-          }
-        }
-        translate = {
-          ...translate,
-          x: constrainAxis(translate.x, scale, chartState.width, chartState._baseXDomain, de.x),
-        };
+      // No closer than `minRange` on any axis
+      for (const { extent, axis } of axes) {
+        if (extent.minRange == null) continue;
+        const range = Math.abs(+axis.valueAt(axis.end) - +axis.valueAt(axis.start));
+        if (range > 0) scale = Math.min(scale, range / extent.minRange);
       }
 
-      if (de.y && (transformAxis === 'y' || transformAxis === 'both') && chartState.height > 0) {
-        if (de.y.minRange != null && chartState._baseYDomain.length >= 2) {
-          const d0 = chartState._baseYDomain[0] as unknown;
-          const d1 = chartState._baseYDomain[1] as unknown;
-          const isDate = d0 instanceof Date;
-          const numD0 = isDate ? (d0 as Date).getTime() : (d0 as number);
-          const numD1 = isDate ? (d1 as Date).getTime() : (d1 as number);
-          const fullRange = Math.abs(numD1 - numD0);
-          if (fullRange > 0) {
-            const maxScale = fullRange / de.y.minRange;
-            scale = Math.min(scale, maxScale);
-          }
-        }
-        translate = {
-          ...translate,
-          y: constrainAxis(translate.y, scale, chartState.height, chartState._baseYDomain, de.y),
-        };
+      translate = { ...translate };
+      for (const { name, extent, axis, domain } of axes) {
+        const min = valueOf(extent.min, domain, 0);
+        const max = valueOf(extent.max, domain, 1);
+        // Where the bounds are along the axis, which starts from the highest value when reversed
+        const [low, high] = [min, max].map((value) =>
+          value == null ? null : axis.position(value)
+        );
+        const [first, last] = +domain[0] > +domain[1] ? [high, low] : [low, high];
+        // The domain's end at or before the last bound, and its start at or after the first
+        if (last != null) translate[name] = Math.max(translate[name], axis.end - last * scale);
+        if (first != null) translate[name] = Math.min(translate[name], axis.start - first * scale);
       }
-
       return { scale, translate };
     };
   });

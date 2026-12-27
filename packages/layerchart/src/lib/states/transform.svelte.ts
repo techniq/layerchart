@@ -9,7 +9,7 @@ import { localPoint } from '@layerstack/utils';
 import { applyMatrix, invertMatrix } from '$lib/utils/isometric.js';
 import type { ChartState } from './chart.svelte.js';
 import {
-  fitTransform,
+  fitView,
   resolveInitialView,
   type TransformFitOptions,
   type TransformInitialArgs,
@@ -377,12 +377,13 @@ export class TransformState {
         { x: deltaX, y: deltaY }
       ));
     if (this.mode === 'domain') {
-      // Negate deltaY because screen Y (top→bottom) is inverted vs data Y (bottom→top).
-      // This works for both normal and reversed Y domains because _computeTransformDomain
-      // uses signed range, which naturally handles the reversal.
-      if (this.axis === 'x') return { x: x + deltaX, y: 0 };
-      if (this.axis === 'y') return { x: 0, y: y - deltaY };
-      return { x: x + deltaX, y: y - deltaY };
+      // An axis running back from the plot's far edge (as `y` does, up from the bottom) translates
+      // along it, against the screen
+      const reversed = this.ctx?._domainReversed;
+      return {
+        x: this.axis === 'y' ? 0 : x + (reversed?.x ? -deltaX : deltaX),
+        y: this.axis === 'x' ? 0 : y + (reversed?.y ? -deltaY : deltaY),
+      };
     }
     return { x: x + deltaX, y: y + deltaY };
   }
@@ -393,6 +394,11 @@ export class TransformState {
       value = Math.max(this.scaleExtent[0], Math.min(this.scaleExtent[1], value));
     }
     return value;
+  }
+
+  /** A scale within `scaleExtent`, and as far as `constrain` lets it (ex. a domain's `minRange`) */
+  private _constrainScale(value: number): number {
+    return this._applyConstraints(value, this._translate.current).scale;
   }
 
   private _clampTranslate(point: { x: number; y: number }): { x: number; y: number } {
@@ -468,8 +474,8 @@ export class TransformState {
 
   /**
    * A container point where the transform measures it: on the flat floor of an isometric chart
-   * (domain and projection modes), and in domain mode with Y reflected, since screen Y is inverted
-   * vs data Y.  This ensures zooming targets the correct position under the cursor/gesture.
+   * (domain and projection modes), and in domain mode along each axis from where it starts (up from
+   * the bottom, for a `y` that runs up it).  This ensures zooming targets the correct position under the cursor/gesture.
    */
   private _domainPoint(point: { x: number; y: number }) {
     if (!this.ctx) return point;
@@ -479,8 +485,12 @@ export class TransformState {
       const floor = applyMatrix(inverse, { x: point.x - left, y: point.y - top });
       point = { x: floor.x + left, y: floor.y + top };
     }
-    if (this.mode !== 'domain' || this.axis === 'x') return point;
-    return { x: point.x, y: top + this.ctx.height - (point.y - top) };
+    if (this.mode !== 'domain') return point;
+    const { width, height, _domainReversed: reversed } = this.ctx;
+    return {
+      x: reversed.x ? left + width - (point.x - left) : point.x,
+      y: reversed.y ? top + height - (point.y - top) : point.y,
+    };
   }
 
   // Derived state
@@ -552,7 +562,12 @@ export class TransformState {
     const ctx = this.ctx;
     if (!initial || !ctx) return null;
     const size = untrack(() => ({ width: ctx.width, height: ctx.height }));
-    return resolveInitialView(initial, size, this.scaleExtent);
+    return resolveInitialView(
+      initial,
+      size,
+      this.scaleExtent,
+      this.mode === 'domain' ? this.ctx?._domainReversed : undefined
+    );
   }
 
   /**
@@ -633,19 +648,24 @@ export class TransformState {
     rect?: { width: number; height: number },
     options: TransformFitOptions = {}
   ) {
-    if (!this.ctx) return;
+    const ctx = this.ctx;
+    if (!ctx) return;
 
-    const fitted = fitTransform(
-      rect
-        ? {
-            x: center.x - rect.width / 2,
-            y: center.y - rect.height / 2,
-            width: rect.width,
-            height: rect.height,
-          }
-        : { ...center, width: 0, height: 0 },
-      { width: this.ctx.width, height: this.ctx.height },
-      { ...options, scale: rect ? undefined : this._scale.target, scaleExtent: this.scaleExtent }
+    // A domain's marks are drawn where it has them panned and zoomed to now
+    const domain = this.mode === 'domain';
+    const fitted = fitView(
+      center,
+      rect,
+      { width: ctx.width, height: ctx.height },
+      {
+        ...options,
+        from: domain
+          ? { scale: this._scale.current, translate: this._translate.current }
+          : { scale: 1, translate: { x: 0, y: 0 } },
+        scale: this._scale.target,
+        scaleExtent: this.scaleExtent,
+        reversed: domain ? ctx._domainReversed : undefined,
+      }
     );
 
     const constrained = this._applyConstraints(fitted.scale, fitted.translate);
@@ -661,12 +681,13 @@ export class TransformState {
     point: { x: number; y: number },
     options?: Parameters<typeof this._translate.set>[1]
   ) {
-    const constrained = this._applyConstraints(this._scale.current, point);
+    // (By the scale it's easing to, which this goes with)
+    const constrained = this._applyConstraints(this._scale.target, point);
     this._translating.handle(this._translate.set(constrained.translate, options));
   }
 
   setScale(value: number, options?: Parameters<typeof this._scale.set>[1]) {
-    const clamped = this._clampScale(value);
+    const clamped = this._constrainScale(value);
     this._scaling.handle(this._scale.set(clamped, options));
   }
 
@@ -680,7 +701,7 @@ export class TransformState {
     point = this._domainPoint(point);
 
     const currentScale = this._scale.current;
-    const newScale = this._clampScale(this._scale.current * value);
+    const newScale = this._constrainScale(this._scale.current * value);
     this.setScale(newScale, options);
 
     // Translate towards point (ex. mouse cursor/center) while zooming in/out
@@ -774,7 +795,7 @@ export class TransformState {
       y: (points[0].y + points[1].y) / 2,
     };
 
-    const newScale = this._clampScale(pinchStart.scale * (distance / pinchStart.distance));
+    const newScale = this._constrainScale(pinchStart.scale * (distance / pinchStart.distance));
     this.setScale(newScale, this._instantMotion(this._scale));
 
     const translateMotion = this._instantMotion(this._translate);

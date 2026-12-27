@@ -2230,7 +2230,8 @@ describe('ChartState zoomToBrush', () => {
         'x'
       );
 
-      expect(stub.scales).toEqual([10]);
+      expect(stub.scales).toHaveLength(1);
+      expect(stub.scales[0]).toBeCloseTo(10);
 
       // Translate follows the scale that was applied (4), not the one asked for (10) — otherwise
       // it carries the view far past the selection
