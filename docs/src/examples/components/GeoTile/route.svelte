@@ -12,13 +12,16 @@
 		Chart,
 		GeoPoint,
 		GeoTile,
+		GeoTileLabels,
+		GeoTileLayer,
 		Highlight,
 		Layer,
 		Light,
 		Spline,
 		Tooltip,
 		WebGL,
-		perspective
+		perspective,
+		type VectorTileFeature
 	} from '@layerchart/webgl';
 	import { bisector } from 'd3-array';
 	import { geoDistance, geoMercator } from 'd3-geo';
@@ -26,7 +29,7 @@
 	import { untrack } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { Tween } from 'svelte/motion';
-	import { Button, Field, RangeField, ToggleGroup, ToggleOption } from 'svelte-ux';
+	import { Button, Field, RangeField, SelectField, ToggleGroup, ToggleOption } from 'svelte-ux';
 	import LucidePause from '~icons/lucide/pause';
 	import LucidePlay from '~icons/lucide/play';
 	import LucideRotateCcw from '~icons/lucide/rotate-ccw';
@@ -35,7 +38,80 @@
 	import MapPin from '$lib/components/controls/MapPin.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
 
-	let tiles = $state<'map' | 'satellite'>('map');
+	type Credit = { label: string; href: string };
+	const openStreetMap: Credit = {
+		label: '© OpenStreetMap contributors',
+		href: 'https://www.openstreetmap.org/copyright'
+	};
+	const openFreeMap: Credit[] = [
+		{ label: 'OpenFreeMap', href: 'https://openfreemap.org' },
+		{ label: '© OpenMapTiles', href: 'https://www.openmaptiles.org/' },
+		openStreetMap
+	];
+	const versaTiles: Credit[] = [
+		{ label: 'VersaTiles', href: 'https://versatiles.org/sources/' },
+		openStreetMap
+	];
+
+	// Free maps (no key), each with the credits it asks for: a style of vector tiles, or images
+	const maps: {
+		label: string;
+		group: string;
+		/** Its `GeoTile` props, or none for vector tiles drawn in the page's own colors (below) */
+		tiles?: { style: string } | { url: string; maxZoom: number };
+		credits: Credit[];
+	}[] = [
+		{ label: 'Theme', group: 'OpenFreeMap', credits: openFreeMap },
+		...['Liberty', 'Bright', 'Positron', 'Dark', 'Fiord'].map((label) => ({
+			label,
+			group: 'OpenFreeMap',
+			tiles: { style: `https://tiles.openfreemap.org/styles/${label.toLowerCase()}` },
+			credits: openFreeMap
+		})),
+		...['Colorful', 'Colorful dark', 'Gray', 'Gray dark'].map((label) => ({
+			label,
+			group: 'VersaTiles',
+			tiles: {
+				style: `https://tiles.versatiles.org/assets/styles/${label.toLowerCase().replace(' ', '-')}/style.json`
+			},
+			credits: versaTiles
+		})),
+		{
+			label: 'Satellite',
+			group: 'Images',
+			tiles: {
+				url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+				maxZoom: 18
+			},
+			credits: [
+				{
+					label: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+					href: 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9'
+				}
+			]
+		},
+		{
+			label: 'Topographic',
+			group: 'Images',
+			tiles: { url: 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png', maxZoom: 17 },
+			credits: [
+				{ label: '© OpenTopoMap (CC-BY-SA)', href: 'https://opentopomap.org/about' },
+				openStreetMap,
+				{ label: 'SRTM', href: 'https://www.earthdata.nasa.gov/data/instruments/srtm' }
+			]
+		}
+	];
+	let mapLabel = $state('Liberty');
+	const map = $derived(maps.find((m) => m.label === mapLabel)!);
+
+	// OpenMapTiles' classes
+	const ofClass =
+		(...classes: string[]) =>
+		(f: VectorTileFeature) =>
+			classes.includes(f.properties.class as string);
+	const isTrail = ofClass('path', 'track', 'bridleway');
+	const isMajorRoad = ofClass('motorway', 'trunk', 'primary', 'secondary');
+
 	let view = $state<'2d' | '3d'>('3d');
 
 	// Each point's distance along the stage (km), for its elevation profile
@@ -166,12 +242,16 @@
 </script>
 
 <div class="flex flex-wrap gap-2 mb-2">
-	<Field label="Tiles" labelPlacement="left">
-		<ToggleGroup bind:value={tiles} variant="outline" size="sm" inset>
-			<ToggleOption value="map">Map</ToggleOption>
-			<ToggleOption value="satellite">Satellite</ToggleOption>
-		</ToggleGroup>
-	</Field>
+	<SelectField
+		label="Map"
+		labelPlacement="left"
+		options={maps.map(({ label, group }) => ({ label, value: label, group }))}
+		bind:value={mapLabel}
+		clearable={false}
+		toggleIcon={null}
+		stepper
+		class="w-72"
+	/>
 	<Field label="View" labelPlacement="left">
 		<ToggleGroup bind:value={view} variant="outline" size="sm" inset>
 			<ToggleOption value="2d">2D</ToggleOption>
@@ -226,17 +306,59 @@
 		<!-- Flat ground lit to its own colors (0.55 + 0.8 × sin 35°), slopes lighter or darker -->
 		<Light azimuth={300} altitude={35} intensity={0.8} />
 		<Light type="ambient" intensity={0.55} />
-		{#if tiles === 'map'}
-			<GeoTile
-				style="https://tiles.openfreemap.org/styles/liberty"
-				elevation={view === '3d' ? elevation : undefined}
-			/>
+		{#if map.tiles}
+			<GeoTile {...map.tiles} elevation={view === '3d' ? elevation : undefined} />
 		{:else}
 			<GeoTile
-				url={(x, y, z) => `https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`}
-				maxZoom={17}
+				url="https://tiles.openfreemap.org/planet"
+				format="mvt"
+				tileSize={512}
 				elevation={view === '3d' ? elevation : undefined}
-			/>
+				background="var(--color-surface-100)"
+			>
+				<GeoTileLayer
+					layer="landcover"
+					filter={ofClass('wood', 'forest')}
+					class="fill-green-600/25"
+				/>
+				<GeoTileLayer
+					layer="landcover"
+					filter={ofClass('grass', 'farmland', 'wetland')}
+					class="fill-lime-600/14"
+				/>
+				<GeoTileLayer
+					layer="landcover"
+					filter={ofClass('rock', 'sand')}
+					class="fill-stone-500/25"
+				/>
+				<GeoTileLayer layer="landcover" filter={ofClass('ice')} class="fill-sky-100/80" />
+				<GeoTileLayer layer="park" class="fill-green-600/12" />
+				<GeoTileLayer layer="water" filter={(f) => f.type === 'Polygon'} class="fill-sky-500/50" />
+				<GeoTileLayer layer="waterway" class="stroke-sky-500/50" />
+				<GeoTileLayer layer="building" class="fill-surface-content/15" />
+				<GeoTileLayer
+					layer="transportation"
+					filter={isTrail}
+					class="stroke-surface-content/45 [stroke-dasharray:3_2]"
+				/>
+				<GeoTileLayer
+					layer="transportation"
+					filter={(f) => !isTrail(f) && !isMajorRoad(f)}
+					class="stroke-surface-content/30"
+				/>
+				<GeoTileLayer
+					layer="transportation"
+					filter={isMajorRoad}
+					class="stroke-surface-content/50"
+					strokeWidth={1.5}
+				/>
+				<GeoTileLabels
+					layer="place"
+					filter={ofClass('city', 'town', 'village')}
+					occlude={{ padding: 16 }}
+					class="fill-surface-content/80 stroke-surface-100"
+				/>
+			</GeoTile>
 		{/if}
 		<!-- Without heights, laid onto the terrain -->
 		<Spline {data} x="long" y="lat" stroke="#ef4444" strokeWidth={4} />
@@ -262,18 +384,14 @@
 		{/if}
 	</WebGL>
 	<TransformContextControls />
-	<MapAttribution>
-		{#if view === '3d'}
-			Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> ·
-		{/if}
-		{#if tiles === 'map'}
-			Map: <a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-		{:else}
-			Imagery: <a href="https://versatiles.org/sources/">VersaTiles sources</a>,
-		{/if}
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<MapAttribution
+		credits={view === '3d'
+			? [
+					{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' },
+					...map.credits
+				]
+			: map.credits}
+	/>
 </Chart>
 
 <!-- The stage's elevation: hovering it marks where that is on the map, and clicking rides from there -->
