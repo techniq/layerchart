@@ -1639,20 +1639,6 @@
       "line": "<GeoPath"
     },
     {
-      "example": "globe-tiles-3d",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles-3d",
-      "lineNumber": 102,
-      "line": "<GeoPath geojson={{ type: 'Sphere' }} stroke={null} fill=\"var(--color-surface-200)\" />"
-    },
-    {
-      "example": "globe-tiles-3d",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles-3d",
-      "lineNumber": 106,
-      "line": "<GeoPath"
-    },
-    {
       "example": "planets",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/planets",

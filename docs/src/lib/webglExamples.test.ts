@@ -49,6 +49,23 @@ describe('toWebGL', () => {
 		).toBeNull();
 	});
 
+	it("draws a `GeoRaster` in WebGL, though LayerChart's needs a canvas layer", () => {
+		const imports =
+			"\timport { Chart, Layer, Points } from 'layerchart';\n\timport { GeoRaster } from 'layerchart/geo';";
+		const layers = (type: string) =>
+			`<Chart><Layer${type}><GeoRaster /></Layer><Layer type="svg"><Points /></Layer></Chart>`;
+		expect(
+			toWebGL(example(imports, layers(' type="canvas"')), new Set([...webgl, 'GeoRaster']))
+		).toContain(layers(''));
+		// Any other canvas layer stays one
+		expect(
+			toWebGL(
+				example(imports, '<Chart><Layer type="canvas"><Points /></Layer></Chart>'),
+				new Set([...webgl, 'GeoRaster'])
+			)
+		).toBeNull();
+	});
+
 	it('skips an example with components of its own, which could draw core marks', () => {
 		const source = example(
 			"\timport { Chart, Layer, Points } from 'layerchart';\n\timport Marks from './Marks.svelte';"

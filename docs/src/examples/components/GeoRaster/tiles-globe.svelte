@@ -14,83 +14,65 @@
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
 	const countries = feature(topology, topology.objects.countries);
 
-	const TILE_SIZE = 256;
-
-	let serviceUrl = $state<(x: number, y: number, z: number) => string>(
-		(x, y, z) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
-	);
+	let serviceUrl = $state<(x: number, y: number, z: number) => string>();
 	let attribution = $state<ComponentProps<typeof Attribution>['credits']>();
-	let doubleScale = $state(false);
 	let zoom = $state(2);
 
-	// Stitched Web Mercator mosaic: one canvas covering the full world at the
-	// selected zoom level. Re-fetched whenever `serviceUrl` or `zoom` changes.
-	let mosaic = $state<HTMLCanvasElement | null>(null);
+	/** The whole world's tiles at a zoom, stitched into one image */
+	async function stitch(url: NonNullable<typeof serviceUrl>, zoom: number) {
+		const across = 2 ** zoom;
+		const tiles = await Promise.all(
+			Array.from({ length: across * across }, async (_, i) => {
+				const tile = new Image();
+				tile.crossOrigin = 'anonymous';
+				tile.src = url(i % across, Math.floor(i / across), zoom);
+				await tile.decode().catch(() => {}); // Left blank
+				return tile;
+			})
+		);
 
+		const size = Math.max(...tiles.map((tile) => tile.naturalWidth));
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = across * size;
+		const context = canvas.getContext('2d')!;
+		tiles.forEach((tile, i) => {
+			if (!tile.naturalWidth) return;
+			context.drawImage(tile, (i % across) * size, Math.floor(i / across) * size, size, size);
+		});
+		return canvas;
+	}
+
+	let image = $state<HTMLCanvasElement>();
 	$effect(() => {
-		if (typeof window === 'undefined') return;
-		const url = serviceUrl;
-		const z = zoom;
-
-		let cancelled = false;
-
-		async function stitch() {
-			const tiles = 1 << z; // 2^z tiles per side
-			const size = tiles * TILE_SIZE;
-			const canvas = document.createElement('canvas');
-			canvas.width = size;
-			canvas.height = size;
-			const ctx = canvas.getContext('2d');
-			if (!ctx) return;
-
-			await Promise.all(
-				Array.from({ length: tiles }, (_, y) =>
-					Array.from({ length: tiles }, async (_, x) => {
-						const img = new Image();
-						img.crossOrigin = 'anonymous';
-						img.src = url(x, y, z);
-						try {
-							await img.decode();
-						} catch {
-							return;
-						}
-						if (cancelled) return;
-						ctx.drawImage(img, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-					})
-				).flat()
-			);
-
-			if (cancelled) return;
-			mosaic = canvas;
-		}
-
-		stitch();
-
+		if (!serviceUrl) return;
+		let latest = true;
+		stitch(serviceUrl, zoom).then((stitched) => {
+			if (latest) image = stitched;
+		});
 		return () => {
-			cancelled = true;
+			latest = false;
 		};
 	});
 
-	// Source projection for the mosaic: Web Mercator sized to exactly match the
-	// stitched canvas dimensions. Re-created when `zoom` changes.
-	const sourceProjection = $derived(() => {
-		const size = (1 << zoom) * TILE_SIZE;
-		return geoMercator()
-			.scale(size / (2 * Math.PI))
-			.translate([size / 2, size / 2])
-			.precision(0);
+	/** Where the tiles put each longitude and latitude on the image: Web Mercator, the size of it */
+	const sourceProjection = $derived.by(() => {
+		const size = image?.width ?? 0;
+		return () =>
+			geoMercator()
+				.scale(size / (2 * Math.PI))
+				.translate([size / 2, size / 2]);
 	});
 </script>
 
-<div class="grid grid-cols-[1fr_auto] gap-3 items-end mb-2">
-	<GeoTileControls bind:serviceUrl bind:attribution bind:doubleScale />
-	<RangeField label="Zoom" bind:value={zoom} min={0} max={4} step={1} />
+<div class="grid grid-cols-[1fr_auto] gap-3 items-end mb-2 screenshot-hidden">
+	<GeoTileControls bind:serviceUrl bind:attribution />
+	<RangeField label="Zoom" bind:value={zoom} min={0} max={3} />
 </div>
 
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: { type: 'Sphere' }
+		domain: { type: 'Sphere' }
 	}}
 	transform={{
 		mode: 'projection',
@@ -106,8 +88,8 @@
 	height={500}
 >
 	<Layer type="canvas">
-		{#if mosaic}
-			<GeoRaster image={mosaic} {sourceProjection} interpolate="bilinear" />
+		{#if image}
+			<GeoRaster {image} {sourceProjection} interpolate="bilinear" />
 		{/if}
 	</Layer>
 	<Layer type="svg">

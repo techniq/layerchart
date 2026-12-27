@@ -1,12 +1,21 @@
 <script lang="ts">
+	import type { ComponentProps } from 'svelte';
 	import { Attribution, Chart, GeoTile, WebGL, globe, perspective } from '@layerchart/webgl';
 	import { getSettings } from 'layerchart';
+	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
 
 	const settings = getSettings();
 
-	// Satellite imagery covers the whole world to zoom 12 (beyond, only where there are orthophotos)
-	const url = 'https://tiles.versatiles.org/tiles/satellite-raster/tiles.json';
+	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>();
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 </script>
+
+<GeoTileControls
+	bind:serviceUrl
+	bind:attribution
+	selected="ArcGIS:World Imagery"
+	class="mb-4 screenshot-hidden"
+/>
 
 <!-- The same tiles wrapped around the globe: sharper wherever the camera comes close.  Drag to
      turn it, and shift-scroll to zoom in -->
@@ -23,11 +32,13 @@
 		// Tip on round to the south pole, rather than stopping edge on
 		tiltExtent: [0, 180]
 	}}
-	geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }}
+	geo={{ projection: globe, domain: { type: 'Sphere' } }}
 	height={600}
 >
 	<WebGL>
-		<GeoTile {url} maxZoom={12} debug={settings.debug} />
+		{#if serviceUrl}
+			<GeoTile url={serviceUrl} {attribution} maxZoom={12} debug={settings.debug} />
+		{/if}
 	</WebGL>
 	<Attribution />
 </Chart>

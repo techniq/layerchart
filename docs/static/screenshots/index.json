@@ -3834,12 +3834,6 @@
           "height": 570
         },
         {
-          "name": "globe-tiles-3d",
-          "path": "/example/GeoRaster/globe-tiles-3d",
-          "checksum": "e568d620748691df542cbfc818776f00",
-          "height": 570
-        },
-        {
           "name": "planets",
           "path": "/example/GeoRaster/planets",
           "checksum": "ce27cb902e0321c8ee72dd98101a0795",

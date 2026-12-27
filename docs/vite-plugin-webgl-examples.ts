@@ -125,6 +125,12 @@ export function isNativeWebGL(source: string) {
 const IMPORT =
 	/^([ \t]*)import \{([^}]*)\} from '(layerchart|layerchart\/geo|layerchart\/graph|layerchart\/hierarchy|layerchart\/force)';?$/gm;
 
+/**
+ * A canvas layer that is one only because LayerChart's `GeoRaster` draws in no other, so the
+ * example can't leave its type out.  WebGL's draws in the chart's layer as other marks do.
+ */
+const CANVAS_ONLY_LAYER = /<Layer type="canvas">(?=(?:(?!<\/Layer>)[\s\S])*<GeoRaster\b)/g;
+
 /** Layers, which draw in their own way whatever the toggle (ex. an `Html` layer of labels) */
 const LAYERS = new Set(['Svg', 'Canvas', 'Html']);
 
@@ -132,7 +138,8 @@ const LAYERS = new Set(['Svg', 'Canvas', 'Html']);
  * An example's source with its components imported from `@layerchart/webgl`, or `null` if it
  * can't draw with WebGL
  */
-export function toWebGL(source: string, webglNames: Set<string>): string | null {
+export function toWebGL(original: string, webglNames: Set<string>): string | null {
+	const source = original.replace(CANVAS_ONLY_LAYER, '<Layer>');
 	// Something drawn in the chart's layer (`settings.layer`): a `<Layer>` with no `type`, a
 	// simplified chart, or a `Chart` drawing its `marks` in its own.  Layers of a given type (ex.
 	// `<Layer type="html">` labels) draw as they do whatever the toggle, so they're kept.

@@ -3765,13 +3765,6 @@
       "line": "<Chart"
     },
     {
-      "example": "globe-tiles-3d",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles-3d",
-      "lineNumber": 84,
-      "line": "<Chart"
-    },
-    {
       "example": "planets",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/planets",

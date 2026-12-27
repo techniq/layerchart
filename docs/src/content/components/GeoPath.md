@@ -54,4 +54,4 @@ d3-geo reads a polygon's outside ring clockwise, and the other way round as the 
 
 With the `globe` projection, features' lines draw over the sphere, and `{ type: 'Sphere' }` fills the globe itself (ex. beneath an image still loading).
 
-:example{ component="GeoRaster" name="globe-tiles-3d" }
+:example{ component="GeoRaster" name="globe-3d" }

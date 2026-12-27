@@ -57,4 +57,4 @@ The `globe` projection lays the map on a real sphere you can orbit. Fit it as an
 
 :example{ name="globe-textures-3d" }
 
-:example{ name="globe-tiles-3d" }
+For map tiles, use [GeoTile](/docs/components/GeoTile#detail-that-follows-the-camera), which wraps them around the globe and loads sharper ones as the camera comes close.

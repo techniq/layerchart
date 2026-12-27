@@ -7,6 +7,8 @@
 		serviceUrl = $bindable(),
 		/** Who the chosen service asks to be credited, for its `GeoTile` */
 		attribution = $bindable(),
+		/** The service and tileset chosen */
+		selected = $bindable('mapbox v1:streets-v11'),
 		...restProps
 	} = $props();
 
@@ -155,7 +157,6 @@
 		return services[selectedService][selectedTileset];
 	});
 
-	let selected = $state('mapbox v1:streets-v11');
 	$effect(() => {
 		serviceUrl = getServiceUrl(selected);
 		attribution = serviceAttribution[selected.split(':')[0]];
