@@ -44,7 +44,7 @@
 <Chart
 	geo={{
 		projection,
-		fitGeojson: selectedStateFeature
+		domain: selectedStateFeature
 	}}
 	height={600}
 >

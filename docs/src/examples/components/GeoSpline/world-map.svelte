@@ -31,7 +31,7 @@
 <Chart
 	geo={{
 		projection: geoNaturalEarth1,
-		fitGeojson: countries
+		domain: countries
 	}}
 	padding={{ top: 16, bottom: 16, left: 16, right: 16 }}
 	height={600}

@@ -125,7 +125,7 @@
 	</div>
 
 	<Chart
-		geo={{ projection: geoMercator, fitGeojson: line(data) }}
+		geo={{ projection: geoMercator, domain: line(data) }}
 		transform={{ mode: 'projection', scrollMode: 'scale' }}
 		padding={64}
 		height={600}

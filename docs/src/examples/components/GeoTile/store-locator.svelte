@@ -112,7 +112,7 @@
 	<Chart
 		bind:context
 		{data}
-		geo={{ projection: geoMercator, fitGeojson: allStores }}
+		geo={{ projection: geoMercator, domain: allStores }}
 		transform={{
 			mode: 'projection',
 			scrollMode: 'scale',

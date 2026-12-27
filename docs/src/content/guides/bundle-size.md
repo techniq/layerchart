@@ -70,7 +70,7 @@ Each sub-path also re-exports the layer-agnostic helpers you'd need alongside it
 <ChartCore data={countries}>
 	{#snippet children({ context })}
 		<Svg>
-			<GeoProjection projection={geoMercator} fitGeojson={countries}>
+			<GeoProjection projection={geoMercator} domain={countries}>
 				<GeoPath geojson={countries} fill="steelblue" />
 			</GeoProjection>
 		</Svg>

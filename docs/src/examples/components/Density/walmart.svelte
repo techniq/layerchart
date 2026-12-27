@@ -28,7 +28,7 @@
 	cScale={scaleSequential(interpolateYlGnBu)}
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	transform={{
 		mode: 'canvas',

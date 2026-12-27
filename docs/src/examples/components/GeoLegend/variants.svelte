@@ -18,7 +18,7 @@
 			<Chart
 				geo={{
 					projection: geoAlbersUsa,
-					fitGeojson: states
+					domain: states
 				}}
 				height={300}
 				padding={{ bottom: 60 }}

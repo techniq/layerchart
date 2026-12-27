@@ -46,7 +46,7 @@
 	data={teams}
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	transform={{
 		mode: 'canvas',

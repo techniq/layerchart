@@ -141,7 +141,7 @@
 <Chart
 	geo={{
 		projection,
-		fitGeojson: timezoneGeojson
+		domain: timezoneGeojson
 	}}
 	transform={projection === geoOrthographicGlobe
 		? {

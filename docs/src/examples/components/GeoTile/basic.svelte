@@ -36,7 +36,7 @@
 <Chart
 	geo={{
 		projection: geoMercator,
-		fitGeojson: selectedFeature
+		domain: selectedFeature
 	}}
 	clip
 	padding={{ left: 20, right: 10 }}

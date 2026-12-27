@@ -95,7 +95,7 @@
 	export { data };
 </script>
 
-<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500} padding={{ right: 40 }}>
+<Chart geo={{ projection: geoAlbersUsa, domain: states }} height={500} padding={{ right: 40 }}>
 	<Layer>
 		<GeoPath geojson={states} class="fill-surface-content/10 stroke-surface-100" />
 

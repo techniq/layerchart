@@ -44,7 +44,7 @@
 	cRange={['transparent', ...schemePuRd[8]]}
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: { type: 'Sphere' },
+		domain: { type: 'Sphere' },
 		rotate: { yaw: -40, pitch: -20, roll: 0 }
 	}}
 	transform={{ mode: 'projection' }}

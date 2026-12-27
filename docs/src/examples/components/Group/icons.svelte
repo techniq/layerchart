@@ -21,7 +21,7 @@
 <Chart
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	height={600}
 >

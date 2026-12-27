@@ -74,7 +74,7 @@
 	y="cy"
 	geo={{
 		projection,
-		fitGeojson: states
+		domain: states
 	}}
 	r="voteDiff"
 	rRange={[0, 50]}

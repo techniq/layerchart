@@ -91,7 +91,7 @@
 			<Chart
 				geo={{
 					projection,
-					fitGeojson: geojson
+					domain: geojson
 				}}
 				transform={{
 					mode: 'projection',

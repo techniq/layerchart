@@ -74,7 +74,7 @@
 
 <!-- Each state raised by its share of the vote -->
 <Chart
-	geo={{ projection: geoIdentity as unknown as () => GeoProjection, fitGeojson: states }}
+	geo={{ projection: geoIdentity as unknown as () => GeoProjection, domain: states }}
 	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
 	padding={24}

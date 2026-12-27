@@ -30,7 +30,7 @@
 	cDomain={[new Date(1970, 0, 1), new Date(2006, 0, 1)]}
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	padding={{ top: 56 }}
 	height={500}

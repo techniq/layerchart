@@ -156,7 +156,7 @@
 		// Tip on round to the south pole, rather than stopping edge on
 		tiltExtent: [0, 180]
 	}}
-	geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }}
+	geo={{ projection: globe, domain: { type: 'Sphere' } }}
 	height={500}
 >
 	<WebGL>

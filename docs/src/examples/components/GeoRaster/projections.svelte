@@ -49,7 +49,7 @@
 <Chart
 	geo={{
 		projection,
-		fitGeojson: { type: 'Sphere' }
+		domain: { type: 'Sphere' }
 	}}
 	padding={{ top: 10, bottom: 10, left: 10, right: 10 }}
 	height={500}

@@ -48,12 +48,12 @@
 			? // Alaska and Hawaii inset
 				{
 					projection: geoAlbersUsa,
-					fitGeojson: { type: 'FeatureCollection' as const, features: usStates }
+					domain: { type: 'FeatureCollection' as const, features: usStates }
 				}
 			: {
 					projection: () => geoConicEqualArea().parallels([30, 60]).rotate([96, 0]),
 					// The lower 48 and Canada's provinces up to 60°N (where their territories' logos are)
-					fitGeojson: {
+					domain: {
 						type: 'GeometryCollection' as const,
 						geometries: [
 							feature(usTopology, usTopology.objects.fit).geometry,

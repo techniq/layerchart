@@ -38,7 +38,7 @@
 		.sort((a, b) => b.stores - a.stores);
 	const radius = scaleSqrt([0, Math.max(...counts.values())], [6, 30]);
 
-	const fitGeojson = {
+	const domain = {
 		type: 'FeatureCollection' as const,
 		features: states.map((d) => d.state)
 	};
@@ -49,7 +49,7 @@
 <!-- How many stores each state has, and once zoomed in on one (click it), the stores -->
 <Chart
 	{data}
-	geo={{ projection: geoMercator, fitGeojson }}
+	geo={{ projection: geoMercator, domain }}
 	transform={{
 		mode: 'projection',
 		scrollMode: 'scale',

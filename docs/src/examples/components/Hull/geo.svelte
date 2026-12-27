@@ -24,7 +24,7 @@
 	y="latitude"
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	padding={20}
 	height={600}

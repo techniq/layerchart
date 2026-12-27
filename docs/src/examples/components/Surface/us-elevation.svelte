@@ -70,7 +70,7 @@
 	padding={24}
 	view={perspective({ rotate: 0, tilt: 45 })}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
-	geo={{ projection: geoAlbers, fitGeojson: conus }}
+	geo={{ projection: geoAlbers, domain: conus }}
 	cScale={scaleSequential(tints)}
 	zDomain={[0, 4400]}
 	zRange={({ height }) => [0, (height / 80) * exaggeration]}

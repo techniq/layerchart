@@ -57,7 +57,7 @@
 		// Zoom in no further than the camera stays above the map
 		scaleExtent: [0.5, 3]
 	}}
-	geo={{ projection, fitGeojson: { type: 'Sphere' } }}
+	geo={{ projection, domain: { type: 'Sphere' } }}
 	padding={{ top: 10, bottom: 10, left: 10, right: 10 }}
 	height={500}
 >

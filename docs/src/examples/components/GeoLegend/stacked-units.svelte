@@ -14,7 +14,7 @@
 <Chart
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	transform={{
 		mode: 'projection',

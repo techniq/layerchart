@@ -52,7 +52,7 @@
 <Chart
 	geo={{
 		projection,
-		fitGeojson: projection === geoMercator ? contiguousStates : states
+		domain: projection === geoMercator ? contiguousStates : states
 	}}
 	transform={{
 		mode: 'projection',

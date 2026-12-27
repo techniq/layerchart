@@ -62,7 +62,7 @@
 <Chart
 	geo={{
 		projection: config.projection,
-		fitGeojson: geojson,
+		domain: geojson,
 		rotate: config.rotate,
 		scale: config.scale
 	}}

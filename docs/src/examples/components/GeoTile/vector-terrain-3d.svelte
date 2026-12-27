@@ -77,26 +77,6 @@
 	let exaggeration = $state(1.5);
 
 	const place = $derived(places.find((p) => p.label === placeLabel)!);
-	/** The area as a polygon (its ring clockwise, as d3-geo reads an outside ring) */
-	const area = $derived.by(() => {
-		const [[west, south], [east, north]] = place.bounds;
-		return {
-			type: 'Feature' as const,
-			properties: {},
-			geometry: {
-				type: 'Polygon' as const,
-				coordinates: [
-					[
-						[west, south],
-						[west, north],
-						[east, north],
-						[east, south],
-						[west, south]
-					]
-				]
-			}
-		};
-	});
 
 	// The tiles' elevations set the `z` domain; the range turns that span into pixels at the map's
 	// own scale, so heights are true (times the exaggeration)
@@ -142,7 +122,7 @@
 		scrollMode: 'scale',
 		scrollActivationKey: 'shift'
 	}}
-	geo={{ projection: geoMercator, fitGeojson: area }}
+	geo={{ projection: geoMercator, domain: place.bounds }}
 	{zRange}
 	height={600}
 	class="rounded-sm bg-surface-200"

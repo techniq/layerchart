@@ -35,7 +35,7 @@
 	data={landPoints}
 	x={(d) => d[0]}
 	y={(d) => d[1]}
-	geo={{ projection: geoOrthographic, fitGeojson: { type: 'Sphere' } }}
+	geo={{ projection: geoOrthographic, domain: { type: 'Sphere' } }}
 	transform={{ mode: 'projection' }}
 	padding={8}
 	height={600}

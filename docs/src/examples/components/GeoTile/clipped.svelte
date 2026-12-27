@@ -35,7 +35,7 @@
 <Chart
 	geo={{
 		projection: geoMercator,
-		fitGeojson: selectedFeature
+		domain: selectedFeature
 	}}
 	height={600}
 >

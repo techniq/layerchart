@@ -30,7 +30,7 @@
 	y="latitude"
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	tooltipContext={{ mode: tooltipMode, debug: settings.debug, radius: tooltipRadius }}
 	height={600}

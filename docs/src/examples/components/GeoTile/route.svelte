@@ -287,7 +287,7 @@
 		scrollMode: 'scale',
 		scrollActivationKey: 'shift'
 	}}
-	geo={{ projection: geoMercator, fitGeojson: route }}
+	geo={{ projection: geoMercator, domain: route }}
 	{zRange}
 	height={600}
 	class="rounded-sm bg-surface-200"

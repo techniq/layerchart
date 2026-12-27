@@ -39,7 +39,7 @@
 	<Chart
 		geo={{
 			projection: geoMercator,
-			fitGeojson: filteredStates
+			domain: filteredStates
 		}}
 		transform={{
 			mode: 'projection',

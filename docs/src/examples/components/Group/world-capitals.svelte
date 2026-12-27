@@ -30,7 +30,7 @@
 	y="latitude"
 	geo={{
 		projection: geoNaturalEarth1,
-		fitGeojson: countries
+		domain: countries
 	}}
 	tooltipContext={{ mode: tooltipMode, debug: settings.debug, radius: tooltipRadius }}
 	height={600}

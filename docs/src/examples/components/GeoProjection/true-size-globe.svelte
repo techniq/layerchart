@@ -302,7 +302,7 @@
 				<div class="text-xs font-medium px-2 pt-1 text-surface-content/60">Region A</div>
 				<div class="h-52">
 					<Chart
-						geo={{ projection: geoOrthographic, fitGeojson: { type: 'Sphere' } }}
+						geo={{ projection: geoOrthographic, domain: { type: 'Sphere' } }}
 						transform={transformMotion}
 						bind:context={contextA}
 						padding={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -341,7 +341,7 @@
 				<div class="text-xs font-medium px-2 pt-1 text-surface-content/60">Region B</div>
 				<div class="h-52">
 					<Chart
-						geo={{ projection: geoOrthographic, fitGeojson: { type: 'Sphere' } }}
+						geo={{ projection: geoOrthographic, domain: { type: 'Sphere' } }}
 						transform={transformMotion}
 						bind:context={contextB}
 						padding={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -399,7 +399,7 @@
 				<Chart
 					geo={{
 						projection: geoAzimuthalEqualArea,
-						fitGeojson: { type: 'Sphere' }
+						domain: { type: 'Sphere' }
 					}}
 					transform={{
 						mode: 'canvas',

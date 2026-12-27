@@ -56,7 +56,7 @@
 <Chart
 	geo={{
 		projection,
-		fitGeojson: countries
+		domain: countries
 	}}
 	transform={{
 		mode: 'projection',

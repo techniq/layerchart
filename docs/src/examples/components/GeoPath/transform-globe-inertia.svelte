@@ -31,7 +31,7 @@
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: countries
+		domain: countries
 	}}
 	transform={{
 		mode: 'projection',

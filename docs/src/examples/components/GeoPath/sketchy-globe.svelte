@@ -45,7 +45,7 @@
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: land
+		domain: land
 	}}
 	transform={{ mode: 'projection' }}
 	ondragstart={timer.stop}
