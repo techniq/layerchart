@@ -3,6 +3,7 @@ import { createContext } from 'svelte';
 import {} from '$lib/components/TransformContext.svelte';
 import {
   createDefaultTransformState,
+  type TransformFitOptions,
   type TransformMode,
   type TransformScrollMode,
 } from '$lib/states/transform.svelte.js';
@@ -97,9 +98,16 @@ export type TransformContextValue = {
    * center of the view after zooming.
    *
    * @param rect - A rectangular region (in chart coordinates) that the view should scale to fit.
-   * If omitted, the scale defaults to 1 (no zoom).
+   * If omitted, the zoom stays as it is.
+   *
+   * @param options - Room to keep clear around it (`padding`), which sides to fit (`fit`), where
+   * it sits in the room it doesn't fill (`align`), and how far it may zoom in (`maxScale`).
    */
-  zoomTo(center: { x: number; y: number }, rect?: { width: number; height: number }): void;
+  zoomTo(
+    center: { x: number; y: number },
+    rect?: { width: number; height: number },
+    options?: TransformFitOptions
+  ): void;
 };
 
 const [_getTransformContext, _setTransformContext, _hasTransformContext] =

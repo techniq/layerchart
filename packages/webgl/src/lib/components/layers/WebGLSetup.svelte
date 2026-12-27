@@ -34,8 +34,10 @@
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
 
-  let { children, ignoreTransform = false }: { children?: Snippet; ignoreTransform?: boolean } =
-    $props();
+  let {
+    children,
+    ignoreTransform = false,
+  }: { children?: Snippet; ignoreTransform?: boolean | 'x' | 'y' } = $props();
 
   const ctx = getChartContext();
   const sceneState = getSceneContext();
@@ -191,7 +193,10 @@
   /** The transform last folded into `pan` */
   let applied = { scale: 1, x: 0, y: 0 };
 
-  /** The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`) */
+  /**
+   * The chart's `canvas` pan and zoom, or none (as for a layer with `ignoreTransform`, and turned
+   * in a `view`, one pinned along an axis)
+   */
   function panZoomState() {
     if (ignoreTransform) return { scale: 1, x: 0, y: 0 };
     const transform = ctx.transform;
@@ -750,15 +755,33 @@
    * the camera draws the part of its view the transform brings into the layer
    */
   function panZoomFlat() {
-    const panZoom = panZoomState();
-    const { scale: k, x, y } = panZoom;
-    sceneState.zoom = k;
-    sceneState.pan = { x, y };
+    const panZoom = panZoomFlatState();
+    const { scale, kx, ky, x, y } = panZoom;
+    sceneState.zoom = scale;
+    // (Along one axis only, map tiles are picked for the whole chart)
+    sceneState.pan = kx === ky ? { x, y } : { x: 0, y: 0 };
     sceneState.targetDistance = 0;
     // The middle of the plot area, on the floor
     const { width, height } = ctx.box;
-    sceneState.target.set((width / 2 - x) / k - width / 2, 0, (height / 2 - y) / k - height / 2);
+    sceneState.target.set((width / 2 - x) / kx - width / 2, 0, (height / 2 - y) / ky - height / 2);
     panZoomCamera(camera, panZoom, size.current, ctx.padding);
+  }
+
+  /**
+   * Flat, the chart's `canvas` pan and zoom along each axis: along one only for a layer pinned
+   * along the other (`ignoreTransform` of `'x'` or `'y'`), as the core layers draw it.  Labels grow
+   * with `scale`, so not with a zoom along one axis only.
+   */
+  function panZoomFlatState() {
+    const transform = ctx.transform;
+    if (ignoreTransform === true || transform.mode !== 'canvas') {
+      return { scale: 1, kx: 1, ky: 1, x: 0, y: 0 };
+    }
+    const k = transform.scale;
+    const { x, y } = transform.translate;
+    if (ignoreTransform === 'x') return { scale: 1, kx: 1, ky: k, x: 0, y };
+    if (ignoreTransform === 'y') return { scale: 1, kx: k, ky: 1, x, y: 0 };
+    return { scale: k, kx: k, ky: k, x, y };
   }
 
   /** Let labels re-project and walls / axes move to the sides away from the camera */

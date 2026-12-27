@@ -6,6 +6,7 @@
   import type { SVGAttributes } from 'svelte/elements';
   import { clsx } from 'clsx';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { RectState, rectMarkInfo, type RectProps } from './Rect.shared.svelte.js';
 
   let {
@@ -56,6 +57,8 @@
         c.dataMode
       ),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -73,7 +76,7 @@
       {@const RectBox = c.chartCtx.isometric!.RectBoxSvg!}
       <RectBox
         faces={item.faces}
-        attrs={rest}
+        attrs={attributes}
         dashArray={c.dashArrayAttr}
         style={{
           fill: resolvedFill,
@@ -89,7 +92,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <path
-        {...rest as unknown as SVGAttributes<SVGPathElement>}
+        {...attributes}
         d={pathData}
         fill={resolvedFill}
         fill-opacity={resolvedFillOpacity}
@@ -102,7 +105,7 @@
       />
     {:else}
       <rect
-        {...rest as any}
+        {...attributes}
         x={item.x}
         y={item.y}
         width={item.width}
@@ -124,7 +127,7 @@
   {@const RectBox = c.chartCtx.isometric!.RectBoxSvg!}
   <RectBox
     faces={c.pixelFaces}
-    attrs={rest}
+    attrs={attributes}
     dashArray={c.dashArrayAttr}
     style={{
       fill: c.staticFill,
@@ -140,7 +143,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <path
-    {...rest as unknown as SVGAttributes<SVGPathElement>}
+    {...attributes}
     d={c.pixelPathData}
     fill={c.staticFill}
     fill-opacity={c.staticFillOpacity}
@@ -153,7 +156,7 @@
   />
 {:else}
   <rect
-    {...rest as any}
+    {...attributes}
     x={c.motionX}
     y={c.motionY}
     width={c.motionWidth}

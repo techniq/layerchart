@@ -53,7 +53,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 774
     },
     {
       "name": "flame-graph",
@@ -112,7 +113,8 @@
         }
       ],
       "createdAt": "2026-07-21T18:21:59.000Z",
-      "updatedAt": "2026-07-21T18:23:36.000Z"
+      "updatedAt": "2026-07-21T18:23:36.000Z",
+      "height": 330
     },
     {
       "name": "horizontal",
@@ -166,7 +168,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 716
     },
     {
       "name": "sunburst",
@@ -215,7 +218,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 924
     },
     {
       "name": "vertical",
@@ -269,7 +273,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 716
     }
   ],
   "usage": [
@@ -309,5 +314,5 @@
       "line": "<Partition {hierarchy} bind:nodes orientation=\"vertical\" {padding} {round}>"
     }
   ],
-  "updatedAt": "2026-07-22T16:53:03.126Z"
+  "updatedAt": "2026-12-06T05:44:46.082Z"
 }

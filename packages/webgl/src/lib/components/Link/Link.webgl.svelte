@@ -5,13 +5,14 @@
 <script lang="ts">
   import { curveBumpX, curveBumpY } from 'd3-shape';
   import { BufferGeometry, Float32BufferAttribute, ShapeGeometry, ShapePath } from 'three';
-  import { getChartContext, isDataProp } from 'layerchart';
+  import { accessor, getChartContext, isDataProp } from 'layerchart';
   import { getMarkData } from 'layerchart/base';
   import {
     getLinkD3Path,
     getLinkPresetPath,
     getLinkRadialD3Path,
     getLinkRadialPresetPath,
+    linkNodeEdges,
   } from 'layerchart/utils/linkUtils';
   import { getSceneContext } from '../../contexts/scene.svelte.js';
   import { flattenPath } from '../../utils/path.js';
@@ -46,6 +47,8 @@
     curve: curveProp,
     sweep: sweepProp,
     orientation: orientationProp,
+    nodeWidth,
+    nodeHeight,
     radial: radialProp,
     marker,
     markerMid,
@@ -94,7 +97,7 @@
       (sankey ? (d: any) => ({ node: d.target, y: d.y1, isSource: false }) : (d: any) => d.target)
   );
   const x = $derived(
-    xProp ??
+    (xProp != null ? accessor(xProp) : undefined) ??
       (sankey
         ? (end: any) => (end.isSource ? end.node.x1 : end.node.x0)
         : radial
@@ -102,7 +105,7 @@
           : (node: any) => (orientation === 'horizontal' ? node.y : node.x))
   );
   const y = $derived(
-    yProp ??
+    (yProp != null ? accessor(yProp) : undefined) ??
       (sankey || radial
         ? (node: any) => node.y
         : (node: any) => (orientation === 'horizontal' ? node.x : node.y))
@@ -166,9 +169,27 @@
       ];
     }
     const [from, to] = [source(d), target(d)];
+    // From the edges facing each other with `nodeWidth` / `nodeHeight`
+    const edges = radial
+      ? null
+      : linkNodeEdges(
+          { x: x(from), y: y(from) },
+          { x: x(to), y: y(to) },
+          {
+            orientation,
+            nodeWidth,
+            nodeHeight,
+            sourceNode: sankey ? from?.node : from,
+            targetNode: sankey ? to?.node : to,
+          }
+        );
     return [
-      [x(from), z1 == null ? 0 : ctx.heightOf(d, z1)[1], y(from)],
-      [x(to), z2 == null ? 0 : ctx.heightOf(d, z2)[1], y(to)],
+      [
+        edges?.source.x ?? x(from),
+        z1 == null ? 0 : ctx.heightOf(d, z1)[1],
+        edges?.source.y ?? y(from),
+      ],
+      [edges?.target.x ?? x(to), z2 == null ? 0 : ctx.heightOf(d, z2)[1], edges?.target.y ?? y(to)],
     ];
   }
 

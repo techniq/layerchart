@@ -27,8 +27,14 @@ export type {
 } from 'layerchart';
 export { Chord, Dagre, Sankey } from 'layerchart/graph';
 export type { ChordProps, DagreProps, SankeyProps } from 'layerchart/graph';
-export { Pack, Partition, Tree, Treemap } from 'layerchart/hierarchy';
-export type { PackProps, PartitionProps, TreeProps, TreemapProps } from 'layerchart/hierarchy';
+export { Bracket, Pack, Partition, Tree, Treemap } from 'layerchart/hierarchy';
+export type {
+  BracketProps,
+  PackProps,
+  PartitionProps,
+  TreeProps,
+  TreemapProps,
+} from 'layerchart/hierarchy';
 export { GeoLegend, GeoProjection, GeoVisible } from 'layerchart/geo';
 export type { GeoLegendProps, GeoProjectionProps, GeoVisibleProps } from 'layerchart/geo';
 export { ForceSimulation } from 'layerchart/force';

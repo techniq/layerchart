@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "circle",
@@ -57,7 +58,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "color-scale",
@@ -86,7 +88,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "heatmap-3d",
@@ -119,8 +122,9 @@
           "line": "<Cell"
         }
       ],
-      "createdAt": "2026-12-05T20:20:14.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "createdAt": "2026-12-06T05:43:18.000Z",
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 472
     },
     {
       "name": "punchcard",
@@ -154,7 +158,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-13T11:30:54.000Z"
+      "updatedAt": "2026-04-13T11:30:54.000Z",
+      "height": 300
     },
     {
       "name": "rounded-insets",
@@ -183,7 +188,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -237,5 +243,5 @@
       "line": "<Cell x=\"x\" y=\"y\" fill=\"value\" insets={{ all: 1 }} />"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:14.969Z"
+  "updatedAt": "2026-12-06T05:44:45.116Z"
 }

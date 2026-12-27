@@ -217,3 +217,23 @@ describe('Text', () => {
     });
   });
 });
+
+describe('Text in an Html layer', () => {
+  it("stays on one line near the layer's right edge", async () => {
+    const lineHeight = async (x: number) => {
+      document.body.innerHTML = '';
+      render(TestHarness, {
+        chartProps: { width: 200, height: 100, padding: 0 },
+        layer: 'html',
+        layerProps: { center: false },
+        component: Text,
+        componentProps: { value: 'Round of 16', x, y: 50, class: 'edge-text' },
+      });
+      await expect.element(page.getByText('Round of 16')).toBeInTheDocument();
+      return document.querySelector('.edge-text')!.getBoundingClientRect().height;
+    };
+    const open = await lineHeight(10);
+    // 10px from the edge: no room for it, were it to shrink to fit
+    expect(await lineHeight(190)).toBeCloseTo(open, 0);
+  });
+});

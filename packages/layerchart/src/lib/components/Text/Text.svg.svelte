@@ -5,6 +5,7 @@
 <script lang="ts">
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
   import { createId } from '$lib/utils/createId.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { TextState, textMarkInfo, getPixelValue, type TextProps } from './Text.shared.svelte.js';
 
   const uid = $props.id();
@@ -48,6 +49,8 @@
     kind: 'mark',
     markInfo: () => textMarkInfo(rest as TextProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -62,7 +65,7 @@
     {@const dataRotateTransform = rotate ? `rotate(${rotate}, ${item.x}, ${item.y})` : ''}
     <svg x={dx ?? 0} y={dy ?? 0} {...rest.svgProps} class={['lc-text-svg', rest.svgProps?.class]}>
       <text
-        {...rest as any}
+        {...attributes}
         x={item.x}
         y={item.y}
         transform={[
@@ -102,7 +105,7 @@
         {/key}
       </defs>
       <text
-        {...rest as any}
+        {...attributes}
         bind:this={ref}
         dy={dy ?? 0}
         font-size={fontSize}
@@ -130,7 +133,7 @@
            inside positioned parents like `<Group>` or `<Arc>` even without
            explicit coordinates (matching `Text.canvas` / `Text.html`). -->
       <text
-        {...rest as any}
+        {...attributes}
         bind:this={ref}
         x={c.motionX}
         y={c.motionY}

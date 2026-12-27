@@ -2,6 +2,9 @@ name: Package PR
 
 on:
   push:
+    # PR branches publish from `pull_request` (which also posts the PR comment); publishing the
+    # same commit from `push` too gets a 409, as pkg.pr.new commit previews are immutable
+    branches: [main]
     # Generated files the bot PR from `update-generated.yml` changes.  Nothing here builds,
     # tests or packages them, so a PR (or merge) touching only these has nothing to check — and
     # skipping it means that PR doesn't wait on approval to run this
@@ -28,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4.0.0
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.x
           cache: pnpm

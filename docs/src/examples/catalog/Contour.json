@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 400
     },
     {
       "name": "sampled-interactive",
@@ -57,7 +58,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-03-31T15:09:10.000Z"
+      "updatedAt": "2026-03-31T15:09:10.000Z",
+      "height": 466
     },
     {
       "name": "volcano-3d",
@@ -81,7 +83,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 564
     },
     {
       "name": "volcano-filled",
@@ -110,7 +113,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     },
     {
       "name": "volcano-filled-interactive",
@@ -139,7 +143,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 466
     },
     {
       "name": "volcano-lines",
@@ -168,7 +173,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     }
   ],
   "usage": [
@@ -236,5 +242,5 @@
       "line": "<Contour"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:15.407Z"
+  "updatedAt": "2026-12-06T05:44:45.336Z"
 }

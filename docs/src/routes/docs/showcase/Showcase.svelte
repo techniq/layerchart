@@ -15,7 +15,7 @@
 		>
 			{#if site.image}
 				<a
-					href={site.homepageurl ?? site.repourl}
+					href={site.imageHref ?? site.homepageurl ?? site.repourl}
 					target="_blank"
 					class="block border-b border-primary/20"
 					tabindex="-1"

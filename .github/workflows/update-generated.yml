@@ -50,7 +50,7 @@ jobs:
       bundle: ${{ steps.changes.outputs.bundle }}
       visual: ${{ steps.changes.outputs.visual }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Everything is regenerated when run by hand, on the first run, or when this workflow changed
       - name: Compare with the last successful run
@@ -93,12 +93,12 @@ jobs:
     if: needs.changes.outputs.catalog == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # The catalog's `createdAt` / `updatedAt` come from each example's git history
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
@@ -151,7 +151,7 @@ jobs:
           git add -A docs/src/examples/catalog docs/static/screenshots
           git diff --cached --binary > /tmp/generated/catalog-and-screenshots.patch
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: generated-catalog-and-screenshots
           path: /tmp/generated/catalog-and-screenshots.patch
@@ -163,9 +163,9 @@ jobs:
     if: needs.changes.outputs.bundle == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
@@ -195,7 +195,7 @@ jobs:
           git add -A "$report"
           git diff --cached --binary > /tmp/generated/bundle-baseline.patch
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: generated-bundle-baseline
           path: /tmp/generated/bundle-baseline.patch
@@ -210,9 +210,9 @@ jobs:
     if: needs.changes.outputs.visual == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
@@ -262,7 +262,7 @@ jobs:
           git add -A docs/snapshots/baseline.json
           git diff --cached --binary > /tmp/generated/visual-baseline.patch
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: generated-visual-baseline
           path: /tmp/generated/visual-baseline.patch
@@ -284,11 +284,11 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: generated-*
           path: /tmp/generated
@@ -351,7 +351,7 @@ jobs:
       # With nothing changed, this closes an open PR (and deletes its branch) since `main` is
       # already current
       - name: Create or update PR
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: chore/update-generated

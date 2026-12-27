@@ -15,6 +15,7 @@ import { getGeoContext } from '$lib/contexts/geo.js';
 import type { ChartState } from '$lib/states/chart.svelte.js';
 import type { GeoState } from '$lib/states/geo.svelte.js';
 import { getLayerIsometric } from '$lib/contexts/isometric.js';
+import { getLayerStretch } from '$lib/contexts/layer.js';
 import { markLift, matrixToString, viewportMatrix as cancelView } from '$lib/utils/isometric.js';
 
 /**
@@ -357,8 +358,24 @@ export class TextState {
   geo: GeoState = getGeoContext();
   #layerIsometric = getLayerIsometric();
 
-  /** The `isometric` view to cancel about the text's anchor for `viewport`, or `null` for none */
-  viewportMatrix = $derived(this.#props.viewport ? cancelView(this.#layerIsometric()) : null);
+  #layerStretch = getLayerStretch();
+
+  /**
+   * What to cancel about the text's anchor, or `null` for nothing: the `isometric` view for
+   * `viewport`, and a layer's stretch along one axis (`ignoreTransform="y"`), so it keeps its size
+   */
+  viewportMatrix = $derived.by(() => {
+    const stretch = this.#layerStretch();
+    if (stretch) return { a: 1 / stretch.x, b: 0, c: 0, d: 1 / stretch.y, e: 0, f: 0 };
+    return this.#props.viewport ? cancelView(this.#layerIsometric()) : null;
+  });
+
+  /** `width` as the text measures it: stretched along with the layer it's in */
+  #width = $derived.by(() => {
+    const width = this.#props.width;
+    const stretch = this.#layerStretch();
+    return width != null && stretch ? width * stretch.x : width;
+  });
 
   /** `viewportMatrix` applied about `(x, y)` as an SVG `transform`, or `''` */
   viewportTransform(x: number | string, y: number | string) {
@@ -482,7 +499,7 @@ export class TextState {
       ? this.pathRef
         ? getPathLength(this.pathRef)
         : pathDataLength(this.#props.path)
-      : this.#props.width
+      : this.#width
   );
 
   #defaultTruncateOptions: TruncateTextOptions = $derived({
@@ -529,7 +546,7 @@ export class TextState {
 
   wordsByLines = $derived.by(() => {
     const props = this.#props;
-    const width = props.width;
+    const width = this.#width;
     const scaleToFit = props.scaleToFit ?? false;
     const lines = this.textValue.split('\n');
 
@@ -593,7 +610,7 @@ export class TextState {
     const props = this.#props;
     // About where the text is drawn, raised by `z`
     const { x, y } = this.#raise(props.x, props.y);
-    const width = props.width;
+    const width = this.#width;
     const scaleToFit = props.scaleToFit ?? false;
     if (
       scaleToFit &&

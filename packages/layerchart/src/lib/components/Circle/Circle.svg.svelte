@@ -5,6 +5,7 @@
 <script lang="ts">
   import { clsx } from 'clsx';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { CircleState, circleMarkInfo, type CircleProps } from './Circle.shared.svelte.js';
 
   let { ref: refProp = $bindable(), ...props }: CircleProps = $props();
@@ -25,6 +26,8 @@
     kind: 'mark',
     markInfo: () => circleMarkInfo(rest as CircleProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -36,7 +39,7 @@
     {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
     {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
     <circle
-      {...rest as any}
+      {...attributes}
       cx={item.cx}
       cy={item.cy}
       r={item.r}
@@ -52,7 +55,7 @@
   {/each}
 {:else}
   <circle
-    {...rest as any}
+    {...attributes}
     bind:this={ref}
     cx={c.motionCx}
     cy={c.motionCy}

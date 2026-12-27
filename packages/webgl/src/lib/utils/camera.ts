@@ -157,23 +157,26 @@ export function panTo(
   };
 }
 
-/** Have a flat layer's camera draw the part of its view a pan and zoom brings into the layer */
+/**
+ * Have a flat layer's camera draw the part of its view a pan and zoom brings into the layer, zoomed
+ * by `scale` or by each axis' own (`kx` and `ky`)
+ */
 export function panZoomCamera(
   camera: PerspectiveCamera | OrthographicCamera,
-  { scale: k, x, y }: PanZoom,
+  { scale, x, y, kx = scale, ky = scale }: PanZoom & { kx?: number; ky?: number },
   layer: { width: number; height: number },
   { left, top }: { left: number; top: number }
 ) {
-  if (k === 1 && x === 0 && y === 0) {
+  if (kx === 1 && ky === 1 && x === 0 && y === 0) {
     camera.clearViewOffset();
   } else {
     camera.setViewOffset(
       layer.width,
       layer.height,
-      left - (left + x) / k,
-      top - (top + y) / k,
-      layer.width / k,
-      layer.height / k
+      left - (left + x) / kx,
+      top - (top + y) / ky,
+      layer.width / kx,
+      layer.height / ky
     );
   }
   camera.updateProjectionMatrix();

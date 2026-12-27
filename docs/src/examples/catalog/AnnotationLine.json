@@ -18,7 +18,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T17:26:37.000Z"
+      "updatedAt": "2026-04-14T17:26:37.000Z",
+      "height": 300
     },
     {
       "name": "custom-label",
@@ -42,7 +43,8 @@
         }
       ],
       "createdAt": "2026-10-13T12:30:26.000Z",
-      "updatedAt": "2026-10-13T12:30:26.000Z"
+      "updatedAt": "2026-10-13T12:30:26.000Z",
+      "height": 300
     },
     {
       "name": "custom-line",
@@ -66,7 +68,8 @@
         }
       ],
       "createdAt": "2026-10-13T12:30:26.000Z",
-      "updatedAt": "2026-10-13T12:30:26.000Z"
+      "updatedAt": "2026-10-13T12:30:26.000Z",
+      "height": 300
     },
     {
       "name": "horizontal",
@@ -85,7 +88,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-14T17:26:37.000Z"
+      "updatedAt": "2026-04-14T17:26:37.000Z",
+      "height": 300
     },
     {
       "name": "horizontal-placement",
@@ -104,7 +108,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 370
     },
     {
       "name": "horizontal-with-range",
@@ -128,7 +133,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "playground",
@@ -152,7 +158,8 @@
         }
       ],
       "createdAt": "2026-04-21T13:52:18.000Z",
-      "updatedAt": "2026-04-21T13:52:18.000Z"
+      "updatedAt": "2026-04-21T13:52:18.000Z",
+      "height": 366
     },
     {
       "name": "sloped",
@@ -171,7 +178,8 @@
         }
       ],
       "createdAt": "2026-04-21T12:53:10.000Z",
-      "updatedAt": "2026-04-30T15:33:59.000Z"
+      "updatedAt": "2026-04-30T15:33:59.000Z",
+      "height": 370
     },
     {
       "name": "vertical",
@@ -190,7 +198,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     },
     {
       "name": "vertical-placement",
@@ -209,7 +218,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 370
     },
     {
       "name": "vertical-with-rotation",
@@ -228,7 +238,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 300
     }
   ],
   "usage": [
@@ -429,5 +440,5 @@
       "line": "<AnnotationLine"
     }
   ],
-  "updatedAt": "2026-10-16T16:15:12.598Z"
+  "updatedAt": "2026-12-06T05:44:44.689Z"
 }

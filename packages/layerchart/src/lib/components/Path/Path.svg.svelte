@@ -9,6 +9,7 @@
   import { clsx } from 'clsx';
   import { createControlledMotion } from '$lib/utils/motion.svelte.js';
   import { createId } from '$lib/utils/createId.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import Group from '../Group/Group.svelte';
   import MarkerWrapper from '../MarkerWrapper.svelte';
   import { PathState, type PathProps } from './Path.shared.svelte.js';
@@ -127,11 +128,13 @@
       });
     });
   }
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#key c.drawKey}
   <path
-    {...rest as any}
+    {...attributes}
     d={c.tweenedPathData}
     fill={fillProp}
     fill-opacity={fillOpacityProp}

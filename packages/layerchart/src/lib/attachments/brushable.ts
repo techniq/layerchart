@@ -84,6 +84,10 @@ export function brushable(options: BrushableOptions) {
  */
 export function brushGesture(options: BrushableOptions) {
   return function onPointerDown(event: PointerEvent, target?: Element) {
+    // Only the primary button drags, as in `d3-brush`.  Others are left to the browser (autoscroll,
+    // context menu), and Ctrl-click is a right-click on macOS.
+    if (event.button !== 0 || event.ctrlKey) return;
+
     // A brush's parts nest — the selection and its handles sit inside the region that creates a
     // new one — so the innermost takes the drag rather than every ancestor also claiming it
     event.stopPropagation();

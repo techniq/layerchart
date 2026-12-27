@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import { createId } from '$lib/utils/createId.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { ClipPathState, type ClipPathProps } from './ClipPath.shared.svelte.js';
 
   const uid = $props.id();
@@ -22,21 +23,25 @@
   );
 
   const url = $derived(`url(#${id})`);
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
-<defs>
-  <clipPath {id} {...rest}>
-    {#if clip}
-      {@render clip({ id })}
-    {:else if c.effectivePath}
-      <path d={c.effectivePath} clip-rule={rest.invert ? 'evenodd' : undefined} />
-    {/if}
+{#if !disabled}
+  <defs>
+    <clipPath {id} {...attributes}>
+      {#if clip}
+        {@render clip({ id })}
+      {:else if c.effectivePath}
+        <path d={c.effectivePath} clip-rule={rest.invert ? 'evenodd' : undefined} />
+      {/if}
 
-    {#if useId}
-      <use href="#{useId}" />
-    {/if}
-  </clipPath>
-</defs>
+      {#if useId}
+        <use href="#{useId}" />
+      {/if}
+    </clipPath>
+  </defs>
+{/if}
 
 {#if children}
   {#if disabled}

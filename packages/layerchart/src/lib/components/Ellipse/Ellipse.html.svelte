@@ -5,6 +5,7 @@
 <script lang="ts">
   import { clsx } from 'clsx';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { EllipseState, ellipseMarkInfo, type EllipseProps } from './Ellipse.shared.svelte.js';
 
   // `rotate` turns the ellipse below, and `z` raises it — not HTML attributes
@@ -17,6 +18,8 @@
     kind: 'mark',
     markInfo: () => ellipseMarkInfo(rest as EllipseProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -33,7 +36,7 @@
           ? '1px'
           : undefined}
     <div
-      {...rest as any}
+      {...attributes}
       style:position="absolute"
       style:left="{item.cx}px"
       style:top="{item.cy}px"
@@ -52,7 +55,7 @@
   {/each}
 {:else}
   <div
-    {...rest as any}
+    {...attributes}
     style:position="absolute"
     style:left="{c.motionCx}px"
     style:top="{c.motionCy}px"

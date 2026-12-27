@@ -29,19 +29,26 @@ jobs:
 
     steps:
       - name: Download comment artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: bundle-analysis-comment
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ./comment-data
 
-      - name: Read PR number
+      # Looked up rather than passed in the artifact, whose contents a fork controls.
+      # (`workflow_run.pull_requests` is empty for pull requests from forks)
+      - name: Find the pull request
         id: pr
-        run: echo "number=$(cat ./comment-data/pr-number.txt)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=all -f head="$HEAD" --jq '.[0].number // error("no pull request found")')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
 
       - name: Find existing comment
-        uses: peter-evans/find-comment@v3
+        uses: peter-evans/find-comment@v4
         id: existing-comment
         with:
           issue-number: ${{ steps.pr.outputs.number }}
@@ -49,7 +56,7 @@ jobs:
           body-includes: "## Bundle Size Analysis"
 
       - name: Update or create comment
-        uses: peter-evans/create-or-update-comment@v4
+        uses: peter-evans/create-or-update-comment@v5
         with:
           comment-id: ${{ steps.existing-comment.outputs.comment-id }}
           issue-number: ${{ steps.pr.outputs.number }}

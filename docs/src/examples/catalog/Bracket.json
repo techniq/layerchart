@@ -1,0 +1,280 @@
+{
+  "component": "Bracket",
+  "examples": [
+    {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/Bracket/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 13,
+          "line": "<Chart height={360}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 14,
+          "line": "<Layer>"
+        },
+        {
+          "component": "Bracket",
+          "lineNumber": 15,
+          "line": "<Bracket {data}>"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 19,
+          "line": "<Link"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 32,
+          "line": "<Group x={node.x - cardWidth / 2} y={node.y - cardHeight / 2}>"
+        },
+        {
+          "component": "Rect",
+          "lineNumber": 33,
+          "line": "<Rect"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 40,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 360
+    },
+    {
+      "name": "byes",
+      "title": "byes",
+      "path": "/docs/components/Bracket/byes",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 15,
+          "line": "<Chart height={320}>"
+        },
+        {
+          "component": "Bracket",
+          "lineNumber": 16,
+          "line": "<Bracket {data}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 19,
+          "line": "<Layer type=\"svg\">"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 21,
+          "line": "<Link"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 36,
+          "line": "<Group"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 320
+    },
+    {
+      "name": "direction",
+      "title": "direction",
+      "path": "/docs/components/Bracket/direction",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 85,
+          "line": "<Chart"
+        },
+        {
+          "component": "Bracket",
+          "lineNumber": 96,
+          "line": "<Bracket {data} round=\"round\" {direction}>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 100,
+          "line": "<Layer type=\"svg\" pointerEvents={false}>"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 103,
+          "line": "<Link"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 123,
+          "line": "<Group"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 149,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 492
+    },
+    {
+      "name": "hierarchy",
+      "title": "hierarchy",
+      "path": "/docs/components/Bracket/hierarchy",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 28,
+          "line": "<Chart height={240}>"
+        },
+        {
+          "component": "Bracket",
+          "lineNumber": 29,
+          "line": "<Bracket hierarchy={data} direction=\"mirrored\">"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 31,
+          "line": "<Layer type=\"svg\">"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 33,
+          "line": "<Link"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 48,
+          "line": "<Group"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 240
+    },
+    {
+      "name": "large",
+      "title": "large",
+      "path": "/docs/components/Bracket/large",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 101,
+          "line": "<Chart"
+        },
+        {
+          "component": "Bracket",
+          "lineNumber": 122,
+          "line": "<Bracket {data} round=\"round\" {direction} nodeSize={[columnWidth, cardHeight + 12]} bind:layout>"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 124,
+          "line": "<Layer type=\"svg\" pointerEvents={false}>"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 127,
+          "line": "<Link"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 147,
+          "line": "<Group"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 173,
+          "line": "<Text"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 552
+    },
+    {
+      "name": "play-in",
+      "title": "play in",
+      "path": "/docs/components/Bracket/play-in",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 15,
+          "line": "<Chart height={480}>"
+        },
+        {
+          "component": "Bracket",
+          "lineNumber": 16,
+          "line": "<Bracket {data} round=\"round\">"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 19,
+          "line": "<Layer type=\"svg\">"
+        },
+        {
+          "component": "Link",
+          "lineNumber": 21,
+          "line": "<Link"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 36,
+          "line": "<Group"
+        }
+      ],
+      "createdAt": "2026-12-14T04:15:21.000Z",
+      "updatedAt": "2026-12-14T04:15:21.000Z",
+      "height": 480
+    }
+  ],
+  "usage": [
+    {
+      "example": "basic",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/basic",
+      "lineNumber": 15,
+      "line": "<Bracket {data}>"
+    },
+    {
+      "example": "byes",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/byes",
+      "lineNumber": 16,
+      "line": "<Bracket {data}>"
+    },
+    {
+      "example": "direction",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/direction",
+      "lineNumber": 96,
+      "line": "<Bracket {data} round=\"round\" {direction}>"
+    },
+    {
+      "example": "hierarchy",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/hierarchy",
+      "lineNumber": 29,
+      "line": "<Bracket hierarchy={data} direction=\"mirrored\">"
+    },
+    {
+      "example": "large",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/large",
+      "lineNumber": 122,
+      "line": "<Bracket {data} round=\"round\" {direction} nodeSize={[columnWidth, cardHeight + 12]} bind:layout>"
+    },
+    {
+      "example": "play-in",
+      "component": "Bracket",
+      "path": "/docs/components/Bracket/play-in",
+      "lineNumber": 16,
+      "line": "<Bracket {data} round=\"round\">"
+    }
+  ],
+  "updatedAt": "2026-12-14T04:23:01.315Z"
+}

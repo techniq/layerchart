@@ -28,7 +28,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "canvas-mode",
@@ -57,7 +58,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "stacked-units",
@@ -86,7 +88,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "tick-format",
@@ -115,7 +118,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "ticks",
@@ -144,7 +148,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 500
     },
     {
       "name": "variants",
@@ -173,7 +178,8 @@
         }
       ],
       "createdAt": "2026-04-08T22:40:53.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 672
     }
   ],
   "usage": [
@@ -234,5 +240,5 @@
       "line": "<GeoLegend units=\"mi\" referenceScale={1300} placement=\"bottom-left\" class=\"m-2\" />"
     }
   ],
-  "updatedAt": "2026-04-30T15:36:24.962Z"
+  "updatedAt": "2026-12-06T05:44:45.556Z"
 }

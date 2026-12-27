@@ -35,9 +35,11 @@
 
     /**
      * Draw unmoved by the chart's `canvas` pan and zoom, as the core layers' `ignoreTransform`
-     * (ex. marks laid out by a `GeoProjection` of their own, already scaled by the transform)
+     * (ex. marks laid out by a `GeoProjection` of their own, already scaled by the transform).
+     * `'x'` or `'y'` pins it along that axis only, following the pan and zoom along the other (ex.
+     * headers along the top); turned in a `view`, it's drawn unmoved.
      */
-    ignoreTransform?: boolean;
+    ignoreTransform?: boolean | 'x' | 'y';
 
     children?: Snippet;
   };
@@ -51,6 +53,7 @@
   import { Canvas } from '@threlte/core';
   import { NoToneMapping, PCFShadowMap, WebGLRenderer } from 'three';
   import { getChartContext } from 'layerchart';
+  import { elementAttributes } from 'layerchart/utils/attributes';
 
   import {
     SceneState,
@@ -189,6 +192,8 @@
       scheme.removeEventListener('change', rethemed);
     };
   });
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 <div
@@ -197,7 +202,7 @@
   class:disablePointerEvents={pointerEvents === false}
   style:z-index={zIndex}
   style:visibility={sceneState.fitted ? undefined : 'hidden'}
-  {...restProps}
+  {...attributes}
 >
   {#if onScreen && transformReady}
     <Canvas

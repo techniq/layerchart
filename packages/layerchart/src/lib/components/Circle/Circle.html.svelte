@@ -6,6 +6,7 @@
   import { clsx } from 'clsx';
   import { matrixToString } from '$lib/utils/isometric.js';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
   import { CircleState, circleMarkInfo, type CircleProps } from './Circle.shared.svelte.js';
 
   // Consumed by `CircleState`, not HTML attributes
@@ -34,6 +35,8 @@
     kind: 'mark',
     markInfo: () => circleMarkInfo(rest as CircleProps, c.dataMode),
   });
+
+  const attributes = $derived(elementAttributes(rest));
 </script>
 
 {#if c.dataMode}
@@ -50,7 +53,7 @@
           ? '1px'
           : undefined}
     <div
-      {...rest as any}
+      {...attributes}
       style:position="absolute"
       style:left="{item.cx}px"
       style:top="{item.cy}px"
@@ -69,7 +72,7 @@
   {/each}
 {:else}
   <div
-    {...rest as any}
+    {...attributes}
     style:position="absolute"
     style:left="{c.motionCx}px"
     style:top="{c.motionCy}px"

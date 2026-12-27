@@ -144,7 +144,7 @@ By default, scroll/wheel events are processed immediately. To prevent accidental
 | `'control'` | Control                           |
 | `'shift'`   | Shift                             |
 
-When set, scroll events without the key held are ignored (no `preventDefault`), allowing normal page scrolling.
+When set, scroll events without the key held are ignored (no `preventDefault`), allowing normal page scrolling. A trackpad pinch still zooms the chart rather than the page: it arrives as a wheel with the control key held.
 
 :example{ component="TransformContext" name="scroll-activation-key" }
 
@@ -152,9 +152,9 @@ When set, scroll events without the key held are ignored (no `preventDefault`), 
 
 - **Drag** — pan (click and drag to move the view)
 - **Shift + drag** — on a chart with a [`view`](/docs/guides/views) (ex. `isometric`), turn the view instead. `drag: 'rotate'` swaps the two, and `dragSwitchKey` changes the key (see [Dragging the view](/docs/guides/isometric#dragging-the-view))
-- **Double-click** — zoom in 2x at the click point
+- **Double-click** — zoom in 2x at the click point, except on a link, button or form control inside the chart
 - **Shift + double-click** — zoom out 0.5x
-- **Trackpad pinch** — detected as ctrl+wheel events, always zooms regardless of scroll mode
+- **Trackpad pinch** — detected as ctrl+wheel events, always zooms regardless of scroll mode or `scrollActivationKey`
 - **Touch pinch** — two fingers zoom and pan together (see below)
 - **Trackpad horizontal scroll** — pans horizontally in domain mode
 
@@ -211,6 +211,25 @@ Prefer it to calling `zoomToBrush()` once the chart has mounted. Transform suppo
 
 :example{ component="LineChart" name="persist-brush-zoom" }
 
+### Opening fitted
+
+`initial` works out where the view opens once the chart has a size, and is where `reset()` (and the controls' reset button) returns to. It's handed the plot's `width` and `height`, and `fit` to bring a rect (in the marks' own coordinates) into view the way [`zoomTo`](#zoomto-for-feature-zoom) does:
+
+```svelte
+<Chart
+	transform={{
+		mode: 'canvas',
+		initial: ({ fit }) => fit(layout, { padding: { right: 48 }, maxScale: 1 })
+	}}
+/>
+```
+
+It runs again when what it reads changes (ex. new data), easing to the new view, but not when the chart is resized, which would undo the reader's pan and zoom. `reset()` fits the size the chart is at then. Like `initialDomain`, it's part of the first render.
+
+:example{ component="Bracket" name="large" }
+
+In `canvas` and `domain` modes, pan and zoom set on `context.transform` before transform support has loaded (`setScale()`, `setTranslate()`, `zoomTo()`) are held and painted meanwhile, then taken up once it loads, rather than dropped.
+
 ## Programmatic control
 
 Access the transform state via the chart context to control zoom/pan from code:
@@ -231,16 +250,16 @@ Use `setScale()` and `reset()` to build animated zoom controls, like this solar 
 
 ### Methods
 
-| Method                          | Description                               |
-| ------------------------------- | ----------------------------------------- |
-| `zoomIn()`                      | Zoom in by 1.25x from center              |
-| `zoomOut()`                     | Zoom out by 0.8x from center              |
-| `reset()`                       | Restore initial scale and translate       |
-| `translateCenter()`             | Center the view, keeping the zoom         |
-| `zoomTo(center, rect?)`         | Zoom to fit a point or bounding rectangle |
-| `setScale(value, options?)`     | Set scale directly                        |
-| `setTranslate(point, options?)` | Set translate directly                    |
-| `setScrollMode(mode)`           | Change scroll mode at runtime             |
+| Method                            | Description                                         |
+| --------------------------------- | --------------------------------------------------- |
+| `zoomIn()`                        | Zoom in by 1.25x from center                        |
+| `zoomOut()`                       | Zoom out by 0.8x from center                        |
+| `reset()`                         | Restore initial scale and translate                 |
+| `translateCenter()`               | Center the view, keeping the zoom                   |
+| `zoomTo(center, rect?, options?)` | Zoom to fit a bounding rectangle, or center a point |
+| `setScale(value, options?)`       | Set scale directly                                  |
+| `setTranslate(point, options?)`   | Set translate directly                              |
+| `setScrollMode(mode)`             | Change scroll mode at runtime                       |
 
 ### Properties
 
@@ -266,6 +285,12 @@ A common pattern for maps and hierarchical layouts is to zoom to a specific feat
 		context.transform.zoomTo({ x, y }, { width: right - left + 20, height: bottom - top + 20 });
 	}}
 />
+```
+
+`options` keep room clear around it (`padding`, a number or per side, ex. `{ right: 48 }` beside zoom controls), fit only one side (`fit: 'width'` or `'height'`, letting the other run on), place it in the room it doesn't fill (`align: 'start' | 'center' | 'end'`, or per axis as `{ x, y }`), and cap how far it zooms in (`maxScale`):
+
+```ts
+context.transform.zoomTo({ x, y }, { width, height }, { padding: 20, maxScale: 4 });
 ```
 
 Click a state to zoom into it using projection-based `setScale` and `setTranslate`:
@@ -550,37 +575,38 @@ The `TransformContextControls` component provides a UI overlay with zoom buttons
 </Chart>
 ```
 
-It supports placement (`'top-left'`, `'top-right'`, `'bottom-left'`, etc.), orientation (`'horizontal'` or `'vertical'`), and selective display of controls via the `show` prop.
+It supports placement (`'top-left'`, `'top-right'`, `'bottom-left'`, etc.), orientation (`'horizontal'` or `'vertical'`), and selective display of controls via the `show` prop. Given `bounds`, the extent of what's drawn, it adds a "Zoom to fit" button, which brings all of it into view clear of the controls.
 
 On an `isometric` chart, it also has a menu to pick what a drag does: pan or turn the view (`transform.drag`).
 
 ## Quick reference
 
-| Use case               | Configuration                                             | Example                                                                                 |
-| ---------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Pan/zoom a time series | `transform={{ mode: 'domain', axis: 'x' }}`               | [pan-zoom](/docs/components/BarChart/pan-zoom)                                          |
-| Pan/zoom categories    | `transform={{ mode: 'domain', axis: 'x' }}` (band scale)  | [pan-zoom-band](/docs/components/BarChart/pan-zoom-band)                                |
-| Pan/zoom both axes     | `transform={{ mode: 'domain', scaleExtent: [1, 40] }}`    | [pan-zoom-axes](/docs/components/TransformContext/pan-zoom-axes)                        |
-| Limit zoom depth       | `scaleExtent: [1, 10]`                                    | [pan-zoom-scale-extent](/docs/components/BarChart/pan-zoom-scale-extent)                |
-| Keep data in view      | `domainExtent: { x: { min: 'data', max: 'data' } }`       | [pan-zoom-domain-extent](/docs/components/LineChart/pan-zoom-domain-extent)             |
-| Minimum visible range  | `domainExtent: { x: { minRange: 7 * 86400000 } }`         | [pan-zoom-domain-extent](/docs/components/LineChart/pan-zoom-domain-extent)             |
-| Pan/zoom a map (CSS)   | `transform={{ mode: 'canvas', scrollMode: 'scale' }}`     | [transform-canvas](/docs/components/GeoPath/transform-canvas)                           |
-| Pan/zoom a map (geo)   | `transform={{ mode: 'projection', scrollMode: 'scale' }}` | [transform-projection](/docs/components/GeoPath/transform-projection)                   |
-| World map (CSS)        | Canvas mode + world countries                             | [transform-world-canvas](/docs/components/GeoPath/transform-world-canvas)               |
-| World map (geo)        | Projection mode + world countries                         | [transform-world-projection](/docs/components/GeoPath/transform-world-projection)       |
-| Globe rotation         | `transform={{ mode: 'projection' }}` (auto-detected)      | [translucent-globe](/docs/components/GeoPath/translucent-globe)                         |
-| Geo map zoom limits    | `scaleExtent: [1, 8]`                                     | [transform-canvas-scale-extent](/docs/components/GeoPath/transform-canvas-scale-extent) |
-| Globe pitch clamping   | `tiltExtent: [-90, 90]`                                   | [transform-globe-constrain](/docs/components/GeoPath/transform-globe-constrain)         |
-| Limit turning a view   | `rotateExtent: [-90, 0]`, `tiltExtent: [30, 80]`          | [isometric](/docs/guides/isometric#dragging-the-view)                                   |
-| Brush-to-zoom          | `brush` + `transform={{ mode: 'domain' }}`                | [brush-pan-zoom](/docs/components/LineChart/brush-pan-zoom)                             |
-| Brush-to-zoom (band)   | `brush` + `transform` on band scale                       | [brush-pan-zoom-band](/docs/components/BarChart/brush-pan-zoom-band)                    |
-| Overview brush         | Separate chart with `brush.x` synced to `context.xDomain` | [pan-zoom-with-overview](/docs/components/LineChart/pan-zoom-with-overview)             |
-| Programmatic zoom only | `disablePointer: true` with `zoomTo()` calls              | [basic](/docs/components/Pack/basic)                                                    |
-| Animated transforms    | `motion: { type: 'tween', duration: 800 }`                | [basic](/docs/components/Pack/basic)                                                    |
-| Dynamic data loading   | Derive data from `context.xDomain` visible range          | [pan-zoom-dynamic-data](/docs/components/LineChart/pan-zoom-dynamic-data)               |
-| Drag inertia           | `inertia: true` with `motion: 'spring'`                   | [transform-globe-inertia](/docs/components/GeoPath/transform-globe-inertia)             |
-| Require key to scroll  | `scrollActivationKey: 'meta'`                             | [scroll-activation-key](/docs/components/TransformContext/scroll-activation-key)        |
-| Disable touch pinch    | `pinch: false`                                            | enabled by default for all modes                                                        |
+| Use case                | Configuration                                             | Example                                                                                 |
+| ----------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Pan/zoom a time series  | `transform={{ mode: 'domain', axis: 'x' }}`               | [pan-zoom](/docs/components/BarChart/pan-zoom)                                          |
+| Pan/zoom categories     | `transform={{ mode: 'domain', axis: 'x' }}` (band scale)  | [pan-zoom-band](/docs/components/BarChart/pan-zoom-band)                                |
+| Pan/zoom both axes      | `transform={{ mode: 'domain', scaleExtent: [1, 40] }}`    | [pan-zoom-axes](/docs/components/TransformContext/pan-zoom-axes)                        |
+| Limit zoom depth        | `scaleExtent: [1, 10]`                                    | [pan-zoom-scale-extent](/docs/components/BarChart/pan-zoom-scale-extent)                |
+| Keep data in view       | `domainExtent: { x: { min: 'data', max: 'data' } }`       | [pan-zoom-domain-extent](/docs/components/LineChart/pan-zoom-domain-extent)             |
+| Minimum visible range   | `domainExtent: { x: { minRange: 7 * 86400000 } }`         | [pan-zoom-domain-extent](/docs/components/LineChart/pan-zoom-domain-extent)             |
+| Pan/zoom a map (CSS)    | `transform={{ mode: 'canvas', scrollMode: 'scale' }}`     | [transform-canvas](/docs/components/GeoPath/transform-canvas)                           |
+| Pan/zoom a map (geo)    | `transform={{ mode: 'projection', scrollMode: 'scale' }}` | [transform-projection](/docs/components/GeoPath/transform-projection)                   |
+| World map (CSS)         | Canvas mode + world countries                             | [transform-world-canvas](/docs/components/GeoPath/transform-world-canvas)               |
+| World map (geo)         | Projection mode + world countries                         | [transform-world-projection](/docs/components/GeoPath/transform-world-projection)       |
+| Globe rotation          | `transform={{ mode: 'projection' }}` (auto-detected)      | [translucent-globe](/docs/components/GeoPath/translucent-globe)                         |
+| Geo map zoom limits     | `scaleExtent: [1, 8]`                                     | [transform-canvas-scale-extent](/docs/components/GeoPath/transform-canvas-scale-extent) |
+| Globe pitch clamping    | `tiltExtent: [-90, 90]`                                   | [transform-globe-constrain](/docs/components/GeoPath/transform-globe-constrain)         |
+| Limit turning a view    | `rotateExtent: [-90, 0]`, `tiltExtent: [30, 80]`          | [isometric](/docs/guides/isometric#dragging-the-view)                                   |
+| Brush-to-zoom           | `brush` + `transform={{ mode: 'domain' }}`                | [brush-pan-zoom](/docs/components/LineChart/brush-pan-zoom)                             |
+| Brush-to-zoom (band)    | `brush` + `transform` on band scale                       | [brush-pan-zoom-band](/docs/components/BarChart/brush-pan-zoom-band)                    |
+| Overview brush          | Separate chart with `brush.x` synced to `context.xDomain` | [pan-zoom-with-overview](/docs/components/LineChart/pan-zoom-with-overview)             |
+| Programmatic zoom only  | `disablePointer: true` with `zoomTo()` calls              | [basic](/docs/components/Pack/basic)                                                    |
+| Open fitted to a layout | `initial: ({ fit }) => fit(layout, { padding: 16 })`      | [large](/docs/components/Bracket/large)                                                 |
+| Animated transforms     | `motion: { type: 'tween', duration: 800 }`                | [basic](/docs/components/Pack/basic)                                                    |
+| Dynamic data loading    | Derive data from `context.xDomain` visible range          | [pan-zoom-dynamic-data](/docs/components/LineChart/pan-zoom-dynamic-data)               |
+| Drag inertia            | `inertia: true` with `motion: 'spring'`                   | [transform-globe-inertia](/docs/components/GeoPath/transform-globe-inertia)             |
+| Require key to scroll   | `scrollActivationKey: 'meta'`                             | [scroll-activation-key](/docs/components/TransformContext/scroll-activation-key)        |
+| Disable touch pinch     | `pinch: false`                                            | enabled by default for all modes                                                        |
 
 ## API reference
 

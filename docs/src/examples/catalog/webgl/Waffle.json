@@ -18,7 +18,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 246
     },
     {
       "name": "band-padding",
@@ -37,7 +38,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 468
     },
     {
       "name": "basic",
@@ -56,7 +58,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 400
     },
     {
       "name": "circular-cells",
@@ -75,7 +78,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 400
     },
     {
       "name": "custom-symbol",
@@ -104,7 +108,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 400
     },
     {
       "name": "horizontal",
@@ -123,7 +128,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 400
     },
     {
       "name": "months",
@@ -142,7 +148,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 140
     },
     {
       "name": "olympians-by-birth-year",
@@ -161,7 +168,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 468
     },
     {
       "name": "olympians-by-sex",
@@ -180,7 +188,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 400
     },
     {
       "name": "olympians-weight-by-sex",
@@ -199,7 +208,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 400
     },
     {
       "name": "penguins",
@@ -218,7 +228,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 400
     },
     {
       "name": "stacked",
@@ -237,7 +248,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-10-12T02:24:42.000Z"
+      "updatedAt": "2026-10-12T02:24:42.000Z",
+      "height": 400
     },
     {
       "name": "survey",
@@ -266,7 +278,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 360
     },
     {
       "name": "unit-multiple",
@@ -285,7 +298,8 @@
         }
       ],
       "createdAt": "2026-05-08T16:22:57.000Z",
-      "updatedAt": "2026-05-08T16:22:57.000Z"
+      "updatedAt": "2026-05-08T16:22:57.000Z",
+      "height": 468
     }
   ],
   "usage": [
@@ -395,5 +409,5 @@
       "line": "<Waffle fill=\"var(--color-info)\" {unit} {multiple} {round} tooltip />"
     }
   ],
-  "updatedAt": "2026-12-02T05:08:19.024Z"
+  "updatedAt": "2026-12-06T05:44:51.047Z"
 }

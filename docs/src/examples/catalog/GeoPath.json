@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     },
     {
       "name": "bubble-map",
@@ -87,7 +88,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     },
     {
       "name": "choropleth",
@@ -121,7 +123,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-11-24T00:32:44.000Z"
+      "updatedAt": "2026-11-24T00:32:44.000Z",
+      "height": 600
     },
     {
       "name": "eclipses-globe",
@@ -160,7 +163,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 658
     },
     {
       "name": "election-3d",
@@ -189,7 +193,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 622
     },
     {
       "name": "geojson-drilldown",
@@ -224,7 +229,8 @@
       ],
       "description": "Click to drill down from continents to countries, states, and counties.",
       "createdAt": "2026-10-26T02:34:19.000Z",
-      "updatedAt": "2026-10-26T02:34:19.000Z"
+      "updatedAt": "2026-10-26T02:34:19.000Z",
+      "height": 706
     },
     {
       "name": "interpolating-projections",
@@ -253,7 +259,8 @@
         }
       ],
       "createdAt": "2026-04-03T05:11:09.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 936
     },
     {
       "name": "paint-brush-selection",
@@ -292,7 +299,8 @@
         }
       ],
       "createdAt": "2026-04-14T03:50:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 704
     },
     {
       "name": "pin-map-3d",
@@ -336,7 +344,8 @@
         }
       ],
       "createdAt": "2026-10-22T21:39:57.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 550
     },
     {
       "name": "sketchy-globe",
@@ -365,7 +374,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 728
     },
     {
       "name": "spike-map",
@@ -399,7 +409,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     },
     {
       "name": "submarine-cables-globe",
@@ -443,7 +454,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 658
     },
     {
       "name": "timezones",
@@ -492,7 +504,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-10-23T05:55:47.000Z"
+      "updatedAt": "2026-10-23T05:55:47.000Z",
+      "height": 662
     },
     {
       "name": "tooltip",
@@ -526,7 +539,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 600
     },
     {
       "name": "transform-canvas",
@@ -555,7 +569,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "transform-canvas-scale-extent",
@@ -579,7 +594,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     },
     {
       "name": "transform-globe-constrain",
@@ -608,7 +624,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 400
     },
     {
       "name": "transform-globe-inertia",
@@ -637,7 +654,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-20T03:04:59.000Z"
+      "updatedAt": "2026-08-20T03:04:59.000Z",
+      "height": 462
     },
     {
       "name": "transform-projection",
@@ -666,7 +684,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "transform-world-canvas",
@@ -700,7 +719,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 686
     },
     {
       "name": "transform-world-projection",
@@ -734,7 +754,8 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 686
     },
     {
       "name": "translucent-globe",
@@ -773,7 +794,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 658
     },
     {
       "name": "us-country-map",
@@ -802,7 +824,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-09-03T14:20:08.000Z"
+      "updatedAt": "2026-09-03T14:20:08.000Z",
+      "height": 600
     },
     {
       "name": "us-state",
@@ -826,7 +849,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "us-state-with-counties",
@@ -855,7 +879,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     },
     {
       "name": "us-state-with-surrounding-states",
@@ -889,7 +914,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 670
     }
   ],
   "usage": [
@@ -1979,5 +2005,5 @@
       "line": "<GeoPath"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:15.798Z"
+  "updatedAt": "2026-12-06T05:44:45.587Z"
 }

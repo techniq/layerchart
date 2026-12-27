@@ -18,7 +18,8 @@
         }
       ],
       "createdAt": "2026-08-13T18:02:33.000Z",
-      "updatedAt": "2026-08-13T18:02:33.000Z"
+      "updatedAt": "2026-08-13T18:02:33.000Z",
+      "height": 430
     },
     {
       "name": "coordinated-views",
@@ -52,7 +53,8 @@
         }
       ],
       "createdAt": "2026-08-18T18:09:40.000Z",
-      "updatedAt": "2026-08-18T18:09:40.000Z"
+      "updatedAt": "2026-08-18T18:09:40.000Z",
+      "height": 320
     },
     {
       "name": "faceted-group",
@@ -76,7 +78,8 @@
         }
       ],
       "createdAt": "2026-08-16T14:55:58.000Z",
-      "updatedAt": "2026-08-20T12:46:36.000Z"
+      "updatedAt": "2026-08-20T12:46:36.000Z",
+      "height": 360
     },
     {
       "name": "highlight-only",
@@ -95,7 +98,8 @@
         }
       ],
       "createdAt": "2026-08-13T18:02:33.000Z",
-      "updatedAt": "2026-08-13T18:02:33.000Z"
+      "updatedAt": "2026-08-13T18:02:33.000Z",
+      "height": 430
     },
     {
       "name": "minimap",
@@ -139,7 +143,8 @@
         }
       ],
       "createdAt": "2026-08-14T04:35:33.000Z",
-      "updatedAt": "2026-08-14T04:35:33.000Z"
+      "updatedAt": "2026-08-14T04:35:33.000Z",
+      "height": 400
     },
     {
       "name": "programmatic-control",
@@ -153,7 +158,8 @@
         }
       ],
       "createdAt": "2026-08-13T18:02:33.000Z",
-      "updatedAt": "2026-08-13T18:02:33.000Z"
+      "updatedAt": "2026-08-13T18:02:33.000Z",
+      "height": 344
     },
     {
       "name": "synced-brushes",
@@ -202,7 +208,8 @@
         }
       ],
       "createdAt": "2026-08-14T04:35:33.000Z",
-      "updatedAt": "2026-08-27T02:37:19.000Z"
+      "updatedAt": "2026-08-27T02:37:19.000Z",
+      "height": 332
     },
     {
       "name": "synced-legend",
@@ -226,7 +233,8 @@
         }
       ],
       "createdAt": "2026-08-14T17:22:22.000Z",
-      "updatedAt": "2026-08-19T14:08:02.000Z"
+      "updatedAt": "2026-08-19T14:08:02.000Z",
+      "height": 408
     },
     {
       "name": "synced-zoom",
@@ -245,7 +253,8 @@
         }
       ],
       "createdAt": "2026-08-14T04:35:33.000Z",
-      "updatedAt": "2026-08-14T04:35:33.000Z"
+      "updatedAt": "2026-08-14T04:35:33.000Z",
+      "height": 324
     }
   ],
   "usage": [
@@ -341,5 +350,5 @@
       "line": "<ChartGroup>"
     }
   ],
-  "updatedAt": "2026-10-16T16:15:13.253Z"
+  "updatedAt": "2026-12-06T05:44:45.220Z"
 }

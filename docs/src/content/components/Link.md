@@ -36,6 +36,16 @@ Without `x1` / `y1`, `data` is one link from its `source` node to its `target`, 
 
 :example{ component="Tree" name="tree-3d" }
 
+### Between node edges
+
+A node's `x` / `y` is its middle. With `nodeWidth` (a number, or a function of the node), a horizontal link runs between the edges of its `source` and `target` facing each other instead, whichever way across it goes; `nodeHeight` does the same for a vertical one.
+
+```svelte
+<Link data={link} orientation="horizontal" nodeWidth={cardWidth} type="d3" curve={curveStep} />
+```
+
+:example{ component="Bracket" name="direction" }
+
 ## WebGL
 
 In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/guides/webgl), links are placed as above, and can also arch (`arc`) between their ends. See the [WebGL guide](/docs/guides/webgl) to get started. With WebGL, the tree above's View also offers a `perspective` camera.

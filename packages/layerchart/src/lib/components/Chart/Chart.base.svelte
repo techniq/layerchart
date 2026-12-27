@@ -43,6 +43,7 @@
   } from '$lib/states/brush.svelte.js';
 
   import { nearViewport } from '$lib/attachments/nearViewport.js';
+  import { elementAttributes } from '$lib/utils/attributes.js';
 
   import TooltipContext from '../tooltip/TooltipContext.svelte';
 
@@ -404,11 +405,7 @@
     };
   });
 
-  const isBandDomainTransform = $derived(
-    transform?.mode === 'domain' &&
-      (((transform.axis ?? 'both') !== 'y' && isScaleBand(chartState._xScaleProp)) ||
-        ((transform.axis ?? 'both') !== 'x' && isScaleBand(chartState._yScaleProp)))
-  );
+  const isBandDomainTransform = $derived(chartState._isBandDomainTransform);
 
   const resolvedScaleExtent = $derived.by(() => {
     if (transform?.mode === 'projection' && transform?.scaleExtent && initialTransform) {
@@ -418,9 +415,7 @@
         number,
       ];
     }
-    if (!isBandDomainTransform) return transform?.scaleExtent;
-    const userExtent = transform?.scaleExtent;
-    return [Math.max(1, userExtent?.[0] ?? 1), userExtent?.[1] ?? Infinity] as [number, number];
+    return chartState._transformScaleExtent;
   });
 
   const resolvedTranslateExtent = $derived.by(() => {
@@ -634,6 +629,8 @@
     chartState._containerHeight = ref.clientHeight;
     chartState.isMeasured = true;
   });
+
+  const attributes = $derived(elementAttributes(restProps));
 </script>
 
 {#if ssr === true || typeof window !== 'undefined'}
@@ -652,7 +649,7 @@
     bind:clientWidth={chartState._containerWidth}
     bind:clientHeight={chartState._containerHeight}
     class={['lc-root-container', className]}
-    {...restProps}
+    {...attributes}
   >
     {#if active && (!needsMeasure || chartState.isMeasured)}
       {#if transform && TransformContext}

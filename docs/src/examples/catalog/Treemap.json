@@ -38,7 +38,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     },
     {
       "name": "complex",
@@ -87,7 +88,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 1020
     },
     {
       "name": "nested-filter",
@@ -131,7 +133,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 1138
     },
     {
       "name": "nested-zoom",
@@ -185,7 +188,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-11-22T06:50:05.000Z"
+      "updatedAt": "2026-11-22T06:50:05.000Z",
+      "height": 1072
     },
     {
       "name": "playground",
@@ -234,7 +238,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 661
     },
     {
       "name": "stacked-zoom",
@@ -288,7 +293,8 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 872
     },
     {
       "name": "treemap-3d",
@@ -327,7 +333,8 @@
         }
       ],
       "createdAt": "2026-10-08T16:43:08.000Z",
-      "updatedAt": "2026-12-05T20:20:14.000Z"
+      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "height": 672
     }
   ],
   "usage": [
@@ -381,5 +388,5 @@
       "line": "<Treemap hierarchy={root} paddingOuter={4}>"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:17.369Z"
+  "updatedAt": "2026-12-06T05:44:46.550Z"
 }

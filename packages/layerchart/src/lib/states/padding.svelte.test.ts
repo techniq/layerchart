@@ -1,3 +1,4 @@
+import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PaddingState } from './padding.svelte.js';
@@ -79,6 +80,32 @@ describe('PaddingState', () => {
     padding.reserve(key, room(60));
     padding.reserve(key, room(30));
     expect(padding.current.left).toBe(30);
+  });
+
+  it("keeps the larger room when shrinking makes what's laid out need it again", () => {
+    // An axis whose last tick label pokes out of the plot with no padding, but drops (or moves
+    // inside) once given room for it — neither fits what it lays out
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
+    const { padding } = setup({ padding: { left: 'auto' } });
+    const key = Symbol();
+    let reserves = 0;
+    const cleanup = $effect.root(() => {
+      $effect.pre(() => {
+        reserves++;
+        padding.reserve(key, room(padding.current.left === 10 ? 0 : 10));
+      });
+    });
+    try {
+      // Before a frame has drawn, when shrinking applies at once (where it threw, #1062), and after
+      for (const settle of [() => {}, paint, () => vi.advanceTimersByTime(200)]) {
+        settle();
+        flushSync();
+        expect(padding.current.left).toBe(10);
+      }
+      expect(reserves).toBeLessThan(10);
+    } finally {
+      cleanup();
+    }
   });
 
   it("falls back to the default padding once everything's released", () => {

@@ -91,6 +91,23 @@ describe('ignoreTransform', () => {
     expect(at.y).toBeCloseTo(chart!.padding.top + chart!.height, 0);
   });
 
+  it("follows the chart's `canvas` zoom along one axis only, pinned along the other", async () => {
+    for (const [ignoreTransform, kx, ky] of [
+      ['y', 3, 1],
+      ['x', 1, 3],
+    ] as const) {
+      const scene = await renderScene({ mark: 'ignore-transform', ignoreTransform });
+      await expect.poll(() => chart!.transform.scale).toBe(3);
+      // The plot's far corner, zoomed (from the plot's corner) along the axis it follows
+      await expect
+        .poll(() => onScreen(scene, chart!.width, chart!.height))
+        .toEqual({
+          x: expect.closeTo(chart!.padding.left + kx * chart!.width, 0),
+          y: expect.closeTo(chart!.padding.top + ky * chart!.height, 0),
+        });
+    }
+  });
+
   it('zooms one without it', async () => {
     const scene = await renderScene({ mark: 'ignore-transform' });
     await expect.poll(() => chart!.transform.scale).toBe(3);

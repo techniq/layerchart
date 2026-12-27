@@ -106,6 +106,9 @@
          layers, which position by cap height rather than the full line box. Browsers
          without `text-box` support fall back to line-box anchoring (a few px looser). */
       text-box: trim-both cap alphabetic;
+      /* Its own width, rather than shrinking to fit what's left of the layer past its anchor (and
+         wrapping near the right edge); line breaks in its value still break */
+      width: max-content;
     }
     :global(:where(.lc-layout-html .lc-text):not([background-color])) {
       color: var(--fill-color);

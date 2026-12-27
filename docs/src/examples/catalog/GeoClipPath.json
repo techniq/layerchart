@@ -33,7 +33,8 @@
         }
       ],
       "createdAt": "2026-04-12T22:42:54.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z"
+      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "height": 400
     }
   ],
   "usage": [
@@ -66,5 +67,5 @@
       "line": "<GeoClipPath geojson={nation}>"
     }
   ],
-  "updatedAt": "2026-10-23T06:08:47.149Z"
+  "updatedAt": "2026-12-06T05:44:45.531Z"
 }

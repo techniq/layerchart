@@ -20,7 +20,7 @@
     onScene,
   }: {
     mark: 'iso-floor' | 'arc-label' | 'geo-projection' | 'ignore-transform' | 'contour-lines';
-    ignoreTransform?: boolean;
+    ignoreTransform?: boolean | 'x' | 'y';
     onScene: (scene: SceneState, chart: ChartState<any>) => void;
   } = $props();
 

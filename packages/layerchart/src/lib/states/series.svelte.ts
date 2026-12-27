@@ -136,12 +136,15 @@ export class SeriesState<TData, TComponent extends Component> {
 
     // Reactively sync selectedKeys when series `selected` props change.
     // When any series explicitly sets `selected: false`, the remaining series
-    // (with `selected` undefined or true) are pre-selected.
+    // (with `selected` undefined or true) are pre-selected; when none does any more, every
+    // series shows again.  Only a change to what the props select is applied: series rebuilt
+    // with the same props (a `$derived` array, on any change) leave a legend's selection be.
+    let propKeys = initialKeys;
     $effect(() => {
       const keys = SeriesState.#selectedKeysFromSeries(this.#series);
-      if (keys) {
-        this.selectedKeys.current = keys;
-      }
+      if (SeriesState.#sameKeys(keys, propKeys)) return;
+      propKeys = keys;
+      this.selectedKeys.current = keys ?? [];
     });
   }
 
@@ -153,6 +156,12 @@ export class SeriesState<TData, TComponent extends Component> {
     const hasExplicitDeselection = series.some((s) => s.selected === false);
     if (!hasExplicitDeselection) return null;
     return series.filter((s) => s.selected !== false).map((s) => s.key);
+  }
+
+  /** Whether two `#selectedKeysFromSeries` results select the same series */
+  static #sameKeys(a: string[] | null, b: string[] | null) {
+    if (a === null || b === null) return a === b;
+    return a.length === b.length && a.every((key) => b.includes(key));
   }
 
   /**
