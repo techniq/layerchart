@@ -34,4 +34,4 @@ A custom marker at each, given its row (in an [Html](/docs/components/Html) laye
 
 For a single location, pass it as the only row (ex. `data={[city]}`).
 
-:example{ name="us-state-capitals" showCode }
+:example{ component="Group" name="us-state-capitals" showCode }

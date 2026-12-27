@@ -2444,23 +2444,23 @@
       "hash": "c1b027b5fc64cbbe",
       "elements": 3201
     },
-    "GeoPoint/icons": {
+    "Group/icons": {
       "hash": "fc938b49b78d46a0",
       "elements": 307
     },
-    "GeoPoint/us-airports": {
+    "Circle/us-airports": {
       "hash": "8dc75d0307f94eb7",
       "elements": 3433
     },
-    "GeoPoint/us-state-capitals": {
+    "Group/us-state-capitals": {
       "hash": "b0cce3b394886764",
       "elements": 207
     },
-    "GeoPoint/world-airports": {
+    "Circle/world-airports": {
       "hash": "afa71fe3ed593d83",
       "elements": 3163
     },
-    "GeoPoint/world-capitals": {
+    "Group/world-capitals": {
       "hash": "2c4bc15cc32f7f81",
       "elements": 348
     },

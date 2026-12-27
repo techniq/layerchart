@@ -19,6 +19,12 @@ Pass string property names or accessor functions to `cx` and `cy` to have values
 
 :example{ name="data-mode" showCode }
 
+### On a map
+
+In a [geo chart](/docs/guides/geo#primitives-in-geo-mode), `cx` and `cy` are each row's longitude and latitude.
+
+:example{ name="us-airports" }
+
 ### Color via ordinal scale
 
 Use `fill` or `stroke` with a data property name to color each item through the chart's color scale.

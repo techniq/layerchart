@@ -5658,78 +5658,78 @@
     },
     {
       "example": "icons",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
       "lineNumber": 58,
       "line": "<Tooltip.Root {context}>"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 64,
       "line": "<Tooltip.Root {context}>"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 66,
       "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 67,
       "line": "<Tooltip.List>"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 68,
       "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 69,
       "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 61,
       "line": "<Tooltip.Root {context}>"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 63,
       "line": "<Tooltip.Header>{data.name}</Tooltip.Header>"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 64,
       "line": "<Tooltip.List>"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 65,
       "line": "<Tooltip.Item label=\"Latitude\" value={data.latitude} format=\"decimal\" />"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 66,
       "line": "<Tooltip.Item label=\"Longitude\" value={data.longitude} format=\"decimal\" />"
     },

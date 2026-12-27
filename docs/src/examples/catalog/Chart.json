@@ -3732,36 +3732,36 @@
     },
     {
       "example": "icons",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
       "lineNumber": 21,
       "line": "<Chart"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 27,
       "line": "<Chart"
     },
     {
       "example": "us-state-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
       "lineNumber": 19,
       "line": "<Chart"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 27,
       "line": "<Chart"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 27,
       "line": "<Chart"
     },

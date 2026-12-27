@@ -757,36 +757,36 @@
     },
     {
       "example": "icons",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
       "lineNumber": 41,
       "line": "<Text"
     },
     {
       "example": "us-state-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
       "lineNumber": 40,
       "line": "<Text"
     },
     {
       "example": "us-state-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
       "lineNumber": 51,
       "line": "<Text"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 68,
       "line": "<Text"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 83,
       "line": "<Text"
     },

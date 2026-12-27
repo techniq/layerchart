@@ -2676,57 +2676,57 @@
     },
     {
       "example": "icons",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
       "lineNumber": 29,
       "line": "<Layer>"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 39,
       "line": "<Layer>"
     },
     {
       "example": "us-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
       "lineNumber": 51,
       "line": "<Layer>"
     },
     {
       "example": "us-state-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
       "lineNumber": 26,
       "line": "<Layer>"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 39,
       "line": "<Layer>"
     },
     {
       "example": "world-airports",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
       "lineNumber": 48,
       "line": "<Layer>"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 39,
       "line": "<Layer>"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 59,
       "line": "<Layer>"
     },
