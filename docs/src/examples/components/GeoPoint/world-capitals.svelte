@@ -3,8 +3,8 @@
 	import { feature } from 'topojson-client';
 	import GeoPointControls from '$lib/components/controls/GeoPointControls.svelte';
 
-	import { Chart, Circle, getSettings, Layer, Text, Tooltip } from 'layerchart';
-	import { GeoPath, GeoPoint } from 'layerchart/geo';
+	import { Chart, Circle, getSettings, Group, Layer, Text, Tooltip } from 'layerchart';
+	import { GeoPath } from 'layerchart/geo';
 	import { getCountriesTopology, getWorldCapitals } from '$lib/geo.remote';
 
 	const [worldData, capitalsData] = $derived(
@@ -44,52 +44,35 @@
 				/>
 			{/each}
 
-			{#each data.world.capitals as capital}
-				<GeoPoint
-					lat={capital.latitude}
-					long={capital.longitude}
-					r={2}
-					class="fill-white stroke-danger pointer-events-none"
-				/>
-			{/each}
+			<Circle
+				cx="longitude"
+				cy="latitude"
+				r={2}
+				class="fill-white stroke-danger pointer-events-none"
+			/>
 		</Layer>
 
-		<!-- Show tooltip as GeoPoint (Svg/Canvas) instead of Tooltip.Point (Html)) -->
+		<!-- Show tooltip as marks (Svg/Canvas) instead of Tooltip.Root (Html) -->
 		<!-- Render tooltip on separate layer to avoid performance issues (canvas) -->
 		<Layer>
 			{#if context.tooltip.data}
-				{#if settings.layer === 'svg'}
-					<GeoPoint
-						lat={context.tooltip.data.latitude}
-						long={context.tooltip.data.longitude}
-						motion="spring"
-					>
+				<Group
+					data={[context.tooltip.data]}
+					x="longitude"
+					y="latitude"
+					motion="spring"
+					class="pointer-events-none"
+				>
+					{#snippet children({ data: capital })}
 						<Circle r={4} class="stroke-primary/50 fill-none" />
 						<Text
 							y={-6}
-							value={context.tooltip.data.label}
+							value={capital.label}
 							textAnchor="middle"
 							class="text-[8px] stroke-surface-100 stroke-[2px]"
 						/>
-					</GeoPoint>
-				{:else if settings.layer === 'canvas'}
-					<GeoPoint
-						lat={context.tooltip.data.latitude}
-						long={context.tooltip.data.longitude}
-						motion="spring"
-					>
-						{#snippet children({ x, y })}
-							<Circle cx={x} cy={y} r={4} class="stroke-primary/50 fill-none" />
-							<Text
-								{x}
-								y={y - 6}
-								value={context.tooltip.data?.label}
-								textAnchor="middle"
-								class="text-[8px] stroke-surface-100 stroke-[2px]"
-							/>
-						{/snippet}
-					</GeoPoint>
-				{/if}
+					{/snippet}
+				</Group>
 			{/if}
 		</Layer>
 	{/snippet}

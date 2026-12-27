@@ -9,8 +9,8 @@
 	import { flatRollup } from 'd3-array';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer } from 'layerchart';
-	import { GeoPath, GeoPoint, GeoSpline, Graticule } from 'layerchart/geo';
+	import { Chart, Circle, Layer } from 'layerchart';
+	import { GeoPath, GeoSpline, Graticule } from 'layerchart/geo';
 
 	const countries = feature(topology, topology.objects.countries);
 
@@ -45,8 +45,13 @@
 		{#each singleLinks as link}
 			<GeoSpline {link} class="stroke-gray-500/30 stroke-2" />
 			<GeoSpline {link} class="stroke-danger stroke-2" loft={1.3} />
-			<GeoPoint lat={link.source[1]} long={link.source[0]} r={2} class="fill-black" />
-			<GeoPoint lat={link.target[1]} long={link.target[0]} r={2} class="fill-black" />
+			<Circle
+				data={[link.source, link.target]}
+				cx={([long]) => long}
+				cy={([, lat]) => lat}
+				r={2}
+				class="fill-black"
+			/>
 		{/each}
 	</Layer>
 </Chart>

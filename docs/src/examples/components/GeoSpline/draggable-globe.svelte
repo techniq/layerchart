@@ -8,8 +8,8 @@
 	import { geoOrthographic } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer } from 'layerchart';
-	import { GeoEdgeFade, GeoPath, GeoPoint, GeoSpline, Graticule } from 'layerchart/geo';
+	import { Chart, Circle, Layer } from 'layerchart';
+	import { GeoEdgeFade, GeoPath, GeoSpline, Graticule } from 'layerchart/geo';
 
 	const countries = feature(topology, topology.objects.countries);
 	const data = { countries, worldLinks };
@@ -33,8 +33,13 @@
 		{/each}
 		{#each worldLinks as link}
 			<GeoEdgeFade {link}>
-				<GeoPoint lat={link.source[1]} long={link.source[0]} r={2} class="fill-black" />
-				<GeoPoint lat={link.target[1]} long={link.target[0]} r={2} class="fill-black" />
+				<Circle
+					data={[link.source, link.target]}
+					cx={([long]) => long}
+					cy={([, lat]) => lat}
+					r={2}
+					class="fill-black"
+				/>
 				<GeoSpline {link} class="stroke-gray-500/30 stroke-2" />
 				<GeoSpline {link} class="stroke-danger stroke-2" loft={1.3} />
 			</GeoEdgeFade>

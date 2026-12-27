@@ -110,7 +110,7 @@ Synchronize state between multiple charts — hovering one shows the tooltip and
 
 ### [Geo (Maps & Projections)](/docs/guides/geo)
 
-Geographic rendering with d3 projections, auto-fitting, and a suite of geo components (`GeoPath`, `GeoPoint`, `GeoTile`, `GeoCircle`, `GeoSpline`).
+Geographic rendering with d3 projections, auto-fitting, and a suite of geo components (`GeoPath`, `GeoTile`, `GeoCircle`, `GeoSpline`).
 
 `context.geo` — `projection`, `fitSizeRange`, `chartWidth`, `chartHeight`
 

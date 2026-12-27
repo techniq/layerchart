@@ -2,8 +2,8 @@
 	import { geoAlbersUsa } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Circle, Layer, Text, Tooltip } from 'layerchart';
-	import { GeoPath, GeoPoint } from 'layerchart/geo';
+	import { Chart, Circle, Group, Layer, Text, Tooltip } from 'layerchart';
+	import { GeoPath } from 'layerchart/geo';
 	import { getUsStatesTopology, getUsCapitals } from '$lib/geo.remote';
 
 	import LucideStar from '~icons/lucide/star';
@@ -34,8 +34,8 @@
 				/>
 			{/each}
 
-			{#each data.us.capitals as capital}
-				<GeoPoint lat={capital.latitude} long={capital.longitude}>
+			<Group data={data.us.capitals} x="longitude" y="latitude">
+				{#snippet children({ data: capital })}
 					<!-- TODO: How best to support canvas? -->
 					<LucideStar class="text-danger text-[8px]" x={-5} y={-5} />
 					<Text
@@ -51,8 +51,8 @@
 						onpointermove={(e) => context.tooltip.show(e, capital)}
 						onpointerleave={(e) => context.tooltip.hide(e)}
 					/>
-				</GeoPoint>
-			{/each}
+				{/snippet}
+			</Group>
 		</Layer>
 
 		<Tooltip.Root {context}>

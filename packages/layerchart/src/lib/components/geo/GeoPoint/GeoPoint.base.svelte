@@ -25,7 +25,7 @@
     opacity,
     fillOpacity,
     strokeWidth,
-    class: className,
+    class: classProp,
     ...restProps
   }: GeoPointBaseProps = $props();
 
@@ -36,6 +36,9 @@
 
   const geo = getGeoContext();
 
+  // (There's no row of data here for a function to be given)
+  const className = $derived(typeof classProp === 'string' ? classProp : '');
+
   const points = $derived(geo.projection?.([long, lat]) ?? [0, 0]);
   const x = $derived(points[0]);
   const y = $derived(points[1]);
@@ -43,15 +46,9 @@
   const layerCtx = getLayerContext();
 </script>
 
-{#if layerCtx === 'svg'}
+{#if layerCtx === 'svg' || layerCtx === 'html'}
   {#if children}
-    <Group
-      {x}
-      {y}
-      {opacity}
-      class={className}
-      {...extractLayerProps(restProps, 'lc-geo-point-group')}
-    >
+    <Group {x} {y} {opacity} {...extractLayerProps(restProps, 'lc-geo-point-group', className)}>
       {@render children({ x, y })}
     </Group>
   {:else}
@@ -61,12 +58,11 @@
       {opacity}
       {fillOpacity}
       {strokeWidth}
-      class={className}
-      {...extractLayerProps(restProps, 'lc-geo-point')}
+      {...extractLayerProps(restProps, 'lc-geo-point', className)}
     />
   {/if}
 {:else}
-  <!-- Canvas (and other layers'): children placed by the `x` / `y` they're given -->
+  <!-- Canvas: children placed by the `x` / `y` they're given -->
   {#if children}
     {@render children({ x, y })}
   {:else}
@@ -76,8 +72,7 @@
       {opacity}
       {fillOpacity}
       {strokeWidth}
-      class={className}
-      {...extractLayerProps(restProps, 'lc-geo-point')}
+      {...extractLayerProps(restProps, 'lc-geo-point', className)}
     />
   {/if}
 {/if}

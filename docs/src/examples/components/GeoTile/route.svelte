@@ -10,7 +10,7 @@
 		Axis,
 		Camera,
 		Chart,
-		GeoPoint,
+		Circle,
 		GeoTile,
 		GeoTileLabels,
 		GeoTileLayer,
@@ -366,9 +366,10 @@
 			{:else}
 				<!-- (It and its outline kept their size on screen as the map zooms) -->
 				{@const scale = context?.transform.scale ?? 1}
-				<GeoPoint
-					{lat}
-					{long}
+				<Circle
+					data={[{ lat, long }]}
+					cx="long"
+					cy="lat"
 					r={r / scale}
 					fill="#ef4444"
 					class="stroke-white"
