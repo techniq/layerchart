@@ -2,4 +2,4 @@
 '@layerchart/webgl': patch
 ---
 
-perf(GeoTile): Keep a moving 3D view smooth as its tiles load, taking them a little at a time each frame
+perf(GeoTile): Load terrain quicker and keep a moving 3D view smooth as it does, with fewer tiles close up and elevation decoded in a worker

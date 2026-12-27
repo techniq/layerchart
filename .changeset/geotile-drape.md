@@ -2,4 +2,4 @@
 '@layerchart/webgl': minor
 ---
 
-feat(GeoTile): Drape a `Spline`, `GeoPath`, or `GeoSpline` without `z` over `elevation` terrain in a 3D view, so the terrain never hides it
+feat(GeoTile): Follow `elevation` terrain with marks without `z` in a 3D view: `Spline`, `GeoPath`, and `GeoSpline` drape over it, and `Points`, `Circle`, and `Text` stand on it
