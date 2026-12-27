@@ -217,6 +217,10 @@
   /** Whether a `GeoTileLayer` stands its areas up (by `z`), from the vector tiles' data */
   const standing = $derived(vector && layerProps.some((props) => props().z != null));
 
+  /** Whether its tiles are lit, taking shadows (see `draw`), so the floor beneath needn't */
+  const shaded = $derived(!!ctx.view && !!(elevation.url || map.sphere || standing));
+  $effect(() => (shaded ? scene.coverFloor() : undefined));
+
   /** A tile's image's URL, or what `vectorTiles` draws it by */
   const imageUrl = $derived.by(() => {
     const drawn = vector && vectorTiles;

@@ -249,16 +249,24 @@
         new Float32BufferAttribute([0, 0, 0, width, 0, 0, 0, 0, height, width, 0, height], 3)
       );
       floor.geometry.setIndex([0, 2, 1, 1, 2, 3]);
-      if (shadow) scene.root.add(floor);
-      else scene.root.remove(floor);
     }
     scene.invalidate();
+  });
+
+  // (Unless what covers the floor takes them itself)
+  $effect(() => {
+    if (type !== 'directional' || !shadow || scene.floorCovered) return;
+    scene.root.add(floor);
+    scene.invalidate();
+    return () => {
+      scene.root.remove(floor);
+      scene.invalidate();
+    };
   });
 
   $effect(() => {
     return () => {
       scene.lights -= 1;
-      scene.root.remove(floor);
       floor.geometry.dispose();
       floor.material.dispose();
       scene.invalidate();

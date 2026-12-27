@@ -402,6 +402,26 @@ export class SceneState {
     return this.#grounds.length > 0;
   }
 
+  #floors = $state.raw<object[]>([]);
+
+  /**
+   * Say a mark covers the floor and takes shadows itself (ex. a map's tiles beneath its buildings),
+   * until the returned cleanup runs: a `Light` then draws none on the floor, which would double them
+   * wherever the two, at the same height, happened to show through each other
+   */
+  coverFloor() {
+    return this.#add<object>(
+      {},
+      () => this.#floors,
+      (floors) => (this.#floors = floors)
+    );
+  }
+
+  /** Whether a mark covers the floor (see `coverFloor`) */
+  get floorCovered() {
+    return this.#floors.length > 0;
+  }
+
   /** The ground's height at a spot of the chart: the highest said there, else `null` */
   groundAt(x: number, y: number) {
     let top: number | null = null;

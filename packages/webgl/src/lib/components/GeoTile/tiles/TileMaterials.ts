@@ -160,7 +160,15 @@ export class TileMaterials {
     // place of its skirt
     const side = drape ? FrontSide : DoubleSide;
     const options = { side, shadowSide: DoubleSide, transparent: true, opacity };
-    const made = lit ? new MeshLambertMaterial(options) : new MeshBasicMaterial(options);
+    const made = lit
+      ? new MeshLambertMaterial(options)
+      : // Just behind the floor at its height, for a `Light`'s shadows there to show over it
+        new MeshBasicMaterial({
+          ...options,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        });
     made.userData.kind = `${lit} ${drape}`;
     if (drape) drapeable(made);
     return made;

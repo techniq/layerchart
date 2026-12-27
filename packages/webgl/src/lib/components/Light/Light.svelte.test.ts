@@ -34,4 +34,19 @@ describe('Light', () => {
     // (Its texels a quarter the size, or less)
     await expect.poll(reach, { timeout: 5000 }).toBeLessThanOrEqual(before / 4);
   });
+
+  it('shows shadows on the floor, unless what covers it takes them', async () => {
+    let scene: SceneState | undefined;
+    render(LightShadow, { onScene: (s: SceneState) => (scene = s) });
+    const floors = () => {
+      let count = 0;
+      scene?.root.traverse((object: any) => (count += object.material?.isShadowMaterial ? 1 : 0));
+      return count;
+    };
+    await expect.poll(floors, { timeout: 5000 }).toBe(1);
+    const uncover = scene!.coverFloor();
+    await expect.poll(floors).toBe(0);
+    uncover();
+    await expect.poll(floors).toBe(1);
+  });
 });

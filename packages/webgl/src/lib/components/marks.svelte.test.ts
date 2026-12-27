@@ -727,6 +727,7 @@ describe('GeoTile', () => {
     for (const mesh of meshes(scene!)) {
       // Lit, to take the buildings' shadows
       expect(mesh.material.isMeshLambertMaterial).toBe(true);
+      expect(scene!.floorCovered).toBe(true);
       // The water drawn onto it, and not the buildings (gray) over it
       const canvas = mesh.material.map.image as HTMLCanvasElement;
       const context = canvas.getContext('2d')!;
