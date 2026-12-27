@@ -196,3 +196,5 @@ export { default as Dodge } from './components/Dodge/Dodge.svelte';
 export * from './components/Dodge/Dodge.svelte';
 export { default as Waffle } from './components/Waffle/Waffle.svelte';
 export * from './components/Waffle/Waffle.svelte';
+export { default as Cluster } from './components/Cluster/Cluster.svelte';
+export * from './components/Cluster/Cluster.svelte';
