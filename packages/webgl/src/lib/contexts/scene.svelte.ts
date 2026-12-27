@@ -371,9 +371,9 @@ export class SceneState {
    */
   drapeOnto(render: (renderer: WebGLRenderer) => void) {
     untrack(() => this.drapeTargets++);
-    this.#beforeRender.add(render);
+    const remove = this.onBeforeRender(render);
     return () => {
-      this.#beforeRender.delete(render);
+      remove();
       queueMicrotask(() => this.drapeTargets--);
     };
   }
@@ -399,6 +399,14 @@ export class SceneState {
   }
 
   #beforeRender = new Set<(renderer: WebGLRenderer) => void>();
+
+  /** Call `render` just before each frame is drawn, until the returned cleanup runs */
+  onBeforeRender(render: (renderer: WebGLRenderer) => void) {
+    this.#beforeRender.add(render);
+    return () => {
+      this.#beforeRender.delete(render);
+    };
+  }
 
   /** Called by the layer just before each frame is drawn */
   beforeRender(renderer: WebGLRenderer) {
@@ -698,7 +706,8 @@ export function isUnclipped() {
   return getContext<boolean>(UNCLIPPED) ?? false;
 }
 
-export function setSceneContext(state: SceneState) {
+/** The scene marks inside draw in, or `undefined` for none (they're then drawn as another layer's) */
+export function setSceneContext<T extends SceneState | undefined>(state: T): T {
   return setContext(KEY, state);
 }
 

@@ -30,3 +30,5 @@ export { default as Graticule } from './Graticule/Graticule.svelte';
 export * from './Graticule/Graticule.svelte';
 export { default as TileImage } from './TileImage/TileImage.svelte';
 export * from './TileImage/TileImage.svelte';
+
+export { globe } from '../../utils/globe.js';

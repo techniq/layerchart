@@ -41,8 +41,10 @@
     },
     tiles() {
       if (!geoTile) return [];
-      const { zoom, world, draws } = geoTile;
+      const { zoom, world, draws, warp } = geoTile;
       const tileSize = Math.round(world.size / 2 ** zoom);
+      // (Bent tiles are each about that size, but for one standing in for those within it)
+      if (warp) return draws.map((draw) => ({ ...draw, pixels: tileSize / draw.view[2] }));
       return draws.map(({ tile, data, view }) => ({
         tile,
         data,
@@ -53,11 +55,16 @@
     view() {
       const { x, y, size } = geoTile?.world ?? { x: 0, y: 0, size: 1 };
       const turn = geoTile?.turn ?? 0;
+      const warp = geoTile?.warp;
       return {
         width: ctx.width,
         height: ctx.height,
         world: size,
         project(spots, i) {
+          if (warp) {
+            const at = warp.place(spots[2 * i], spots[2 * i + 1]);
+            return at && { x: at[0], y: at[1] };
+          }
           // (Past the map's edge, where a tile it cuts through isn't drawn)
           if (turn && (spots[2 * i] < turn || spots[2 * i] >= 1 + turn)) return null;
           return { x: x + spots[2 * i] * size, y: y + spots[2 * i + 1] * size };

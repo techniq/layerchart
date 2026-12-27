@@ -1,27 +1,9 @@
-import {
-  geoDistance,
-  geoInterpolate,
-  geoOrthographic,
-  geoRotation,
-  type GeoProjection,
-} from 'd3-geo';
+import { geoDistance, geoInterpolate, geoRotation } from 'd3-geo';
 import type { Geometry, Position } from 'geojson';
 import type { ChartState } from 'layerchart';
+import { globe, isGlobe } from 'layerchart/utils/globe';
 
-const GLOBE = Symbol.for('layerchart.3d.globe');
-
-/**
- * A projection onto a sphere, for a `Chart`'s `geo` in a `WebGL`: `geo={{ projection: globe }}`.
- * Marks lay longitude and latitude on a globe you can orbit, with heights measured out from it.
- * To anything flat it's an orthographic projection, so fitting (`domain`), `scale`,
- * `translate`, and `rotate` work as they do for a flat globe: the globe is the size and place the
- * orthographic disk would be, standing on the floor, and `rotate` turns it.
- */
-export function globe(): GeoProjection {
-  const projection = geoOrthographic();
-  (projection as any)[GLOBE] = true;
-  return projection;
-}
+export { globe };
 
 /** A point in the scene's axes under its root: `x` across, height, `y` down the plot */
 export type ScenePoint = [x: number, height: number, y: number];
@@ -39,7 +21,7 @@ export type Sphere = {
 /** The chart's globe, when its projection is `globe`; `null` for a flat map or none */
 export function getSphere(ctx: ChartState<any>): Sphere | null {
   const projection = ctx.geo.projection;
-  if (!projection || !(projection as any)[GLOBE]) return null;
+  if (!projection || !isGlobe(projection)) return null;
   const radius = projection.scale();
   const [x, y] = projection.translate();
   const center: ScenePoint = [x, radius, y];

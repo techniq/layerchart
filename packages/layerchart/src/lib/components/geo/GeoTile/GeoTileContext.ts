@@ -1,6 +1,7 @@
 import { createContext } from 'svelte';
 import type { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
 import type { SiblingOrder } from '$lib/utils/siblingOrder.svelte.js';
+import type { MapWarp } from '$lib/utils/mapWarp.js';
 import type { VectorTileData } from '$lib/utils/vectorTile.js';
 
 /** A loaded vector tile to draw, and where */
@@ -36,6 +37,8 @@ export type GeoTileContext = {
    * a world either side of there
    */
   readonly turn: number;
+  /** On a projection other than Web Mercator, what bends the tiles to it (they've no `box`, then) */
+  readonly warp: MapWarp | null;
   /** Its `GeoTileLabels`' labels, kept from overlapping one another's */
   readonly collisions: LabelCollisions;
   /** Where its `GeoTileLabels` are declared, for the later ones' to be placed first */

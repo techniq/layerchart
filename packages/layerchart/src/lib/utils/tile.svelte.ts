@@ -1,3 +1,5 @@
+import type { GeoProjection } from 'd3-geo';
+
 /**
  * A tile service's tiles: an XYZ URL template (ex. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`),
  * a TileJSON URL describing them (ex. `https://tiles.openfreemap.org/planet`), or a function of a
@@ -15,6 +17,29 @@ export type TileLoad = (
   z: number,
   options: { signal?: AbortSignal }
 ) => Promise<ArrayBuffer | Uint8Array | Blob | null | undefined>;
+
+/**
+ * Whether a projection draws the world as Web Mercator does, as its tiles are: so they can be placed
+ * whole, side by side, rather than bent
+ */
+export function placesTilesWhole(projection: GeoProjection) {
+  const [yaw] = projection.rotate?.() ?? [0];
+  const k = projection.scale();
+  const from = projection([-yaw, 0]);
+  if (!from) return false;
+  return [
+    [10, 40],
+    [-20, -30],
+  ].every(([across, latitude]) => {
+    const to = projection([-yaw + across, latitude]);
+    const radians = Math.PI / 180;
+    const up = Math.log(Math.tan(Math.PI / 4 + (latitude * radians) / 2));
+    return (
+      !!to &&
+      Math.hypot(to[0] - from[0] - k * across * radians, to[1] - from[1] + k * up) < k * 1e-4
+    );
+  });
+}
 
 /**
  * A tile's column within the world (`0` to `2 ** z`): around from one past its edge, as on a map

@@ -23,11 +23,14 @@
   import { SiblingOrder } from '$lib/utils/siblingOrder.svelte.js';
   import { getGeoContext } from '$lib/contexts/geo.js';
   import { geoTileLook } from './GeoTileLook.js';
+  import GeoPath from '../GeoPath/GeoPath.svelte';
+  import type { MapWarp } from '$lib/utils/mapWarp.js';
   import type { GeoTileStyle } from './GeoTileStyle.svelte.js';
 
   let {
     tiles,
     turn,
+    warp,
     url,
     format,
     zoom,
@@ -39,6 +42,8 @@
     tiles: [number, number, number][] & { translate: [number, number]; scale: number };
     /** How far around the world the map's center is from longitude 0, as a share of it */
     turn: number;
+    /** What bends them to a projection other than Web Mercator */
+    warp: MapWarp | null;
     url: (x: number, y: number, z: number) => string;
     format: 'mvt' | VectorTileDecode;
     zoom: number;
@@ -105,6 +110,7 @@
 
   /** A tile's square in the chart's pixels: rounded to whole ones, so neighbors share an edge exactly */
   const boxOf = $derived.by(() => {
+    if (warp) return () => ({ x: 0, y: 0, width: 0, height: 0 });
     const [tx, ty] = tiles.translate;
     const k = tiles.scale;
     const left = ctx.padding.left;
@@ -246,12 +252,22 @@
     get turn() {
       return turn;
     },
+    get warp() {
+      return warp;
+    },
     collisions: new LabelCollisions({ zoom: () => zoom }),
     order: new SiblingOrder(),
   });
 </script>
 
-{#if background}
+{#if background && warp}
+  <GeoPath
+    geojson={{ type: 'Sphere' }}
+    fill={background}
+    stroke="none"
+    class="lc-geo-tile-background"
+  />
+{:else if background}
   <!-- Every tile's, loaded or not -->
   {#each tiles as [x, y, z] (`${z}/${x}/${y}`)}
     {@const box = boxOf(x, y, 1)}

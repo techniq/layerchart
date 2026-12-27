@@ -1,6 +1,5 @@
 import type { GeoProjection } from 'd3-geo';
-
-const radians = Math.PI / 180;
+import { mapLocator } from 'layerchart/utils/mapLocator';
 
 /** A place on the map: its longitude and latitude, and where that is on the image, `[0, 1]` */
 type Place = [longitude: number, latitude: number, u: number, v: number];
@@ -41,26 +40,10 @@ export function mapGrid({
   const uvs = new Float64Array(columns * rows * 2).fill(NaN);
   const onMap = new Uint8Array(columns * rows);
 
-  // How far around the globe it shows (ex. a stereographic's 142°).  Composites have neither
-  const clipAngle = projection.clipAngle?.();
-  const [λ, φ] = projection.rotate?.() ?? [0, 0];
-  const sinCenter = Math.sin(-φ * radians);
-  const cosCenter = Math.cos(-φ * radians);
-  const reach = clipAngle ? Math.cos(clipAngle * radians) - 1e-6 : -Infinity;
-  const inReach = ([longitude, latitude]: [number, number]) =>
-    reach <= -1 ||
-    sinCenter * Math.sin(latitude * radians) +
-      cosCenter * Math.cos(latitude * radians) * Math.cos((longitude + λ) * radians) >=
-      reach;
-
+  const map = mapLocator(projection);
   const locate = (x: number, y: number): Place | null => {
-    const place = projection.invert!([x, y]);
-    // Past some projections' edges (ex. Natural Earth's), the inverse still answers, off the globe
-    if (!place || !(Math.abs(place[0]) <= 180 && Math.abs(place[1]) <= 90)) return null;
-    // or somewhere on it that isn't drawn here (ex. beyond an Albers USA inset)
-    const back = projection(place);
-    if (!back || !(Math.hypot(back[0] - x, back[1] - y) < 0.1)) return null;
-    if (!inReach(place)) return null;
+    const place = map.locate(x, y);
+    if (!place) return null;
     const [u, v] = uvOf(place[0], place[1]);
     if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return null;
     return [place[0], place[1], u, v];

@@ -25,7 +25,8 @@
     loadedTiles,
     loadTileWithAncestor,
   } from '../TileImage/TileImage.shared.svelte.js';
-  import { TileSource, tileLoadUrl } from '$lib/utils/tile.svelte.js';
+  import { placesTilesWhole, TileSource, tileLoadUrl } from '$lib/utils/tile.svelte.js';
+  import type { TilePixels, WarpTile } from '$lib/utils/mapWarp.js';
   import { GeoTileStyle } from './GeoTileStyle.svelte.js';
 
   let {
@@ -92,6 +93,30 @@
     return ((geo.projection!([-yaw, 0])?.[0] ?? center[0]) - center[0]) / world;
   });
 
+  /** On another projection than Web Mercator's, the tiles are bent to it (ex. around a globe) */
+  const bent = $derived(!!geo.projection && !placesTilesWhole(geo.projection));
+  /** What bends them, loaded only by charts that do */
+  let warping = $state.raw<typeof import('$lib/utils/mapWarp.js')>();
+  $effect(() => {
+    if (bent && !warping) import('$lib/utils/mapWarp.js').then((module) => (warping = module));
+  });
+  const warp = $derived(
+    bent && warping && geo.projection ? new warping.MapWarp(geo.projection) : null
+  );
+  const warpArea = $derived({
+    x: -ctx.padding.left,
+    y: -ctx.padding.top,
+    width: ctx.containerWidth,
+    height: ctx.containerHeight,
+  });
+  const warpOptions = $derived({
+    tileSize,
+    zoomDelta,
+    maxZoom,
+    // (A vector tile of half the world or more isn't an area of a globe to fill)
+    minZoom: format === 'image' ? 0 : Math.min(2, maxZoom),
+  });
+
   const allTiles = $derived(
     d3Tile()
       .size([ctx.containerWidth, ctx.containerHeight])
@@ -105,6 +130,7 @@
   );
   /** Those of the one world the projection draws, half of it either side of its center */
   const tiles = $derived.by(() => {
+    if (bent) return warp?.tiles(warpArea, warpOptions) ?? [];
     if (!turn) return allTiles;
     const { translate, scale } = allTiles;
     const within = allTiles.filter(([x, , z]: number[]) => {
@@ -119,7 +145,7 @@
 
   /** Where that world is across the chart, to cut the tiles at its edges to (else they're on them) */
   const edges = $derived.by(() => {
-    if (!turn || !tiles.length) return null;
+    if (bent || !turn || !tiles.length) return null;
     const columns = 2 ** tiles[0][2];
     return { x: (turn * columns + translate[0]) * scale, width: columns * scale };
   });
@@ -130,8 +156,83 @@
   /** Tiles asked for and not yet arrived */
   const awaiting = new Set<string>();
 
+  /** Load a tile, to draw again once it's here */
+  function want(x: number, y: number, z: number) {
+    const key = url!(x, y, z);
+    if (awaiting.has(key)) return;
+    awaiting.add(key);
+    loadTileWithAncestor(url!, x, y, z)
+      .then(
+        () => arrived++,
+        () => {}
+      )
+      .finally(() => awaiting.delete(key));
+  }
+
+  /** The pixels of the tiles drawn last, bent */
+  let pixels = new Map<HTMLImageElement, TilePixels>();
+  let buffer: HTMLCanvasElement | undefined;
+
+  /** Draw the tiles bent to the projection, each pixel from where on them it is */
+  function renderBent(context: CanvasRenderingContext2D) {
+    if (!warp || !url) return;
+    const used = new Map<HTMLImageElement, TilePixels>();
+    const read = (image: HTMLImageElement) => {
+      let found = used.get(image) ?? pixels.get(image);
+      if (!found) {
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const tile = canvas.getContext('2d', { willReadFrequently: true })!;
+        tile.drawImage(image, 0, 0);
+        found = tile.getImageData(0, 0, canvas.width, canvas.height);
+      }
+      used.set(image, found);
+      return found;
+    };
+    buffer ??= document.createElement('canvas');
+    // As sharp as the screen, once still
+    const resolution = ctx.transform.moving ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    warp.drawImages(buffer, warpArea, resolution, warpOptions, ([x, y, z]) => {
+      const own = loadedTiles.get(url(x, y, z));
+      if (own) return { pixels: read(own.image), tile: [x, y, z] };
+      want(x, y, z);
+      const standIn = loadedAncestor(url, x, y, z);
+      if (!standIn) return null;
+      const n = Math.round(1 / standIn.size);
+      const tile: WarpTile = [Math.floor(x / n), Math.floor(y / n), z - Math.log2(n)];
+      return { pixels: read(standIn.tile.image), tile };
+    });
+    pixels = used;
+    context.save();
+    context.beginPath();
+    warp.path({ type: 'Sphere' }, context);
+    context.clip();
+    context.drawImage(buffer, warpArea.x, warpArea.y, warpArea.width, warpArea.height);
+    context.restore();
+  }
+
+  // Svg can't bend an image: drawn as one of them all, bent
+  let bentHref = $state<string>();
+  $effect(() => {
+    if (layerCtx !== 'svg' || format !== 'image' || children || !warp) return;
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    [arrived, url, warpOptions];
+    const { x, y, width, height } = warpArea;
+    if (!width || !height) return;
+    const canvas = document.createElement('canvas');
+    const scale = ctx.transform.moving ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const context = canvas.getContext('2d')!;
+    context.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+    untrack(() => renderBent(context));
+    bentHref = canvas.toDataURL();
+  });
+
   function render(context: CanvasRenderingContext2D) {
     if (!url) return;
+    if (bent) return renderBent(context);
     // The tiles are placed in the chart's pixels, and the canvas is already moved inside its
     // padding.  Rounded to whole pixels, so neighbors share an edge exactly (no seams between them)
     const px = (column: number) => Math.round((column + translate[0]) * scale - ctx.padding.left);
@@ -169,15 +270,7 @@
         context.drawImage(own.image, dx, dy, width, height);
         continue;
       }
-      if (!awaiting.has(key)) {
-        awaiting.add(key);
-        loadTileWithAncestor(url, x, y, z)
-          .then(
-            () => arrived++,
-            () => {}
-          )
-          .finally(() => awaiting.delete(key));
-      }
+      want(x, y, z);
       // While its own loads, part of its nearest ancestor already loaded, enlarged
       const standIn = loadedAncestor(url, x, y, z);
       if (standIn) {
@@ -208,7 +301,7 @@
       kind: 'mark',
       canvasRender: {
         render,
-        deps: () => [tiles, url, arrived],
+        deps: () => [tiles, url, arrived, bent && [warp, ctx.transform.moving]],
       },
     });
   }
@@ -216,12 +309,13 @@
 
 {#if format !== 'image'}
   <!-- (With a style, once it's loaded) -->
-  {#if layerCtx !== 'html' && url && (!style || styled)}
+  {#if layerCtx !== 'html' && url && (!style || styled) && (!bent || warp)}
     <!-- Only charts drawing vector tiles load what draws them -->
     {#await import('./GeoTileVector.svelte') then { default: GeoTileVector }}
       <GeoTileVector
         {tiles}
-        {turn}
+        turn={bent ? 0 : turn}
+        {warp}
         {url}
         {format}
         {zoom}
@@ -234,6 +328,19 @@
 {:else if layerCtx === 'svg' && url}
   {#if children}
     {@render children({ tiles, zoom })}
+  {:else if bent}
+    {#if bentHref}
+      <Group {...extractLayerProps(group, 'lc-geo-tile-group')}>
+        <image
+          href={bentHref}
+          x={warpArea.x}
+          y={warpArea.y}
+          width={warpArea.width}
+          height={warpArea.height}
+          preserveAspectRatio="none"
+        />
+      </Group>
+    {/if}
   {:else}
     <Group
       x={-ctx.padding.left}

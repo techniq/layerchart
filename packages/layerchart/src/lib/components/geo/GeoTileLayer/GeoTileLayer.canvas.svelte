@@ -42,6 +42,77 @@
     return new DOMMatrix([sx, 0, 0, sy, box.x - u * extent * sx, box.y - v * extent * sy]);
   }
 
+  /** Paths to draw together: a tile's, in its units and cut to its square, or all of them, bent */
+  type Piece = {
+    clip?: { x: number; y: number; width: number; height: number };
+    matrix: DOMMatrix;
+    paths: Paint[];
+  };
+  type Paint = {
+    /** An area (and its outline), a line, or only an area's outline */
+    kind: 'fill' | 'line' | 'outline';
+    fill?: string;
+    stroke?: string;
+    readonly path2d: Path2D;
+  };
+
+  const pieces = $derived.by((): Piece[] => {
+    if (!s.warped) {
+      return s.items.map((item) => ({
+        clip: { x: item.shown.x, y: item.box.y, width: item.shown.width, height: item.box.height },
+        matrix: tileMatrix(item),
+        paths: item.paths.map(({ kind, fill, stroke }, i) => ({
+          kind,
+          fill,
+          stroke,
+          // Built once, placed anew as the map moves
+          get path2d() {
+            return (item.paths[i].path2d ??= new Path2D(item.paths[i].d));
+          },
+        })),
+      }));
+    }
+    const paths = s.warped.flatMap(({ kind, fill, stroke, draw }): Paint[] => {
+      const shape = (shape: 'areas' | 'lines') => {
+        let built: Path2D | undefined;
+        return () => {
+          if (!built) draw(shape, (built = new Path2D()));
+          return built;
+        };
+      };
+      const [areas, lines] = [shape('areas'), shape('lines')];
+      const outline: Paint = {
+        kind: kind === 'fill' ? 'outline' : 'line',
+        stroke,
+        get path2d() {
+          return lines();
+        },
+      };
+      if (kind === 'line') return [outline];
+      // (An area's outline apart from it, as it isn't drawn where tiles cut it)
+      const area: Paint = {
+        kind,
+        fill,
+        stroke: 'none',
+        get path2d() {
+          return areas();
+        },
+      };
+      return [area, outline];
+    });
+    return [{ matrix: new DOMMatrix(), paths }];
+  });
+
+  const classOf = (kind: Paint['kind']) =>
+    clsx(kind === 'line' ? 'lc-geo-tile-layer-line' : 'lc-geo-tile-layer-fill', props.class);
+
+  function clipTo(ctx: CanvasRenderingContext2D, clip: Piece['clip']) {
+    if (!clip) return;
+    ctx.beginPath();
+    ctx.rect(clip.x, clip.y, clip.width, clip.height);
+    ctx.clip();
+  }
+
   function render(ctx: CanvasRenderingContext2D, styleOverrides?: ComputedStylesOptions) {
     // Picked by the pointer: drawn in the color it's picked by (lines a little wider, to reach)
     const hit = styleOverrides?.styles?.fill;
@@ -51,52 +122,50 @@
       drawWithGaps(ctx, gaps, gapWidth);
       return;
     }
-    for (const item of s.items) {
-      const { box, shown } = item;
-      // The tile's units to the chart's pixels: paths built once, placed anew as the map moves
-      const matrix = tileMatrix(item);
+    for (const { clip, matrix, paths } of pieces) {
       const scale = matrix.a;
 
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(shown.x, box.y, shown.width, box.height);
-      ctx.clip();
+      clipTo(ctx, clip);
       // Lines meeting (ex. a road's pieces, and their casings) without notches, as Svg's
       ctx.lineCap = props.strokeLinecap ?? 'round';
       ctx.lineJoin = 'round';
-      for (const path of item.paths) {
-        const path2d = (path.path2d ??= new Path2D(path.d));
+      for (const path of paths) {
         if (hit) {
+          if (path.kind === 'outline') continue;
           ctx.save();
           ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
           if (path.kind === 'fill') {
             ctx.fillStyle = hit;
-            ctx.fill(path2d);
+            ctx.fill(path.path2d);
           } else {
             ctx.strokeStyle = hit;
             ctx.lineWidth = Math.max(props.strokeWidth ?? 1, 6) / scale;
-            ctx.stroke(path2d);
+            ctx.stroke(path.path2d);
           }
           ctx.restore();
           continue;
         }
+        const stroke = path.stroke ?? s.stroke;
+        const classes = classOf(path.kind);
+        if (path.kind === 'outline') {
+          const look = getComputedStyles(ctx.canvas, { styles: { stroke }, classes });
+          if (!look.stroke || look.stroke === 'none') continue;
+        }
         renderPath2D(
           ctx,
-          path2d,
+          path.path2d,
           {
             styles: {
-              fill: path.kind === 'line' ? 'none' : (path.fill ?? s.fill),
-              stroke: path.stroke ?? s.stroke,
+              fill: path.kind === 'fill' ? (path.fill ?? s.fill) : 'none',
+              stroke,
               strokeWidth: props.strokeWidth,
               strokeDasharray: props.strokeDasharray,
               fillOpacity: props.fillOpacity,
               strokeOpacity: props.strokeOpacity,
               opacity: props.opacity,
             },
-            classes: clsx(
-              path.kind === 'fill' ? 'lc-geo-tile-layer-fill' : 'lc-geo-tile-layer-line',
-              props.class
-            ),
+            classes,
           },
           undefined,
           matrix
@@ -112,7 +181,7 @@
     layer: CanvasRenderingContext2D,
     gapWidth: number
   ) {
-    const classes = clsx('lc-geo-tile-layer-line', props.class);
+    const classes = classOf('line');
     const width = gapWidth + 2 * (props.strokeWidth ?? 1);
     const dash =
       props.strokeDasharray
@@ -123,23 +192,19 @@
     layer.lineJoin = 'round';
     for (const pass of ['lines', 'gaps'] as const) {
       layer.globalCompositeOperation = pass === 'gaps' ? 'destination-out' : 'source-over';
-      for (const item of s.items) {
-        const { box, shown } = item;
-        const matrix = tileMatrix(item);
+      for (const { clip, matrix, paths } of pieces) {
         const scale = matrix.a;
         layer.save();
-        layer.beginPath();
-        layer.rect(shown.x, box.y, shown.width, box.height);
-        layer.clip();
+        clipTo(layer, clip);
         // (In the tile's units: its widths and dashes scaled down to stay as many pixels)
         layer.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
-        for (const path of item.paths) {
-          const path2d = (path.path2d ??= new Path2D(path.d));
+        for (const path of paths) {
+          if (!clip && path.kind === 'fill') continue;
           if (pass === 'gaps') {
             layer.setLineDash([]);
             layer.lineWidth = gapWidth / scale;
             layer.globalAlpha = 1;
-            layer.stroke(path2d);
+            layer.stroke(path.path2d);
             continue;
           }
           // (Its color resolved against the chart's canvas, as its other lines' are)
@@ -152,7 +217,7 @@
           layer.lineWidth = width / scale;
           layer.setLineDash(dash.map((length) => length / scale));
           layer.globalAlpha = props.strokeOpacity ?? 1;
-          layer.stroke(path2d);
+          layer.stroke(path.path2d);
         }
         layer.restore();
       }
@@ -169,6 +234,7 @@
     kind: 'mark',
     canvasRender: {
       render,
+      pick: s.pick,
       // (Only with `tooltip` or `onclick`: otherwise not drawn for the pointer to pick)
       events: {
         get pointermove() {
@@ -182,7 +248,7 @@
         },
       },
       deps: () => [
-        s.items,
+        pieces,
         s.fill,
         s.stroke,
         props.strokeWidth,

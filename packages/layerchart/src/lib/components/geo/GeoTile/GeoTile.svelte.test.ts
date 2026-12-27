@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { geoMercator } from 'd3-geo';
+import { geoMercator, geoOrthographic } from 'd3-geo';
 
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
 import type { MapStyle } from '$lib/utils/mapStyle.js';
@@ -152,6 +152,100 @@ describe('GeoTile', () => {
     await expect.poll(() => at(-4)).toEqual([200, (test * 60) % 256, 0]);
     expect(at(4)).toEqual([0, (test * 60) % 256, 200]);
   });
+
+  describe('on another projection than Web Mercator', () => {
+    /** What's drawn, at a point of the 400 × 300 chart */
+    const colorAt = async (layer: 'svg' | 'canvas') => {
+      let source: CanvasImageSource = document.querySelector('canvas')!;
+      if (layer === 'svg') {
+        const image = new Image();
+        image.src = document.querySelector('.lc-geo-tile-group image')!.getAttribute('href')!;
+        await image.decode();
+        source = image;
+      }
+      const copy = document.createElement('canvas');
+      [copy.width, copy.height] = [400, 300];
+      const context = copy.getContext('2d')!;
+      context.drawImage(source, 0, 0, 400, 300);
+      return (x: number, y: number) => [...context.getImageData(x, y, 1, 1).data];
+    };
+
+    for (const layer of ['svg', 'canvas'] as const) {
+      it(`bends image tiles around a globe, on ${layer}`, async () => {
+        test++;
+        // The Americas' half of the world one color, the other's another
+        const [west, east] = [`rgb(200, ${test}, 0)`, `rgb(0, ${test}, 200)`];
+        const url = (x: number, y: number, z: number) =>
+          `${solid(x < 2 ** (z - 1) ? west : east)}#globe-${z}/${x}/${y}`;
+        render(GeoTileHarness, {
+          url,
+          layer,
+          projection: geoOrthographic,
+          area: { type: 'Sphere' } as any,
+        });
+        await expect
+          .poll(async () => {
+            if (layer === 'svg' && !document.querySelector('.lc-geo-tile-group image')) return null;
+            const at = await colorAt(layer);
+            return [at(190, 150), at(210, 150), at(200 - 100, 60), at(200 + 100, 60)];
+          })
+          .toEqual([
+            [200, test, 0, 255],
+            [0, test, 200, 255],
+            [200, test, 0, 255],
+            [0, test, 200, 255],
+          ]);
+        // To its edge, and no further (its radius half the chart's height)
+        const at = await colorAt(layer);
+        expect(at(200 - 146, 150)[3]).toBe(255);
+        expect(at(200 - 154, 150)[3]).toBe(0);
+        expect(at(200 - 120, 40)[3]).toBe(0);
+      });
+    }
+  });
+
+  for (const [layer, projection, on] of [
+    ['canvas', geoMercator, 'canvas'],
+    ['canvas', geoOrthographic, 'a globe on canvas'],
+    ['svg', geoOrthographic, 'a globe in svg'],
+  ] as const) {
+    it(`draws another service's tiles once its \`url\` changes, on ${on}`, async () => {
+      test++;
+      const service = (color: string) => {
+        const image = solid(color);
+        return (x: number, y: number, z: number) => `${image}#${on}-${z}/${x}/${y}`;
+      };
+      const middle = async () => {
+        let source: CanvasImageSource | null = document.querySelector('canvas');
+        if (layer === 'svg') {
+          const href = document.querySelector('.lc-geo-tile-group image')?.getAttribute('href');
+          if (!href) return null;
+          source = new Image();
+          source.src = href;
+          await source.decode();
+        }
+        const copy = document.createElement('canvas');
+        [copy.width, copy.height] = [400, 300];
+        const context = copy.getContext('2d')!;
+        context.drawImage(source!, 0, 0, 400, 300);
+        return [...context.getImageData(200, 150, 1, 1).data];
+      };
+      // Only its `url` changing: a new projection would draw the map again anyway
+      let current = $state.raw(service('rgb(200, 0, 0)'));
+      render(GeoTileHarness, {
+        get url() {
+          return current;
+        },
+        layer,
+        projection,
+      });
+      await expect.poll(middle).toEqual([200, 0, 0, 255]);
+      // Once all its tiles are here, as each arriving draws the map again
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      current = service('rgb(0, 0, 200)');
+      await expect.poll(middle).toEqual([0, 0, 200, 255]);
+    });
+  }
 
   describe('on a map centered elsewhere than longitude 0', () => {
     it('carries on across 180°, on canvas', async () => {

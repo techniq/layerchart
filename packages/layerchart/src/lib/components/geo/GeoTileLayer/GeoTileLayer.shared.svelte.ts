@@ -1,4 +1,5 @@
 import { localPoint } from '@layerstack/utils';
+import type { CanvasPick } from '$lib/contexts/canvas.js';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { isCSSColor, resolveColorProp, type ColorProp } from '$lib/utils/dataProp.js';
 import {
@@ -7,6 +8,7 @@ import {
   type VectorTileFeature,
   type VectorTileLayer,
 } from '$lib/utils/vectorTile.js';
+import type { PathTarget, WarpShapes } from '$lib/utils/mapWarp.js';
 import { getGeoTileContext, type GeoTileDraw } from '../GeoTile/GeoTileContext.js';
 
 export type { VectorTileFeature };
@@ -64,11 +66,29 @@ export type GeoTileLayerPath = {
   path2d?: Path2D;
 };
 
+/** Features drawn alike, from every tile, on a projection the tiles are bent to */
+export type GeoTileLayerWarpedPath = {
+  kind: 'fill' | 'line';
+  fill?: string;
+  stroke?: string;
+  /** Their areas, or (for lines, or areas' outlines) their lines: onto `context`, else an SVG path */
+  draw(shape: 'areas' | 'lines', context: PathTarget): void;
+  draw(shape: 'areas' | 'lines'): string;
+};
+
 /** One tile's paths for the layer, and where they go */
 export type GeoTileLayerItem = Pick<GeoTileDraw, 'box' | 'shown' | 'view'> & {
   key: string;
   extent: number;
   paths: GeoTileLayerPath[];
+};
+
+/** Features drawn alike */
+type Group = {
+  kind: GeoTileLayerPath['kind'];
+  fill?: string;
+  stroke?: string;
+  features: VectorTileFeature[];
 };
 
 /** A color prop's CSS color, when it's one (rather than a function, or a property to read) */
@@ -104,20 +124,18 @@ export class GeoTileLayerState {
     return new WeakMap<VectorTileLayer, GeoTileLayerPath[]>();
   });
 
-  #pathsOf(layer: VectorTileLayer): GeoTileLayerPath[] {
+  /** The same, as shapes on the globe, by the tile (and part of it) they're in */
+  #warpCache = $derived.by(() => {
+    void this.#cache;
+    return new WeakMap<VectorTileLayer, Map<string, (Group & { shapes: WarpShapes })[]>>();
+  });
+
+  #groupsOf(layer: VectorTileLayer): Group[] {
     const { filter } = this.#props();
     const fill = this.fill ? undefined : this.#props().fill;
     const stroke = this.stroke ? undefined : this.#props().stroke;
     const cScale = this.#ctx.cScale;
-    const groups = new Map<
-      string,
-      {
-        kind: GeoTileLayerPath['kind'];
-        fill?: string;
-        stroke?: string;
-        features: VectorTileFeature[];
-      }
-    >();
+    const groups = new Map<string, Group>();
     for (const f of layer.features) {
       if (f.type === 'Point') continue;
       if (filter && !filter(f)) continue;
@@ -132,15 +150,67 @@ export class GeoTileLayerState {
       }
       group.features.push(f);
     }
+    return [...groups.values()];
+  }
+
+  #pathsOf(layer: VectorTileLayer): GeoTileLayerPath[] {
     const paths: GeoTileLayerPath[] = [];
-    for (const { kind, fill, stroke, features } of groups.values()) {
+    for (const { kind, fill, stroke, features } of this.#groupsOf(layer)) {
       const d = vectorTilePath(features);
       if (d) paths.push({ kind, fill, stroke, d });
     }
     return paths;
   }
 
+  /**
+   * On a projection the tiles are bent to, its paths across all of them (else `null`): one for
+   * features drawn alike, so areas cut at tiles' edges meet without seams
+   */
+  readonly warped = $derived.by((): GeoTileLayerWarpedPath[] | null => {
+    const warp = this.#geoTile?.warp;
+    if (!warp) return null;
+    const cache = this.#warpCache;
+    const { layer } = this.#props();
+    const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
+    const paths = new Map<string, Omit<Group, 'features'> & { shapes: WarpShapes[] }>();
+    for (const { data, tile, view } of this.#geoTile?.draws ?? []) {
+      for (const name of names ?? Object.keys(data)) {
+        const tileLayer = data[name];
+        if (!tileLayer) continue;
+        let byPart = cache.get(tileLayer);
+        if (!byPart) cache.set(tileLayer, (byPart = new Map()));
+        const part = `${tile.join('/')}|${view.join()}`;
+        let groups = byPart.get(part);
+        if (!groups) {
+          const { extent } = tileLayer;
+          groups = this.#groupsOf(tileLayer).map((group) => ({
+            ...group,
+            shapes: warp.shapes(group.features, { tile, extent, view }),
+          }));
+          byPart.set(part, groups);
+        }
+        for (const { kind, fill, stroke, shapes } of groups) {
+          const key = `${name}|${kind}|${fill}|${stroke}`;
+          const path = paths.get(key);
+          if (path) path.shapes.push(shapes);
+          else paths.set(key, { kind, fill, stroke, shapes: [shapes] });
+        }
+      }
+    }
+    return [...paths.values()].map(({ shapes, ...path }) => ({
+      ...path,
+      draw(shape: 'areas' | 'lines', context?: PathTarget) {
+        const geometries = shapes.flatMap((tile) => tile[shape]);
+        if (shape === 'areas')
+          return (context ? warp.fill(geometries, context) : warp.fill(geometries)) as string;
+        const all = { type: 'GeometryCollection' as const, geometries };
+        return (context ? warp.path(all, context) : warp.path(all)) as string;
+      },
+    }));
+  });
+
   readonly items = $derived.by(() => {
+    if (this.#geoTile?.warp) return [];
     const cache = this.#cache;
     const { layer } = this.#props();
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
@@ -187,16 +257,32 @@ export class GeoTileLayerState {
     if (!container) return undefined;
     const point = localPoint(e, container);
     if (!point) return undefined;
-    const x = point.x - this.#ctx.padding.left;
-    const y = point.y - this.#ctx.padding.top;
+    return this.#featureAt(point.x - this.#ctx.padding.left, point.y - this.#ctx.padding.top);
+  }
+
+  #featureAt(x: number, y: number): VectorTileFeature | undefined {
     const { layer, filter, strokeWidth = 1 } = this.#props();
     const names = layer == null ? null : Array.isArray(layer) ? layer : [layer];
     const draws = this.#geoTile?.draws ?? [];
+    const { warp, world } = this.#geoTile ?? {};
+    const place = warp?.locate(x, y);
+    if (warp && !place) return undefined;
     for (let d = draws.length - 1; d >= 0; d--) {
-      const { box, shown, view, data } = draws[d];
-      if (x < shown.x || x >= shown.x + shown.width || y < box.y || y >= box.y + box.height)
-        continue;
+      const { box, shown, view, data, tile } = draws[d];
       const [u, v, size] = view;
+      // How far across and down the tile it is, and how many of it across a pixel is
+      let [across, down, pixel] = [0, 0, 0];
+      if (place) {
+        const n = 2 ** tile[2];
+        [across, down, pixel] = [place[0] * n - tile[0], place[1] * n - tile[1], n / world!.size];
+        if (across < u || across >= u + size || down < v || down >= v + size) continue;
+      } else {
+        if (x < shown.x || x >= shown.x + shown.width || y < box.y || y >= box.y + box.height)
+          continue;
+        across = u + ((x - box.x) / box.width) * size;
+        down = v + ((y - box.y) / box.height) * size;
+        pixel = size / box.width;
+      }
       const layers = names ?? Object.keys(data);
       for (let l = layers.length - 1; l >= 0; l--) {
         const tileLayer = data[layers[l]];
@@ -204,15 +290,27 @@ export class GeoTileLayerState {
         const { extent } = tileLayer;
         // The pointer in the tile's units, and a line's reach (half its width, a few pixels at
         // least) in them
-        const tx = (u + ((x - box.x) / box.width) * size) * extent;
-        const ty = (v + ((y - box.y) / box.height) * size) * extent;
-        const reach = Math.max(strokeWidth / 2, 3) * ((size * extent) / box.width);
-        const feature = vectorTileFeatureAt(tileLayer, tx, ty, reach, filter);
+        const reach = Math.max(strokeWidth / 2, 3) * pixel * extent;
+        const feature = vectorTileFeatureAt(
+          tileLayer,
+          across * extent,
+          down * extent,
+          reach,
+          filter
+        );
         if (feature) return feature;
       }
     }
     return undefined;
   }
+
+  /** The feature at a point of the plot area, and what the pointer does there */
+  pick = (x: number, y: number): CanvasPick | undefined => {
+    const { tooltip, onclick } = this.#props();
+    const datum = this.pointed ? this.#featureAt(x, y) : undefined;
+    if (!datum) return undefined;
+    return { datum, tooltip: !!tooltip, onclick: onclick && ((e) => onclick(e, datum)) };
+  };
 
   /** The tooltip and `onclick`, for the feature under the pointer */
   onpointermove = (e: PointerEvent) => {

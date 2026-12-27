@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { geoMercator, geoOrthographic } from 'd3-geo';
 import GeoTileHarness from '$lib/tests/GeoTileHarness.svelte';
 import type { VectorTileData, VectorTileFeature } from '$lib/utils/vectorTile.js';
 
@@ -37,8 +38,13 @@ function clickAt(dx: number, dy: number) {
 }
 
 describe('GeoTileLayer', () => {
-  for (const layer of ['svg', 'canvas'] as const) {
-    it(`calls \`onclick\` with the feature clicked in, on ${layer}`, async () => {
+  for (const [layer, projection, on] of [
+    ['svg', geoMercator, 'svg'],
+    ['canvas', geoMercator, 'canvas'],
+    ['svg', geoOrthographic, 'a globe in svg'],
+    ['canvas', geoOrthographic, 'a globe on canvas'],
+  ] as const) {
+    it(`calls \`onclick\` with the feature clicked in, on ${on}`, async () => {
       test++;
       const clicked: VectorTileFeature[] = [];
       const url = (x: number, y: number, z: number) =>
@@ -47,6 +53,7 @@ describe('GeoTileLayer', () => {
         url,
         format: () => data,
         layer,
+        projection,
         layers: [{ fill: 'rgb(0, 0, 0)', onclick: (_, feature) => clicked.push(feature) }],
       });
       // Drawn
