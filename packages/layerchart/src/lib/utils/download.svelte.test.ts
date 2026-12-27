@@ -1,6 +1,7 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 
 import { getChartImageBlob, getChartSvgString } from './download.js';
+import { layerImages } from './layerImage.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -85,6 +86,41 @@ describe('getChartImageBlob', () => {
     expect(bottomR).toBeGreaterThan(200);
     expect(bottomG).toBeLessThan(50);
     expect(bottomB).toBeLessThan(50);
+  });
+
+  /** An `<svg>` layer, a gradient from blue to red, with a `WebGL` one beneath it */
+  function mountWebGLChart() {
+    const container = mountGradientChart(50, 100);
+    const layer = document.createElement('div');
+    layer.className = 'lc-layout-webgl';
+    layer.style.cssText = 'position: absolute; top: 0; left: 0; width: 100px; height: 100px';
+    container.prepend(layer);
+    return { container, layer };
+  }
+
+  it('has layers draw themselves in their order, in CSS pixels', async () => {
+    const { container, layer } = mountWebGLChart();
+    layerImages.set(layer, async ({ ctx }) => {
+      ctx.fillStyle = 'rgb(0, 200, 0)';
+      ctx.fillRect(0, 0, 100, 100);
+    });
+
+    const blob = await getChartImageBlob(container, { pixelRatio: 2 });
+    const pixel = await readPixels(blob, 200, 200);
+    expect(pixel(190, 190)).toEqual([0, 200, 0, 255]);
+    // The `<svg>` over it
+    expect(pixel(20, 190)[0]).toBeGreaterThan(200);
+  });
+
+  it("warns about a layer that isn't drawn, exporting the rest", async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    cleanup.push(() => warn.mockRestore());
+    const { container } = mountWebGLChart();
+
+    const pixel = await readPixels(await getChartImageBlob(container), 100, 100);
+    expect(pixel(95, 95)[3]).toBe(0);
+    expect(pixel(10, 97)[0]).toBeGreaterThan(200);
+    expect(warn).toHaveBeenCalledOnce();
   });
 });
 

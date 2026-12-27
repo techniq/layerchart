@@ -9,7 +9,7 @@ related: []
 
 ### downloadImage()
 
-Downloads a chart container as a PNG (or JPEG / WebP) image. Handles both `<Svg>` and `<Canvas>` layers, compositing them in z-index order.
+Downloads a chart container as a PNG (or JPEG / WebP) image. Handles `<Svg>`, `<Canvas>`, and [`<WebGL>`](/docs/guides/webgl) layers, compositing them in z-index order.
 
 SVG layer styles (CSS variables, Tailwind classes, etc.) are inlined before rasterisation so the exported image renders correctly outside the browser.
 
@@ -39,13 +39,18 @@ SVG layer styles (CSS variables, Tailwind classes, etc.) are inlined before rast
 | `background` | `string`                    | transparent (PNG) / white (JPEG/WebP) | Background fill color                     |
 | `pixelRatio` | `number`                    | `window.devicePixelRatio`             | Scale factor — higher = crisper on retina |
 
+#### What's left out
+
+- `<Html>` layers, and anything else in HTML over the chart (ex. a `Tooltip`, `Legend`, or `Attribution`). If you share a map as an image, credit its data beside it.
+- A `<WebGL>` layer far off screen, which isn't drawn until it's scrolled near. The rest is exported, with a warning in the console.
+
 ### downloadSvg()
 
 Downloads the SVG layers of a chart container as a `.svg` file. CSS variables and class-based styles are inlined so the file renders correctly in editors and other tools.
 
 When multiple `<Svg>` layers are present they are composited into a single `<svg>` in z-index order.
 
-Returns `false` (no download triggered) if the container has no SVG layers, e.g. Canvas-only charts.
+Returns `false` (no download triggered) if the container has no SVG layers, e.g. Canvas or WebGL charts.
 
 ```svelte
 <script lang="ts">
@@ -76,7 +81,7 @@ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
 
 ### getChartSvgString()
 
-Lower-level alternative to `downloadSvg()` that returns the serialized SVG string (or `null` for Canvas-only charts).
+Lower-level alternative to `downloadSvg()` that returns the serialized SVG string (or `null` for charts without an `<Svg>` layer).
 
 ```ts
 import { getChartSvgString } from 'layerchart';

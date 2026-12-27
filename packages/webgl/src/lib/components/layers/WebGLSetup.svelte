@@ -19,6 +19,7 @@
     Vector3,
   } from 'three';
   import { getChartContext } from 'layerchart';
+  import { layerImages } from 'layerchart/utils/layerImage';
   import { createControlledMotion } from 'layerchart/utils/motion.svelte';
 
   import { getSceneContext, type Pickable } from '../../contexts/scene.svelte.js';
@@ -56,6 +57,20 @@
       renderer.dispose();
       (renderer as { forceContextLoss?: () => void }).forceContextLoss?.();
     };
+  });
+
+  // For `getChartImageBlob`, once there's something fitted to draw
+  $effect(() => {
+    const layer = renderer.domElement.closest('.lc-layout-webgl');
+    if (!layer || !sceneState.fitted) return;
+    layerImages.set(layer, async (target) => {
+      const { drawLayerImage } = await import('../../utils/layerImage.js');
+      await drawLayerImage(layer, target, () => {
+        if (sceneState.camera) renderer.render(scene, sceneState.camera);
+        return renderer.domElement;
+      });
+    });
+    return () => layerImages.delete(layer);
   });
 
   // Clipped to the plot box's sides (as `Svg` clips to the plot), each a half pixel out so what's
