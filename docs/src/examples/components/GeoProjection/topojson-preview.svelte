@@ -17,7 +17,7 @@
 	import { feature } from 'topojson-client';
 	import type { GeometryCollection, Topology } from 'topojson-specification';
 
-	import { Chart, Layer, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import {
@@ -31,7 +31,6 @@
 	} from 'svelte-ux';
 
 	import TilesetField from '$lib/components/controls/GeoTileControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import { Json } from '@layerstack/docs/components';
 
 	let topojsonStr = $state('');
@@ -70,7 +69,7 @@
 	];
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>();
-	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 	let zoomDelta = $state(0);
 
 	const colorScale = scaleOrdinal<string>().range(
@@ -91,7 +90,7 @@
 			clearable={false}
 		/>
 
-		<TilesetField bind:serviceUrl bind:credits />
+		<TilesetField bind:serviceUrl bind:attribution />
 		<RangeField label="Zoom delta" bind:value={zoomDelta} min={-5} max={5} />
 	</div>
 
@@ -111,10 +110,10 @@
 				{#if projection === geoMercator && serviceUrl}
 					<Layer>
 						<!-- technique: https://observablehq.com/@d3/seamless-zoomable-map-tiles -->
-						<GeoTile url={serviceUrl} zoomDelta={-100} />
-						<GeoTile url={serviceUrl} zoomDelta={-4} />
-						<GeoTile url={serviceUrl} zoomDelta={-1} />
-						<GeoTile url={serviceUrl} {zoomDelta} />
+						<GeoTile url={serviceUrl} {attribution} zoomDelta={-100} />
+						<GeoTile url={serviceUrl} {attribution} zoomDelta={-4} />
+						<GeoTile url={serviceUrl} {attribution} zoomDelta={-1} />
+						<GeoTile url={serviceUrl} {attribution} {zoomDelta} />
 					</Layer>
 				{/if}
 
@@ -133,7 +132,7 @@
 					{/if}
 				</Layer>
 
-				<MapAttribution {credits} />
+				<Attribution />
 				<Tooltip.Root>
 					{#snippet children({ data })}
 						<Tooltip.List>

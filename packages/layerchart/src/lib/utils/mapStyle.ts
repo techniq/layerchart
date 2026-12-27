@@ -693,6 +693,7 @@ export type MapStyleSource = {
   url?: string;
   tiles?: string[];
   maxzoom?: number;
+  attribution?: string;
   [key: string]: unknown;
 };
 
@@ -1355,6 +1356,8 @@ export type LoadedMapStyle = {
   url: TileUrl;
   /** The deepest zoom the source states, if any */
   maxZoom?: number;
+  /** Who the source says to credit, if any (as HTML) */
+  attribution?: string;
   /** Its icons, loading (`null` without them) */
   sprite: Promise<MapStyleSprite | null>;
 };
@@ -1401,5 +1404,6 @@ export async function loadMapStyle(style: string | MapStyle): Promise<LoadedMapS
   }
   // (Started now, alongside the tiles, but not waited for: names are drawn without their icons)
   const sprite = loadMapStyleSprite(doc, styleUrl).catch(() => null);
-  return { style: doc, source: source.id, url, maxZoom: source.maxzoom, sprite };
+  const { id, maxzoom: maxZoom, attribution } = source;
+  return { style: doc, source: id, url, maxZoom, attribution, sprite };
 }

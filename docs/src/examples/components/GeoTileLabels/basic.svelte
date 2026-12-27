@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
-	import { Chart, Layer } from 'layerchart';
+	import { Attribution, Chart, Layer } from 'layerchart';
 	import { GeoTile, GeoTileLabels, GeoTileLayer, type VectorTileFeature } from 'layerchart/geo';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	// OpenMapTiles' road classes
 	const majorRoads = ['motorway', 'trunk', 'primary'];
@@ -24,11 +23,7 @@
 	height={600}
 >
 	<TransformControls />
-	<MapAttribution>
-		<a href="https://openfreemap.org">OpenFreeMap</a>,
-		<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<Attribution />
 	<Layer>
 		<GeoTile url="https://tiles.openfreemap.org/planet" format="mvt" tileSize={512}>
 			<GeoTileLayer layer={['landcover', 'park']} class="fill-green-500/15" />

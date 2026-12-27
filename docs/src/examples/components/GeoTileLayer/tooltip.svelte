@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
-	import { Chart, Layer, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip } from 'layerchart';
 	import { GeoTile, GeoTileLayer, type VectorTileFeature } from 'layerchart/geo';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	/** The same park or street as the one under the pointer (in any tile), by its name */
 	const same = (hovered: VectorTileFeature) => (f: VectorTileFeature) =>
@@ -29,11 +28,7 @@
 	{#snippet children({ context })}
 		{@const hovered = context.tooltip.data as VectorTileFeature | null}
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution />
 		<Layer>
 			<GeoTile url="https://tiles.openfreemap.org/planet" format="mvt" tileSize={512}>
 				<GeoTileLayer layer={['landcover', 'park']} class="fill-green-500/15" tooltip />

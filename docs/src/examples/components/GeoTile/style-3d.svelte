@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { Chart, GeoTile, Light, WebGL, perspective } from '@layerchart/webgl';
+	import { Attribution, Chart, GeoTile, Light, WebGL, perspective } from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	const lowerManhattan = {
 		type: 'MultiPoint' as const,
@@ -40,9 +39,5 @@
 		<GeoTile style="https://tiles.openfreemap.org/styles/liberty" />
 	</WebGL>
 	<TransformContextControls />
-	<MapAttribution>
-		Map: <a href="https://openfreemap.org">OpenFreeMap</a>,
-		<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<Attribution />
 </Chart>

@@ -175,6 +175,8 @@ Renders raster map tiles (OpenStreetMap, etc.) that sync with the projection's s
 
 :example{ component="GeoTile" name="basic" }
 
+Add an [Attribution](/docs/components/Attribution) to credit the tiles' service.
+
 Tiles integrate with transform for zoomable maps:
 
 :example{ component="GeoTile" name="zoomable-seamless-layers" }
@@ -441,5 +443,6 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 - [GeoPath](/docs/components/GeoPath) — geographic shape rendering
 - [GeoPoint](/docs/components/GeoPoint) — geographic point plotting (deprecated, use [Circle](/docs/components/Circle) or [Group](/docs/components/Group))
 - [GeoTile](/docs/components/GeoTile) — raster map tiles
+- [Attribution](/docs/components/Attribution) — credits for a map's tiles
 - [GeoCircle](/docs/components/GeoCircle) — circular geographic regions
 - [GeoSpline](/docs/components/GeoSpline) — curved geographic connections

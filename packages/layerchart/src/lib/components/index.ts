@@ -13,6 +13,8 @@ export { default as ArcLabel } from './ArcLabel/ArcLabel.svelte';
 export * from './ArcLabel/ArcLabel.svelte';
 export { default as Area } from './Area/Area.svelte';
 export * from './Area/Area.svelte';
+export { default as Attribution } from './Attribution/Attribution.svelte';
+export * from './Attribution/Attribution.svelte';
 export { default as Axis } from './Axis/Axis.svelte';
 export * from './Axis/Axis.svelte';
 export { default as Bar } from './Bar/Bar.svelte';

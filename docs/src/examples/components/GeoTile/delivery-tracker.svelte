@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { geoDistance, geoInterpolate, geoMercator } from 'd3-geo';
 	import { Button, getSettings } from 'svelte-ux';
-	import { Chart, Group, Layer } from 'layerchart';
+	import { Attribution, Chart, Group, Layer } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import LucideHouse from '~icons/lucide/house';
 	import LucidePause from '~icons/lucide/pause';
 	import LucidePlay from '~icons/lucide/play';
 	import LucideStore from '~icons/lucide/store';
 	import LucideTruck from '~icons/lucide/truck';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { getDeliveryRoute } from '$lib/geo.remote';
 
@@ -172,10 +171,6 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution />
 	</Chart>
 </div>

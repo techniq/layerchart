@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
 	import { Checkbox, Field } from 'svelte-ux';
-	import { Chart, Layer } from 'layerchart';
+	import { Attribution, Chart, Layer } from 'layerchart';
 	import { GeoTile, GeoTileLabels, GeoTileLayer, type VectorTileFeature } from 'layerchart/geo';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
 	const shown = $state({
@@ -99,9 +98,5 @@
 	</Layer>
 
 	<TransformControls />
-	<MapAttribution>
-		<a href="https://openfreemap.org">OpenFreeMap</a>,
-		<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<Attribution />
 </Chart>

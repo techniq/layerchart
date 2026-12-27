@@ -1,12 +1,19 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { ChartState } from 'layerchart';
-	import { Camera, Chart, GeoTile, Light, WebGL, perspective } from '@layerchart/webgl';
+	import {
+		Attribution,
+		Camera,
+		Chart,
+		GeoTile,
+		Light,
+		WebGL,
+		perspective
+	} from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import { cubicOut } from 'svelte/easing';
 	import { format } from '@layerstack/utils';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
 
 	/**
@@ -32,7 +39,10 @@
 	const elevation = {
 		url: (x: number, y: number, z: number) =>
 			`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-		maxZoom: 15
+		maxZoom: 15,
+		attribution: [
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' }
+		]
 	};
 
 	let context = $state<ChartState<any>>();
@@ -90,7 +100,7 @@
 		<Light azimuth={300} altitude={35} intensity={1.2} />
 		<Light type="ambient" intensity={0.6} />
 		<GeoTile
-			url={(x, y, z) => `https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`}
+			url="https://tiles.versatiles.org/tiles/satellite-raster/tiles.json"
 			maxZoom={16}
 			{elevation}
 		/>
@@ -119,8 +129,5 @@
 		{/each}
 	</div>
 	<TransformContextControls />
-	<MapAttribution>
-		Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> ·
-		Imagery: <a href="https://versatiles.org/sources/">VersaTiles sources</a>
-	</MapAttribution>
+	<Attribution />
 </Chart>

@@ -160,6 +160,11 @@ export class TileSource {
     return wrapped(tileUrl(data.scheme === 'tms' ? template.replace('{y}', '{-y}') : template));
   });
 
+  /** Who the TileJSON document says to credit, if any (as HTML) */
+  get attribution() {
+    return this.tileJSON?.attribution;
+  }
+
   /** The deepest zoom the TileJSON document states, if any */
   get maxZoom() {
     return this.tileJSON?.maxzoom;

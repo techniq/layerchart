@@ -2,9 +2,8 @@
 	import { range } from 'd3-array';
 	import { geoMercator } from 'd3-geo';
 	import { scaleLinear, scaleSequential, scaleSqrt } from 'd3-scale';
-	import { Chart, Circle, Density, Layer, Legend, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Circle, Density, Layer, Legend, Tooltip } from 'layerchart';
 	import { GeoTile, GeoTileLabels, GeoTileLayer } from 'layerchart/geo';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { getMonthEarthquakes } from '$lib/geo.remote';
 
@@ -98,17 +97,12 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://earthquake.usgs.gov">USGS</a>,
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />
 
 		<!-- The heatmap's colors, then the earthquakes' (with where the one hovered is) -->
 		<Legend
 			title={shown > 0.5 ? 'Magnitude' : 'Earthquakes, last 30 days'}
-			placement="bottom-left"
+			placement="top-left"
 			width={180}
 			tickValues={shown > 0.5 ? undefined : [1, 6]}
 			tickFormat={shown > 0.5 ? undefined : (d) => (d === 1 ? 'Fewer' : 'More')}

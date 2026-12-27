@@ -281,6 +281,8 @@ export { default as Bounds } from './components/Bounds.svelte';
 export * from './components/Bounds.svelte';
 export { default as BrushContext } from './components/BrushContext.svelte';
 export * from './components/BrushContext.svelte';
+export { default as Attribution } from './components/Attribution/Attribution.svelte';
+export * from './components/Attribution/Attribution.svelte';
 export { default as CircleLegend } from './components/CircleLegend.svelte';
 export * from './components/CircleLegend.svelte';
 export { default as ColorRamp } from './components/ColorRamp.svelte';

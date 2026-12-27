@@ -1,9 +1,19 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
 	import { cubicInOut, cubicOut } from 'svelte/easing';
-	import { Chart, Circle, Cluster, Group, Layer, Legend, Pie, Text, Tooltip } from 'layerchart';
+	import {
+		Attribution,
+		Chart,
+		Circle,
+		Cluster,
+		Group,
+		Layer,
+		Legend,
+		Pie,
+		Text,
+		Tooltip
+	} from 'layerchart';
 	import { GeoTile, GeoTileLabels, GeoTileLayer } from 'layerchart/geo';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { getMonthEarthquakes } from '$lib/geo.remote';
 
@@ -118,16 +128,11 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://earthquake.usgs.gov">USGS</a>,
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />
 
 		<Legend
 			title="Magnitude, last 30 days"
-			placement="bottom-left"
+			placement="top-left"
 			orientation="vertical"
 			variant="swatches"
 			class="m-2 rounded-lg border bg-surface-100/90 px-3 py-2 backdrop-blur-sm"

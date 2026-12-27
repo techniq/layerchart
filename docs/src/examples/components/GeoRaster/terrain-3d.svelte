@@ -1,10 +1,17 @@
 <script lang="ts">
-	import { Chart, GeoRaster, Light, Tooltip, WebGL, perspective } from '@layerchart/webgl';
+	import {
+		Attribution,
+		Chart,
+		GeoRaster,
+		Light,
+		Tooltip,
+		WebGL,
+		perspective
+	} from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import { RangeField, SelectField } from 'svelte-ux';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { loadElevation, loadTileImage, pixelsPerMeter } from '$lib/utils/elevation.js';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	type Bounds = [[west: number, south: number], [east: number, north: number]];
 	type Place = { label: string; bounds: Bounds; zoom: number };
@@ -212,12 +219,13 @@
 		{/if}
 	</WebGL>
 	<TransformContextControls />
-	<MapAttribution>
-		Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>
-		· Imagery:
-		<a href="https://versatiles.org">VersaTiles</a>,
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<Attribution
+		credits={[
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' },
+			{ label: 'VersaTiles', href: 'https://versatiles.org' },
+			{ label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }
+		]}
+	/>
 
 	<Tooltip.Root>
 		{#snippet children({ data })}

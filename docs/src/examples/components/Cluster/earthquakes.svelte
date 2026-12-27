@@ -3,9 +3,8 @@
 	import { geoMercator } from 'd3-geo';
 	import { scaleThreshold } from 'd3-scale';
 	import { cubicInOut, cubicOut } from 'svelte/easing';
-	import { Chart, Circle, Cluster, Layer, Text, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Circle, Cluster, Layer, Text, Tooltip } from 'layerchart';
 	import { GeoTile, GeoTileLabels, GeoTileLayer } from 'layerchart/geo';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { getMonthEarthquakes } from '$lib/geo.remote';
 
@@ -106,12 +105,7 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://earthquake.usgs.gov">USGS</a>,
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />
 
 		<Tooltip.Root>
 			{#snippet children({ data: { count, data } })}

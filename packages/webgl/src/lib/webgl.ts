@@ -138,7 +138,7 @@ export { default as ChartClipPath } from './components/ChartClipPath/ChartClipPa
 export type { ChartClipPathProps } from './components/ChartClipPath/ChartClipPath.svelte';
 
 // LayerChart's contexts and layouts (drawing nothing themselves), and its legends beside the scene
-export { Bounds, ChartGroup, CircleLegend, Cluster, Dodge, Point } from 'layerchart';
+export { Attribution, Bounds, ChartGroup, CircleLegend, Cluster, Dodge, Point } from 'layerchart';
 export { Chord, Dagre, Sankey } from 'layerchart/graph';
 export { Bracket, Pack, Partition, Tree, Treemap } from 'layerchart/hierarchy';
 export { GeoLegend, GeoProjection, GeoVisible } from 'layerchart/geo';

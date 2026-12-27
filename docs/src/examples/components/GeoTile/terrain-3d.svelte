@@ -1,11 +1,18 @@
 <script lang="ts">
 	import type { ChartState } from 'layerchart';
-	import { Chart, GeoTile, Light, Tooltip, WebGL, perspective } from '@layerchart/webgl';
+	import {
+		Attribution,
+		Chart,
+		GeoTile,
+		Light,
+		Tooltip,
+		WebGL,
+		perspective
+	} from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import { RangeField, SelectField, Switch, Field } from 'svelte-ux';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	type Bounds = [[west: number, south: number], [east: number, north: number]];
 
@@ -58,20 +65,25 @@
 	// orthophotos); the elevation tiles go to 15
 	const surfaces = {
 		Satellite: {
-			url: (x: number, y: number, z: number) =>
-				`https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`,
+			url: 'https://tiles.versatiles.org/tiles/satellite-raster/tiles.json',
 			maxZoom: 12
 		},
 		'Street map': {
 			url: (x: number, y: number, z: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
-			maxZoom: 19
+			maxZoom: 19,
+			attribution: [
+				{ label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }
+			]
 		}
 	};
 	// AWS's open terrain tiles (Terrarium encoded, the default)
 	const elevation = {
 		url: (x: number, y: number, z: number) =>
 			`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-		maxZoom: 15
+		maxZoom: 15,
+		attribution: [
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' }
+		]
 	};
 
 	let placeLabel = $state('Mt. St Helens');
@@ -166,20 +178,10 @@
 	<WebGL>
 		<Light azimuth={300} altitude={35} intensity={1.2} />
 		<Light type="ambient" intensity={0.6} />
-		<GeoTile
-			url={surfaces[surface].url}
-			maxZoom={surfaces[surface].maxZoom}
-			{elevation}
-			{debug}
-			tooltip
-		/>
+		<GeoTile {...surfaces[surface]} {elevation} {debug} tooltip />
 	</WebGL>
 	<TransformContextControls />
-	<MapAttribution>
-		Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>
-		· Imagery: <a href="https://versatiles.org">VersaTiles</a>,
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<Attribution />
 
 	<Tooltip.Root>
 		{#snippet children({ data })}

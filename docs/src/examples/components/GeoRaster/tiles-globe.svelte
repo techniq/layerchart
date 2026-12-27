@@ -8,11 +8,10 @@
 	import { geoMercator, geoOrthographic } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer } from 'layerchart';
+	import { Attribution, Chart, Layer } from 'layerchart';
 	import { GeoPath, GeoRaster, Graticule } from 'layerchart/geo';
 	import { RangeField } from 'svelte-ux';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	const countries = feature(topology, topology.objects.countries);
 
 	const TILE_SIZE = 256;
@@ -20,7 +19,7 @@
 	let serviceUrl = $state<(x: number, y: number, z: number) => string>(
 		(x, y, z) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
 	);
-	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
+	let attribution = $state<ComponentProps<typeof Attribution>['credits']>();
 	let doubleScale = $state(false);
 	let zoom = $state(2);
 
@@ -84,7 +83,7 @@
 </script>
 
 <div class="grid grid-cols-[1fr_auto] gap-3 items-end mb-2">
-	<GeoTileControls bind:serviceUrl bind:credits bind:doubleScale />
+	<GeoTileControls bind:serviceUrl bind:attribution bind:doubleScale />
 	<RangeField label="Zoom" bind:value={zoom} min={0} max={4} step={1} />
 </div>
 
@@ -118,5 +117,5 @@
 			<GeoPath geojson={feature} class="fill-none stroke-surface-content/30" />
 		{/each}
 	</Layer>
-	<MapAttribution {credits} />
+	<Attribution credits={attribution} />
 </Chart>

@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { ChartState } from 'layerchart';
 	import {
+		Attribution,
 		Area,
 		Axis,
 		Camera,
@@ -21,6 +22,7 @@
 		Tooltip,
 		WebGL,
 		perspective,
+		type AttributionCredit,
 		type VectorTileFeature
 	} from '@layerchart/webgl';
 	import { bisector } from 'd3-array';
@@ -34,71 +36,58 @@
 	import LucidePlay from '~icons/lucide/play';
 	import LucideRotateCcw from '~icons/lucide/rotate-ccw';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import MapPin from '$lib/components/controls/MapPin.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
 
-	type Credit = { label: string; href: string };
-	const openStreetMap: Credit = {
-		label: '© OpenStreetMap contributors',
-		href: 'https://www.openstreetmap.org/copyright'
-	};
-	const openFreeMap: Credit[] = [
-		{ label: 'OpenFreeMap', href: 'https://openfreemap.org' },
-		{ label: '© OpenMapTiles', href: 'https://www.openmaptiles.org/' },
-		openStreetMap
-	];
-	const versaTiles: Credit[] = [
-		{ label: 'VersaTiles', href: 'https://versatiles.org/sources/' },
-		openStreetMap
-	];
-
-	// Free maps (no key), each with the credits it asks for: a style of vector tiles, or images
+	// Free maps (no key): a style of vector tiles, or images
 	const maps: {
 		label: string;
 		group: string;
 		/** Its `GeoTile` props, or none for vector tiles drawn in the page's own colors (below) */
-		tiles?: { style: string } | { url: string; maxZoom: number };
-		credits: Credit[];
+		tiles?: { style: string } | { url: string; maxZoom: number; attribution: AttributionCredit[] };
 	}[] = [
-		{ label: 'Theme', group: 'OpenFreeMap', credits: openFreeMap },
+		{ label: 'Theme', group: 'OpenFreeMap' },
 		...['Liberty', 'Bright', 'Positron', 'Dark', 'Fiord'].map((label) => ({
 			label,
 			group: 'OpenFreeMap',
-			tiles: { style: `https://tiles.openfreemap.org/styles/${label.toLowerCase()}` },
-			credits: openFreeMap
+			tiles: { style: `https://tiles.openfreemap.org/styles/${label.toLowerCase()}` }
 		})),
 		...['Colorful', 'Colorful dark', 'Gray', 'Gray dark'].map((label) => ({
 			label,
 			group: 'VersaTiles',
 			tiles: {
 				style: `https://tiles.versatiles.org/assets/styles/${label.toLowerCase().replace(' ', '-')}/style.json`
-			},
-			credits: versaTiles
+			}
 		})),
 		{
 			label: 'Satellite',
 			group: 'Images',
 			tiles: {
 				url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-				maxZoom: 18
-			},
-			credits: [
-				{
-					label: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-					href: 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9'
-				}
-			]
+				maxZoom: 18,
+				attribution: [
+					{
+						label: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+						href: 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9'
+					}
+				]
+			}
 		},
 		{
 			label: 'Topographic',
 			group: 'Images',
-			tiles: { url: 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png', maxZoom: 17 },
-			credits: [
-				{ label: '© OpenTopoMap (CC-BY-SA)', href: 'https://opentopomap.org/about' },
-				openStreetMap,
-				{ label: 'SRTM', href: 'https://www.earthdata.nasa.gov/data/instruments/srtm' }
-			]
+			tiles: {
+				url: 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+				maxZoom: 17,
+				attribution: [
+					{ label: '© OpenTopoMap (CC-BY-SA)', href: 'https://opentopomap.org/about' },
+					{
+						label: '© OpenStreetMap contributors',
+						href: 'https://www.openstreetmap.org/copyright'
+					},
+					{ label: 'SRTM', href: 'https://www.earthdata.nasa.gov/data/instruments/srtm' }
+				]
+			}
 		}
 	];
 	let mapLabel = $state('Theme');
@@ -222,7 +211,10 @@
 	const elevation = {
 		url: (x: number, y: number, z: number) =>
 			`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-		maxZoom: 15
+		maxZoom: 15,
+		attribution: [
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' }
+		]
 	};
 
 	// Heights in meters (the terrain's) through the `z` scale, at the map's own scale so they're
@@ -383,14 +375,7 @@
 		{/if}
 	</WebGL>
 	<TransformContextControls />
-	<MapAttribution
-		credits={view === '3d'
-			? [
-					{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' },
-					...map.credits
-				]
-			: map.credits}
-	/>
+	<Attribution />
 </Chart>
 
 <!-- The stage's elevation: hovering it marks where that is on the map, and clicking rides from there -->

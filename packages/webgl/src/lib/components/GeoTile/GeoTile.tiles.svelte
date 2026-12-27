@@ -9,6 +9,7 @@
   import { getChartContext } from 'layerchart';
   import { GeoTileStyle, geoTileLook } from 'layerchart/base';
   import { TileSource, tileLoadUrl, wrapTileColumn } from 'layerchart/utils/tile.svelte';
+  import { attributionSources } from 'layerchart/utils/attribution.svelte';
   import type { VectorTileFeature } from 'layerchart/utils/vectorTile';
   import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
   import { SiblingOrder } from 'layerchart/utils/siblingOrder.svelte';
@@ -54,6 +55,7 @@
     ahead,
     tileSize: tileSizeProp,
     maxZoom: maxZoomProp,
+    attribution,
     elevation: elevationProp,
     segments,
     disableCache = false,
@@ -93,6 +95,13 @@
 
   const ctx = getChartContext();
   const scene = getSceneContext();
+
+  // Credited by the chart's `Attribution`, if it has one: its tiles, then its terrain's
+  $effect(() =>
+    attributionSources(ctx).add(() => attribution ?? source.attribution ?? styled?.attribution)
+  );
+  $effect(() => attributionSources(ctx).add(() => elevation.attribution));
+
   /** Its objects, stacked with other marks' in the order they're declared */
   const layer = scene.layer();
   /** How the chart places its tiles */

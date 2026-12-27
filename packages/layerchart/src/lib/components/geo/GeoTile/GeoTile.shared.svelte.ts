@@ -1,6 +1,7 @@
 import type { ComponentProps, Snippet } from 'svelte';
 import type Group from '../../Group/Group.svelte';
 import type { TileLoad, TileUrl } from '$lib/utils/tile.svelte.js';
+import type { AttributionCredits } from '$lib/utils/attribution.svelte.js';
 import type { VectorTileDecode } from '$lib/utils/vectorTile.js';
 import type { MapStyle } from '$lib/utils/mapStyle.js';
 
@@ -48,6 +49,12 @@ export type GeoTilePropsWithoutHTML = {
    * tiles it doesn't have.  With a TileJSON `url`, its `maxzoom` unless given.
    */
   maxZoom?: number;
+  /**
+   * Who to credit for the tiles in the chart's `Attribution`: credits to list, or a string (text, or
+   * HTML with links, as services give it).  With a TileJSON `url` or a `style`, what it says to
+   * unless given.
+   */
+  attribution?: AttributionCredits;
   /** @default 256 (512 with a `style`, as its zooms are) */
   tileSize?: number;
   /** @default false */

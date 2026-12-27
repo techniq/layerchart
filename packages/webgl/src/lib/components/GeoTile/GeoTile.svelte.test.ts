@@ -11,6 +11,7 @@ import {
   type Object3D,
 } from 'three';
 import type { ChartState } from 'layerchart';
+import { attributionSources } from 'layerchart/utils/attribution.svelte';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { VectorTileData, VectorTileFeature } from 'layerchart/utils/vectorTile';
 import type { SceneState } from '../../contexts/scene.svelte.js';
@@ -207,6 +208,28 @@ describe('GeoTile style', () => {
     const nearNamed = await settled(() => near.texts().length);
     expect(nearNamed).toBeGreaterThan(0);
     expect(nearNamed).toBeLessThan(named);
+  });
+
+  it("tells the chart who to credit for its tiles, and its terrain's", async () => {
+    let chart: ChartState<any> | undefined;
+    const style = styleOf();
+    const [source] = Object.values(style.sources);
+    render(GeoTileStyle, {
+      chart: { geo: { projection: geoMercator, fitGeojson: area } },
+      geotile: {
+        style: {
+          ...style,
+          sources: { [Object.keys(style.sources)[0]]: { ...source, attribution: 'Map' } },
+        },
+        format: () => data,
+        elevation: { load: async () => null, attribution: [{ label: 'Terrain' }] },
+      },
+      onScene: (_: SceneState, c: ChartState<any>) => (chart = c),
+      onLayers: () => {},
+    });
+    await expect
+      .poll(() => chart && attributionSources(chart).current)
+      .toEqual(['Map', { label: 'Terrain' }]);
   });
 
   it('draws names smaller farther off through a tilted camera, and larger nearer', async () => {

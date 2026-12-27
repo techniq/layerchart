@@ -9,11 +9,10 @@
 	import { geoMercator } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer, Tooltip, getSettings } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip, getSettings } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	let settings = getSettings();
 
@@ -28,14 +27,14 @@
 	});
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(null!);
-	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 
 	const data = { geojson, states, filteredStates };
 
 	export { data };
 </script>
 
-<GeoTileControls bind:serviceUrl bind:credits class="mb-4" />
+<GeoTileControls bind:serviceUrl bind:attribution class="mb-4" />
 
 {#if serviceUrl}
 	<Chart
@@ -63,10 +62,10 @@
 
 			<Layer>
 				<!-- technique: https://observablehq.com/@d3/seamless-zoomable-map-tiles -->
-				<GeoTile url={serviceUrl} zoomDelta={-100} />
-				<GeoTile url={serviceUrl} zoomDelta={-4} />
-				<GeoTile url={serviceUrl} zoomDelta={-1} />
-				<GeoTile url={serviceUrl} debug={settings.debug} />
+				<GeoTile url={serviceUrl} {attribution} zoomDelta={-100} />
+				<GeoTile url={serviceUrl} {attribution} zoomDelta={-4} />
+				<GeoTile url={serviceUrl} {attribution} zoomDelta={-1} />
+				<GeoTile url={serviceUrl} {attribution} debug={settings.debug} />
 
 				{#each filteredStates.features as feature}
 					<GeoPath
@@ -78,7 +77,7 @@
 				{/each}
 			</Layer>
 
-			<MapAttribution {credits} />
+			<Attribution />
 			<Tooltip.Root>
 				{#snippet children({ data })}
 					{@const [longitude, latitude] =

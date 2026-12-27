@@ -30,6 +30,8 @@ export class TileElevation {
   readonly #encoding = $derived.by(() => this.#props()?.encoding ?? 'terrarium');
   /** The deepest zoom there are tiles of */
   readonly maxZoom = $derived.by(() => this.#props()?.maxZoom ?? this.#source.maxZoom ?? Infinity);
+  /** Who to credit for them */
+  readonly attribution = $derived.by(() => this.#props()?.attribution ?? this.#source.attribution);
   /**
    * How many zooms up from a tile its elevation comes from: an elevation tile's 256 pixels across
    * cover as many tiles as leaves a pixel for each of a tile's `segments` (two zooms up for 64).

@@ -2,7 +2,7 @@
 description: Geographic component which renders map tiles in a grid supporting efficient zooming and panning for larger scale maps.
 category: geo
 layers: [svg, canvas]
-related: [GeoTileLayer, GeoTileLabels, Group]
+related: [GeoTileLayer, GeoTileLabels, Attribution, Group]
 components:
   - { name: GeoTile }
   - { name: webgl/GeoTile, label: GeoTile (WebGL) }
@@ -22,6 +22,24 @@ Tiles come from an XYZ tile service (`url`), and sharper ones load as a `project
 
 :example{ name="zoomable" }
 
+## Attribution
+
+Most services ask to be credited on the map. Add an [Attribution](/docs/components/Attribution) to the chart, which reads who from a TileJSON `url` or a `style`. For other tiles, say who with `attribution`:
+
+```svelte
+<Chart geo={{ projection: geoMercator, domain }}>
+	<Layer>
+		<GeoTile
+			url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+			attribution={[
+				{ label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }
+			]}
+		/>
+	</Layer>
+	<Attribution />
+</Chart>
+```
+
 ## Across the Pacific
 
 Tiles follow the projection's center. Rotate it to `180°` and the map runs on from Alaska to Russia and Japan, rather than ending there, along with every mark on it.
@@ -38,7 +56,7 @@ With `format="mvt"`, `GeoTile` draws Mapbox Vector Tiles, styled by [GeoTileLaye
 
 :example{ name="vector" }
 
-Source layer names depend on the service's schema (ex. [OpenMapTiles](https://openmaptiles.org/schema/)' `water` and `transportation`, or [Shortbread](https://shortbread-tiles.org/schema/)'s `water_polygons` and `streets`). The default look works with either. Most services require attribution on the map.
+Source layer names depend on the service's schema (ex. [OpenMapTiles](https://openmaptiles.org/schema/)' `water` and `transportation`, or [Shortbread](https://shortbread-tiles.org/schema/)'s `water_polygons` and `streets`). The default look works with either.
 
 `background` fills each tile beneath its layers (ex. `background="var(--color-surface-100)"`).
 

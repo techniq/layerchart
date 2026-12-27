@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ChartState } from 'layerchart';
 	import {
+		Attribution,
 		Chart,
 		GeoTile,
 		GeoTileLabels,
@@ -14,7 +15,6 @@
 	import { RangeField, SelectField } from 'svelte-ux';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { pixelsPerMeter } from '$lib/utils/elevation.js';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	type Bounds = [[west: number, south: number], [east: number, north: number]];
 
@@ -52,7 +52,10 @@
 	// AWS's open terrain tiles (Terrarium encoded, the default)
 	const elevation = {
 		url: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
-		maxZoom: 15
+		maxZoom: 15,
+		attribution: [
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' }
+		]
 	};
 
 	// OpenMapTiles' classes
@@ -191,10 +194,5 @@
 		</GeoTile>
 	</WebGL>
 	<TransformContextControls />
-	<MapAttribution>
-		Elevation: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>
-		· Map: <a href="https://openfreemap.org">OpenFreeMap</a>,
-		<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-		<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-	</MapAttribution>
+	<Attribution />
 </Chart>

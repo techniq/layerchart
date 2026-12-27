@@ -17,8 +17,11 @@ export * from 'layerchart/force';
 export { Legend, Tooltip, orthographic, perspective } from 'layerchart';
 // LayerChart's contexts and layouts, which draw nothing themselves but hand their children data
 // (for the marks here to draw), and its legends drawn beside the layer
-export { Bounds, ChartGroup, CircleLegend, Cluster, Dodge, Point } from 'layerchart';
+export { Attribution, Bounds, ChartGroup, CircleLegend, Cluster, Dodge, Point } from 'layerchart';
 export type {
+  AttributionCredit,
+  AttributionCredits,
+  AttributionProps,
   BoundsProps,
   ChartGroupProps,
   CircleLegendProps,

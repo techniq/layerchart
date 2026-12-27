@@ -1,34 +1,18 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
 	import { SelectField } from 'svelte-ux';
-	import { Chart, Layer } from 'layerchart';
+	import { Attribution, Chart, Layer } from 'layerchart';
 	import { GeoTile } from 'layerchart/geo';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
-	const openStreetMap = {
-		label: '© OpenStreetMap contributors',
-		href: 'https://www.openstreetmap.org/copyright'
-	};
-	const openFreeMap = [
-		{ label: 'OpenFreeMap', href: 'https://openfreemap.org' },
-		{ label: '© OpenMapTiles', href: 'https://www.openmaptiles.org/' },
-		openStreetMap
-	];
-
-	// Free styles (no key), each with the credits it asks for
-	const styles: { label: string; url: string; credits: { label: string; href: string }[] }[] = [
-		{ label: 'Liberty', url: 'https://tiles.openfreemap.org/styles/liberty', credits: openFreeMap },
-		{
-			label: 'Positron',
-			url: 'https://tiles.openfreemap.org/styles/positron',
-			credits: openFreeMap
-		},
-		{ label: 'Dark', url: 'https://tiles.openfreemap.org/styles/dark', credits: openFreeMap },
+	// Free styles (no key).  Each's tiles say who to credit, which `Attribution` shows
+	const styles = [
+		{ label: 'Liberty', url: 'https://tiles.openfreemap.org/styles/liberty' },
+		{ label: 'Positron', url: 'https://tiles.openfreemap.org/styles/positron' },
+		{ label: 'Dark', url: 'https://tiles.openfreemap.org/styles/dark' },
 		{
 			label: 'Colorful',
-			url: 'https://tiles.versatiles.org/assets/styles/colorful/style.json',
-			credits: [{ label: 'VersaTiles', href: 'https://versatiles.org' }, openStreetMap]
+			url: 'https://tiles.versatiles.org/assets/styles/colorful/style.json'
 		}
 	];
 
@@ -62,5 +46,5 @@
 	<Layer>
 		<GeoTile style={style.url} />
 	</Layer>
-	<MapAttribution credits={style.credits} />
+	<Attribution />
 </Chart>

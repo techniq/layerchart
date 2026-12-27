@@ -8,10 +8,9 @@
 	import { geoMercator } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer, Tooltip, getSettings } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip, getSettings } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	const states = feature(topology, topology.objects.states);
 
 	const filteredStates = {
@@ -28,12 +27,12 @@
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(
 		(x: number, y: number, z: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
 	);
-	let credits = $state<ComponentProps<typeof MapAttribution>['credits']>([]);
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 
 	let settings = getSettings();
 </script>
 
-<GeoTileControls bind:serviceUrl bind:credits class="mb-4" />
+<GeoTileControls bind:serviceUrl bind:attribution class="mb-4" />
 <Chart
 	geo={{
 		projection: geoMercator,
@@ -45,7 +44,7 @@
 >
 	{#snippet children({ context })}
 		<Layer>
-			<GeoTile url={serviceUrl} debug={settings.debug} />
+			<GeoTile url={serviceUrl} {attribution} debug={settings.debug} />
 			{#each filteredStates.features as feature}
 				<!-- TODO: Renders on canvas if put on separate Layer  -->
 				<GeoPath
@@ -57,7 +56,7 @@
 			{/each}
 		</Layer>
 
-		<MapAttribution {credits} />
+		<Attribution />
 		<Tooltip.Root>
 			{#snippet children({ data })}
 				{@const [longitude, latitude] =

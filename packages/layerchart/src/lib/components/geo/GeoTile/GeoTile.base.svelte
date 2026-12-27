@@ -18,6 +18,7 @@
   import { getChartContext } from '$lib/contexts/chart.js';
   import { getGeoContext } from '$lib/contexts/geo.js';
   import { getLayerContext } from '$lib/contexts/layer.js';
+  import { attributionSources } from '$lib/utils/attribution.svelte.js';
   import { extractLayerProps } from '$lib/utils/attributes.js';
   import {
     loadedAncestor,
@@ -37,6 +38,7 @@
     background,
     zoomDelta = 0,
     maxZoom: maxZoomProp,
+    attribution,
     tileSize: tileSizeProp,
     disableCache = false,
     debug = false,
@@ -64,6 +66,11 @@
   const noCache = $derived(disableCache && !load);
   /** As deep as the service goes: as `maxZoom` says, else its style's source or TileJSON */
   const maxZoom = $derived(maxZoomProp ?? styled?.maxZoom ?? source.maxZoom ?? Infinity);
+
+  // Credited by the chart's `Attribution`, if it has one
+  $effect(() =>
+    attributionSources(ctx).add(() => attribution ?? source.attribution ?? styled?.attribution)
+  );
 
   const center = $derived(geo.projection?.([0, 0]) ?? [0, 0]);
 

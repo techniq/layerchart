@@ -1,13 +1,11 @@
 <script lang="ts">
-	import { Chart, GeoTile, WebGL, globe, perspective } from '@layerchart/webgl';
+	import { Attribution, Chart, GeoTile, WebGL, globe, perspective } from '@layerchart/webgl';
 	import { getSettings } from 'layerchart';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
 	const settings = getSettings();
 
 	// Satellite imagery covers the whole world to zoom 12 (beyond, only where there are orthophotos)
-	const url = (x: number, y: number, z: number) =>
-		`https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`;
+	const url = 'https://tiles.versatiles.org/tiles/satellite-raster/tiles.json';
 </script>
 
 <!-- The same tiles wrapped around the globe: sharper wherever the camera comes close.  Drag to
@@ -31,7 +29,5 @@
 	<WebGL>
 		<GeoTile {url} maxZoom={12} debug={settings.debug} />
 	</WebGL>
-	<MapAttribution>
-		Imagery: <a href="https://versatiles.org/sources/">VersaTiles sources</a>
-	</MapAttribution>
+	<Attribution />
 </Chart>

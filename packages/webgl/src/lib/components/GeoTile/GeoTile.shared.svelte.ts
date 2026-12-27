@@ -2,6 +2,7 @@ import type { Snippet } from 'svelte';
 import type { Camera } from 'three';
 import type { GroupProps } from 'layerchart';
 import type { TileLoad, TileUrl } from 'layerchart/utils/tile.svelte';
+import type { AttributionCredits } from 'layerchart';
 import type { VectorTileDecode } from 'layerchart/utils/vectorTile';
 import type { MapStyle } from 'layerchart/utils/mapStyle';
 import type { ElevationEncoding, Tile } from '../../utils/tiles.js';
@@ -30,6 +31,8 @@ export type GeoTileElevation = {
   encoding?: ElevationEncoding;
   /** The deepest zoom the tiles go to: deeper ones use part of an ancestor's (as `maxZoom`) */
   maxZoom?: number;
+  /** Who to credit for them in the chart's `Attribution`, as `GeoTile`'s own `attribution` */
+  attribution?: AttributionCredits;
 };
 
 /**
@@ -85,6 +88,12 @@ export type GeoTileProps = {
    * themselves.  Moved in place, they're looked through again as the view's camera moves.
    */
   ahead?: Camera | Camera[] | null;
+  /**
+   * Who to credit for the tiles in the chart's `Attribution`: credits to list, or a string (text, or
+   * HTML with links, as services give it).  With a TileJSON `url` or a `style`, what it says to
+   * unless given.
+   */
+  attribution?: AttributionCredits;
   /**
    * Pixels across a tile, for picking the zoom.
    *

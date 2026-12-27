@@ -3,14 +3,13 @@
 	import { cubicInOut } from 'svelte/easing';
 	import { scrollIntoView } from '@layerstack/svelte-actions';
 	import { TextField, getSettings } from 'svelte-ux';
-	import { Chart, Group, Layer, type ChartState } from 'layerchart';
+	import { Attribution, Chart, Group, Layer, type ChartState } from 'layerchart';
 	import { GeoTile } from 'layerchart/geo';
 	import LucideClock from '~icons/lucide/clock';
 	import LucideCoffee from '~icons/lucide/coffee';
 	import LucideMapPin from '~icons/lucide/map-pin';
 	import LucideSearch from '~icons/lucide/search';
 	import LucideX from '~icons/lucide/x';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
 	// (Made up)
@@ -167,10 +166,6 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution />
 	</Chart>
 </div>

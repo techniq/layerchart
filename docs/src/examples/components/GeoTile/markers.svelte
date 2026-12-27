@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { geoMercator } from 'd3-geo';
-	import { Chart, Group, Labels, Layer, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Group, Labels, Layer, Tooltip } from 'layerchart';
 	import { GeoTile, GeoTileLayer } from 'layerchart/geo';
 	import { Field, ToggleGroup, ToggleOption } from 'svelte-ux';
 	import LucideStar from '~icons/lucide/star';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { getUsCapitals } from '$lib/geo.remote';
 
@@ -81,11 +80,7 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution />
 
 		<Tooltip.Root>
 			{#snippet children({ data })}

@@ -5,8 +5,8 @@
 		/** Request `@2x` images of the same tiles (sharper on high-DPI screens) */
 		doubleScale = $bindable(typeof devicePixelRatio !== 'undefined' && devicePixelRatio > 1),
 		serviceUrl = $bindable(),
-		/** The chosen service's credits, for a `MapAttribution` */
-		credits = $bindable([]),
+		/** Who the chosen service asks to be credited, for its `GeoTile` */
+		attribution = $bindable(),
 		...restProps
 	} = $props();
 
@@ -112,25 +112,25 @@
 		// }
 	});
 
-	const openStreetMapCredit = {
+	const openStreetMapAttribution = {
 		label: '© OpenStreetMap contributors',
 		href: 'https://www.openstreetmap.org/copyright'
 	};
 
 	// What each service asks to be credited with
-	const serviceCredits: Record<string, { label: string; href: string }[]> = {
+	const serviceAttribution: Record<string, { label: string; href: string }[]> = {
 		'mapbox v1': [
 			{ label: '© Mapbox', href: 'https://www.mapbox.com/about/maps/' },
-			openStreetMapCredit
+			openStreetMapAttribution
 		],
 		'mapbox v4': [
 			{ label: '© Mapbox', href: 'https://www.mapbox.com/about/maps/' },
-			openStreetMapCredit
+			openStreetMapAttribution
 		],
-		OpenStreetMap: [openStreetMapCredit],
+		OpenStreetMap: [openStreetMapAttribution],
 		OpenTopoMap: [
 			{ label: '© OpenTopoMap (CC-BY-SA)', href: 'https://opentopomap.org/about' },
-			openStreetMapCredit,
+			openStreetMapAttribution,
 			{ label: 'SRTM', href: 'https://www.earthdata.nasa.gov/data/instruments/srtm' }
 		],
 		'National Map Services': [
@@ -158,7 +158,7 @@
 	let selected = $state('mapbox v1:streets-v11');
 	$effect(() => {
 		serviceUrl = getServiceUrl(selected);
-		credits = serviceCredits[selected.split(':')[0]] ?? [];
+		attribution = serviceAttribution[selected.split(':')[0]];
 	});
 </script>
 

@@ -4,9 +4,8 @@
 	import { scaleSqrt } from 'd3-scale';
 	import { cubicInOut } from 'svelte/easing';
 	import { feature } from 'topojson-client';
-	import { Chart, Circle, Layer, Text, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Circle, Layer, Text, Tooltip } from 'layerchart';
 	import { GeoPath, GeoTile, GeoTileLabels, GeoTileLayer } from 'layerchart/geo';
-	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import { getUsStatesTopology, getWalmarts } from '$lib/geo.remote';
 
@@ -124,11 +123,7 @@
 		</Layer>
 
 		<TransformControls />
-		<MapAttribution>
-			<a href="https://openfreemap.org">OpenFreeMap</a>,
-			<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>,
-			<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-		</MapAttribution>
+		<Attribution />
 
 		<Tooltip.Root>
 			{#snippet children({ data })}
