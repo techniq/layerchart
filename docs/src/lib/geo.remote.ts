@@ -455,3 +455,17 @@ export const getLowerManhattanBuildings = prerender(async () => {
 	>;
 	return data;
 });
+
+/**
+ * A drive across Amsterdam, from De Pijp to the Jordaan, as `[longitude, latitude]` along its streets.
+ *
+ * From OpenStreetMap (© OpenStreetMap contributors, ODbL), routed by OSRM's demo server.
+ */
+export const getDeliveryRoute = prerender(async () => {
+	const { fetch } = getRequestEvent();
+	const data = (await fetch('/data/examples/geo/delivery-route.json').then((r) => r.json())) as [
+		longitude: number,
+		latitude: number
+	][];
+	return data;
+});

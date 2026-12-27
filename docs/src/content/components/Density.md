@@ -31,6 +31,10 @@ Control the number of contour levels. With _n_ thresholds and a maximum density 
 
 :example{ name="thresholds" showCode }
 
+Pass an array to set each contour's density (points, or their `weight`, per square pixel) instead. With a number, they're spaced up to the greatest density in view, so colors shift as a map pans and zooms; set, they stay the same.
+
+:example{ component="GeoTile" name="heatmap" }
+
 ## Stroke-only contours
 
 Set `fill="none"` and `stroke` to render as isolines instead of filled bands.

@@ -3,7 +3,7 @@ title: Geo (Maps & Projections)
 category: state
 ---
 
-LayerChart provides a geographic system for rendering maps, globes, and spatial data. The `GeoState` manages a d3 projection and fits it to the chart dimensions, a `GeoContext` makes the projection available to descendant components, and a set of geo primitives (`GeoPath`, `GeoPoint`, `GeoTile`, `GeoCircle`, `GeoSpline`) render geographic features using that projection.
+LayerChart provides a geographic system for rendering maps, globes, and spatial data. The `GeoState` manages a d3 projection and fits it to the chart dimensions, a `GeoContext` makes the projection available to descendant components, and a set of geo primitives (`GeoPath`, `GeoTile`, `GeoCircle`, `GeoSpline`) render geographic features using that projection.
 
 ## Quick start
 
@@ -140,29 +140,30 @@ Renders GeoJSON features as SVG `<path>` elements (or canvas paths). This is the
 - **Custom curves** — pass a d3 `curve` factory for non-standard path rendering
 - **Geo transforms** — apply `geoTransform` for straight lines on projected maps
 
-### `GeoPoint` — locations
+### `Circle` and `Group` — locations
 
-Plots a point at a geographic coordinate. Accepts `lat` and `long` props and projects them through the current projection:
+Plot points with a [Circle](/docs/components/Circle), its `cx` and `cy` each row's longitude and latitude ([geo mode](#primitives-in-geo-mode)):
 
 ```svelte
-{#each cities as city}
-	<GeoPoint lat={city.lat} long={city.long} r={4} class="fill-primary" />
-{/each}
+<Circle data={cities} cx="longitude" cy="latitude" r={4} class="fill-primary" />
 ```
 
-:example{ component="GeoPoint" name="us-state-capitals" }
-
-Use the `children` snippet for custom markers at each point:
+For custom markers, a [Group](/docs/components/Group) places its `children` at each location, given its row:
 
 ```svelte
-<GeoPoint lat={city.lat} long={city.long}>
-	{#snippet children({ x, y })}
-		<text {x} {y}>{city.name}</text>
+<Group data={cities} x="longitude" y="latitude">
+	{#snippet children({ data: city })}
+		<Circle r={4} class="fill-primary" />
+		<Text value={city.name} dy={-8} textAnchor="middle" />
 	{/snippet}
-</GeoPoint>
+</Group>
 ```
 
-:example{ component="GeoPoint" name="icons" }
+In an [Html](/docs/components/Html) layer, a marker can be any markup (icons, buttons, popups):
+
+:example{ component="GeoTile" name="markers" }
+
+[GeoPoint](/docs/components/GeoPoint) also places a point or marker by its `lat` and `long`, but is deprecated.
 
 ### `GeoTile` — map tiles
 
@@ -415,9 +416,12 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 | Choropleth             | `GeoPath` + color scale                                   | [choropleth](/docs/components/GeoPath/choropleth)                                 |
 | World globe            | `geo={{ projection: geoOrthographic, domain }}`           | [translucent-globe](/docs/components/GeoPath/translucent-globe)                   |
 | Animated globe         | `rotate` + animation                                      | [animated-globe](/docs/components/GeoPath/animated-globe)                         |
-| Map with points        | `GeoPoint` with `lat`/`long`                              | [us-state-capitals](/docs/components/GeoPoint/us-state-capitals)                  |
+| Map with points        | `Circle` with `cx`/`cy` as longitude/latitude             | [clusters](/docs/components/GeoTile/clusters)                                     |
 | Map with tiles         | `GeoTile` with tile URL                                   | [basic](/docs/components/GeoTile/basic)                                           |
 | Zoomable tile map      | `GeoTile` + `transform={{ mode: 'projection' }}`          | [zoomable-seamless-layers](/docs/components/GeoTile/zoomable-seamless-layers)     |
+| Markers over tiles     | `GeoTile` + `Group` in `<Layer type="html">`              | [markers](/docs/components/GeoTile/markers)                                       |
+| Clusters over tiles    | `GeoTile` + `Cluster`                                     | [earthquakes](/docs/components/Cluster/earthquakes)                               |
+| Heatmap over tiles     | `GeoTile` + `Density`                                     | [heatmap](/docs/components/GeoTile/heatmap)                                       |
 | Curved connections     | `GeoSpline` with `link`                                   | [world-map](/docs/components/GeoSpline/world-map)                                 |
 | Map tooltips           | `tooltipContext` + `GeoPath tooltip`                      | [tooltip](/docs/components/GeoPath/tooltip)                                       |
 | Pan/zoom (projection)  | `transform={{ mode: 'projection', scrollMode: 'scale' }}` | [transform-projection](/docs/components/GeoPath/transform-projection)             |
@@ -435,7 +439,7 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 
 - [GeoProjection](/docs/components/GeoProjection) — projection context component (also available via `<Chart geo={...}>`, or as a secondary projection context)
 - [GeoPath](/docs/components/GeoPath) — geographic shape rendering
-- [GeoPoint](/docs/components/GeoPoint) — geographic point plotting
+- [GeoPoint](/docs/components/GeoPoint) — geographic point plotting (deprecated, use [Circle](/docs/components/Circle) or [Group](/docs/components/Group))
 - [GeoTile](/docs/components/GeoTile) — raster map tiles
 - [GeoCircle](/docs/components/GeoCircle) — circular geographic regions
 - [GeoSpline](/docs/components/GeoSpline) — curved geographic connections

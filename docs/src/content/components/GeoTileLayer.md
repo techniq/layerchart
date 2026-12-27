@@ -20,6 +20,12 @@ Place `GeoTileLayer`s inside a vector `GeoTile` (ex. `format="mvt"`). Each draws
 
 :example{ name="basic" }
 
+## Turning layers on and off
+
+Wrap a `GeoTileLayer` or [GeoTileLabels](/docs/components/GeoTileLabels) in an `{#if}` to turn it on and off. The tiles already loaded are drawn again without being fetched, each layer keeps its place in the order, and names move into the room others leave.
+
+:example{ name="toggle" }
+
 ## Tooltips
 
 `tooltip` shows the chart's tooltip for the topmost feature under the pointer, with the feature (`layer`, `type`, `properties`) as its data. `onclick` receives the clicked feature. Here, a second `GeoTileLayer` highlights the hovered park or street by name.

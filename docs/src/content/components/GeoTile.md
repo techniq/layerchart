@@ -2,7 +2,7 @@
 description: Geographic component which renders map tiles in a grid supporting efficient zooming and panning for larger scale maps.
 category: geo
 layers: [svg, canvas]
-related: [GeoTileLayer, GeoTileLabels]
+related: [GeoTileLayer, GeoTileLabels, Group]
 components:
   - { name: GeoTile }
   - { name: webgl/GeoTile, label: GeoTile (WebGL) }
@@ -21,6 +21,16 @@ See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fit
 Tiles come from an XYZ tile service (`url`), and sharper ones load as a `projection` transform zooms the map. `zoomDelta` loads deeper tiles for a crisper map.
 
 :example{ name="zoomable" }
+
+## Across the Pacific
+
+Tiles follow the projection's center. Rotate it to `180°` and the map runs on from Alaska to Russia and Japan, rather than ending there, along with every mark on it.
+
+```svelte
+<Chart geo={{ projection: () => geoMercator().rotate([180, 0]), domain }}>
+```
+
+The map ends half a world either side of its center, so rotate it to the middle of what's in view (ex. `[130, 0]` for the Americas, as the [heatmap](#heatmap) example does).
 
 ## Vector tiles
 
@@ -61,6 +71,44 @@ For production, serve the archive as Z/X/Y tiles instead, with [Protomaps' Cloud
 
 Locally, `pmtiles serve` (from the [`pmtiles` CLI](https://docs.protomaps.com/pmtiles/cli)) does the same, with `--public-url` for its TileJSON and `--cors` for your dev server.
 
+## Markers
+
+Marks draw over the tiles at their longitude and latitude, with any of the map's looks beneath them. Use tiles without names (your own [GeoTileLayer](/docs/components/GeoTileLayer)s, leaving out [GeoTileLabels](/docs/components/GeoTileLabels)) where the marks have names of their own.
+
+### Icons and labels
+
+[Group](/docs/components/Group) in an [Html](/docs/components/Html) layer places any markup at each row's longitude and latitude, so a marker can be a button with an icon, styled with classes and focusable. [Labels](/docs/components/Labels) names each one, above it or in the open space beside it, hiding names that would overlap until there's room.
+
+:example{ name="markers" }
+
+### Store locator
+
+A list and a map kept in sync: picking a store in either flies to it ([`transform.zoomTo()`](/docs/guides/transform#zoomto-for-feature-zoom)) and opens its details above its marker, and picking it again goes back to them all.
+
+:example{ name="store-locator" }
+
+### Delivery tracker
+
+A route as two [GeoPath](/docs/components/GeoPath) lines (driven, and what's left), with a marker moving along it.
+
+:example{ name="delivery-tracker" }
+
+### Clusters
+
+[Cluster](/docs/components/Cluster) merges markers too near one another to tell apart, splitting them as the map zooms in.
+
+:example{ component="Cluster" name="earthquakes" }
+
+Or count them by area. [GeoPath](/docs/components/GeoPath)'s `children` place a count at each state's centroid. Zoomed in, they give way to the stores, drawn with a single [Circle](/docs/components/Circle) from the chart's data ([geo mode](/docs/guides/geo#primitives-in-geo-mode)).
+
+:example{ name="clusters" }
+
+### Heatmap
+
+[Density](/docs/components/Density) placed between the tiles' layers and their names. Its `thresholds` are given as densities, so colors mean the same wherever the map is, and it fades into the individual points as the map zooms in.
+
+:example{ name="heatmap" }
+
 ## WebGL
 
 In a [`WebGL`](/docs/components/WebGL) layer, tiles can rise into terrain. See the [WebGL guide](/docs/guides/webgl) to get started.
@@ -90,7 +138,7 @@ Vector tiles drape over `elevation` terrain (and the `globe`) like image tiles, 
 
 ### Routes over the map
 
-Marks draw over the tiles: ex. a ride's or run's track as a [`Spline`](/docs/components/Spline), its `x` / `y` the longitude / latitude. Over `elevation` terrain in a 3D view, a `Spline` (or `GeoPath`) without `z` is draped: drawn into the terrain's own tiles, so it follows the ground and is never hidden by it, however coarse the terrain is drawn. `Points`, `Circle` (and so `GeoPoint`), and `Text` without `z` stand on the ground, ex. a `GeoPoint` marking the spot hovered on an elevation profile. Given a `z`, marks are drawn at those heights (above sea level) instead. Without a `view`, the same chart is a flat map.
+Marks draw over the tiles: ex. a ride's or run's track as a [`Spline`](/docs/components/Spline), its `x` / `y` the longitude / latitude. Over `elevation` terrain in a 3D view, a `Spline` (or `GeoPath`) without `z` is draped: drawn into the terrain's own tiles, so it follows the ground and is never hidden by it, however coarse the terrain is drawn. `Points`, `Circle`, and `Text` without `z` stand on the ground, ex. a `Circle` marking the spot hovered on an elevation profile. Given a `z`, marks are drawn at those heights (above sea level) instead. Without a `view`, the same chart is a flat map.
 
 :example{ name="route" }
 

@@ -65,6 +65,24 @@ the projection, so the same props place airport labels in open space with leader
 
 :example{ name="voronoi-geo" }
 
+With `occlude`, a label that doesn't fit on the open side of its point is tried on the others before
+it's hidden (without `links`). As a map is zoomed its cells change shape, so labels can move from
+side to side. Leave out `layout` to keep each at its `placement` instead, hidden where it overlaps
+an earlier row's (sort `data` to choose which are kept).
+
+Labels can still cover other points; set `pointRadius` to keep them
+clear, such as of the markers drawn there.
+
+```svelte
+<!-- On the open side of each marker -->
+<Labels layout="voronoi" offset={11} occlude={{ padding: 6, pointRadius: 9 }} />
+
+<!-- Always above it -->
+<Labels offset={11} occlude={{ padding: 6, pointRadius: 9 }} />
+```
+
+:example{ component="GeoTile" name="markers" }
+
 ### Areas and regions
 
 Use `layout="shape"` to label each shape once, rather than each data point. A label goes as near
