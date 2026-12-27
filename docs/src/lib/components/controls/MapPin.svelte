@@ -1,24 +1,24 @@
 <!--
 	@component
-	A spot on a 3D map as a pin: a thin stem up from the terrain to a ball, the same size on screen
-	however near the camera is.  Raised, it shows over a hill in front of the spot that would hide a
-	dot on the ground, and its stem says where it stands.  Goes inside a `<WebGL>` layer.
+	A spot on a 3D map as a pin: a thin stem up from the terrain to a shaded ball, the same size on
+	screen however near the camera is.  Raised, it shows over a hill in front of the spot that would
+	hide a dot on the ground, and its stem says where it stands.  Goes inside a `<WebGL>` layer.
 -->
 <script lang="ts">
-	import { Circle, Line, getSceneContext } from '@layerchart/webgl';
+	import { Image, Line, getSceneContext } from '@layerchart/webgl';
 	import { getChartContext } from 'layerchart';
 	import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 
 	let {
 		long,
 		lat,
-		fill = 'var(--color-danger)',
+		fill = '#ef4444',
 		r = 6,
 		height = 24
 	}: {
 		long: number;
 		lat: number;
-		/** The ball's color */
+		/** The ball's color (not a CSS variable: it's drawn as an image) */
 		fill?: string;
 		/** The ball's radius (pixels on screen) */
 		r?: number;
@@ -45,6 +45,21 @@
 		return (2 * depth * Math.tan(MathUtils.degToRad(camera.fov) / 2)) / scene.height;
 	});
 
+	/** The ball, lit from its upper left: an image, to face the camera */
+	const ball = $derived.by(() => {
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${r * 8}" height="${r * 8}" viewBox="${-r} ${-r} ${2 * r} ${2 * r}">
+			<radialGradient id="shade" cx="0.35" cy="0.3" r="0.75">
+				<stop offset="0" stop-color="white" stop-opacity="0.55" />
+				<stop offset="0.45" stop-color="white" stop-opacity="0" />
+				<stop offset="0.55" stop-color="black" stop-opacity="0" />
+				<stop offset="1" stop-color="black" stop-opacity="0.35" />
+			</radialGradient>
+			<circle r="${r}" fill="${fill}" />
+			<circle r="${r}" fill="url(#shade)" />
+		</svg>`;
+		return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+	});
+
 	/** How far a `Line` raises itself off the floor: taken back off, as it's a lot from up close */
 	const LIFT = 0.3;
 </script>
@@ -52,15 +67,16 @@
 {#if point}
 	{@const [x, y] = point}
 	{@const top = ground + height * pixel}
+	<!-- Up to the ball's underside, darker as that is (so it's seen over a route the ball's color) -->
 	<Line
 		x1={x}
 		y1={y}
 		z1={ground + pixel - LIFT}
 		x2={x}
 		y2={y}
-		z2={top - LIFT}
-		stroke={fill}
+		z2={top - r * pixel - LIFT}
+		stroke="color-mix(in srgb, {fill}, black 45%)"
 		strokeWidth={2}
 	/>
-	<Circle cx={x} cy={y} z={top} r={r * pixel} {fill} />
+	<Image href={ball} {x} {y} z={top} width={2 * r * pixel} height={2 * r * pixel} />
 {/if}

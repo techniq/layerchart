@@ -131,10 +131,10 @@
 		context?.transform.reset();
 	}
 
-	/** The rider (larger, and standing out from the route) and the hovered point, marked on the map */
+	/** The rider (larger) and the hovered point, marked on the map */
 	const marked = $derived([
-		...(rider ? [{ ...rider, r: 8, fill: tiles === 'map' ? '#1e293b' : 'white' }] : []),
-		...(hovered ? [{ ...hovered, r: 6, fill: '#ef4444' }] : [])
+		...(rider ? [{ ...rider, r: 8 }] : []),
+		...(hovered ? [{ ...hovered, r: 6 }] : [])
 	]);
 
 	const route = {
@@ -240,18 +240,19 @@
 		{/if}
 		<!-- Without heights, laid onto the terrain -->
 		<Spline {data} x="long" y="lat" stroke="#ef4444" strokeWidth={4} />
-		{#each marked as { lat, long, r, fill } (r)}
+		{#each marked as { lat, long, r } (r)}
 			{#if view === '3d'}
-				<MapPin {lat} {long} {r} {fill} height={r * 4} />
+				<MapPin {lat} {long} {r} height={r * 4} />
 			{:else}
-				<!-- (Kept its size on screen as the map zooms) -->
+				<!-- (It and its outline kept their size on screen as the map zooms) -->
+				{@const scale = context?.transform.scale ?? 1}
 				<GeoPoint
 					{lat}
 					{long}
-					r={r / (context?.transform.scale ?? 1)}
-					{fill}
+					r={r / scale}
+					fill="#ef4444"
 					class="stroke-white"
-					strokeWidth={1.5}
+					strokeWidth={1 / scale}
 				/>
 			{/if}
 		{/each}
