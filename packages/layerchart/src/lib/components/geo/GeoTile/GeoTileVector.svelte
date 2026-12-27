@@ -21,7 +21,8 @@
   import { setGeoTileContext, type GeoTileDraw } from './GeoTileContext.js';
   import { LabelCollisions } from '$lib/utils/labelCollisions.svelte.js';
   import { getGeoContext } from '$lib/contexts/geo.js';
-  import type { LoadedMapStyle } from '$lib/utils/mapStyle.js';
+  import { geoTileLook } from './GeoTileLook.js';
+  import type { GeoTileStyle } from './GeoTileStyle.svelte.js';
 
   let {
     tiles,
@@ -29,7 +30,7 @@
     format,
     zoom,
     background: backgroundProp,
-    styled,
+    style,
     children,
   }: {
     /** As `d3-tile` lays them out: `[x, y, z]`s, their `translate` and `scale` */
@@ -38,40 +39,21 @@
     format: 'mvt' | VectorTileDecode;
     zoom: number;
     background?: string;
-    /** A style to draw the tiles with, loaded */
-    styled?: LoadedMapStyle;
+    /** Its style (or none) */
+    style: GeoTileStyle;
     children?: Snippet<[{ tiles: any[]; zoom: number }]>;
   } = $props();
 
   const ctx = getChartContext();
   const geo = getGeoContext();
 
-  /** What reads a style, loaded with it (only by charts drawing one) */
-  let reader = $state.raw<typeof import('$lib/utils/mapStyle.js')>();
-  $effect(() => {
-    if (styled && !reader) import('$lib/utils/mapStyle.js').then((m) => (reader = m));
-  });
   /** The style's zoom: as its 512 pixel tiles are, whatever size these are drawn */
   const styleZoom = $derived(
     geo.projection ? Math.log2((geo.projection.scale() * 2 * Math.PI) / 512) : 0
   );
-  /** Its icons, once loaded (names are drawn without them till then) */
-  let sprite = $state.raw<import('$lib/utils/mapStyle.js').MapStyleSprite | null>(null);
-  $effect(() => {
-    const from = styled;
-    sprite = null;
-    from?.sprite.then((loaded) => {
-      if (styled === from) sprite = loaded;
-    });
-  });
   /** Its layers, as drawn at the zoom */
-  const styleLayers = $derived(
-    styled && reader ? reader.styleLayers(styled.style, styled.source, styleZoom, sprite) : []
-  );
-  const background = $derived(
-    backgroundProp ??
-      (styled && reader ? reader.styleBackground(styled.style, styleZoom) : undefined)
-  );
+  const styleLayers = $derived(style.current?.layers(styleZoom, style.sprite) ?? []);
+  const background = $derived(backgroundProp ?? style.current?.background(styleZoom));
 
   const decode = $derived(typeof format === 'function' ? format : decodeMvt);
 
@@ -113,13 +95,6 @@
     for (const controller of pending.values()) controller.abort();
     pending.clear();
   });
-
-  /** Layers placing labels (OpenMapTiles' `*_name`, Shortbread's `*_labels`), not drawn by default */
-  const labelLayer = /(_name|label)s?$/;
-  /** Places' and streets' names: OpenMapTiles' layers, and Shortbread's */
-  const labelLayers = ['place', 'transportation_name', 'place_labels', 'street_labels'];
-  /** Water's layers: OpenMapTiles' (and Mapbox's) `water`, Shortbread's `ocean` and `water_polygons` */
-  const waterLayers = ['water', 'ocean', 'water_polygons'];
 
   /** How many zooms up to look for a loaded tile to stand in for one loading */
   const ancestorDepth = 6;
@@ -229,9 +204,18 @@
     return result;
   });
 
+  const world = $derived.by(() => {
+    const size = (geo.projection?.scale() ?? 0) * 2 * Math.PI;
+    const [x, y] = geo.projection?.([0, 0]) ?? [0, 0];
+    return { x: x - size / 2, y: y - size / 2, size };
+  });
+
   setGeoTileContext({
     get draws() {
       return draws;
+    },
+    get world() {
+      return world;
     },
     get zoom() {
       return zoom;
@@ -275,18 +259,12 @@
 {/each}
 {#if children}
   {@render children({ tiles, zoom })}
-{:else if !styled}
-  <!-- A look for any tiles: every layer's areas, then water over them, then every line (but those
-  only placing labels, ex. `transportation_name`, repeating roads) -->
-  <GeoTileLayer filter={(f) => f.type === 'Polygon' && !waterLayers.includes(f.layer)} />
-  <GeoTileLayer
-    layer={waterLayers}
-    filter={(f) => f.type === 'Polygon'}
-    class="lc-geo-tile-water"
-  />
-  <GeoTileLayer filter={(f) => f.type === 'LineString' && !labelLayer.test(f.layer)} />
-  <!-- Places' and streets' names over all -->
-  <GeoTileLabels layer={labelLayers} />
+{:else if !style.current}
+  <!-- A look for any tiles -->
+  <GeoTileLayer {...geoTileLook.areas} />
+  <GeoTileLayer {...geoTileLook.water} class="lc-geo-tile-water" />
+  <GeoTileLayer {...geoTileLook.lines} />
+  <GeoTileLabels {...geoTileLook.labels} />
 {/if}
 
 <style>

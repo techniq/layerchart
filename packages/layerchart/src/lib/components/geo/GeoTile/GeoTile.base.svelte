@@ -25,7 +25,7 @@
     loadTileWithAncestor,
   } from '../TileImage/TileImage.shared.svelte.js';
   import { TileSource, tileLoadUrl } from '$lib/utils/tile.svelte.js';
-  import type { LoadedMapStyle } from '$lib/utils/mapStyle.js';
+  import { GeoTileStyle } from './GeoTileStyle.svelte.js';
 
   let {
     Group,
@@ -52,23 +52,9 @@
   const format = $derived(formatProp ?? (style ? 'mvt' : 'image'));
   const tileSize = $derived(tileSizeProp ?? (style ? 512 : 256));
 
-  /** The style, once loaded (with what reads it: only for charts drawing one) */
-  let loaded = $state.raw<{ from: GeoTileBaseProps['style'] } & LoadedMapStyle>();
-  $effect(() => {
-    const from = style;
-    if (!from) return;
-    let current = true;
-    import('$lib/utils/mapStyle.js')
-      .then((m) => m.loadMapStyle(from))
-      .then((result) => {
-        if (current) loaded = { from, ...result };
-      })
-      .catch((e) => console.warn(e));
-    return () => {
-      current = false;
-    };
-  });
-  const styled = $derived(style && loaded?.from === style ? loaded : undefined);
+  /** Its `style`, loaded */
+  const mapStyle = new GeoTileStyle(() => style);
+  const styled = $derived(mapStyle.current);
 
   /** A tile's URL: from a template (a TileJSON's, once loaded) or as the function given */
   const source = new TileSource(() => urlProp ?? styled?.url);
@@ -183,7 +169,7 @@
   {#if layerCtx !== 'html' && url && (!style || styled)}
     <!-- Only charts drawing vector tiles load what draws them -->
     {#await import('./GeoTileVector.svelte') then { default: GeoTileVector }}
-      <GeoTileVector {tiles} {url} {format} {zoom} {background} {styled} {children} />
+      <GeoTileVector {tiles} {url} {format} {zoom} {background} style={mapStyle} {children} />
     {/await}
   {/if}
 {:else if layerCtx === 'svg' && url}

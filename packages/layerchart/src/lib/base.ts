@@ -246,6 +246,11 @@ export { WaffleState, type WaffleItem } from './components/Waffle/Waffle.shared.
 // Where an `Image` or `Ellipse` is placed (pixel or data mode, motion), for a layer's own
 export { ImageState } from './components/Image/Image.shared.svelte.js';
 export { EllipseState } from './components/Ellipse/Ellipse.shared.svelte.js';
+// A `GeoTileLabels`' labels, placed where a layer has its map on screen, for a layer's own
+export { GeoTileLabelsState } from './components/geo/GeoTileLabels/GeoTileLabels.shared.svelte.js';
+// A `GeoTile`'s `style`, loaded, and its vector tiles' look without one, for a layer's own
+export { GeoTileStyle } from './components/geo/GeoTile/GeoTileStyle.svelte.js';
+export { geoTileLook } from './components/geo/GeoTile/GeoTileLook.js';
 // `GeoBin`'s cells over the sphere, for `<BinBase sphere={sphereBinning} />`
 export { sphereBinning } from './components/geo/GeoBin/GeoBin.sphere.js';
 export { default as FacetAxisBase } from './components/FacetAxis.base.svelte';

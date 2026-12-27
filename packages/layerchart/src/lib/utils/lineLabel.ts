@@ -137,6 +137,14 @@ function pointAlong(points: ArrayLike<number>, lengths: number[], distance: numb
   };
 }
 
+/** The point of a line at an anchor (a fractional point index, from `anchorsAlongLine`) */
+export function pointAtAnchor(points: ArrayLike<number>, anchor: number): [x: number, y: number] {
+  const i = Math.min(Math.max(Math.floor(anchor), 0), Math.max(points.length / 2 - 2, 0)) * 2;
+  const t = points.length > 2 ? anchor - i / 2 : 0;
+  const along = (k: number) => points[k] + (t ? t * (points[k + 2] - points[k]) : 0);
+  return [along(i), along(i + 1)];
+}
+
 /** The part of a line from `from` to `to` along it */
 function stretchOf(points: ArrayLike<number>, lengths: number[], from: number, to: number) {
   const start = pointAlong(points, lengths, from);

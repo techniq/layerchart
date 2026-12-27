@@ -23,6 +23,8 @@ export type GeoTileContext = {
   readonly draws: GeoTileDraw[];
   /** The map's zoom (for the `GeoTile`'s `tileSize`) */
   readonly zoom: number;
+  /** Where the world is (its top left corner, and pixels across it), in the chart's plot area */
+  readonly world: { x: number; y: number; size: number };
   /** Its `GeoTileLabels`' labels, kept from overlapping one another's */
   readonly collisions: LabelCollisions;
 };
