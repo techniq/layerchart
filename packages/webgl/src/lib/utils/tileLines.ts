@@ -8,6 +8,7 @@ import {
 } from 'three';
 import type { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import type { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { patchShader } from './shader.js';
 
 /** How a segment's end is drawn, as `setLineCaps` takes it */
 export const LINE_CAP = { round: 0, butt: 1, square: 2 };
@@ -17,9 +18,7 @@ export const LINE_CAP = { round: 0, butt: 1, square: 2 };
  * lines must all have them.  (Dashed, three.js draws every end flat already.)
  */
 export function useLineCaps(material: LineMaterial) {
-  const before = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    before.call(material, shader, renderer);
+  patchShader(material, 'line-caps', (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         'void main() {',
@@ -35,9 +34,7 @@ export function useLineCaps(material: LineMaterial) {
         }
         // adjust for linewidth`
       );
-  };
-  const key = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${key()}-lc-line-caps`;
+  });
 }
 
 /** How each segment starts and ends (2 `LINE_CAP`s a segment), for a material `useLineCaps` patched */
@@ -95,11 +92,9 @@ export function setLinePlane(
  * as deep for them all, however little apart they're kept.
  */
 export function useLinePlane(material: LineMaterial, plane: LinePlane, order: number) {
-  const before = material.onBeforeCompile;
   // In steps of a 24 bit depth buffer: room for how it rounds the plane itself, then 4 each
   const over = { value: (32 + 4 * order) / 2 ** 24 };
-  material.onBeforeCompile = (shader, renderer) => {
-    before.call(material, shader, renderer);
+  patchShader(material, 'line-plane', (shader) => {
     shader.uniforms.lcPlane = plane;
     shader.uniforms.lcOver = over;
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -112,7 +107,5 @@ export function useLinePlane(material: LineMaterial, plane: LinePlane, order: nu
           : dot( lcPlane.xy, gl_FragCoord.xy ) + lcPlane.z - lcPlane.w;
         gl_FragDepth = lcDepth - lcOver;`
     );
-  };
-  const key = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${key()}-lc-line-plane`;
+  });
 }

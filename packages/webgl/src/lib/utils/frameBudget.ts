@@ -1,16 +1,13 @@
 /**
  * Work done a little at a time, page-wide: as a 3D view moves, tiles arrive by the dozen, each
  * decoded and drawn on the main thread for 10–30ms, and taken as they come they'd land in one
- * frame together and stall it.  Each waits its turn (`nextTurn`): given at once while this
- * frame's had less than `budget` ms of them, else once the next frame's drawn, one after another
- * until that one's `budget` is used up too.  Work for `later` (ex. tiles loaded ahead of the view
- * getting to them) waits behind all the rest.
+ * frame together and stall it.  Each waits its turn (`nextTurn`): given once the next frame's
+ * drawn, one after another until `budget` ms of it are used up, the rest after the one after.
+ * Work for `later` (ex. tiles loaded ahead of the view getting to them) waits behind all the rest.
  */
 
 /** Milliseconds of turns a frame */
 const budget = 8;
-/** As long as a frame takes: since the last turn, a new frame's begun */
-const frame = 16;
 
 type Waiting = {
   resolve: () => void;
@@ -22,9 +19,8 @@ const queue: Waiting[] = [];
 const laterQueue: Waiting[] = [];
 /** Whether those waiting have turns coming (after a frame) */
 let running = false;
-/** When this frame's turns began, and when the last was given */
-let started = -Infinity;
-let last = -Infinity;
+/** When this frame's turns began */
+let started = 0;
 let channel: MessageChannel | null = null;
 
 /** Thrown to work no longer wanted by the time its turn came */
@@ -36,29 +32,19 @@ export class TurnDropped extends Error {
 }
 
 /**
- * Wait for a turn to do some work: at once while there's time for it this frame, else once
- * there is after a frame (`later`, once all else waiting has had its turn), or rejected with
- * `TurnDropped` if `wanted` says it no longer is by then
+ * Wait for a turn to do some work, after a frame with time for it (`later`, once all else waiting
+ * has had its turn): rejected with `TurnDropped` if `wanted` says it no longer is by then
  */
 export function nextTurn(
   wanted?: () => boolean,
   { later = false }: { later?: boolean } = {}
 ): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
-  const now = performance.now();
-  if (!running) {
-    if (now - last > frame) started = now;
-    if (now - started <= budget) {
-      last = now;
-      return Promise.resolve();
-    }
-  }
   return new Promise((resolve, reject) => {
     (later ? laterQueue : queue).push({ resolve, reject, wanted });
-    if (!running) {
-      running = true;
-      afterFrame();
-    }
+    if (running) return;
+    running = true;
+    afterFrame();
   });
 }
 
@@ -97,8 +83,7 @@ function turn() {
  * the next, while there's time left this frame
  */
 function give() {
-  const now = performance.now();
-  if (now - started > budget) return afterFrame();
+  if (performance.now() - started > budget) return afterFrame();
   let next: Waiting | undefined;
   while ((next = queue.shift() ?? laterQueue.shift())) {
     if (!next.wanted || next.wanted()) break;
@@ -108,7 +93,6 @@ function give() {
     running = false;
     return;
   }
-  last = now;
   next.resolve();
   queueMicrotask(give);
 }

@@ -51,6 +51,12 @@ export function tileLongitude(x: number, z: number) {
   return (x / 2 ** z) * 360 - 180;
 }
 
+/** Where a longitude / latitude is in Web Mercator, as shares of the world across and down */
+export function mercatorWorld(longitude: number, latitude: number): [x: number, y: number] {
+  const sin = Math.sin((latitude * Math.PI) / 180);
+  return [(longitude + 180) / 360, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)];
+}
+
 /** The latitude at a (fractional) tile row `y` at zoom `z` */
 export function tileLatitude(y: number, z: number) {
   const n = Math.PI - (2 * Math.PI * y) / 2 ** z;
@@ -176,4 +182,53 @@ export function sampleElevation({ width, height, data }: ElevationTile, u: numbe
     (at(i, j) * (1 - tx) + at(i1, j) * tx) * (1 - ty) +
     (at(i, j1) * (1 - tx) + at(i1, j1) * tx) * ty
   );
+}
+
+/** What of a projection `placesTilesWhole` reads */
+type MapProjection = {
+  (point: [number, number]): [number, number] | null;
+  invert?: (point: [number, number]) => [number, number] | null;
+  translate(): [number, number];
+};
+
+/**
+ * Whether a projection places a tile's image as a whole, its parts where Web Mercator puts them
+ * (scaled, turned and moved, as Web Mercator itself does, but not bent), around the map's middle
+ */
+export function placesTilesWhole(projection: MapProjection | undefined) {
+  const invert = projection?.invert;
+  const middle = invert?.(projection!.translate());
+  if (!middle) return false;
+  const [lon, lat] = middle;
+  // Points about the middle, from Web Mercator (shares of the world across and down) to the chart
+  const points = [
+    [lon, lat],
+    [lon + 4, lat],
+    [lon, lat + 4],
+    [lon + 4, lat + 4],
+    [lon - 3, lat - 2],
+  ].map(([longitude, latitude]) => ({
+    world: mercatorWorld(longitude, Math.max(-80, Math.min(80, latitude))),
+    chart: projection!([longitude, latitude]),
+  }));
+  if (points.some(({ chart }) => !chart || !chart.every(Number.isFinite))) return false;
+  // Where the first three place the others, as Web Mercator would (as shares of them apart)
+  const [a, b, c] = points;
+  const ex = [b.chart![0] - a.chart![0], b.chart![1] - a.chart![1]];
+  const ey = [c.chart![0] - a.chart![0], c.chart![1] - a.chart![1]];
+  const du = [b.world[0] - a.world[0], c.world[0] - a.world[0]];
+  const dv = [b.world[1] - a.world[1], c.world[1] - a.world[1]];
+  const det = du[0] * dv[1] - du[1] * dv[0];
+  const across = Math.hypot(...ex) + Math.hypot(...ey);
+  if (!det || !across) return false;
+  return points.slice(3).every(({ world, chart }) => {
+    const wu = world[0] - a.world[0];
+    const wv = world[1] - a.world[1];
+    // Shares of the steps to b and to c
+    const s = (wu * dv[1] - du[1] * wv) / det;
+    const t = (du[0] * wv - wu * dv[0]) / det;
+    const x = a.chart![0] + s * ex[0] + t * ey[0];
+    const y = a.chart![1] + s * ex[1] + t * ey[1];
+    return Math.hypot(x - chart![0], y - chart![1]) < across * 1e-4;
+  });
 }

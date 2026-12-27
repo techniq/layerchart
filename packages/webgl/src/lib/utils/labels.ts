@@ -8,6 +8,7 @@ import {
 } from 'three';
 
 import type { ResolvedColor } from './color.js';
+import { patchShader } from './shader.js';
 
 /** Canvas pixels per pixel of the plot, so text stays sharp up close */
 const RESOLUTION = 4;
@@ -141,13 +142,12 @@ export function labelPlane(
   // Its color back to as painted (the alpha taken out), then lit, faded by `opacity`, encoded,
   // and blended as any other's.  Left premultiplied, three.js multiplies by the alpha again, and
   // the letters' and halo's edges come out dark: a grey ring around a white halo.
-  material.onBeforeCompile = (shader) => {
+  patchShader(material, 'label-unpremultiplied', (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <map_fragment>',
       '#include <map_fragment>\n#ifdef USE_MAP\n\tdiffuseColor.rgb /= max( sampledDiffuseColor.a, 0.0001 );\n#endif'
     );
-  };
-  material.customProgramCacheKey = () => 'lc-label-unpremultiplied';
+  });
   const mesh = new Mesh(new PlaneGeometry(width / RESOLUTION, height / RESOLUTION), material);
   return {
     mesh,

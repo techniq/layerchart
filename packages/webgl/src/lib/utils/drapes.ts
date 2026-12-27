@@ -13,6 +13,7 @@ import {
   type Object3D,
 } from 'three';
 import type { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { patchShader } from './shader.js';
 
 /** A number for each buffer, so one put in place of another reads as a change */
 const bufferIds = new WeakMap<object, number>();
@@ -306,9 +307,7 @@ export function widenLines(content: Object3D) {
     materials.push(material);
     if (widened.has(material)) return;
     widened.add(material);
-    const before = material.onBeforeCompile;
-    material.onBeforeCompile = (shader, renderer) => {
-      before.call(material, shader, renderer);
+    patchShader(material, 'line-widths', (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -381,9 +380,7 @@ export function widenLines(content: Object3D) {
             if ( alpha <= 0.0 ) discard;
           }`
         );
-    };
-    const key = material.customProgramCacheKey.bind(material);
-    material.customProgramCacheKey = () => `${key()}-lc-line-widths`;
+    });
     material.needsUpdate = true;
   });
   return materials;

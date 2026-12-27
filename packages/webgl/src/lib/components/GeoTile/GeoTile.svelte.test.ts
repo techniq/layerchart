@@ -178,7 +178,10 @@ describe('GeoTile style', () => {
       .toBeGreaterThan(0);
     const layers = tilted.layers()!;
     const deepest = (tiles: { tile: number[] }[]) => Math.max(...tiles.map(({ tile }) => tile[2]));
-    expect(deepest(layers.labelData)).toBeLessThanOrEqual(Math.floor(layers.zoom));
+    // (Once its tiles have loaded: those loading stand in with a finer tile's names meanwhile)
+    await expect
+      .poll(() => deepest(layers.labelData) - Math.floor(layers.zoom), { timeout: 5000 })
+      .toBeLessThanOrEqual(0);
     // (The camera's near tiles sharper)
     expect(deepest(layers.data)).toBeGreaterThan(deepest(layers.labelData));
   });
@@ -218,9 +221,9 @@ describe('GeoTile style', () => {
     });
     const scales = () =>
       scene?.labelSets.flat().flatMap((label) => (label.text ? [label.scale ?? 1] : [])) ?? [];
-    await expect.poll(() => scales().length, { timeout: 5000 }).toBeGreaterThan(1);
-    expect(Math.min(...scales())).toBeLessThan(1);
-    expect(Math.max(...scales())).toBeGreaterThan(1);
+    // (Its tiles arrive one after another)
+    await expect.poll(() => Math.max(...scales()), { timeout: 5000 }).toBeGreaterThan(1);
+    await expect.poll(() => Math.min(...scales()), { timeout: 5000 }).toBeLessThan(1);
     // Never past half its size
     expect(Math.min(...scales())).toBeGreaterThanOrEqual(0.6);
   });

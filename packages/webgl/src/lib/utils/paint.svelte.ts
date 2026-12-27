@@ -20,6 +20,7 @@ import type { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeomet
 import type { buildPatternShapes } from 'layerchart/base';
 
 import type { SceneState } from '../contexts/scene.svelte.js';
+import { patchShader } from './shader.js';
 
 /**
  * A `LinearGradient` as a scene draws it: its stops and direction, as the core `LinearGradient`'s
@@ -525,9 +526,7 @@ const alphaPatched = new WeakSet<LineMaterial>();
 export function useLineAlphas(material: LineMaterial) {
   if (alphaPatched.has(material)) return;
   alphaPatched.add(material);
-  const before = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    before.call(material, shader, renderer);
+  patchShader(material, 'line-alphas', (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         'attribute vec3 instanceColorEnd;',
@@ -543,9 +542,7 @@ export function useLineAlphas(material: LineMaterial) {
         'gl_FragColor = vec4( diffuseColor.rgb, alpha );',
         'gl_FragColor = vec4( diffuseColor.rgb, alpha * vLcAlpha );'
       );
-  };
-  const key = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${key()}-lc-line-alphas`;
+  });
   material.transparent = true;
   material.needsUpdate = true;
 }
