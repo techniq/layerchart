@@ -35,7 +35,7 @@ In a [`WebGL`](/docs/components/WebGL) layer, from [`@layerchart/webgl`](/docs/g
 Features on the floor through the chart's projection, extruded `z` tall (a property key or function of the feature, through the chart's `z` scale, or pixels). Lines, and outlines with `stroke`, draw on top. A collection draws as one mark, so thousands of features stay quick. `motion` eases each feature's height and fill to new values.
 
 ```svelte
-<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} view={perspective}>
+<Chart geo={{ projection: geoAlbersUsa, domain: states }} view={perspective}>
 	<WebGL>
 		<GeoPath geojson={states} z={(d) => d.properties.population} fill="var(--color-primary)" />
 	</WebGL>

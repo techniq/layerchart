@@ -6,15 +6,6 @@
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
-	// The contiguous United States, by its corners
-	const unitedStates = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[-124.8, 24.5],
-			[-66.9, 49.4]
-		]
-	};
-
 	const openStreetMap = {
 		label: '© OpenStreetMap contributors',
 		href: 'https://www.openstreetmap.org/copyright'
@@ -73,7 +64,13 @@
 />
 
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: unitedStates }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[-124.8, 24.5],
+			[-66.9, 49.4]
+		]
+	}}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 	clip
 	height={600}

@@ -199,7 +199,7 @@ Set a projection on the chart as for a flat map (see the [Geo guide](/docs/guide
 The `globe` projection lays the map on a real sphere you can orbit, and the same marks draw on it.
 
 ```svelte
-<Chart geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }} view={perspective}>
+<Chart geo={{ projection: globe, domain: { type: 'Sphere' } }} view={perspective}>
 	<WebGL>
 		<GeoRaster image="/images/blue-marble.jpg" />
 		<GeoPath geojson={countries} stroke="white" />

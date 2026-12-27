@@ -43,7 +43,7 @@ The `globe` projection lays the map on a real sphere you can orbit. Fit it as an
 	import { Chart, GeoPath, GeoRaster, WebGL, globe, perspective } from '@layerchart/webgl';
 </script>
 
-<Chart geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }} view={perspective}>
+<Chart geo={{ projection: globe, domain: { type: 'Sphere' } }} view={perspective}>
 	<WebGL>
 		<GeoRaster image="/images/blue-marble.jpg" tooltip />
 		<GeoPath geojson={countries} stroke="white" />

@@ -5,15 +5,6 @@
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
-	// Golden Gate Park's east end, near enough for the tiles' points of interest
-	const goldenGatePark = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[-122.478, 37.765],
-			[-122.452, 37.775]
-		]
-	};
-
 	// OpenMapTiles' points of interest of these classes, by how each is shown
 	const fills: Record<string, string> = {
 		park: '#15803d',
@@ -27,7 +18,13 @@
 
 <!-- OpenFreeMap's vector tiles (free, no key), from its TileJSON -->
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: goldenGatePark }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[-122.478, 37.765],
+			[-122.452, 37.775]
+		]
+	}}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 	clip
 	height={600}

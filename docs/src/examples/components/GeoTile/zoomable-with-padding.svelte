@@ -8,7 +8,7 @@
 	import { geoMercator } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer, Tooltip, geoFitObjectTransform, getSettings } from 'layerchart';
+	import { Chart, Layer, Tooltip, getSettings } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
@@ -72,16 +72,7 @@
 						geojson={feature}
 						class="stroke-none"
 						tooltip
-						onclick={() => {
-							if (!context.geo.projection) return;
-							const featureTransform = geoFitObjectTransform(
-								context.geo.projection,
-								[context.width, context.height],
-								feature
-							);
-							context.transform.setTranslate(featureTransform.translate);
-							context.transform.setScale(featureTransform.scale);
-						}}
+						onclick={() => context.transform.zoomTo(feature)}
 					/>
 				{/each}
 			</Layer>

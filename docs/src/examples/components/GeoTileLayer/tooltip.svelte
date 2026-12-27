@@ -5,14 +5,6 @@
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
-	const goldenGatePark = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[-122.51, 37.76],
-			[-122.45, 37.775]
-		]
-	};
-
 	/** The same park or street as the one under the pointer (in any tile), by its name */
 	const same = (hovered: VectorTileFeature) => (f: VectorTileFeature) =>
 		f.layer === hovered.layer &&
@@ -23,7 +15,13 @@
 
 <!-- OpenFreeMap's vector tiles (free, no key): hover a park or a street for its name -->
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: goldenGatePark }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[-122.51, 37.76],
+			[-122.45, 37.775]
+		]
+	}}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 	clip
 	height={500}

@@ -45,7 +45,7 @@
 <Chart
 	view={perspective({ rotate: -30, tilt: 55 })}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
-	geo={{ projection: geoMercator, fitGeojson: lowerManhattan }}
+	geo={{ projection: geoMercator, domain: lowerManhattan }}
 	zDomain={[0, 500]}
 	zRange={({ width, height }) => [
 		0,

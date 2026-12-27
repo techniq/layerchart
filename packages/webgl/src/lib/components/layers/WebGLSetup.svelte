@@ -207,7 +207,7 @@
 
   /**
    * The part of the floor that's drawn on, `[[x0, y0], [x1, y1]]` in chart pixels: a map's
-   * `fitGeojson` as projected, else what the `x` and `y` scales cover (ex. a square in the middle
+   * `domain` as projected, else what the `x` and `y` scales cover (ex. a square in the middle
    * of a wide plot, for `xRange` / `yRange` keeping it round), else the whole plot
    */
   function floorBounds(): [[number, number], [number, number]] {
@@ -219,9 +219,9 @@
       [x0, y0, x1, y1].every(Number.isFinite) && x1 > x0 && y1 > y0;
 
     const projection = ctx.geo.projection;
-    const fitted = (ctx.props.geo as { fitGeojson?: unknown } | undefined)?.fitGeojson;
+    const { fitted } = ctx.geo;
     if (projection && fitted) {
-      const bounds = geoPath(projection).bounds(fitted as any);
+      const bounds = geoPath(projection).bounds(fitted);
       if (valid(bounds)) return clamp(bounds);
     }
     if (!projection) {

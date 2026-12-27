@@ -72,24 +72,14 @@
 					class="stroke-surface-content fill-surface-100 hover:fill-surface-content/10"
 					strokeWidth={1 / context.transform.scale}
 					tooltip
-					onclick={(e, geoPath) => {
+					onclick={() => {
 						context.tooltip.hide();
 						if (selectedStateId === feature.id) {
 							selectedStateId = null;
 							context.transform.reset();
 						} else {
 							selectedStateId = feature.id;
-							if (!geoPath) return;
-							const [[left, top], [right, bottom]] = geoPath.bounds(feature);
-							const width = right - left;
-							const height = bottom - top;
-							const x = (left + right) / 2;
-							const y = (top + bottom) / 2;
-							const padding = 20;
-							context.transform.zoomTo(
-								{ x, y },
-								{ width: width + padding, height: height + padding }
-							);
+							context.transform.zoomTo(feature, { padding: 10 });
 						}
 					}}
 				/>

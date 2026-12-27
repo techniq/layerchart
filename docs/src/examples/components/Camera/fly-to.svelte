@@ -28,14 +28,6 @@
 	/** The peak flown to, or `null` for the chart's own view */
 	let selected = $state.raw<(typeof peaks)[number] | null>(null);
 
-	const area = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[6.82, 45.81],
-			[7.0, 45.96]
-		]
-	};
-
 	// AWS's open terrain tiles (Terrarium encoded, the default)
 	const elevation = {
 		url: (x: number, y: number, z: number) =>
@@ -83,7 +75,13 @@
 		scrollMode: 'scale',
 		scrollActivationKey: 'shift'
 	}}
-	geo={{ projection: geoMercator, fitGeojson: area }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[6.82, 45.81],
+			[7.0, 45.96]
+		]
+	}}
 	{zRange}
 	height={600}
 	class="rounded-sm bg-surface-200"

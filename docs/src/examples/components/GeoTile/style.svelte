@@ -6,14 +6,6 @@
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 
-	const sanFrancisco = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[-122.52, 37.7],
-			[-122.36, 37.82]
-		]
-	};
-
 	const openStreetMap = {
 		label: '© OpenStreetMap contributors',
 		href: 'https://www.openstreetmap.org/copyright'
@@ -55,7 +47,13 @@
 />
 
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: sanFrancisco }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[-122.52, 37.7],
+			[-122.36, 37.82]
+		]
+	}}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 	clip
 	height={600}

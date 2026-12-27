@@ -283,7 +283,7 @@ These examples are rendered live from the API endpoints in this project.
 	{height}
 	geo={{
 		projection,
-		fitGeojson: states
+		domain: states
 	}}
 	padding={{ top: 10, right: 10, bottom: 10, left: 10 }}
 >

@@ -89,7 +89,7 @@ See the [Scales guide](/docs/guides/scales) for scale types, domain overrides, a
   x="date"
   y="value"
   brush
-  geo={{ projection: geoMercator, fitGeojson }}
+  geo={{ projection: geoMercator, domain }}
   series={[{ key: 'apples' }, { key: 'bananas' }]}
   tooltip={{ mode: 'bisect-x' }}
   transform={{ mode: 'domain', axis: 'x' }}

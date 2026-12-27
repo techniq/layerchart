@@ -5,15 +5,6 @@
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
-	// Le Marais, Paris
-	const marais = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[2.35, 48.853],
-			[2.366, 48.862]
-		]
-	};
-
 	// Lucide icons' paths (24 × 24)
 	const paths = {
 		coffee:
@@ -46,7 +37,13 @@
 
 <!-- OpenFreeMap's vector tiles (free, no key), from its TileJSON -->
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: marais }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[2.35, 48.853],
+			[2.366, 48.862]
+		]
+	}}
 	transform={{ mode: 'projection', scrollMode: 'scale', scaleExtent: [0.5, 16] }}
 	clip
 	height={600}

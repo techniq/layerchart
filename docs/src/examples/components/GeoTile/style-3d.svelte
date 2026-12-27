@@ -24,7 +24,7 @@
 		scrollMode: 'scale',
 		scrollActivationKey: 'shift'
 	}}
-	geo={{ projection: geoMercator, fitGeojson: lowerManhattan }}
+	geo={{ projection: geoMercator, domain: lowerManhattan }}
 	zDomain={[0, 500]}
 	zRange={({ width, height }) => [
 		0,

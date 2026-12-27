@@ -5,14 +5,6 @@
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 
-	const sanFrancisco = {
-		type: 'MultiPoint' as const,
-		coordinates: [
-			[-122.52, 37.7],
-			[-122.36, 37.82]
-		]
-	};
-
 	// OpenMapTiles' road classes
 	const majorRoads = ['motorway', 'trunk', 'primary'];
 	const isMajorRoad = (f: VectorTileFeature) => majorRoads.includes(f.properties.class as string);
@@ -20,7 +12,13 @@
 
 <!-- OpenFreeMap's vector tiles (free, no key), from its TileJSON -->
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: sanFrancisco }}
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[-122.52, 37.7],
+			[-122.36, 37.82]
+		]
+	}}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 	clip
 	height={600}

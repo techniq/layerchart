@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import type { GeoPermissibleObjects, GeoProjection } from 'd3-geo';
 import type { MotionProp } from '$lib/utils/motion.svelte.js';
 import {
   createControlledMotion,
@@ -6,6 +7,7 @@ import {
   parseMotionProp,
 } from '$lib/utils/motion.svelte.js';
 import { localPoint } from '@layerstack/utils';
+import { geoDomainObject, type GeoDomain } from '$lib/utils/geoDomain.js';
 import { applyMatrix, invertMatrix } from '$lib/utils/isometric.js';
 import type { ChartState } from './chart.svelte.js';
 import {
@@ -182,6 +184,36 @@ export type TransformStateOptions = {
 /** What scrolling does in `mode` when `scrollMode` isn't set: zoom a domain, else nothing */
 export function defaultScrollMode(mode: TransformMode): TransformScrollMode {
   return mode === 'domain' ? 'scale' : 'none';
+}
+
+/**
+ * Where a projection draws `geojson`: the middle of its box, and its size (none for a `Point`), or
+ * `null` where it isn't drawn.  Measured by fitting the projection to it, then put back as it was,
+ * rather than bringing in `geoPath` for charts without a map.
+ */
+function projectedBox(projection: GeoProjection, geojson: GeoPermissibleObjects) {
+  const geometry = 'geometry' in geojson ? geojson.geometry : geojson;
+  if (geometry?.type === 'Point' && 'coordinates' in geometry) {
+    const point = projection(geometry.coordinates as [number, number]);
+    return point && { center: { x: point[0], y: point[1] }, rect: undefined };
+  }
+  if (!('fitSize' in projection)) return null;
+
+  const scale = projection.scale();
+  const translate = projection.translate();
+  const fitted = projection.fitSize([1, 1], geojson);
+  const k = fitted.scale() / scale;
+  const [x, y] = fitted.translate();
+  const width = scale / projection.fitWidth(1, geojson).scale();
+  const height = scale / projection.fitHeight(1, geojson).scale();
+  projection.scale(scale).translate(translate);
+
+  const center = {
+    x: translate[0] + (0.5 - x) / k,
+    y: translate[1] + (0.5 - y) / k,
+  };
+  if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) return null;
+  return { center, rect: { width, height } };
 }
 
 export class TransformState {
@@ -646,24 +678,54 @@ export class TransformState {
   zoomTo(
     center: { x: number; y: number },
     rect?: { width: number; height: number },
+    options?: TransformFitOptions
+  ): void;
+  /**
+   * Bring part of a map into view: GeoJSON (ex. a feature), the area between two corners, or that
+   * `radius` degrees around a `center`.  A `Point` is panned to at the current zoom.  (Not on a globe,
+   * which turns rather than pans.)
+   */
+  zoomTo(domain: GeoDomain, options?: TransformFitOptions): void;
+  zoomTo(
+    target: { x: number; y: number } | GeoDomain,
+    rectOrOptions?: { width: number; height: number } | TransformFitOptions,
     options: TransformFitOptions = {}
   ) {
     const ctx = this.ctx;
     if (!ctx) return;
+    const projected = this.mode === 'projection';
+    if (projected && !ctx.geo.transformApply.translate) return;
 
-    // A domain's marks are drawn where it has them panned and zoomed to now
+    let center: { x: number; y: number };
+    let rect: { width: number; height: number } | undefined;
+    if (!('x' in target)) {
+      const { projection } = ctx.geo;
+      const box = projection && projectedBox(projection, geoDomainObject(target));
+      if (!box) return;
+      ({ center, rect } = box);
+      options = (rectOrOptions as TransformFitOptions | undefined) ?? {};
+    } else {
+      center = target;
+      rect = rectOrOptions as { width: number; height: number } | undefined;
+    }
+
+    // A projection's or a domain's marks are drawn where it has them panned and zoomed to now (a
+    // projection's `maxScale` being of the scale it opens at)
     const domain = this.mode === 'domain';
+    const { maxScale } = options;
     const fitted = fitView(
       center,
       rect,
       { width: ctx.width, height: ctx.height },
       {
         ...options,
-        from: domain
-          ? { scale: this._scale.current, translate: this._translate.current }
-          : { scale: 1, translate: { x: 0, y: 0 } },
+        from:
+          projected || domain
+            ? { scale: this._scale.current, translate: this._translate.current }
+            : { scale: 1, translate: { x: 0, y: 0 } },
         scale: this._scale.target,
         scaleExtent: this.scaleExtent,
+        maxScale: maxScale != null && projected ? maxScale * this.initialScale : maxScale,
         reversed: domain ? ctx._domainReversed : undefined,
       }
     );

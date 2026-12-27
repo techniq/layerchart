@@ -78,12 +78,12 @@ Which projection properties are updated is controlled by the `apply` option and 
 
 Auto-detection uses the projection's `clipAngle` — projections with a default clip angle (like orthographic) are treated as globes. Override with explicit `apply` values when needed.
 
-When `fitGeojson` is provided and translate mode is active, the initial translate and scale are computed automatically to fit the data in the viewport.
+When `domain` (or `fitGeojson`) is provided and translate mode is active, the initial translate and scale are computed automatically to fit the data in the viewport.
 
 ```svelte
 <!-- Flat map: pan/zoom (auto-detected) -->
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: states }}
+	geo={{ projection: geoMercator, domain: states }}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 />
 ```
@@ -93,7 +93,7 @@ When `fitGeojson` is provided and translate mode is active, the initial translat
 ```svelte
 <!-- Globe: rotation (auto-detected from geoOrthographic) -->
 <Chart
-	geo={{ projection: geoOrthographic, fitGeojson: countries }}
+	geo={{ projection: geoOrthographic, domain: countries }}
 	transform={{ mode: 'projection' }}
 />
 ```
@@ -104,7 +104,7 @@ Scroll zoom works on globes by default. To disable it, override with `apply`:
 
 ```svelte
 <Chart
-	geo={{ projection: geoOrthographic, fitGeojson: countries }}
+	geo={{ projection: geoOrthographic, domain: countries }}
 	transform={{ mode: 'projection', apply: { rotation: true, scale: false } }}
 />
 ```
@@ -257,6 +257,7 @@ Use `setScale()` and `reset()` to build animated zoom controls, like this solar 
 | `reset()`                         | Restore initial scale and translate                 |
 | `translateCenter()`               | Center the view, keeping the zoom                   |
 | `zoomTo(center, rect?, options?)` | Zoom to fit a bounding rectangle, or center a point |
+| `zoomTo(domain, options?)`        | Zoom a map to part of it                            |
 | `setScale(value, options?)`       | Set scale directly                                  |
 | `setTranslate(point, options?)`   | Set translate directly                              |
 | `setScrollMode(mode)`             | Change scroll mode at runtime                       |
@@ -273,27 +274,38 @@ Use `setScale()` and `reset()` to build animated zoom controls, like this solar 
 
 ### `zoomTo` for feature zoom
 
-A common pattern for maps and hierarchical layouts is to zoom to a specific feature or node:
+On a map, `zoomTo()` takes what the map's [`domain`](/docs/guides/geo#fitting-to-data) does, in both `projection` and `canvas` mode. Pass GeoJSON to bring a clicked feature into view:
 
 ```svelte
-<GeoPath
-	geojson={feature}
-	onclick={(e, geoPath) => {
-		const [[left, top], [right, bottom]] = geoPath.bounds(feature);
-		const x = (left + right) / 2;
-		const y = (top + bottom) / 2;
-		context.transform.zoomTo({ x, y }, { width: right - left + 20, height: bottom - top + 20 });
-	}}
-/>
+<GeoPath geojson={feature} onclick={() => context.transform.zoomTo(feature)} />
 ```
 
-`options` keep room clear around it (`padding`, a number or per side, ex. `{ right: 48 }` beside zoom controls), fit only one side (`fit: 'width'` or `'height'`, letting the other run on), place it in the room it doesn't fill (`align: 'start' | 'center' | 'end'`, or per axis as `{ x, y }`), and cap how far it zooms in (`maxScale`):
+Or an area, by its corners, or around a point with a `radius` in degrees (about 111 km each), like [GeoCircle](/docs/components/GeoCircle). A GeoJSON `Point` is centered at the current zoom instead.
+
+```ts
+context.transform.zoomTo([
+	[west, south],
+	[east, north]
+]);
+context.transform.zoomTo({ center: [longitude, latitude], radius: 0.01 });
+```
+
+A globe turns rather than pans, so turn it to face a feature with `setTranslate()` instead (see [animated-globe](/docs/components/GeoPath/animated-globe)).
+
+Elsewhere, such as a hierarchical layout or a scatter with a `domain` transform, pass the center and size of what to show, where it's drawn:
+
+```ts
+context.transform.zoomTo({ x: node.x, y: node.y }, { width: node.r * 2, height: node.r * 2 });
+```
+
+`options` keep room clear around it (`padding`, a number or per side, ex. `{ right: 48 }` beside zoom controls), fit only one side (`fit: 'width'` or `'height'`, letting the other run on), place it in the room it doesn't fill (`align: 'start' | 'center' | 'end'`, or per axis as `{ x, y }`), and cap how far it zooms in (`maxScale`, relative to the scale the map opens at in `projection` mode):
 
 ```ts
 context.transform.zoomTo({ x, y }, { width, height }, { padding: 20, maxScale: 4 });
+context.transform.zoomTo(feature, { padding: 20, maxScale: 4 });
 ```
 
-Click a state to zoom into it using projection-based `setScale` and `setTranslate`:
+Click a state to zoom into it in `projection` mode:
 
 :example{ component="GeoPath" name="transform-projection" }
 
@@ -413,7 +425,7 @@ For globe projections using rotation, the translate values represent rotation an
 
 ```svelte
 <Chart
-	geo={{ projection: geoOrthographic, fitGeojson: countries }}
+	geo={{ projection: geoOrthographic, domain: countries }}
 	transform={{ mode: 'projection', tiltExtent: [-90, 90] }}
 />
 ```
@@ -422,7 +434,7 @@ A custom `constrain` function does the same, given the angles as `translate`:
 
 ```svelte
 <Chart
-	geo={{ projection: geoOrthographic, fitGeojson: countries }}
+	geo={{ projection: geoOrthographic, domain: countries }}
 	transform={{
 		mode: 'projection',
 		constrain: ({ scale, translate }) => ({

@@ -13,7 +13,7 @@ const GLOBE = Symbol.for('layerchart.3d.globe');
 /**
  * A projection onto a sphere, for a `Chart`'s `geo` in a `WebGL`: `geo={{ projection: globe }}`.
  * Marks lay longitude and latitude on a globe you can orbit, with heights measured out from it.
- * To anything flat it's an orthographic projection, so fitting (`fitGeojson`), `scale`,
+ * To anything flat it's an orthographic projection, so fitting (`domain`), `scale`,
  * `translate`, and `rotate` work as they do for a flat globe: the globe is the size and place the
  * orthographic disk would be, standing on the floor, and `rotate` turns it.
  */
