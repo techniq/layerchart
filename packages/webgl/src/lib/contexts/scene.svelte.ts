@@ -300,24 +300,27 @@ export class SceneState {
     );
   }
 
-  // Values, not getters: a scene unmounting off screen would otherwise read a mark's state after
-  // the mark is gone
+  // (Closing over what they read, rather than reading a mark's state: see `addLabels`)
   #grounds = $state.raw<((x: number, y: number) => number | null)[]>([]);
 
   /**
    * Say how high the ground is (in the chart's `z`) at a spot of a flat chart (`x` across, `y`
    * down), `null` where unknown, until the returned cleanup runs (ex. a `GeoTile`'s terrain): the
-   * camera's kept above it
+   * camera's kept above it.  Call from an effect reading what `height` does, so a new one replaces
+   * the old
    */
   addGround(height: (x: number, y: number) => number | null) {
     // Asked no more from its cleanup on (its mark's state is gone), though still listed until after
     let live = true;
     const ground = (x: number, y: number) => (live ? height(x, y) : null);
-    untrack(() => (this.#grounds = [...this.#grounds, ground]));
+    const remove = this.#add(
+      ground,
+      () => this.#grounds,
+      (grounds) => (this.#grounds = grounds)
+    );
     return () => {
       live = false;
-      // Not written in a teardown itself (Svelte can lose those writes): just after
-      queueMicrotask(() => (this.#grounds = this.#grounds.filter((h) => h !== ground)));
+      remove();
     };
   }
 
@@ -396,12 +399,12 @@ export class SceneState {
     return top;
   }
 
-  #labels = $state.raw<(SceneLabel[] | (() => SceneLabel[]))[]>([]);
+  #labels = $state.raw<{ readonly current: SceneLabel[] }[]>([]);
   #markers = $state.raw<SceneMarker[][]>([]);
   readonly pickables = new Set<Pickable>();
   #vector = new Vector3();
 
-  #labelSets = $derived(this.#labels.map((set) => (typeof set === 'function' ? set() : set)));
+  #labelSets = $derived(this.#labels.map((set) => set.current));
 
   get labelSets() {
     return this.#labelSets;
@@ -410,21 +413,23 @@ export class SceneState {
   /**
    * Draw `labels` over the scene until the returned cleanup runs.  Call from an effect, so new
    * labels replace the old; or once with a function reading them, for those changing as the view
-   * does: all marks' are then drawn at once, rather than all of them again as each mark's change.
+   * does: all marks' are then drawn at once, rather than the list made again as each mark's change.
    */
   addLabels(labels: SceneLabel[] | (() => SceneLabel[])) {
-    let gone = false;
-    // (Not read once its mark is gone, though it's yet to leave the list)
-    const set = typeof labels === 'function' ? () => (gone ? [] : labels()) : labels;
-    const remove = this.#add(
+    // Read by an effect of the mark's own, and kept here: were the scene to read the mark's state
+    // itself, it'd still depend on it (and check it) once the mark is gone
+    let current = $state.raw(typeof labels === 'function' ? untrack(labels) : labels);
+    if (typeof labels === 'function') $effect(() => void (current = labels()));
+    const set = {
+      get current() {
+        return current;
+      },
+    };
+    return this.#add(
       set,
       () => this.#labels,
       (sets) => (this.#labels = sets)
     );
-    return () => {
-      gone = true;
-      remove();
-    };
   }
 
   get markerSets() {

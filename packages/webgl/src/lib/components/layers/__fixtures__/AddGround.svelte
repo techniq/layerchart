@@ -4,5 +4,8 @@
   let { height }: { height: () => number } = $props();
 
   const scene = getSceneContext();
-  $effect(() => scene.addGround(() => height()));
+  $effect(() => {
+    const ground = height();
+    return scene.addGround(() => ground);
+  });
 </script>
