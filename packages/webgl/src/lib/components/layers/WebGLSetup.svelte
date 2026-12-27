@@ -25,6 +25,8 @@
   import {
     frameOrthographic,
     framePerspective,
+    panTo,
+    panZoomCamera,
     viewAngles,
     viewDirection,
   } from '../../utils/camera.js';
@@ -374,6 +376,7 @@
     const cam = camera;
     const { scale } = panZoomState();
     const target = lookingAt();
+    sceneState.target.copy(target);
     let distance = fitDistance;
     if (cam instanceof PerspectiveCamera) {
       // Zooming in on a globe brings the camera down towards its surface, its height above it
@@ -617,6 +620,9 @@
     return zoomingAt?.point.clone() ?? null;
   }
 
+  /** Easing back where it started: the pan, and the pan / zoom, it started back from */
+  let homing: { pan: Vector3; from: { scale: number; x: number; y: number } } | null = null;
+
   /**
    * Fold a new pan / zoom into `pan`: the change, along the camera's axes as it's turned now, so
    * an earlier pan stays where it was in the scene however the view has turned since.
@@ -626,9 +632,6 @@
    * so it stays under the pointer, zooming in flies on towards it, slowing as it nears, never
    * through it, and the view turns as it did before
    */
-  /** Easing back where it started: the pan, and the pan / zoom, it started back from */
-  let homing: { pan: Vector3; from: { scale: number; x: number; y: number } } | null = null;
-
   function applyPanZoom() {
     turningAbout = null;
     const next = panZoomState();
@@ -698,37 +701,48 @@
     applied = next;
   }
 
-  // The camera placed from outside: the transform, and what it's folded into, worked back from it
-  sceneState.adoptCamera = (target) =>
+  // The camera moved from outside: the transform, and what it's folded into, worked back from it
+  let warned = false;
+  sceneState.lookAt = ({ target, rotate, tilt, scale }) =>
     untrack(() => {
       const { transform } = ctx;
-      const cam = camera;
-      if (!(cam instanceof PerspectiveCamera) || fitRadius || !fitDistance) return;
-      if (ignoreTransform || !ctx.viewTransform || transform.mode !== 'canvas') return;
-      const out = cam.position.clone().sub(target);
-      const { rotate, tilt } = viewAngles(out);
-      // Exactly `1` as far off as it was fitted, for it to be back where it started
-      const ratio = fitDistance / out.length();
-      const scale = Math.abs(ratio - 1) < 1e-6 ? 1 : ratio;
+      if (fitRadius || !(view ? fitDistance : sceneState.fitted)) return;
+      if (ignoreTransform || (view && !ctx.viewTransform) || transform.mode !== 'canvas') {
+        if (!warned)
+          console.warn("LayerChart: a `Camera` needs the chart's `transform` in `canvas` mode");
+        warned = true;
+        return;
+      }
       // At once, whichever its motion
       const now = { instant: true, duration: 0 };
+      // Exactly `1` as near as it was fitted, for it to be back where it started
+      transform.setScale(Math.abs(scale - 1) < 1e-6 ? 1 : scale, now);
+      const tidy = (value: number) => (Math.abs(value) < 1e-3 ? 0 : value);
+      /** Pan as a flat map does to have `at` in the middle */
+      const panFlat = (at: Vector3) => {
+        const { x, y } = panTo(at, panZoomState().scale, ctx.box);
+        transform.setTranslate({ x: tidy(x), y: tidy(y) }, now);
+      };
+      // Flat, it's only panned and zoomed
+      if (!view) {
+        panFlat(target);
+        panZoomFlat();
+        moved();
+        return;
+      }
       // The nearest turn to the view's own, for a reset to turn back the short way
       const turns = Math.round((framedAngles.rotate - rotate) / 360);
       transform.setRotation({ x: rotate + turns * 360, y: tilt }, now);
-      transform.setScale(scale, now);
       pan.set(0, 0, 0);
       const from = lookingAt();
       pan.copy(target).sub(from);
-      // The pan as a flat map's, with the same spot in the middle
-      const k = panZoomState().scale;
-      const across = ((1 - k) * ctx.box.width) / 2 - k * pan.x;
-      const down = ((1 - k) * ctx.box.height) / 2 - k * pan.z;
-      const tidy = (value: number) => (Math.abs(value) < 1e-3 ? 0 : value);
-      transform.setTranslate({ x: tidy(across), y: tidy(down) }, now);
+      panFlat(pan);
       // Taken up already, for the effects below to find nothing to turn or pan
       applied = panZoomState();
       turnedFrom = { ...angles };
       turningAbout = zoomedTo = zoomingAt = grip = homing = null;
+      viewDirection(angles.rotate, angles.tilt, direction);
+      place();
     });
 
   /**
@@ -736,27 +750,15 @@
    * the camera draws the part of its view the transform brings into the layer
    */
   function panZoomFlat() {
-    const cam = camera;
-    const { width, height } = size.current;
-    const { scale: k, x, y } = panZoomState();
+    const panZoom = panZoomState();
+    const { scale: k, x, y } = panZoom;
     sceneState.zoom = k;
     sceneState.pan = { x, y };
     sceneState.targetDistance = 0;
-    if (k === 1 && x === 0 && y === 0) {
-      cam.clearViewOffset();
-    } else {
-      // A flat layer's point `p` (from the plot's corner) lands at `t + k * p`
-      const { left, top } = ctx.padding;
-      cam.setViewOffset(
-        width,
-        height,
-        left - (left + x) / k,
-        top - (top + y) / k,
-        width / k,
-        height / k
-      );
-    }
-    cam.updateProjectionMatrix();
+    // The middle of the plot area, on the floor
+    const { width, height } = ctx.box;
+    sceneState.target.set((width / 2 - x) / k - width / 2, 0, (height / 2 - y) / k - height / 2);
+    panZoomCamera(camera, panZoom, size.current, ctx.padding);
   }
 
   /** Let labels re-project and walls / axes move to the sides away from the camera */

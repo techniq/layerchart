@@ -13,6 +13,16 @@ import {
 
 import type { ClassStyle, ColorResolver, ResolvedColor } from '../utils/color.js';
 
+/** How the view's camera sees the scene: what it looks at there, from which way, and how near */
+export type SceneView = {
+  target: Vector3;
+  /** Degrees, as `perspective`'s (unused without a `view`) */
+  rotate: number;
+  tilt: number;
+  /** How many times nearer than the view was fitted, as the transform's `scale` */
+  scale: number;
+};
+
 /** Which end of an axis a side of the plot box is at */
 export type Side = 'min' | 'max';
 
@@ -152,11 +162,10 @@ export class SceneState {
   invalidate: () => void = () => {};
 
   /**
-   * Carry on from where a `perspective` view's camera has been placed (ex. following a route),
-   * looking at `target` in the scene: the chart's `canvas` transform is set to match, so a drag or
-   * zoom moves on from there, rather than from the transform's last view
+   * Move the view of a chart that isn't a globe (ex. following a route) by setting the chart's `canvas` transform
+   * to match, at once: so a drag, zoom or reset carries on from there
    */
-  adoptCamera: (target: Vector3) => void = () => {};
+  lookAt: (view: SceneView) => void = () => {};
 
   /** Each mark's own group, in the order they're declared */
   readonly #layers: Group[] = [];
@@ -262,6 +271,10 @@ export class SceneState {
    */
   zoom = 1;
   targetDistance = 0;
+  /** What the camera looks at in the scene, as last placed */
+  readonly target = new Vector3();
+  /** Cameras where the view's about to be, for what loads as it's seen (see `Camera`'s `ahead`) */
+  ahead = $state.raw<Camera[]>([]);
   /**
    * Flat, the chart's `canvas` pan: a point `p` from the plot's corner lands at `pan + zoom * p`
    * (read after `cameraVersion`)

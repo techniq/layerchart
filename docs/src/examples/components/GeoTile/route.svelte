@@ -8,6 +8,7 @@
 	import {
 		Area,
 		Axis,
+		Camera,
 		Chart,
 		GeoPoint,
 		GeoTile,
@@ -24,12 +25,11 @@
 	import { interpolateObject } from 'd3-interpolate';
 	import { untrack } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
-	import { Button, Field, ToggleGroup, ToggleOption } from 'svelte-ux';
-	import type { PerspectiveCamera } from 'three';
+	import { Tween } from 'svelte/motion';
+	import { Button, Field, RangeField, ToggleGroup, ToggleOption } from 'svelte-ux';
 	import LucidePause from '~icons/lucide/pause';
 	import LucidePlay from '~icons/lucide/play';
 	import LucideRotateCcw from '~icons/lucide/rotate-ccw';
-	import FollowCamera from '$lib/components/controls/FollowCamera.svelte';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import MapAttribution from '$lib/components/controls/MapAttribution.svelte';
 	import MapPin from '$lib/components/controls/MapPin.svelte';
@@ -45,6 +45,7 @@
 		rows.push({ ...d, km: (previous?.km ?? 0) + step });
 		return rows;
 	}, []);
+	let context = $state<ChartState<any>>();
 	/** The profile's hovered point, marked on the map */
 	let profileContext = $state<ChartState<(typeof profile)[number]>>();
 	const hovered = $derived(profileContext?.tooltip.data ?? null);
@@ -58,12 +59,39 @@
 		const { long, lat, elev } = interpolateObject(a, b)((km - a.km) / (b.km - a.km || 1));
 		return { long, lat, elev, km };
 	}
-	/** As `at`, with the way it's heading (degrees clockwise from north) over the next stretch */
-	function heading(km: number) {
-		const to = Math.min(km, length - 0.01);
-		const [a, b] = [at(to), at(Math.min(length, to + 0.8))];
-		const east = (b.long - a.long) * Math.cos((a.lat * Math.PI) / 180);
-		return { ...at(km), heading: (Math.atan2(east, b.lat - a.lat) * 180) / Math.PI };
+	/** How closely the 3D view turns with the road: from hardly (0) to round every bend (1) */
+	const turning = new Tween(0.5, { duration: 400, easing: cubicOut });
+	/**
+	 * The way the stage is heading every tenth of a km (degrees clockwise from north, on past 360
+	 * rather than back round to 0): towards the road farther on, each evened out with those before it
+	 * to turn gently.  Turning closely looks less far on, and evens them out less.
+	 */
+	const headings = $derived.by(() => {
+		const closely = 4 ** (2 * turning.current - 1);
+		const list: number[] = [];
+		for (let km = 0; km < length; km += 0.1) {
+			const [a, b] = [at(km), at(Math.min(length, km + 2 / closely))];
+			const east = (b.long - a.long) * Math.cos((a.lat * Math.PI) / 180);
+			const heading = (Math.atan2(east, b.lat - a.lat) * 180) / Math.PI;
+			const previous = list.at(-1) ?? heading;
+			const turn = ((((heading - previous + 180) % 360) + 360) % 360) - 180;
+			list.push(previous + turn * 0.06 * closely);
+		}
+		return list;
+	});
+	/** The view `km` along it: from behind, 3 km of ground across, or in 2D from above, 8 km across */
+	function following(km: number) {
+		const projection = context?.geo.projection;
+		const { long, lat } = at(km);
+		const spot = projection?.([long, lat]);
+		if (!projection || !spot) return null;
+		const [x, y] = spot;
+		const kilometer = 1000 * pixelsPerMeter(projection, [long, lat]);
+		if (view === '2d') return { x, y, span: 8 * kilometer };
+		const i = Math.min(headings.length - 1, km * 10);
+		const [from, to] = [headings[Math.floor(i)], headings[Math.ceil(i)]];
+		const heading = from + (to - from) * (i % 1);
+		return { x, y, rotate: -heading, tilt: 60, span: 3 * kilometer };
 	}
 
 	// Ridden start to finish in two minutes
@@ -71,10 +99,13 @@
 	let playing = $state(false);
 	/** How far along the stage it's been ridden to (km), or `null` before it starts */
 	let ridden = $state<number | null>(null);
-	const rider = $derived(ridden == null ? null : heading(ridden));
-	/** Where the rider's about to be (in 1 and 2.5 seconds), to load the map's tiles there */
-	const upcoming = $derived(
-		ridden == null ? [] : [1, 2.5].map((s) => heading(Math.min(length, ridden! + s * kmPerSecond)))
+	const rider = $derived(ridden == null ? null : at(ridden));
+	const camera = $derived(ridden == null ? null : following(ridden));
+	/** Where it's about to be (in 1 and 2.5 seconds), to load the map's tiles there */
+	const ahead = $derived(
+		ridden == null || !playing
+			? []
+			: [1, 2.5].flatMap((s) => following(Math.min(length, ridden! + s * kmPerSecond)) ?? [])
 	);
 
 	$effect(() => {
@@ -97,10 +128,9 @@
 	function reset() {
 		playing = false;
 		ridden = null;
+		context?.transform.reset();
 	}
 
-	/** The cameras for `upcoming` */
-	let ahead = $state.raw<PerspectiveCamera[] | null>(null);
 	/** The rider (larger, and standing out from the route) and the hovered point, marked on the map */
 	const marked = $derived([
 		...(rider ? [{ ...rider, r: 8, fill: tiles === 'map' ? '#1e293b' : 'white' }] : []),
@@ -121,7 +151,6 @@
 
 	// Heights in meters (the terrain's) through the `z` scale, at the map's own scale so they're
 	// true
-	let context = $state<ChartState<any>>();
 	const zRange = $derived.by((): [number, number] => {
 		const projection = context?.geo.projection;
 		const [low, high] = context?.zDomain ?? [0, 0];
@@ -136,7 +165,7 @@
 	export { data };
 </script>
 
-<div class="flex gap-2 mb-2">
+<div class="flex flex-wrap gap-2 mb-2">
 	<Field label="Tiles" labelPlacement="left">
 		<ToggleGroup bind:value={tiles} variant="outline" size="sm" inset>
 			<ToggleOption value="map">Map</ToggleOption>
@@ -162,6 +191,16 @@
 	{/key}
 	{#if ridden != null}
 		<Button icon={LucideRotateCcw} title="Back to the start" aria-label="Reset" onclick={reset} />
+	{/if}
+	{#if view === '3d'}
+		<RangeField
+			label="Turning"
+			labelPlacement="left"
+			bind:value={turning.target}
+			max={1}
+			step={0.1}
+			format="percentRound"
+		/>
 	{/if}
 </div>
 
@@ -191,14 +230,12 @@
 			<GeoTile
 				style="https://tiles.openfreemap.org/styles/liberty"
 				elevation={view === '3d' ? elevation : undefined}
-				{ahead}
 			/>
 		{:else}
 			<GeoTile
 				url={(x, y, z) => `https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`}
 				maxZoom={17}
 				elevation={view === '3d' ? elevation : undefined}
-				{ahead}
 			/>
 		{/if}
 		<!-- Without heights, laid onto the terrain -->
@@ -218,8 +255,9 @@
 				/>
 			{/if}
 		{/each}
-		{#if view === '3d'}
-			<FollowCamera target={rider} {upcoming} {playing} bind:ahead />
+		<!-- Paused, the map can be moved by hand until it plays on -->
+		{#if camera}
+			<Camera {...camera} {ahead} duration={1600} />
 		{/if}
 	</WebGL>
 	<TransformContextControls />

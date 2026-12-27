@@ -38,6 +38,8 @@ export { default as Raster } from './components/Raster/Raster.webgl.svelte';
 export type { RasterProps } from './components/Raster/Raster.svelte';
 export { default as Contour } from './components/Contour/Contour.webgl.svelte';
 export type { ContourProps } from './components/Contour/Contour.svelte';
+export { default as Camera } from './components/Camera/Camera.svelte';
+export type { CameraProps, CameraView } from './components/Camera/Camera.svelte';
 export { default as Light } from './components/Light/Light.svelte';
 export type { LightProps } from './components/Light/Light.svelte';
 export { default as GeoPath } from './components/GeoPath/GeoPath.webgl.svelte';
