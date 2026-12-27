@@ -13,6 +13,16 @@ export type OcclusionOptions<T> = {
   padding?: number;
 };
 
+/** Whether two boxes overlap, or are within `padding` of each other */
+export function overlaps(a: OcclusionRect, b: OcclusionRect, padding = 0) {
+  return (
+    a.x - padding < b.x + b.width &&
+    a.x + a.width + padding > b.x &&
+    a.y - padding < b.y + b.height &&
+    a.y + a.height + padding > b.y
+  );
+}
+
 /**
  * Greedy label occlusion (à la https://observablehq.com/@d3/occlusion): sort by
  * priority, then keep each item only if its box doesn't overlap an already-kept
@@ -40,15 +50,7 @@ export function occlude<T>(
   for (const item of ordered) {
     const box = bounds(item);
     const rects = Array.isArray(box) ? box : [box];
-    const occluded = rects.some((r) =>
-      keptRects.some(
-        (k) =>
-          r.x - padding < k.x + k.width &&
-          r.x + r.width + padding > k.x &&
-          r.y - padding < k.y + k.height &&
-          r.y + r.height + padding > k.y
-      )
-    );
+    const occluded = rects.some((r) => keptRects.some((k) => overlaps(r, k, padding)));
     if (!occluded) {
       kept.push(item);
       keptRects.push(...rects);

@@ -2,13 +2,18 @@ import type { DataProp } from '$lib/utils/dataProp.js';
 import type { ComponentProps, Snippet } from 'svelte';
 import { Delaunay } from 'd3-delaunay';
 import { polygonArea, polygonCentroid } from 'd3-polygon';
-import { format as formatValue, type FormatType, type FormatConfig } from '@layerstack/utils';
+import {
+  format as formatValue,
+  sortFunc,
+  type FormatType,
+  type FormatConfig,
+} from '@layerstack/utils';
 
 import type { Without } from '$lib/utils/types.js';
 import { accessor, type Accessor } from '$lib/utils/common.js';
 import { isScaleBand } from '$lib/utils/scales.svelte.js';
-import { occlude } from '$lib/utils/occlusion.js';
-import { getTextRect } from '$lib/utils/string.js';
+import { overlaps, type OcclusionRect } from '$lib/utils/occlusion.js';
+import { getTextRect, type TextRectOptions } from '$lib/utils/string.js';
 import { getChartContext } from '$lib/contexts/chart.js';
 import type { ChartState } from '$lib/states/chart.svelte.js';
 import { createDimensionGetter } from '$lib/utils/rect.svelte.js';
@@ -49,13 +54,18 @@ export type LabelsPropsWithoutHTML<T = any> = {
    */
   layout?: 'voronoi' | 'shape';
   /**
-   * Hide labels that would overlap a higher-priority (roomier-cell) one, resolving
-   * the actual boxes rather than dropping by a proxy. Requires `layout`. Pass an
-   * object to tune the spacing — e.g. `{ padding: 8 }` for a sparser result.
+   * Hide labels that would overlap another, resolving the actual boxes rather than dropping by a
+   * proxy. Those of earlier rows are kept over later ones', each staying at its `placement`. With
+   * `layout="voronoi"`, those with roomier cells are kept, and a label is first tried on the other
+   * sides of its point (without `links`). Pass an object to tune the spacing:
+   * - `padding`: pixels kept between labels — e.g. `{ padding: 8 }` for a sparser result
+   *   (`2` by default).
+   * - `pointRadius`: pixels around every other point to keep labels clear of — e.g. the radius
+   *   of the markers drawn at them (labels can cover other points by default).
    *
    * With `layout="shape"`, hide the labels that don't fit within their shape.
    */
-  occlude?: boolean | { padding?: number };
+  occlude?: boolean | { padding?: number; pointRadius?: number };
   /**
    * With `layout="voronoi"`, move each label out into its cell's open space and draw
    * a leader line back to the point (d3-ring-note / smart-labels style). Pass `true`
@@ -281,9 +291,9 @@ export class LabelsState<T = any> {
   /**
    * `layout="voronoi"`: orient each label towards the open space of its Voronoi cell.
    * With `links`, move the label out to the cell centroid and draw a leader back to the
-   * point (using AnnotationPoint's `smart` geometry). When `occlude` is set, drop labels
-   * that would overlap a roomier-cell label. Returns per-point `{ textProps, link, visible }`,
-   * index-aligned to `points`.
+   * point (using AnnotationPoint's `smart` geometry). When `occlude` is set, turn labels that
+   * would overlap a roomier-cell label (or a point, with its `pointRadius`) to another side, or
+   * else drop them. Returns per-point `{ textProps, link, visible }`, index-aligned to `points`.
    */
   getVoronoiLabels(points: Point[]): Array<{
     textProps: TextProps;
@@ -294,6 +304,7 @@ export class LabelsState<T = any> {
     const offset = props.offset ?? 4;
     const fontSize = getPixelValue(props.fontSize ?? 12);
     const links = props.links != null && props.links !== false;
+    const occludeOn = props.occlude != null && props.occlude !== false;
     // Don't fling labels across the chart when a cell's centroid is distant (sparse regions)
     const maxMove = this.ctx.width * 0.2;
 
@@ -341,65 +352,119 @@ export class LabelsState<T = any> {
         };
         const layout = getPointLabelLayout(opts);
         return {
-          point,
           i,
           area,
-          textProps: {
-            value: text,
-            fill,
-            x: layout.text.x,
-            y: layout.text.y,
-            textAnchor: layout.text.textAnchor,
-            verticalAnchor: layout.text.verticalAnchor,
-          } as TextProps,
-          box: getPointLabelRect(text, opts),
+          sides: [
+            {
+              textProps: {
+                value: text,
+                fill,
+                x: layout.text.x,
+                y: layout.text.y,
+                textAnchor: layout.text.textAnchor,
+                verticalAnchor: layout.text.verticalAnchor,
+              } as TextProps,
+              box: getPointLabelRect(text, opts),
+            },
+          ],
           link: (move
             ? { x1: point.x, y1: point.y, x2: layout.anchor.x, y2: layout.anchor.y }
             : null) as Leader,
         };
       }
 
-      // Orient the label near the point, towards the open space (no leader)
-      const angle =
-        (Math.round((Math.atan2(centroid[1] - point.y, centroid[0] - point.x) / Math.PI) * 2) + 4) %
-        4;
-      const o = orient[angle];
-      return {
-        point,
-        i,
-        area,
-        textProps: {
-          value: text,
-          fill,
-          x: point.x,
-          y: point.y,
-          dx: o.dx,
-          dy: o.dy,
-          textAnchor: o.textAnchor,
-          verticalAnchor: 'middle',
-        } as TextProps,
-        box: getTextRect(text, point.x, point.y, {
-          dx: o.dx,
-          dy: o.dy,
-          textAnchor: o.textAnchor,
-          fontSize,
-        }),
-        link: null as Leader,
-      };
+      // Orient the label near the point, towards the open space (no leader), then the sides to
+      // try where it doesn't fit there: the next nearest to the open space, to the farthest
+      const turn = (Math.atan2(centroid[1] - point.y, centroid[0] - point.x) / Math.PI) * 2;
+      const nearest = Math.round(turn);
+      const toward = turn < nearest ? -1 : 1;
+      const sides = (occludeOn ? [0, toward, -toward, 2] : [0]).map((quarter) => {
+        const o = orient[(nearest + quarter + 4) % 4];
+        return {
+          textProps: {
+            value: text,
+            fill,
+            x: point.x,
+            y: point.y,
+            dx: o.dx,
+            dy: o.dy,
+            textAnchor: o.textAnchor,
+            verticalAnchor: 'middle',
+          } as TextProps,
+          box: getTextRect(text, point.x, point.y, {
+            dx: o.dx,
+            dy: o.dy,
+            textAnchor: o.textAnchor,
+            fontSize,
+          }),
+        };
+      });
+      return { i, area, sides, link: null as Leader };
     });
 
-    const occludeOn = props.occlude != null && props.occlude !== false;
-    const padding = typeof props.occlude === 'object' ? (props.occlude.padding ?? 2) : 2;
-    const visible = occludeOn
-      ? new Set(
-          occlude(candidates, (c) => c.box, { priority: (c) => c.area, padding }).map((c) => c.i)
-        )
+    // The roomiest cells' labels placed first
+    const placed = occludeOn
+      ? this.#place([...candidates].sort(sortFunc((c) => c.area, 'desc')), points)
       : null;
 
-    return candidates.map((c) => ({
-      textProps: c.textProps,
-      link: c.link,
-      visible: visible == null || visible.has(c.i),
+    return candidates.map(({ i, sides, link }) => ({
+      textProps: (placed?.get(i) ?? sides[0]).textProps,
+      link,
+      visible: !placed || placed.has(i),
     }));
   }
+
+  /**
+   * `occlude` without a `layout`: which points' labels (by index) are shown, each at its
+   * `placement` and the first of them kept.  In the points' own order, so what's shown doesn't
+   * change as a map or chart is panned.
+   */
+  getUnoccluded(points: Point[]): { has(i: number): boolean } {
+    const fontSize = getPixelValue(this.#getProps().fontSize ?? 12);
+    const candidates = points.map((point, i) => {
+      const { value, x, y, dx, dy, textAnchor, verticalAnchor } = this.getTextProps(
+        point,
+        points,
+        i
+      );
+      const box = getTextRect(String(value ?? ''), Number(x), Number(y), {
+        dx: Number(dx ?? 0),
+        dy: Number(dy ?? 0),
+        textAnchor: textAnchor as TextRectOptions['textAnchor'],
+        verticalAnchor: verticalAnchor as TextRectOptions['verticalAnchor'],
+        fontSize,
+      });
+      return { i, sides: [{ box }] };
+    });
+    return this.#place(candidates, points);
+  }
+
+  /** Each label's first side that fits (by its point's index), those before it placed first */
+  #place<Side extends { box: OcclusionRect }>(
+    labels: { i: number; sides: Side[] }[],
+    points: Point[]
+  ) {
+    const { occlude } = this.#getProps();
+    const { padding = 2, pointRadius = 0 } = typeof occlude === 'object' ? occlude : {};
+    const placed = new Map<number, Side>();
+    const boxes: OcclusionRect[] = [];
+    for (const { i, sides } of labels) {
+      const side = sides.find(
+        ({ box }) =>
+          !boxes.some((other) => overlaps(box, other, padding)) &&
+          !(pointRadius > 0 && points.some((p, j) => j !== i && covers(box, p, pointRadius)))
+      );
+      if (!side) continue;
+      placed.set(i, side);
+      boxes.push(side.box);
+    }
+    return placed;
+  }
+}
+
+/** Whether a box is within `radius` of a point */
+function covers(box: OcclusionRect, point: { x: number; y: number }, radius: number) {
+  const dx = point.x - Math.max(box.x, Math.min(point.x, box.x + box.width));
+  const dy = point.y - Math.max(box.y, Math.min(point.y, box.y + box.height));
+  return dx * dx + dy * dy < radius * radius;
 }

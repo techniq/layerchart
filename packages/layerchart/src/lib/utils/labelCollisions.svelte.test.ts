@@ -31,6 +31,23 @@ describe('LabelCollisions', () => {
     expect(placedOf([second, first])).toEqual([second]);
   });
 
+  it('places groups by their `order`, whichever was added last', () => {
+    const under = { boxes: box, priority: 2 };
+    const over = { boxes: { ...box, x: 5 }, priority: 1 };
+    const collisions = new LabelCollisions();
+    collisions.add(
+      () => [over],
+      () => 0,
+      () => 1
+    );
+    collisions.add(
+      () => [under],
+      () => 0,
+      () => 0
+    );
+    expect([...collisions.placed]).toEqual([over]);
+  });
+
   it('tells labels of the same `id` in different groups apart, drawing only the one placed', async () => {
     // Ex. two of a map style's layers naming the same place, one's text beside it, one's below
     const below = [{ boxes: { ...box, y: 5 }, priority: 0, id: 'poi|12th Street' }];

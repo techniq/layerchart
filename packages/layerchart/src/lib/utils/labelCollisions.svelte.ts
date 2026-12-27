@@ -56,7 +56,7 @@ const CELL = 64;
 type Group = {
   candidates: () => readonly LabelCandidate[];
   padding: () => number;
-  order: number;
+  order: () => number;
   /** Each of its labels placed, or fading out, by its key */
   shown: Map<Key, Shown>;
 };
@@ -79,7 +79,7 @@ type Zooming = 'in' | 'out' | null;
 
 /**
  * Labels from several groups (ex. a map style's label layers) kept from overlapping one another:
- * groups added later placed first (as a style's layers on top are), each's by its `priority`,
+ * groups declared later placed first (as a style's layers on top are), each's by its `priority`,
  * each label only where it overlaps none placed before.
  *
  * As they move (ex. with the map), which are placed is found again at most every `fadeDuration`
@@ -122,11 +122,16 @@ export class LabelCollisions {
   }
 
   /**
-   * Place a group's labels among the others' until the returned cleanup runs: added in order,
-   * so call it as the group is created (ex. as a component is)
+   * Place a group's labels among the others' until the returned cleanup runs, by its `order`
+   * (ex. a component's `siblingPosition()`), else the order added
    */
-  add(candidates: () => readonly LabelCandidate[], padding: () => number = () => 0) {
-    const group: Group = { candidates, padding, order: this.#added++, shown: new Map() };
+  add(
+    candidates: () => readonly LabelCandidate[],
+    padding: () => number = () => 0,
+    order?: () => number
+  ) {
+    const added = this.#added++;
+    const group: Group = { candidates, padding, order: order ?? (() => added), shown: new Map() };
     untrack(() => (this.#groups = [...this.#groups, group]));
     return () => {
       // Not written in a teardown itself (Svelte can lose those writes): just after
@@ -161,7 +166,7 @@ export class LabelCollisions {
   #result = $derived.by(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     this.#tick;
-    const groups = [...this.#groups].sort((a, b) => b.order - a.order);
+    const groups = [...this.#groups].sort((a, b) => b.order() - a.order());
     const inputs = groups.flatMap((group) => [group.candidates(), group.padding()]);
     const now = typeof performance === 'undefined' ? 0 : performance.now();
     const fade = this.#fadeDuration;
