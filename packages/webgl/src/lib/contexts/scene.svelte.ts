@@ -308,6 +308,9 @@ export class SceneState {
   /** How many `Light`s the scene has; it lights itself until it has one */
   lights = $state(0);
 
+  /** How many of them cast shadows */
+  shadows = $state(0);
+
   /** Whether the camera has been fitted to the chart, so a frame shows it where it belongs */
   fitted = $state(false);
 

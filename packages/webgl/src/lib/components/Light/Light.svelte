@@ -61,6 +61,7 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     AmbientLight,
     BufferGeometry,
@@ -251,6 +252,12 @@
       floor.geometry.setIndex([0, 2, 1, 1, 2, 3]);
     }
     scene.invalidate();
+  });
+
+  $effect(() => {
+    if (type !== 'directional' || !shadow) return;
+    untrack(() => scene.shadows++);
+    return () => queueMicrotask(() => scene.shadows--);
   });
 
   // (Unless what covers the floor takes them itself)
