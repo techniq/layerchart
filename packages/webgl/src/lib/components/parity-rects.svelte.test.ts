@@ -136,7 +136,7 @@ describe('Bars, as the core `Bars`', () => {
       mark: 'bars',
       chart: columns,
       // Slow enough to see where it starts
-      bars: { motion: { type: 'tween', duration: 60_000 }, initialY: 10, initialHeight: 20 },
+      bars: { motion: { type: 'tween', duration: 600_000 }, initialY: 10, initialHeight: 20 },
     });
     await expect.poll(() => drawn(scene)?.count).toBe(2);
     const { position, size } = box(drawn(scene)!, 1);

@@ -140,7 +140,7 @@ describe('Camera', () => {
     await rerender({ ground: 9 });
     await tick();
     expect(lookedAt()[2]).toBeLessThan(9);
-    await expect.poll(() => lookedAt()[2], { timeout: 3000 }).toBe(9);
+    await expect.poll(() => lookedAt()[2]).toBe(9);
     await rerender({ camera: { ...spot, z: 2 } });
     await expect.poll(lookedAt).toEqual([40, 60, 2]);
   });

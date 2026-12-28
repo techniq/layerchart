@@ -350,8 +350,14 @@ describe('GeoTile style', () => {
         canvas.dispatchEvent(new MouseEvent('click', init));
       };
       // In the top left quarter of the tile below and right of the middle
-      click(10, 10);
-      await expect.poll(() => clicked.length).toBe(1);
+      // (once its tile's drawn, whenever that is)
+      await expect
+        .poll(() => {
+          click(10, 10);
+          return clicked.length;
+        })
+        .toBeGreaterThan(0);
+      clicked.length = 1;
       expect(clicked[0].properties.name).toBe('Quarter');
       // In the bottom right quarter of the tile above and left: nothing there
       click(-10, -10);

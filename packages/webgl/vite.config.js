@@ -19,6 +19,8 @@ export default defineConfig({
     // One test file at a time: run side by side, the browser starves some of animation frames, and
     // the tests that watch a mark ease (from mount, or to new rows) miss it on its way
     fileParallelism: false,
+    // Drawn in software on slow machines (ex. CI's), scenes can take over the default second
+    expect: { poll: { timeout: 5000 } },
     projects: [
       {
         extends: true,
@@ -64,6 +66,8 @@ export default defineConfig({
         test: {
           name: 'client',
           testTimeout: 20000,
+          // Some watch a mark on its way, which a slow machine can skip past
+          retry: 1,
           browser: {
             enabled: true,
             provider: playwright(),

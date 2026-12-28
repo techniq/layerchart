@@ -27,7 +27,8 @@ describe('Light', () => {
       const camera = light()?.shadow.camera;
       return camera ? camera.right - camera.left : 0;
     };
-    await expect.poll(reach, { timeout: 5000 }).toBeGreaterThan(0);
+    // Fitted, rather than three.js's own 10 across to begin with
+    await expect.poll(reach, { timeout: 5000 }).toBeGreaterThan(10);
     const before = reach();
     chart!.transform.setScale(8);
     scene!.invalidate();
