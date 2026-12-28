@@ -799,9 +799,26 @@
     return { scale: k, kx: k, ky: k, x, y };
   }
 
-  /** Let labels re-project and walls / axes move to the sides away from the camera */
+  /** What was seen as last said to have moved: the camera, and the pan and zoom that go with it */
+  let seen: { camera: Camera; at: number[] } | null = null;
+
+  /**
+   * Let labels re-project and walls / axes move to the sides away from the camera.  Placed where it
+   * was, it hasn't moved: the ground said again (ex. a map's tiles picked again, as they are once the
+   * camera moves) places it again, and would go on doing so without end.
+   */
   function moved() {
     camera.updateMatrixWorld();
+    const { root, zoom, pan, target, targetDistance } = sceneState;
+    const at = [
+      ...camera.matrixWorld.elements,
+      ...camera.projectionMatrix.elements,
+      ...root.position,
+      ...target,
+      ...[zoom, pan.x, pan.y, targetDistance],
+    ];
+    if (seen?.camera === camera && at.every((value, i) => value === seen!.at[i])) return;
+    seen = { camera, at };
     const local = camera.position.clone().sub(sceneState.root.position);
     // Flat, the camera is over the middle: the far sides are the top and right, as on a flat chart
     const far = view

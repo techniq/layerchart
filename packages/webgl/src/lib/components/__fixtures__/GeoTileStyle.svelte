@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
   import type { ChartState } from 'layerchart';
-  import { Chart, GeoTile, GeoTileLayer, WebGL } from '../../index.js';
+  import { Camera, Chart, GeoTile, GeoTileLayer, WebGL, type CameraProps } from '../../index.js';
   import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
   import type { SceneState } from '../../contexts/scene.svelte.js';
   import type { GeoTileLayers } from '../GeoTile/GeoTileLayers.js';
@@ -15,12 +15,14 @@
     onScene,
     onLayers,
     layers = [],
+    camera,
   }: {
     chart: Record<string, unknown>;
     geotile: ComponentProps<typeof GeoTile>;
     onScene: (scene: SceneState, chart: ChartState<any>) => void;
     onLayers: (layers: GeoTileLayers) => void;
     layers?: GeoTileLayerProps[];
+    camera?: CameraProps;
   } = $props();
 </script>
 
@@ -33,6 +35,9 @@
           <GeoTileLayer {...props} />
         {/each}
       </GeoTile>
+      {#if camera}
+        <Camera {...camera} />
+      {/if}
       <Probe {onScene} />
     </WebGL>
   </Chart>

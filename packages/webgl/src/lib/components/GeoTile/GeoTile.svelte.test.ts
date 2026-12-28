@@ -124,11 +124,12 @@ function renderStyle(chart: Record<string, unknown>, geotile: Record<string, unk
   };
 }
 
-/** An elevation tile at sea level (one pixel, as terrarium packs it) */
-async function seaLevel() {
+/** An elevation tile `meters` high all over (one pixel, as terrarium packs it) */
+async function levelAt(meters: number) {
   const canvas = new OffscreenCanvas(1, 1);
   const context = canvas.getContext('2d')!;
-  context.fillStyle = 'rgb(128, 0, 0)';
+  const packed = meters + 32768;
+  context.fillStyle = `rgb(${Math.floor(packed / 256)}, ${packed % 256}, 0)`;
   context.fillRect(0, 0, 1, 1);
   return canvas.convertToBlob();
 }
@@ -253,7 +254,7 @@ describe('GeoTile style', () => {
   });
 
   it("fills tiles over terrain with the style's background, rather than the page's surface", async () => {
-    const png = await seaLevel();
+    const png = await levelAt(0);
     const map = renderStyle(
       {},
       { style: styleOf('rgb(10, 200, 30)'), elevation: { load: async () => png } }
@@ -447,7 +448,7 @@ describe('GeoTile style', () => {
   for (const view of [undefined, perspective({ tilt: 50 })]) {
     it(`carries on across 180° on a map centered there${view ? ', in a 3D view' : ''}`, async () => {
       test++;
-      const png = await seaLevel();
+      const png = await levelAt(0);
       const asked: number[] = [];
       let scene: SceneState | undefined;
       const load = async (x: number, _y: number, z: number) => {
@@ -575,7 +576,7 @@ describe('GeoTile style', () => {
 
   it("draws a tile over terrain from a coarser one's data until its own loads, its lines no wider", async () => {
     test++;
-    const png = await seaLevel();
+    const png = await levelAt(0);
     const lines = Array.from({ length: 31 }, (_, i) => [0, (i + 1) * 128, 4096, (i + 1) * 128]);
     let holding = false;
     let scene: SceneState | undefined;
@@ -669,7 +670,7 @@ describe('GeoTile terrain', () => {
     flat = false,
     mark: 'spline' | 'geopath' = 'spline'
   ) {
-    const png = await seaLevel();
+    const png = await levelAt(0);
     let scene: SceneState | undefined;
     render(GeoTileDrape, {
       chart: {
@@ -804,6 +805,38 @@ describe('GeoTile onIdle', () => {
       expect([images().length, texts().length]).toEqual([drawn, named]);
     });
   }
+
+  it('is called with a `Camera` following the ground, which rests once it has settled', async () => {
+    const png = await levelAt(4000);
+    const calls: unknown[] = [];
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: {
+        geo: { projection: geoMercator, fitGeojson: area },
+        view: perspective({ rotate: 20, tilt: 50 }),
+        transform: { mode: 'canvas' },
+        zDomain: [0, 4000],
+        zRange: [0, 60],
+      },
+      geotile: {
+        style: styleOf(),
+        format: () => data,
+        elevation: { load: async () => png },
+        onIdle: (idle: unknown) => calls.push(idle),
+      },
+      camera: { x: 200, y: 150 },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    await expect.poll(() => calls.length, { timeout: 8000 }).toBe(1);
+    expect(scene!.toChart(scene!.target).z).toBeCloseTo(60);
+    // Placed again as the ground is said again, it hasn't moved: that would have the tiles picked
+    // again, and so the ground said again, without end
+    const { cameraVersion } = scene!;
+    await wait(600);
+    expect(scene!.cameraVersion).toBe(cameraVersion);
+    expect(calls).toHaveLength(1);
+  });
 
   it("is called with why tiles couldn't be loaded, rather than never", async () => {
     const calls: { errors: Error[] }[] = [];
