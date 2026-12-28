@@ -29,6 +29,8 @@ type TilePickerOptions = {
   readonly ahead: Camera[];
   /** Cameras a flight comes to rest at (or nearly), whose tiles are wanted however fast it goes */
   readonly landing: Camera[];
+  /** Whether the tiles are raised into terrain, which the camera is kept above */
+  readonly terrain: boolean;
   /** The lowest and highest a tile's terrain reaches (in meters), once that's known */
   rangeOf(tile: Tile): [number, number] | null;
 };
@@ -297,7 +299,7 @@ export class TilePicker {
    */
   #seenBy(camera: Camera, sticky: boolean, speed = 0): Tile[] {
     const { ctx, scene, sphere, wholeTiles, turn } = this.#map;
-    const { tileSize, zoomDelta, deepest } = this.#options;
+    const { tileSize, zoomDelta, deepest, terrain } = this.#options;
     const { leaves, split } = this.#last;
     camera.updateMatrixWorld();
     const frustum = new Frustum().setFromProjectionMatrix(
@@ -366,6 +368,25 @@ export class TilePicker {
       const [low, high] = untrack(() => range.map((m) => Number(ctx.zScale(m))));
       return Number.isFinite(low + high) ? [Math.min(0, low), Math.max(0, high)] : [0, lift];
     };
+    /**
+     * Whether a tile that's out of view is beneath the camera, which is kept above its terrain (on a
+     * flat map, in perspective).  Left out, there'd be no ground there to keep it above: so it would
+     * come down, see the tile again, be raised out of sight of it, and so on, without end.
+     */
+    const isBeneath = (tile: Tile) => {
+      if (!terrain || !sticky || !perspective || sphere) return false;
+      const [x, y, z] = tile;
+      const corners = [0, 1].map((i) => place(tileLongitude(x + i, z), tileLatitude(y + i, z), 0));
+      if (!corners.flat().every(Number.isFinite)) return false;
+      const { x: cx, z: cy } = nearest.copy(camera.position).sub(origin);
+      const [[x0, , y0], [x1, , y1]] = corners;
+      return (
+        cx >= Math.min(x0, x1) &&
+        cx < Math.max(x0, x1) &&
+        cy >= Math.min(y0, y1) &&
+        cy < Math.max(y0, y1)
+      );
+    };
     /** Whether a tile is in view, and about how many screen pixels across it looks */
     const measure = (tile: Tile) => {
       const [x, y, z] = tile;
@@ -399,7 +420,8 @@ export class TilePicker {
     const visit = (tile: Tile) => {
       if (turn && !this.#map.onMap(tile)) return;
       const { visible, size, across } = measure(tile);
-      if (!visible) return;
+      const beneath = !visible && isBeneath(tile);
+      if (!visible && !beneath) return;
       const [x, y, z] = tile;
       const key = tile.join('/');
       // Its parts, half as wide, passed too soon to be worth loading - unless they're there
@@ -413,7 +435,9 @@ export class TilePicker {
           : split.has(key)
             ? target / hysteresis
             : target;
-      if (size > splitAt && z < deepest && !fleeting && result.length < 256) {
+      // (Beneath the camera, as fine as it was while in view, so its ground stays as high)
+      const splits = beneath ? split.has(key) : size > splitAt && !fleeting;
+      if (splits && z < deepest && result.length < 256) {
         for (const [dx, dy] of [
           [0, 0],
           [1, 0],

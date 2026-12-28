@@ -838,6 +838,42 @@ describe('GeoTile onIdle', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('is called tilted low over terrain, the camera kept above the tile beneath it', async () => {
+    const png = await levelAt(4000);
+    const calls: unknown[] = [];
+    let scene: SceneState | undefined;
+    render(GeoTileStyle, {
+      chart: {
+        geo: { projection: geoMercator, fitGeojson: area },
+        view: perspective({ rotate: 20, tilt: 85 }),
+        transform: { mode: 'canvas' },
+        zDomain: [0, 4000],
+        zRange: [0, 60],
+      },
+      geotile: {
+        style: styleOf(),
+        format: () => data,
+        elevation: { load: async () => png },
+        onIdle: (idle: unknown) => calls.push(idle),
+      },
+      onScene: (s: SceneState) => (scene = s),
+      onLayers: () => {},
+    });
+    /** How high the camera is, and the ground beneath it */
+    const heights = () => {
+      const { x, y, z } = scene!.toChart(scene!.camera!.position);
+      return [z, scene!.groundAt(x, y)!];
+    };
+    await expect.poll(() => calls.length, { timeout: 8000 }).toBe(1);
+    // Raised, the tile's out of view: without it there'd be no ground there, and it'd drop back
+    const [height, ground] = heights();
+    expect(ground).toBeCloseTo(60);
+    expect(height).toBeCloseTo(ground + scene!.targetDistance / 20);
+    await wait(600);
+    expect(heights()).toEqual([height, ground]);
+    expect(calls).toHaveLength(1);
+  });
+
   it("is called with why tiles couldn't be loaded, rather than never", async () => {
     const calls: { errors: Error[] }[] = [];
     renderStyle(

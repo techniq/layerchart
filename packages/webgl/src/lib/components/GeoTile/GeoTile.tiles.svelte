@@ -277,6 +277,9 @@
     get landing() {
       return scene.landing;
     },
+    get terrain() {
+      return !!elevation.url;
+    },
     rangeOf: (tile) => elevation.knownRange(tile),
   });
   /** The tiles drawn, once there's somewhere to load them from */
