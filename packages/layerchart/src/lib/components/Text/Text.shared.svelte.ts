@@ -7,7 +7,15 @@ import { resolveDataProp, resolveGeoDataPair } from '$lib/utils/dataProp.js';
 import { createMotion, createDataMotionMap, type MotionProp } from '$lib/utils/motion.svelte.js';
 import { get } from '@layerstack/utils';
 import { format as formatValue, type FormatType, type FormatConfig } from '@layerstack/utils';
-import { getStringWidth, truncateText, type TruncateTextOptions } from '$lib/utils/string.js';
+import { clsx } from 'clsx';
+
+import {
+  getStringWidth,
+  getTextStyle,
+  truncateText,
+  type TruncateTextOptions,
+} from '$lib/utils/string.js';
+import { fontsLoaded } from '$lib/utils/fonts.svelte.js';
 import { getChartContext } from '$lib/contexts/chart.js';
 import { getMarkData } from '$lib/contexts/facet.js';
 import { getGeoContext } from '$lib/contexts/geo.js';
@@ -494,10 +502,35 @@ export class TextState {
   // Resolved width: for path text, defer to the (SVG-bound) pathRef length
   resolvedWidth = $derived(this.#props.path ? getPathLength(this.pathRef) : this.#width);
 
+  /** Whether the text has mounted, and with it any styles its components inject */
+  #mounted = $state(false);
+
+  /**
+   * The font the text renders in (its class, `fontSize` and what it inherits), to wrap it to
+   * `width` and truncate it by: a truncate `style`, when given one, or else measured.  Read again
+   * only when the class or size, the chart's width (a responsive class), web fonts or styles
+   * injected on mount change.
+   */
+  #measureStyle = $derived.by(() => {
+    const { truncate, width } = this.#props;
+    if (typeof truncate === 'object' && truncate.style) return truncate.style;
+    if (!truncate && width == null) return undefined;
+    fontsLoaded();
+    this.chartCtx.containerWidth;
+    this.#mounted;
+    // `<Text>` adds `lc-text` to what it draws, so CSS sizing chart text by it reaches the probe too
+    return getTextStyle(
+      this.chartCtx.containerRef,
+      clsx('lc-text', this.staticClassName),
+      this.#props.fontSize
+    ) as CSSStyleDeclaration | undefined;
+  });
+
   #defaultTruncateOptions: TruncateTextOptions = $derived({
     maxChars: undefined,
     position: 'end',
     maxWidth: this.resolvedWidth,
+    style: this.#measureStyle,
   });
 
   truncateConfig: TruncateTextOptions | boolean = $derived.by(() => {
@@ -549,7 +582,7 @@ export class TextState {
       }
       return words.reduce((result: { words: string[]; width?: number }[], item) => {
         const currentLine = result[result.length - 1];
-        const itemWidth = getStringWidth(item, undefined as any) || 0;
+        const itemWidth = getStringWidth(item, this.#measureStyle) || 0;
 
         if (
           currentLine &&
@@ -688,6 +721,12 @@ export class TextState {
           : undefined
         : undefined
     );
+
+    // Styles a component injects itself (`css: 'injected'`, as Vite's dev server pre-bundles
+    // layerchart) land in an effect, after the text first measures — measure again once they have
+    $effect(() => {
+      this.#mounted = true;
+    });
 
     this.#dataMotionMap = createDataMotionMap(initial.motion);
     if (this.#dataMotionMap) {
