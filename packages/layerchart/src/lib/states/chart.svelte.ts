@@ -271,6 +271,11 @@ export class ChartState<
    * mounted), painted meanwhile and taken up by `TransformContext` once it loads
    */
   #pendingTransform = $state.raw<Partial<TransformView> | null>(null);
+  /**
+   * Calls made on `transform` before `transformState` existed that only it can work out (ex.
+   * `zoomTo()` with GeoJSON), and any after them, to make in order once it does
+   */
+  #pendingCalls: ((transform: TransformState) => void)[] = [];
   /** Stands in for `transformState` on a chart with a `transform`, until it loads */
   #placeholderTransform: TransformState | undefined;
   tooltipState = $state<TooltipState>(null!);
@@ -2396,6 +2401,10 @@ export class ChartState<
     zoomTo: () => {},
     scaleTo: () => {},
     translateCenter: () => {},
+    jumpTo: () => {},
+    rotation: null,
+    setRotation: () => {},
+    resetRotation: () => {},
   };
 
   static readonly #fallbackSeries = {
@@ -2447,46 +2456,56 @@ export class ChartState<
    * `transform` while `TransformContext` loads: where the chart opens (see `_initialTransform`),
    * with pan and zoom set on it meanwhile held for it to take up, rather than dropped.  Reports
    * `mode: 'none'` until there's a view to show other than the default.
-   *
-   * Only a `canvas` or `domain` transform holds them: they start unzoomed, at a scale of 1 and no
-   * translate, as these are worked out from; a `projection`'s starts at the projection's own.
    */
   #createPlaceholderTransform(): TransformState {
     const chart = this;
-    const view = () => chart.#transform;
+    const mode = () => chart.props.transform?.mode ?? 'none';
+    const view = (): TransformView => {
+      const pending = chart.#pendingTransform;
+      const start = mode() === 'projection' ? chart.#projectionStart() : chart.#transform;
+      return {
+        scale: pending?.scale ?? start?.scale ?? 1,
+        translate: pending?.translate ?? start?.translate ?? { x: 0, y: 0 },
+      };
+    };
+    const call = (made: (transform: TransformState) => void) => {
+      if (mode() !== 'none') chart.#pendingCalls.push(made);
+    };
     const hold = (next: Partial<TransformView>) => {
-      const mode = chart.props.transform?.mode;
-      if (mode !== 'canvas' && mode !== 'domain') return;
-      chart.#pendingTransform = { ...chart.#pendingTransform, ...next };
+      if (mode() === 'none') return;
+      // (After any calls still to be made)
+      if (chart.#pendingCalls.length) return call((transform) => transform.jumpTo(next));
+      // (Not followed by an effect holding it, which would run again for what it set)
+      chart.#pendingTransform = { ...untrack(() => chart.#pendingTransform), ...next };
     };
     return {
       ...ChartState.#fallbackTransform,
       get mode() {
-        return view()?.mode ?? 'none';
+        return chart.#transform?.mode ?? 'none';
       },
       get scale() {
-        return view()?.scale ?? 1;
+        return view().scale;
       },
       get translate() {
-        return view()?.translate ?? { x: 0, y: 0 };
+        return view().translate;
       },
       get targetScale() {
-        return view()?.scale ?? 1;
+        return view().scale;
       },
       get targetTranslate() {
-        return view()?.translate ?? { x: 0, y: 0 };
+        return view().translate;
       },
       setScale: (scale: number) => hold({ scale }),
       setTranslate: (translate: { x: number; y: number }) => hold({ translate }),
-      zoomTo: (
-        center: { x: number; y: number },
-        rect?: { width: number; height: number },
-        options?: TransformFitOptions
-      ) => {
-        // (GeoJSON, or an area of a map, is only measured by the loaded transform)
-        if (!('x' in center)) return;
-        const domain = chart.props.transform?.mode === 'domain';
-        const { scale = 1, translate = { x: 0, y: 0 } } = view() ?? {};
+      jumpTo: hold,
+      zoomTo: (...args: [any, any?, TransformFitOptions?]) => {
+        const [center, rect, options] = args;
+        // (A map is only measured, and a projection only moved, by the loaded transform)
+        if (!('x' in center) || mode() === 'projection' || chart.#pendingCalls.length) {
+          return call((transform) => transform.zoomTo(...args));
+        }
+        const domain = mode() === 'domain';
+        const { scale, translate } = untrack(view);
         hold(
           fitView(
             center,
@@ -2503,10 +2522,32 @@ export class ChartState<
           )
         );
       },
+      setRotation: (rotation: { x: number; y: number }) =>
+        call((transform) => transform.setRotation(rotation)),
+      resetRotation: () => {
+        // (Only those calls could have turned it yet)
+        if (chart.#pendingCalls.length) call((transform) => transform.resetRotation());
+      },
       reset: () => {
         chart.#pendingTransform = null;
+        chart.#pendingCalls = [];
       },
     } as unknown as TransformState;
+  }
+
+  /** Where a `projection` transform starts: as the projection's props place it, in its own units */
+  #projectionStart(): Partial<TransformView> | undefined {
+    const { untransformedProjection: projection, transformApply: apply, props } = this.geoState;
+    if (!projection) return undefined;
+    const [x, y] = projection.translate();
+    return {
+      scale: apply.scale ? projection.scale() : undefined,
+      translate: apply.translate
+        ? { x, y }
+        : apply.rotation && props.rotate
+          ? { x: props.rotate.yaw, y: props.rotate.pitch }
+          : undefined,
+    };
   }
 
   /**
@@ -2520,6 +2561,14 @@ export class ChartState<
     if (this.#initialZoom && this.props.transform?.initial) return this._initialTransform ?? null;
     return null;
   }
+
+  /** Calls made before `TransformContext` loaded, for it to make (once) */
+  _takePendingCalls() {
+    const calls = this.#pendingCalls;
+    this.#pendingCalls = [];
+    return calls;
+  }
+
   get series() {
     return this.seriesState ?? (ChartState.#fallbackSeries as unknown as SeriesState<TData, any>);
   }

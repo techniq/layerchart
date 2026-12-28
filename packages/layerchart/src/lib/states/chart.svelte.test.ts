@@ -2117,6 +2117,9 @@ describe('ChartState transform fallback', () => {
         'setTranslate',
         'setScrollMode',
         'translateCenter',
+        'jumpTo',
+        'setRotation',
+        'resetRotation',
       ]) {
         expect(typeof transform[method], method).toBe('function');
         expect(() => transform[method](1, { x: 0, y: 0 })).not.toThrow();

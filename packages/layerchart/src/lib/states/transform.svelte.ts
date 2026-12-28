@@ -186,17 +186,35 @@ export function defaultScrollMode(mode: TransformMode): TransformScrollMode {
   return mode === 'domain' ? 'scale' : 'none';
 }
 
+/** Where a projection draws the first of `geojson`'s coordinates that it does, or `null` */
+function projectedPlace(projection: GeoProjection, geojson: any): { x: number; y: number } | null {
+  if (typeof geojson?.[0] === 'number') {
+    const point = projection(geojson as [number, number]);
+    return point && { x: point[0], y: point[1] };
+  }
+  const parts = Array.isArray(geojson)
+    ? geojson
+    : (geojson?.features ?? geojson?.geometries ?? [geojson?.geometry ?? geojson?.coordinates]);
+  for (const part of parts) {
+    const place = part && projectedPlace(projection, part);
+    if (place) return place;
+  }
+  return null;
+}
+
 /**
- * Where a projection draws `geojson`: the middle of its box, and its size (none for a `Point`), or
- * `null` where it isn't drawn.  Measured by fitting the projection to it, then put back as it was,
- * rather than bringing in `geoPath` for charts without a map.
+ * Where a projection draws `geojson`: the middle of its box, and its size (none for a `Point`, or
+ * anything else all in one place), or `null` where it isn't drawn.  Measured by fitting the
+ * projection to it, then put back as it was, rather than bringing in `geoPath` for charts without a
+ * map.
  */
 function projectedBox(projection: GeoProjection, geojson: GeoPermissibleObjects) {
+  const placed = () => {
+    const center = projectedPlace(projection, geojson);
+    return center && { center, rect: undefined };
+  };
   const geometry = 'geometry' in geojson ? geojson.geometry : geojson;
-  if (geometry?.type === 'Point' && 'coordinates' in geometry) {
-    const point = projection(geometry.coordinates as [number, number]);
-    return point && { center: { x: point[0], y: point[1] }, rect: undefined };
-  }
+  if (geometry?.type === 'Point') return placed();
   if (!('fitSize' in projection)) return null;
 
   const scale = projection.scale();
@@ -207,6 +225,9 @@ function projectedBox(projection: GeoProjection, geojson: GeoPermissibleObjects)
   const width = scale / projection.fitWidth(1, geojson).scale();
   const height = scale / projection.fitHeight(1, geojson).scale();
   projection.scale(scale).translate(translate);
+
+  // All in one place, there's nothing to fit to (but for rounding, ex. a circle of no radius)
+  if (width >= 0 && height >= 0 && Math.max(width, height) < scale * 1e-12) return placed();
 
   const center = {
     x: translate[0] + (0.5 - x) / k,
@@ -612,6 +633,15 @@ export class TransformState {
     );
     this._scale.set(scale, this._instantMotion(this._scale));
     this._translate.set(translate, this._instantMotion(this._translate));
+  }
+
+  /** Make `calls` held from before the transform had loaded, without easing */
+  _replay(calls: ((transform: TransformState) => void)[]) {
+    for (const call of calls) {
+      call(this);
+      this.jumpTo({ scale: this._scale.target, translate: this._translate.target });
+      this._rotation.set(this._rotation.target, this._instantMotion(this._rotation));
+    }
   }
 
   /**

@@ -228,7 +228,7 @@ It runs again when what it reads changes (ex. new data), easing to the new view,
 
 :example{ component="Bracket" name="large" }
 
-In `canvas` and `domain` modes, pan and zoom set on `context.transform` before transform support has loaded (`setScale()`, `setTranslate()`, `zoomTo()`) are held and painted meanwhile, then taken up once it loads, rather than dropped.
+Pan and zoom set on `context.transform` before transform support has loaded (`setScale()`, `setTranslate()`, `zoomTo()`) are held, then taken up at once when it loads. In `canvas` and `domain` modes they're painted meanwhile, other than a `zoomTo()` on a map.
 
 ## Programmatic control
 
@@ -280,7 +280,7 @@ On a map, `zoomTo()` takes what the map's [`domain`](/docs/guides/geo#fitting-to
 <GeoPath geojson={feature} onclick={() => context.transform.zoomTo(feature)} />
 ```
 
-Or an area, by its corners, or around a point with a `radius` in degrees (about 111 km each), like [GeoCircle](/docs/components/GeoCircle). A GeoJSON `Point` is centered at the current zoom instead.
+Or an area, by its corners, or around a point with a `radius` in degrees (about 111 km each), like [GeoCircle](/docs/components/GeoCircle). A GeoJSON `Point`, or anything else all in one place (ex. a collection of one point), is centered at the current zoom instead.
 
 ```ts
 context.transform.zoomTo([

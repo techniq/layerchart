@@ -256,6 +256,22 @@
     held = true;
   }
 
+  // Calls from then that need this (ex. `zoomTo()` with GeoJSON), made once there's a size to fit to
+  let calls = ctx?._takePendingCalls() ?? [];
+  if (calls.length) {
+    $effect.pre(() => {
+      if (!sized || !calls.length) return;
+      untrack(() => {
+        // (Set by the chart in an effect, too late for the first of them to move the projection)
+        ctx.geo.transformState = transformState;
+        // From where it opens at that size, not eased there from none
+        if (!held) transformState.reset({ instant: true });
+        transformState._replay(calls);
+        calls = [];
+      });
+    });
+  }
+
   function onPointerDown(e: PointerEvent & { currentTarget: HTMLElement }) {
     onpointerdown?.(e);
     transformState.onPointerDown(e);
