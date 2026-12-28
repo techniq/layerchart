@@ -2465,6 +2465,62 @@ describe('view and transform', () => {
     expect(camera().position.y).toBeCloseTo(height, 1);
   });
 
+  it("drags a peak above the camera steadily, back to where it was, refitted as it's dragged", async () => {
+    const props = $state({
+      xDomain: [0, 1],
+      yDomain: [0, 1],
+      zDomain: [0, 10],
+      zRange: [0, 150],
+      view: perspective({ rotate: 0, tilt: 88 }),
+      transform: { mode: 'canvas' as const },
+    });
+    await renderMarks({
+      mark: 'surface',
+      chart: props,
+      surface: {
+        value: (x: number, y: number) => 10 * Math.exp(-((x - 0.5) ** 2 + (y - 0.5) ** 2) * 20),
+        pixelSize: 10,
+      },
+    });
+    const scene = await withTransform();
+    await settled(() => reach(scene));
+    const position = () => scene.camera!.position.clone();
+    const { transform } = chart!;
+    // Its top, higher than the camera
+    const top = new Vector3(0, 130, 0);
+    const from = position();
+    expect(top.y).toBeGreaterThan(from.y);
+    const on = top.clone().project(scene.camera!);
+    transform.startPoint = {
+      x: ((on.x + 1) / 2) * scene.width,
+      y: ((1 - on.y) / 2) * scene.height,
+    };
+    transform.startTranslate = { x: 0, y: 0 };
+    transform.dragging = true;
+    const dragTo = async (y: number) => {
+      transform.setTranslate({ x: 0, y }, { instant: true });
+      await tick();
+      return position();
+    };
+    // Nearer as it's dragged down, by about as much each time
+    const away = top.distanceTo(from);
+    let last = from;
+    for (let y = 5; y <= 60; y += 5) {
+      const now = await dragTo(y);
+      const step = last.z - now.z;
+      expect(step).toBeGreaterThan(0);
+      expect(step).toBeLessThan(away / 10);
+      last = now;
+    }
+    // (As taller terrain loading does)
+    props.zRange = [0, 152];
+    await tick();
+    expect(chart!.zDepth).toBe(152);
+    const back = await dragTo(1e-6);
+    transform.dragging = false;
+    expect(back.distanceTo(from)).toBeLessThan(2);
+  });
+
   it('eases a drag over the ground back on reset, without a jump at the end', async () => {
     await renderMarks({
       mark: 'surface',

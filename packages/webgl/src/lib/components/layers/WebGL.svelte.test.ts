@@ -1,7 +1,9 @@
+import { tick } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { InstancedMesh, Matrix4 } from 'three';
+import type { ChartState } from 'layerchart';
 import type { SceneState } from '../../contexts/scene.svelte.js';
 
 import Ground from './__fixtures__/Ground.svelte';
@@ -80,6 +82,37 @@ describe('WebGL', () => {
     // And comes back down as it falls
     ground = 0;
     await expect.poll(height).toBeCloseTo(low);
+  });
+
+  it("brings a raised camera down as it moves on, rather than dropping it where the ground isn't known", async () => {
+    let scene: SceneState | undefined;
+    let chart: ChartState<any> | undefined;
+    /** Where the ground ends, across the chart */
+    let edge = Infinity;
+    render(Ground, {
+      height: () => (x: number) => (x < edge ? 200 : null),
+      onScene: (s: SceneState, c: ChartState<any>) => ([scene, chart] = [s, c]),
+    });
+    await expect.poll(() => !!chart?.transformState && scene?.fitted).toBe(true);
+    const at = () => scene!.toChart(scene!.camera!.position);
+    await expect.poll(() => at().z).toBeGreaterThan(200);
+    const high = at();
+    edge = high.x - 1;
+    let last = high;
+    let steepest = 0;
+    for (let x = -20; x > -2000; x -= 20) {
+      chart!.transform.setTranslate({ x, y: 0 }, { instant: true } as any);
+      await tick();
+      const now = at();
+      steepest = Math.max(steepest, (last.z - now.z) / Math.hypot(now.x - last.x, now.y - last.y));
+      last = now;
+    }
+    // Down as low as without any ground
+    edge = -Infinity;
+    chart!.transform.reset({ instant: true });
+    await tick();
+    expect(last.z).toBeCloseTo(at().z);
+    expect(steepest).toBeLessThan(0.25);
   });
 
   describe('marks without heights of their own, over ground', () => {

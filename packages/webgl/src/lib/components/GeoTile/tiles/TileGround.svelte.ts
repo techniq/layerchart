@@ -53,7 +53,7 @@ export class TileGround {
 
   /**
    * The ground's height (in the chart's `z`) at a spot of the world (as shares of it across and
-   * down): the sharpest tile drawn there with elevation's, else `0`.  Made once for many spots.
+   * down): the sharpest tile drawn there with elevation's, else `null`.  Made once for many spots.
    */
   readonly #at = $derived.by(() => {
     const { byKey, zooms } = this.#tiles;
@@ -95,14 +95,14 @@ export class TileGround {
           sampleElevation(data, part.u0 + (fx - x) * part.size, part.v0 + (fy - y) * part.size)
         );
       }
-      return 0;
+      return null;
     };
   });
 
   /** The ground's height at a longitude / latitude: the sharpest tile drawn there with elevation's */
   height(longitude: number, latitude: number) {
     if (!this.#tiles.zooms.length) return 0;
-    return this.#at(...mercatorWorld(longitude, latitude));
+    return this.#at(...mercatorWorld(longitude, latitude)) ?? 0;
   }
 
   /**
@@ -135,7 +135,7 @@ export class TileGround {
           ground(o[0] + (x - mx) * ax + (y - my) * bx, o[1] + (x - mx) * ay + (y - my) * by)
       : (x: number, y: number) => {
           const at = viaInvert(x, y);
-          return at ? ground(at[0], at[1]) : 0;
+          return at && ground(at[0], at[1]);
         };
     // Pixels across a meter there (a hundredth of a degree north being 1113 meters), and up one
     const north = projection([middle[0], middle[1] + 0.01]);
@@ -181,7 +181,7 @@ export class TileGround {
     // How fast the ground could close in on it, a pixel across
     const closing = Math.max(slope - dz / run, slope / 10);
     while (t < end) {
-      const gap = ez + dz * t + 1 - heightAt(ex + dx * t, ey + dy * t);
+      const gap = ez + dz * t + 1 - (heightAt(ex + dx * t, ey + dy * t) ?? 0);
       if (gap < 0) return true;
       t += Math.max(1 / hiddenSteps, gap / closing / run);
     }
