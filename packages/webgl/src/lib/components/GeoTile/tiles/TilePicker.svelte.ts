@@ -45,6 +45,12 @@ const hysteresis = 1.25;
  */
 const shortestStay = 0.5;
 
+/**
+ * How many tiles a camera's view is split into, at most: about twice as many as a 1920 × 1080 view
+ * tilted low over terrain wants.  Past it, those looking smallest are left coarser.
+ */
+const mostTiles = 512;
+
 /** Picks the tiles to draw: those covering the chart, or in a 3D view, those its camera sees */
 export class TilePicker {
   readonly #map: TileMap;
@@ -295,7 +301,9 @@ export class TilePicker {
   /**
    * The tiles `camera` sees, each as deep as it needs to be (see `#seen`) - though no smaller
    * than it passes in a moment going at `speed` (see `shortestStay`) - those near the size they
-   * split at kept at the zoom picked last if `sticky`
+   * split at kept at the zoom picked last if `sticky`.  Those looking largest are split first, so
+   * running out of tiles (`mostTiles`) leaves all of them a little coarser, rather than some of
+   * them (ex. right in front of the camera) not split at all.
    */
   #seenBy(camera: Camera, sticky: boolean, speed = 0): Tile[] {
     const { ctx, scene, sphere, wholeTiles, turn } = this.#map;
@@ -416,8 +424,12 @@ export class TilePicker {
       return { visible: true, size: (across * focal) / Math.max(distance, across * 0.25), across };
     };
 
-    const result: Tile[] = [];
-    const visit = (tile: Tile) => {
+    /** A tile seen, and those it's split into (in place of it) */
+    type Seen = { tile: Tile; parts?: Seen[] };
+    /** Those to split, and how many times larger than the size they split at they look */
+    const splitting: { seen: Seen; over: number }[] = [];
+    let count = 0;
+    const visit = (tile: Tile, into: Seen[]) => {
       if (turn && !this.#map.onMap(tile)) return;
       const { visible, size, across } = measure(tile);
       const beneath = !visible && isBeneath(tile);
@@ -437,15 +449,12 @@ export class TilePicker {
             : target;
       // (Beneath the camera, as fine as it was while in view, so its ground stays as high)
       const splits = beneath ? split.has(key) : size > splitAt && !fleeting;
-      if (splits && z < deepest && result.length < 256) {
-        for (const [dx, dy] of [
-          [0, 0],
-          [1, 0],
-          [0, 1],
-          [1, 1],
-        ])
-          visit([x * 2 + dx, y * 2 + dy, z + 1]);
-      } else result.push(tile);
+      const seen: Seen = { tile };
+      into.push(seen);
+      count++;
+      if (splits && z < deepest) {
+        splitting.push({ seen, over: beneath ? Infinity : size / splitAt });
+      }
     };
     // On a flat Web Mercator map, from the whole world (part of it from the next time around, on one
     // centered elsewhere than longitude 0): the map reaches as far as the camera sees, rather than
@@ -456,7 +465,31 @@ export class TilePicker {
           [Math.floor(turn) + 1, 0, 0],
         ]
       : [[0, 0, 0]];
-    for (const root of wholeTiles ? worlds : this.#roots) visit(root);
+    const roots: Seen[] = [];
+    for (const root of wholeTiles ? worlds : this.#roots) visit(root, roots);
+    // (Each split adds three at most)
+    while (splitting.length && count + 3 <= mostTiles) {
+      let largest = 0;
+      for (let i = 1; i < splitting.length; i++) {
+        if (splitting[i].over > splitting[largest].over) largest = i;
+      }
+      const { seen } = splitting.splice(largest, 1)[0];
+      const [x, y, z] = seen.tile;
+      const parts: Seen[] = (seen.parts = []);
+      count--;
+      for (const dy of [0, 1]) {
+        for (const dx of [0, 1]) visit([x * 2 + dx, y * 2 + dy, z + 1], parts);
+      }
+    }
+    // Side by side, as they're then loaded (rather than coarse ones first, in the order found)
+    const result: Tile[] = [];
+    const collect = (seen: Seen[]) => {
+      for (const { tile, parts } of seen) {
+        if (parts) collect(parts);
+        else result.push(tile);
+      }
+    };
+    collect(roots);
     return result;
   }
 }
