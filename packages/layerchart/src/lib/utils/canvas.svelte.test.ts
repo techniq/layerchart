@@ -456,6 +456,13 @@ describe('renderPathData', () => {
     expect(globalAlphaValues[0]).toBeCloseTo(0.3);
   });
 
+  for (const opacity of [0, '0']) {
+    it(`draws nothing at an opacity of ${typeof opacity} 0`, () => {
+      renderPathData(ctx, 'M0,0 L100,0 L100,100 L0,100 Z', { styles: { fill: 'red', opacity } });
+      expect(getPixelColor(ctx, 50, 50).a).toBe(0);
+    });
+  }
+
   it('restores globalAlpha after rendering with inherited alpha', () => {
     ctx.globalAlpha = 0.5;
 

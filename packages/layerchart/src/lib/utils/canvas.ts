@@ -266,8 +266,10 @@ function render(
   const paintOrder =
     resolvedStyles?.paintOrder === 'stroke' ? ['stroke', 'fill'] : ['fill', 'stroke'];
 
-  if (resolvedStyles?.opacity) {
-    ctx.globalAlpha *= Number(resolvedStyles?.opacity);
+  // (`0` too, ex. a label about to fade in, but not an empty one: a class's that sets none)
+  const opacity = resolvedStyles?.opacity;
+  if (opacity != null && String(opacity) !== '') {
+    ctx.globalAlpha *= Number(opacity);
   }
 
   // font/text properties can be expensive to set (not sure why), so only apply if needed (renderText())
@@ -351,7 +353,6 @@ function render(
         const currentGlobalAlpha = ctx.globalAlpha;
 
         const strokeOpacity = Number(resolvedStyles?.strokeOpacity);
-        const opacity = Number(resolvedStyles?.opacity);
         if (!isNaN(strokeOpacity) && strokeOpacity !== 1) {
           ctx.globalAlpha *= strokeOpacity;
         }
