@@ -4,8 +4,6 @@
 
   /**
    * Per-layer primitives a `<Highlight.base>` consumer must inject.
-   * `Arc` is only used for radial `area`; per-layer wrappers can pass the
-   * agnostic Arc until Arc is split.
    */
   export type HighlightBaseLayerComponents = {
     Circle: Component<any>;
@@ -13,7 +11,8 @@
     Path?: Component<any>;
     Line: Component<any>;
     Rect: Component<any>;
-    Arc: Component<any>;
+    /** The `area` of a radial chart; LayerChart's own (loaded when first used) without it */
+    Arc?: Component<any>;
   };
 
   export type HighlightBaseProps = HighlightProps & HighlightBaseLayerComponents;
@@ -31,7 +30,7 @@
     Path,
     Line,
     Rect,
-    Arc,
+    Arc: ArcProp,
     points = false,
     lines: linesProp = false,
     shadows = false,
@@ -83,16 +82,18 @@
       {#if typeof area === 'function'}
         {@render area({ area: c.area })}
       {:else if c.ctx.radial}
-        <Arc
-          motion={motion === 'spring' ? 'spring' : undefined}
-          startAngle={c.area.x}
-          endAngle={c.area.x + c.area.width}
-          innerRadius={c.area.y}
-          outerRadius={c.area.y + c.area.height}
-          {opacity}
-          class="lc-highlight-area"
-          onclick={onAreaClick && ((e: MouseEvent) => onAreaClick(e, { data: c.highlightData }))}
-        />
+        {#await ArcProp ?? import('../Arc/Arc.svelte').then((m) => m.default) then Arc}
+          <Arc
+            motion={motion === 'spring' ? 'spring' : undefined}
+            startAngle={c.area.x}
+            endAngle={c.area.x + c.area.width}
+            innerRadius={c.area.y}
+            outerRadius={c.area.y + c.area.height}
+            {opacity}
+            class="lc-highlight-area"
+            onclick={onAreaClick && ((e: MouseEvent) => onAreaClick(e, { data: c.highlightData }))}
+          />
+        {/await}
       {:else}
         <Rect
           motion={motion === 'spring' ? 'spring' : undefined}
