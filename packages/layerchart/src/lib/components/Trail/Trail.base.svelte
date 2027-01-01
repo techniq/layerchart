@@ -152,7 +152,7 @@
 />
 
 <style>
-  @layer base {
+  @layer components {
     :global(:where(.lc-trail)) {
       --fill-color: var(--color-surface-content, currentColor);
     }
