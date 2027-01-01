@@ -104,6 +104,13 @@
     ref?: HTMLElement;
 
     children?: Snippet<[{ state: TooltipStateType<T> }]>;
+
+    /**
+     * `TooltipRects`, from a chart whose default mode needs it — loaded when first used without it
+     *
+     * @internal
+     */
+    Rects?: Component<any>;
   };
 
   export type TooltipContextProps<T = any> = TooltipContextPropsWithoutHTML<T> &
@@ -111,42 +118,21 @@
 </script>
 
 <script lang="ts" generics="TData = any">
-  import { untrack, type Snippet } from 'svelte';
-  import { max, min } from 'd3-array';
+  import type { Component, Snippet } from 'svelte';
   import type { Facet } from '$lib/states/facet.svelte.js';
-  // d3-quadtree (used only for quadtree* tooltip modes) is dynamically
-  // imported inside the $effect below so non-quadtree users don't pay for it.
-  import type { Quadtree } from 'd3-quadtree';
-  import { sortFunc, localPoint } from '@layerstack/utils';
-  import { clsx } from 'clsx';
+  import { localPoint } from '@layerstack/utils';
 
   import { getChartContext } from '$lib/contexts/chart.js';
-  import { getGeoContext } from '$lib/contexts/geo.js';
-  import Svg from './../layers/Svg.svelte';
-  import ChartClipPath from '../ChartClipPath/ChartClipPath.svelte';
-  // Voronoi (used only when mode === 'voronoi') and Arc (used only for radial
-  // bounds/band mode) are dynamically imported inline in the markup via
-  // `{#await import(...)}` so non-voronoi/non-radial tooltip users don't pay
-  // for them. Voronoi alone pulls in d3-geo-voronoi + d3-geo.
-
-  import {
-    isScaleBand,
-    isScaleLinear,
-    isScaleTime,
-    scaleInvert,
-    type AnyScale,
-  } from '$lib/utils/scales.svelte.js';
+  import { scaleInvert } from '$lib/utils/scales.svelte.js';
   import { cartesianToPolar } from '$lib/utils/math.js';
-  import { quadtreeRects } from '$lib/utils/quadtree.js';
   import { raise } from '$lib/utils/chart.js';
   import { TooltipState, type TooltipShowOptions } from '$lib/states/tooltip.svelte.js';
-  import { dataCoords, findDatumByValue } from '$lib/utils/tooltip.js';
+  import { dataCoords, findDatumByValue, panelData } from '$lib/utils/tooltip.js';
   import { applyMatrix, invertMatrix } from '$lib/utils/isometric.js';
   import { accessor, findRelatedData } from '$lib/utils/common.js';
   import { getSettings } from '$lib/contexts/settings.js';
 
   const ctx = getChartContext<any>();
-  const geo = getGeoContext();
   const settings = getSettings();
 
   let {
@@ -164,6 +150,7 @@
     x: xProp,
     y: yProp,
     children,
+    Rects,
   }: TooltipContextProps<TData> = $props();
 
   let ref = $state<HTMLElement>();
@@ -180,6 +167,10 @@
    * falls back to a rect per bar wherever the panel isn't the band.
    */
   const isBandMode = mode === 'band' || mode === 'facet';
+
+  const isQuadtreeMode = (mode: TooltipMode) => mode.startsWith('quadtree');
+  /** Finds the nearest point in the `quadtree` modes, once loaded */
+  let quadtree = $state.raw<ReturnType<typeof import('./TooltipQuadtree.svelte').default>>();
 
   const debug = $derived(debugProp ?? settings.debug);
 
@@ -269,16 +260,6 @@
   }
 
   /**
-   * The rows a panel resolves its tooltip against.
-   *
-   * Only faceted charts scope to a panel — `flatData` also covers marks carrying their own data,
-   * which a facet partition (defined over the chart's `data`) has no rows for.
-   */
-  function panelData(panel: Facet | undefined) {
-    return ctx.facet.enabled && panel ? panel.data : ctx.flatData;
-  }
-
-  /**
    * A container-relative point resolved into the panel it lands in, with the point restated in
    * that panel's coordinates.
    *
@@ -304,48 +285,16 @@
     return panel ? { panel, x: x - panel.x, y: y - panel.y } : undefined;
   }
 
-  /** The point drawn nearest a container-relative pixel coordinate, across every panel */
-  function findNearestDrawn(point: { x: number; y: number }) {
-    // The trees hold where points are drawn before the layers' pan / zoom — undo just that
-    let x = point.x - ctx.padding.left;
-    let y = point.y - ctx.padding.top;
-    if (ctx.transform.mode === 'canvas') {
-      x = (x - ctx.transform.translate.x) / ctx.transform.scale;
-      y = (y - ctx.transform.translate.y) / ctx.transform.scale;
-    }
-
-    const at = inTree({ x, y }, radius);
-    ({ x, y } = at);
-
-    let nearest: any;
-    let nearestDistance = Infinity;
-    for (const tree of quadtrees.values()) {
-      const found = tree.find(x, y, at.r);
-      if (found === undefined) continue;
-      const distance = Math.hypot(tree.x()(found) - x, tree.y()(found) - y);
-      if (distance < nearestDistance) {
-        nearest = found;
-        nearestDistance = distance;
-      }
-    }
-    return nearest;
-  }
-
   /** Find the data point at a container-relative pixel coordinate, using the configured `mode` */
   function findDataAtPoint(point: { x: number; y: number }) {
-    // Points raised by `z` can float off the floor, so search every panel rather than the one
-    // under the pointer
-    if (mode === 'quadtree' && ctx.isometricMatrix && ctx.props.z != null) {
-      return findNearestDrawn(point);
-    }
-
     const hit = resolvePanel(point);
+    if (isQuadtreeMode(mode)) return quadtree?.find(point, hit);
     if (!hit) return undefined;
 
     const { panel } = hit;
     // Scales are shared across panels, so inverting is panel-relative
     const dataCtx = {
-      flatData: panelData(panel),
+      flatData: panelData(ctx, panel),
       x: ctx.x,
       y: ctx.y,
       xScale: ctx.xScale,
@@ -379,21 +328,6 @@
         const yValueAtPoint = scaleInvert(ctx.yScale, hit.y);
 
         return findDatumByValue(dataCtx, { x: xValueAtPoint, y: yValueAtPoint }, { mode, findTooltipData }); // prettier-ignore
-      }
-
-      case 'quadtree-x':
-      case 'quadtree-y':
-      case 'quadtree': {
-        // A 2D search on an `isometric` chart looks where the points are drawn on the floor
-        const isometric = mode === 'quadtree' ? ctx.isometricMatrix : null;
-        const q = isometric
-          ? applyMatrix(isometric, { x: hit.x + panel.x, y: hit.y + panel.y })
-          : hit;
-
-        // One tree per panel — panels share the scales, so their points would otherwise
-        // occupy the same coordinates and the nearest could come from any of them
-        const at = isometric ? { ...q, r: radius } : inTree(q, radius);
-        return quadtrees.get(panel.key)?.find(at.x, at.y, at.r);
       }
 
       default:
@@ -585,338 +519,6 @@
     }, hideDelay);
   }
 
-  const xAccessorOverride = $derived(xProp != null ? accessor(xProp) : undefined);
-  const yAccessorOverride = $derived(yProp != null ? accessor(yProp) : undefined);
-
-  let quadtrees = $state<Map<string, Quadtree<[number, number]>>>(new Map());
-  /**
-   * The scales the trees were built through, while a `domain` pan or zoom moves past them: linear
-   * scales, whose pixels a pan or zoom only scales and shifts, so a pointer maps back into where
-   * the trees hold the points until they're built again
-   */
-  let treeScales = $state.raw<{ x: AnyScale; y: AnyScale } | null>(null);
-  /** Everything else the trees were built from: they're built again at once when any changes */
-  let treeInputs: unknown[] | null = null;
-
-  /** How much a scale's pixels have grown since `built`, over its current domain */
-  function zoomSince(built: AnyScale, current: AnyScale) {
-    const [d0, d1] = current.domain();
-    const k = (Number(built(d1)) - Number(built(d0))) / (Number(current(d1)) - Number(current(d0)));
-    return Math.abs(k);
-  }
-
-  /**
-   * `point` and `radius` where the trees hold them: through the scales they were built with,
-   * when the domain has moved on since
-   */
-  function inTree(point: { x: number; y: number }, r: number) {
-    const built = treeScales;
-    if (!built || (built.x === ctx.xScale && built.y === ctx.yScale)) return { ...point, r };
-    const x = mode === 'quadtree-y' ? point.x : Number(built.x(scaleInvert(ctx.xScale, point.x)));
-    const y = mode === 'quadtree-x' ? point.y : Number(built.y(scaleInvert(ctx.yScale, point.y)));
-    // Distances scale as the zoom does
-    const [scale, current] = mode === 'quadtree-y' ? [built.y, ctx.yScale] : [built.x, ctx.xScale];
-    const k = zoomSince(scale, current);
-    return { x, y, r: r * (Number.isFinite(k) ? k : 1) };
-  }
-
-  $effect(() => {
-    // Touch the dependencies the quadtree is built from so the effect re-runs
-    // on changes (mode, accessors, scales, data, projection).
-    if (!['quadtree', 'quadtree-x', 'quadtree-y'].includes(mode)) {
-      quadtrees = new Map();
-      return;
-    }
-
-    // Turning the view moves every point; like the hit canvas, wait for the drag to end (no one
-    // can hover meanwhile) rather than rebuilding every frame
-    if (ctx.viewTransform && ctx.transform.dragging) return;
-
-    const m = mode;
-    const xAcc = xAccessorOverride;
-    const yAcc = yAccessorOverride;
-    const xScale = ctx.xScale;
-    const yScale = ctx.yScale;
-    const xGet = ctx.xGet;
-    const yGet = ctx.yGet;
-    const xAccCtx = ctx.x;
-    const yAccCtx = ctx.y;
-    const projection = geo.projection;
-    // Only a 2D search measures across the floor — `quadtree-x` / `-y` are along a data axis
-    const isometric = m === 'quadtree' ? ctx.isometricMatrix : null;
-    // Points raised off the floor by `z` are found where they float
-    const lift = isometric && ctx.props.z != null ? ctx.isometricLift : null;
-    const panels = ctx.facet.panels.map((panel) => [panel, panelData(panel)] as const);
-    const inputs = [m, xAcc, yAcc, xAccCtx, yAccCtx, projection, isometric, lift, ...panels.flat()];
-
-    const flatX = (d: any) => {
-      if (m === 'quadtree-y') return 0;
-      if (xAcc) {
-        const scaled = xScale(xAcc(d));
-        return typeof scaled === 'number' ? scaled : 0;
-      }
-      if (projection) {
-        const lat = xAccCtx(d);
-        const long = yAccCtx(d);
-        const geoValue = projection([lat, long]) ?? [0, 0];
-        return geoValue[0];
-      }
-      const value = xGet(d);
-      if (Array.isArray(value)) {
-        // `x` accessor with multiple properties (ex. `x={['start', 'end']})`).
-        // Default to the max (typically the "target"/"end" endpoint); override
-        // via the `x` prop for explicit control.
-        return max(value);
-      }
-      return value;
-    };
-
-    const flatY = (d: any) => {
-      if (m === 'quadtree-x') return 0;
-      if (yAcc) {
-        const scaled = yScale(yAcc(d));
-        return typeof scaled === 'number' ? scaled : 0;
-      }
-      if (projection) {
-        const lat = xAccCtx(d);
-        const long = yAccCtx(d);
-        const geoValue = projection([lat, long]) ?? [0, 0];
-        return geoValue[1];
-      }
-      const value = yGet(d);
-      if (Array.isArray(value)) {
-        // `y` accessor with multiple properties — default to max endpoint.
-        return max(value);
-      }
-      return value;
-    };
-
-    let cancelled = false;
-    // Panning and zooming a linear domain moves every point many times a second.  Build once it
-    // rests rather than for every step, looking up through the scales the trees were built with
-    // meanwhile (see `inTree`).
-    const remappable =
-      ctx.props.transform?.mode === 'domain' &&
-      !isometric &&
-      !projection &&
-      isScaleLinear(xScale) &&
-      isScaleLinear(yScale);
-    // Only while nothing but the scales has changed (new data or accessors are built at once), and
-    // both axes have zoomed alike: unevenly, nearest in the trees' space isn't nearest on screen
-    const built = untrack(() => treeScales);
-    const unchanged =
-      treeInputs?.length === inputs.length && inputs.every((input, i) => input === treeInputs![i]);
-    const even =
-      m !== 'quadtree' ||
-      (built != null &&
-        Math.abs(zoomSince(built.x, xScale) - zoomSince(built.y, yScale)) <=
-          1e-6 * zoomSince(built.x, xScale));
-    const settle = remappable && unchanged && even && untrack(() => quadtrees.size) ? 150 : 0;
-    const run = () =>
-      import('d3-quadtree').then(({ quadtree: d3Quadtree }) => {
-        if (cancelled) return;
-        const build = (flatData: any[], panel: Facet) => {
-          const tree = d3Quadtree<[number, number]>();
-          if (isometric) {
-            // Where they're drawn, since foreshortening changes which is nearest.  Pan / zoom scales
-            // every distance alike, so it's left out and panning needn't rebuild the tree.
-            const at = (d: any) => {
-              const z = lift ? ctx.heightOf(d)[1] : 0;
-              return applyMatrix(isometric, {
-                x: flatX(d) + panel.x + (lift?.x ?? 0) * z,
-                y: flatY(d) + panel.y + (lift?.y ?? 0) * z,
-              });
-            };
-            tree.x((d) => at(d).x).y((d) => at(d).y);
-          } else {
-            tree.x(flatX).y(flatY);
-          }
-          return tree.addAll(flatData as [number, number][]);
-        };
-
-        quadtrees = new Map(panels.map(([panel, data]) => [panel.key, build(data, panel)]));
-        treeScales = remappable ? { x: xScale, y: yScale } : null;
-        treeInputs = inputs;
-      });
-    const timer = settle ? setTimeout(run, settle) : (run(), undefined);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  });
-
-  /**
-   * Hit rectangles for `bounds` / `band` modes, one per row.
-   *
-   * Takes its rows rather than reading `flatData`, because these render inside the layer — and so
-   * once per panel of a faceted chart, each covering only that panel's rows.
-   */
-  function rectsFor(
-    rows: any[]
-  ): Array<{ x: number; y: number; width: number; height: number; data: any }> {
-    // A band scale inside a facet panel groups the same way `x1` / `y1` do inside a band, so the
-    // panel is what the pointer resolves to — one rect over the whole panel rather than one per
-    // bar.  Any of its rows names the panel; `DefaultTooltip` reads the rest back from it.
-    //
-    // Gated on `facetBand` rather than on faceting alone: where the panel *isn't* the band, the
-    // highlight and the tooltip stay per row, and a panel-wide rect would resolve every hover in
-    // the panel to its first row.
-    if (ctx.facetBand && !ctx.radial) {
-      if (rows.length === 0) return [];
-      return [
-        {
-          x: min(ctx.xRange),
-          y: min(ctx.yRange),
-          width: max(ctx.xRange) - min(ctx.xRange),
-          height: max(ctx.yRange) - min(ctx.yRange),
-          data: rows[0],
-        },
-      ];
-    }
-
-    if (mode === 'bounds' || isBandMode) {
-      return rows
-        .map((d) => {
-          const xValue = ctx.xGet(d);
-          const yValue = ctx.yGet(d);
-
-          const x = Array.isArray(xValue) ? xValue[0] : xValue;
-          const y = Array.isArray(yValue) ? yValue[0] : yValue;
-
-          const xOffset = isScaleBand(ctx.xScale)
-            ? (ctx.xScale.padding() * ctx.xScale.step()) / 2
-            : 0;
-          const yOffset = isScaleBand(ctx.yScale)
-            ? (ctx.yScale.padding() * ctx.yScale.step()) / 2
-            : 0;
-
-          const fullWidth = max(ctx.xRange) - min(ctx.xRange);
-          const fullHeight = max(ctx.yRange) - min(ctx.yRange);
-
-          if (isBandMode) {
-            if (isScaleBand(ctx.xScale)) {
-              // full band width/height regardless of value
-              return {
-                x: x - xOffset,
-                y: isScaleBand(ctx.yScale) ? y - yOffset : min(ctx.yRange),
-                width: ctx.xScale.step(),
-                height: isScaleBand(ctx.yScale) ? ctx.yScale.step() : fullHeight,
-                data: d,
-              };
-            } else if (isScaleBand(ctx.yScale)) {
-              return {
-                x: isScaleBand(ctx.xScale) ? x - xOffset : min(ctx.xRange),
-                y: y - yOffset,
-                width: isScaleBand(ctx.xScale) ? ctx.xScale.step() : fullWidth,
-                height: ctx.yScale.step(),
-                data: d,
-              };
-            } else if (ctx.xInterval) {
-              // x-axis time scale with interval
-              const xVal = ctx.x(d);
-              const start = ctx.xInterval.floor(xVal);
-              const end = ctx.xInterval.offset(start);
-              const xStart = ctx.xScale(start);
-              const xEnd = ctx.xScale(end);
-
-              return {
-                x: Math.min(xStart, xEnd),
-                y: isScaleBand(ctx.yScale) ? y - yOffset : min(ctx.yRange),
-                width: Math.abs(xEnd - xStart),
-                height: isScaleBand(ctx.yScale) ? ctx.yScale.step() : fullHeight,
-                data: d,
-              };
-            } else if (ctx.yInterval) {
-              // y-axis time scale with interval
-              const yVal = ctx.y(d);
-              const start = ctx.yInterval.floor(yVal);
-              const end = ctx.yInterval.offset(start);
-              const yStart = ctx.yScale(start);
-              const yEnd = ctx.yScale(end);
-
-              return {
-                x: isScaleBand(ctx.xScale) ? x - xOffset : min(ctx.xRange),
-                y: Math.min(yStart, yEnd),
-                width: isScaleBand(ctx.xScale) ? ctx.xScale.step() : fullWidth,
-                height: Math.abs(yEnd - yStart),
-                data: d,
-              };
-            } else if (Array.isArray(xValue)) {
-              return {
-                x: Math.min(xValue[0], xValue[1]) - xOffset,
-                y: Array.isArray(yValue)
-                  ? Math.min(yValue[0], yValue[1]) - yOffset
-                  : min(ctx.yRange),
-                width: Math.abs(xValue[1] - xValue[0]),
-                height: Array.isArray(yValue) ? Math.abs(yValue[1] - yValue[0]) : fullHeight,
-                data: d,
-              };
-            } else if (Array.isArray(yValue)) {
-              return {
-                x: min(ctx.xRange),
-                y: Math.min(yValue[0], yValue[1]) - yOffset,
-                width: fullWidth,
-                height: Math.abs(yValue[1] - yValue[0]),
-                data: d,
-              };
-            } else if (isScaleTime(ctx.xScale)) {
-              // Find width to next data point
-              const index = rows.findIndex((d2) => Number(ctx.x(d2)) === Number(ctx.x(d)));
-              const isLastPoint = index + 1 === rows.length;
-              const nextDataPoint = isLastPoint ? max(ctx.xDomain) : ctx.x(rows[index + 1]);
-
-              return {
-                x: x - xOffset,
-                y: isScaleBand(ctx.yScale) ? y - yOffset : min(ctx.yRange),
-                width: (ctx.xScale(nextDataPoint) ?? 0) - (xValue ?? 0),
-                height: isScaleBand(ctx.yScale) ? ctx.yScale.step() : fullHeight,
-                data: d,
-              };
-            } else if (isScaleTime(ctx.yScale)) {
-              // Find height to next data point
-              const index = rows.findIndex((d2) => Number(ctx.y(d2)) === Number(ctx.y(d)));
-              const isLastPoint = index + 1 === rows.length;
-              const nextDataPoint = isLastPoint ? max(ctx.yDomain) : ctx.y(rows[index + 1]);
-
-              return {
-                x: isScaleBand(ctx.xScale) ? x - xOffset : min(ctx.xRange),
-                y: y - yOffset,
-                width: isScaleBand(ctx.xScale) ? ctx.xScale.step() : fullWidth,
-                height: (ctx.yScale(nextDataPoint) ?? 0) - (yValue ?? 0),
-                data: d,
-              };
-            } else {
-              console.warn(
-                '[layerchart] TooltipContext band mode requires at least one scale to be band or time.'
-              );
-              return undefined;
-            }
-          } else if (mode === 'bounds') {
-            return {
-              x: isScaleBand(ctx.xScale) || Array.isArray(xValue) ? x - xOffset : min(ctx.xRange),
-              // y: isScaleBand($yScale) || Array.isArray(yValue) ? y - yOffset : min($yRange),
-              y: y - yOffset,
-
-              width: Array.isArray(xValue)
-                ? xValue[1] - xValue[0]
-                : isScaleBand(ctx.xScale)
-                  ? ctx.xScale.step()
-                  : min(ctx.xRange) + x,
-              height: Array.isArray(yValue)
-                ? yValue[1] - yValue[0]
-                : isScaleBand(ctx.yScale)
-                  ? ctx.yScale.step()
-                  : max(ctx.yRange) - y,
-              data: d,
-            };
-          }
-        })
-        .filter((x) => x !== undefined) // make typescript happy
-        .sort(sortFunc('x'));
-    }
-    return [];
-  }
-
   const triggerPointerEvents = $derived(
     ['bisect-x', 'bisect-y', 'bisect-band', 'quadtree', 'quadtree-x', 'quadtree-y'].includes(mode)
   );
@@ -1004,107 +606,27 @@
   >
     {@render children?.({ state: tooltipState })}
 
+    <!-- What finds the data for each mode, only loaded with a chart using it -->
     {#if mode === 'voronoi'}
-      {#await import('../Voronoi/Voronoi.svelte') then { default: Voronoi }}
-        <Svg>
-          <!-- `Voronoi` resolves its own panel's rows, so there's nothing to narrow here -->
-          <Voronoi
-            x={xProp}
-            y={yProp}
-            r={radius}
-            onpointerenter={(e, { data }) => {
-              showTooltip(e, data);
-            }}
-            onpointermove={(e, { data }) => {
-              showTooltip(e, data);
-            }}
-            onpointerleave={() => hideTooltip()}
-            onpointerdown={(e) => {
-              // @ts-expect-error
-              if (e.target?.hasPointerCapture(e.pointerId)) {
-                // @ts-expect-error
-                e.target.releasePointerCapture(e.pointerId);
-              }
-            }}
-            onclick={(e, { data }) => {
-              onclick(e, { data });
-            }}
-            classes={{ path: clsx('lc-tooltip-voronoi-path', debug && 'debug') }}
-          />
-        </Svg>
+      {#await import('./TooltipVoronoi.svelte') then { default: TooltipVoronoi }}
+        <TooltipVoronoi
+          x={xProp}
+          y={yProp}
+          {radius}
+          {debug}
+          {onclick}
+          show={showTooltip}
+          hide={hideTooltip}
+        />
       {/await}
     {:else if mode === 'bounds' || isBandMode}
-      <Svg center={ctx.radial}>
-        {#snippet children({ facet })}
-          <g class="lc-tooltip-rects-g">
-            {#each rectsFor(panelData(facet)) as rect}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              {#if ctx.radial}
-                {#await import('../Arc/Arc.svelte') then { default: Arc }}
-                  <Arc
-                    innerRadius={rect.y}
-                    outerRadius={rect.y + rect.height}
-                    startAngle={rect.x}
-                    endAngle={rect.x + rect.width}
-                    class={clsx('lc-tooltip-rect', debug && 'debug')}
-                    onpointerenter={(e) => showTooltip(e, rect?.data)}
-                    onpointermove={(e) => showTooltip(e, rect?.data)}
-                    onpointerleave={() => hideTooltip()}
-                    onpointerdown={(e) => {
-                      const target = e.target as Element;
-                      if (target?.hasPointerCapture(e.pointerId)) {
-                        target.releasePointerCapture(e.pointerId);
-                      }
-                    }}
-                    onclick={(e) => {
-                      onclick(e, { data: rect?.data });
-                    }}
-                  />
-                {/await}
-              {:else}
-                <rect
-                  x={rect?.x}
-                  y={rect?.y}
-                  width={rect?.width}
-                  height={rect?.height}
-                  class={clsx('lc-tooltip-rect', debug && 'debug')}
-                  onpointerenter={(e) => showTooltip(e, rect?.data)}
-                  onpointermove={(e) => showTooltip(e, rect?.data)}
-                  onpointerleave={() => hideTooltip()}
-                  onpointerdown={(e) => {
-                    const target = e.target as Element;
-                    if (target?.hasPointerCapture(e.pointerId)) {
-                      target.releasePointerCapture(e.pointerId);
-                    }
-                  }}
-                  onclick={(e) => {
-                    onclick(e, { data: rect?.data });
-                  }}
-                />
-              {/if}
-            {/each}
-          </g>
-        {/snippet}
-      </Svg>
-    {:else if ['quadtree', 'quadtree-x', 'quadtree-y'].includes(mode) && debug}
-      <!-- A 2D tree on an `isometric` chart is already laid out on the floor -->
-      <Svg pointerEvents={false} ignoreTransform={mode === 'quadtree' && !!ctx.isometricMatrix}>
-        <ChartClipPath>
-          <g class="lc-tooltip-quadtree-g">
-            {#each quadtrees.values() as tree}
-              {#each quadtreeRects(tree, false) as rect}
-                <rect
-                  x={rect.x}
-                  y={rect.y}
-                  width={rect.width}
-                  height={rect.height}
-                  class={clsx('lc-tooltip-quadtree-rect', debug && 'debug')}
-                />
-              {/each}
-            {/each}
-          </g>
-        </ChartClipPath>
-      </Svg>
+      {#await Rects ?? import('./TooltipRects.svelte').then((m) => m.default) then TooltipRects}
+        <TooltipRects {mode} {debug} {onclick} show={showTooltip} hide={hideTooltip} />
+      {/await}
+    {:else if isQuadtreeMode(mode)}
+      {#await import('./TooltipQuadtree.svelte') then { default: TooltipQuadtree }}
+        <TooltipQuadtree bind:this={quadtree} {mode} x={xProp} y={yProp} {radius} {debug} />
+      {/await}
     {/if}
   </div>
 </div>
@@ -1122,31 +644,6 @@
       &.debug {
         outline: 1px solid var(--color-danger);
         background-color: color-mix(in oklab, var(--color-danger) 10%, transparent);
-      }
-    }
-
-    :global(:where(.lc-tooltip-voronoi-path)) {
-      &.debug {
-        stroke: var(--color-danger);
-        fill: color-mix(in oklab, var(--color-danger) 10%, transparent);
-      }
-    }
-
-    :where(.lc-tooltip-rect) {
-      fill: transparent;
-
-      &.debug {
-        stroke: var(--color-danger);
-        fill: color-mix(in oklab, var(--color-danger) 10%, transparent);
-      }
-    }
-
-    :where(.lc-tooltip-quadtree-rect) {
-      fill: transparent;
-
-      &.debug {
-        stroke: var(--color-danger);
-        fill: color-mix(in oklab, var(--color-danger) 10%, transparent);
       }
     }
   }

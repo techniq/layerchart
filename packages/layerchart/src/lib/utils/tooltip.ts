@@ -244,6 +244,19 @@ export function dataCoords(ctx: TooltipCoordContext, data: any) {
   return { x: x + ctx.padding.left, y: y + ctx.padding.top };
 }
 
+/**
+ * The rows a panel resolves its tooltip against.
+ *
+ * Only faceted charts scope to a panel — `flatData` also covers marks carrying their own data,
+ * which a facet partition (defined over the chart's `data`) has no rows for.
+ */
+export function panelData(
+  ctx: { facet: { enabled: boolean }; flatData: any[] },
+  panel: { data: any[] } | undefined
+): any[] {
+  return ctx.facet.enabled && panel ? panel.data : ctx.flatData;
+}
+
 /** The subset of the chart context needed to match a row across facet panels */
 export type FacetRowContext = {
   x: (d: any) => any;
