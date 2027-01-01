@@ -30,8 +30,8 @@
   import { getSettings } from '$lib/contexts/settings.js';
   import { setChartContext } from '$lib/contexts/chart.js';
   import { getChartGroup } from '$lib/contexts/group.js';
+  import type { ChartGroupState } from '$lib/states/group.svelte.js';
   import { ChartState } from '$lib/states/chart.svelte.js';
-  import { connectToChartGroup } from '$lib/states/group.svelte.js';
   import type { ChartPropsWithoutHTML } from './Chart.shared.svelte.js';
   import type { TransformConstraint } from '$lib/states/transform.svelte.js';
   import { isScaleBand } from '$lib/utils/scales.svelte.js';
@@ -104,11 +104,13 @@
   // Join a chart group — an explicit `group` prop, else one provided by an ancestor `<ChartGroup>`
   const inheritedGroup = getChartGroup();
   const resolvedGroup = $derived(group ?? inheritedGroup);
-  const groupSync = connectToChartGroup(
-    chartState,
-    () => resolvedGroup,
-    () => groupOptions
-  );
+  let groupSync: ReturnType<ChartGroupState['connect']> | undefined;
+  $effect(() => {
+    const joined = resolvedGroup;
+    if (!joined) return;
+    groupSync = untrack(() => joined.connect(chartState, () => groupOptions));
+    return () => (groupSync = undefined);
+  });
 
   $effect(() => {
     settings.debug = debug;
@@ -431,7 +433,7 @@
       ...userProps,
       // Publish live so followers track the drag, not just its result
       onChange: (e: { brush: BrushState }) => {
-        groupSync.publishBrush(e.brush);
+        groupSync?.publishBrush(e.brush);
         userOnChange?.(e);
       },
       onBrushEnd: (e: { brush: BrushState }) => {
@@ -453,7 +455,7 @@
             if (axis === 'y' || axis === 'both') {
               chartState.brushYDomain = expandBandBrushDomain(e.brush.y, chartState._baseYDomain);
             }
-            groupSync.publishDomain(chartState.brushXDomain, chartState.brushYDomain);
+            groupSync?.publishDomain(chartState.brushXDomain, chartState.brushYDomain);
           }
           userOnBrushEnd?.(e);
           e.brush.reset();
@@ -463,13 +465,13 @@
           } else if (zoomOnBrush) {
             chartState.brushXDomain = undefined;
             chartState.brushYDomain = undefined;
-            groupSync.publishDomain(undefined, undefined);
+            groupSync?.publishDomain(undefined, undefined);
           }
           userOnBrushEnd?.(e);
         }
 
         // the selection was just reset above, so this publishes the cleared state
-        groupSync.publishBrush(e.brush);
+        groupSync?.publishBrush(e.brush);
       },
     };
   });

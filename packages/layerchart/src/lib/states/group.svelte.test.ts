@@ -1224,4 +1224,47 @@ describe('lifecycle', () => {
 
     expect(group.series.hiddenKeys).toEqual(['bananas']);
   });
+
+  it('syncs a chart from when it joins until it leaves', async () => {
+    const [first, second] = [new ChartGroupState(), new ChartGroupState()];
+    const contexts: ChartState<any, any, any>[] = [];
+    const props = (group?: ChartGroupState) => ({
+      group,
+      members: [{ chartProps: chartProps(dataA) }, { chartProps: chartProps(dataB) }],
+      oncontext: (ctx: any, i: number) => (contexts[i] = ctx),
+    });
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+    const { rerender } = render(ChartGroupTestHarness, props());
+    await vi.waitFor(() => expect(contexts[1]?.width).toBeGreaterThan(0));
+    const [a, b] = contexts;
+
+    // On their own
+    a.tooltip.show({ data: dataA[0] });
+    await settle();
+    expect(b.tooltip.data).toBe(null);
+
+    // Joining after they were rendered
+    await rerender(props(first));
+    a.tooltip.show({ data: dataA[2] });
+    await vi.waitFor(() => expect(b.tooltip.data).toBe(dataB[1]));
+    expect(first.pointer.source).toBe(a.id);
+
+    // Moving to another releases what they held in the first
+    await rerender(props(second));
+    await vi.waitFor(() => expect(first.pointer.active).toBe(false));
+    a.tooltip.show({ data: dataA[3] });
+    await vi.waitFor(() => expect(b.tooltip.data).toBe(dataB[2]));
+    expect(second.pointer.source).toBe(a.id);
+    expect(first.pointer.active).toBe(false);
+
+    // Leaving
+    await rerender(props());
+    await vi.waitFor(() => expect(second.pointer.active).toBe(false));
+    const shown = b.tooltip.data;
+    a.tooltip.show({ data: dataA[0] });
+    await settle();
+    expect(b.tooltip.data).toBe(shown);
+    expect(second.pointer.active).toBe(false);
+  });
 });

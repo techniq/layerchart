@@ -1,5 +1,5 @@
 import { createContext } from 'svelte';
-import { ChartGroupState } from '$lib/states/group.svelte.js';
+import type { ChartGroupState } from '$lib/states/group.svelte.js';
 
 const [_getChartGroup, _setChartGroup, _hasChartGroup] = createContext<ChartGroupState>();
 
