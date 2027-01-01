@@ -36,11 +36,8 @@
   import type { TransformConstraint } from '$lib/states/transform.svelte.js';
   import { isScaleBand } from '$lib/utils/scales.svelte.js';
   import { getObjectOrNull } from '$lib/utils/common.js';
-  import {
-    type BrushDomainType,
-    type BrushState,
-    expandBandBrushDomain,
-  } from '$lib/states/brush.svelte.js';
+  import type { BrushDomainType, BrushState } from '$lib/states/brush.svelte.js';
+  import { expandBandBrushDomain } from '$lib/utils/brush.js';
 
   import { nearViewport } from '$lib/attachments/nearViewport.js';
   import { elementAttributes } from '$lib/utils/attributes.js';

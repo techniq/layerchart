@@ -1,3 +1,5 @@
+import type { BrushDomainType } from '../states/brush.svelte.js';
+
 // Internal helpers behind `BrushState.contains()` and `group.brush.contains()`.  Kept unexported
 // from the package: those methods are the public surface, and d3-brush offers no equivalent to
 // mirror (its `brushSelection` is in pixel space, so every d3 example converts through scales by
@@ -48,4 +50,21 @@ export function isWithinSelection(
     (point.x === undefined || isWithinExtent(point.x, selection.x)) &&
     (point.y === undefined || isWithinExtent(point.y, selection.y))
   );
+}
+
+/**
+ * For band scales, expand a [first, last] brush selection into the full category subarray.
+ * For continuous scales, returns the domain unchanged.
+ */
+export function expandBandBrushDomain(
+  brushDomain: BrushDomainType,
+  baseDomain: any[]
+): BrushDomainType {
+  if (brushDomain[0] == null || brushDomain[1] == null || typeof brushDomain[0] !== 'string') {
+    return brushDomain;
+  }
+  const startIdx = baseDomain.indexOf(brushDomain[0]);
+  const endIdx = baseDomain.indexOf(brushDomain[1]);
+  if (startIdx === -1 || endIdx === -1) return brushDomain;
+  return baseDomain.slice(startIdx, endIdx + 1);
 }
