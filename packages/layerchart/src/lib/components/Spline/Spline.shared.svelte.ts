@@ -2,11 +2,11 @@ import { untrack } from 'svelte';
 import type { SVGAttributes } from 'svelte/elements';
 import type { CurveFactory, CurveFactoryLineOnly, Line } from 'd3-shape';
 import { line as d3Line, lineRadial } from 'd3-shape';
-import { geoPath as d3GeoPath } from 'd3-geo';
 import { group as d3Group, max } from 'd3-array';
 import { interpolatePath } from '$lib/utils/interpolatePath.js';
 
 import { accessor, type Accessor } from '$lib/utils/common.js';
+import { geoLine } from '$lib/utils/geoLine.js';
 import { isScaleBand } from '$lib/utils/scales.svelte.js';
 import {
   createMotion,
@@ -331,10 +331,9 @@ export class SplineState {
           if (props.defined) return props.defined(d, 0, resolvedData);
           return this.xAccessor(d) != null && this.yAccessor(d) != null;
         })
-        .map((d: any) => [this.xAccessor(d), this.yAccessor(d)]);
+        .map((d: any): [number, number] => [this.xAccessor(d), this.yAccessor(d)]);
 
-      const lineString = { type: 'LineString' as const, coordinates };
-      return d3GeoPath(this.geo.projection)(lineString) ?? '';
+      return geoLine(this.geo.projection, coordinates);
     }
 
     return this.#buildPath(resolvedData);
