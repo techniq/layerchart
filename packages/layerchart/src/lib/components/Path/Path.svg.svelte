@@ -10,7 +10,7 @@
   import { createControlledMotion } from '$lib/utils/motion.svelte.js';
   import { createId } from '$lib/utils/createId.js';
   import { elementAttributes } from '$lib/utils/attributes.js';
-  import Group from '../Group/Group.svelte';
+  import Group from '../Group/Group.svg.svelte';
   import MarkerWrapper from '../MarkerWrapper.svelte';
   import { PathState, type PathProps } from './Path.shared.svelte.js';
 
