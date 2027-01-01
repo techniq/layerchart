@@ -51,7 +51,6 @@ export default defineConfig({
             'layerchart > d3-geo-voronoi',
             'layerchart > d3-geo',
             'layerchart > d3-hierarchy',
-            'layerchart > d3-interpolate-path',
             'layerchart > d3-interpolate',
             'layerchart > d3-path',
             'layerchart > d3-polygon',

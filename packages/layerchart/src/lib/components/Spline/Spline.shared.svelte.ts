@@ -4,7 +4,7 @@ import type { CurveFactory, CurveFactoryLineOnly, Line } from 'd3-shape';
 import { line as d3Line, lineRadial } from 'd3-shape';
 import { geoPath as d3GeoPath } from 'd3-geo';
 import { group as d3Group, max } from 'd3-array';
-import { interpolatePath } from 'd3-interpolate-path';
+import { interpolatePath } from '$lib/utils/interpolatePath.js';
 
 import { accessor, type Accessor } from '$lib/utils/common.js';
 import { isScaleBand } from '$lib/utils/scales.svelte.js';

@@ -3,7 +3,7 @@ import type { SVGAttributes } from 'svelte/elements';
 import type { CommonStyleProps, Without } from '$lib/utils/types.js';
 import type { MarkerOptions } from '../MarkerWrapper.svelte';
 
-import { interpolatePath } from 'd3-interpolate-path';
+import { interpolatePath } from '$lib/utils/interpolatePath.js';
 import { flattenPathData } from '$lib/utils/path.js';
 import {
   createMotion,

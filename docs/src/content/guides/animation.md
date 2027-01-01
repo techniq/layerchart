@@ -86,7 +86,7 @@ Animate arc values from an initial value to their target:
 
 ### Spline — path interpolation
 
-Path-based components like `Spline` and `Area` smoothly interpolate between path shapes using `d3-interpolate-path`:
+Path-based components like `Spline` and `Area` smoothly interpolate between path shapes, growing added points out of the line:
 
 :example{ component="Spline" name="tweened" }
 

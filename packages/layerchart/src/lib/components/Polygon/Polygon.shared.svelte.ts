@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import type { SVGAttributes } from 'svelte/elements';
-import { interpolatePath } from 'd3-interpolate-path';
+import { interpolatePath } from '$lib/utils/interpolatePath.js';
 
 import type { Without } from '$lib/utils/types.js';
 import type { DataProp, DataDrivenStyleProps } from '$lib/utils/dataProp.js';

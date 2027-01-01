@@ -3,8 +3,8 @@ import { render, cleanup } from 'vitest-browser-svelte';
 
 // Count interpolator construction and invocation while keeping real behaviour.
 const calls = { built: 0, invoked: 0 };
-vi.mock('d3-interpolate-path', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('d3-interpolate-path')>();
+vi.mock('$lib/utils/interpolatePath.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('$lib/utils/interpolatePath.js')>();
   return {
     ...actual,
     interpolatePath: (a: any, b: any) => {

@@ -30,7 +30,7 @@
     extractTweenConfig,
     type ResolvedMotion,
   } from '$lib/utils/motion.svelte.js';
-  import { interpolatePath } from 'd3-interpolate-path';
+  import { interpolatePath } from '$lib/utils/interpolatePath.js';
   import { LINK_FALLBACK_COORDS, isAccessorAccessor } from './Link.shared.svelte.js';
 
   const ctx = getChartContext();
