@@ -130,3 +130,21 @@
     },
   });
 </script>
+
+<!-- Also in the svg variant, which a chart drawing only to canvas doesn't bundle -->
+<style>
+  @layer base {
+    :global(:where(.lc-path)) {
+      --fill-color: transparent;
+      --stroke-color: var(--color-surface-content, currentColor);
+    }
+
+    :global(:where(svg.lc-path):not([fill])) {
+      fill: var(--fill-color);
+    }
+
+    :global(:where(svg.lc-path):not([stroke])) {
+      stroke: var(--stroke-color);
+    }
+  }
+</style>
