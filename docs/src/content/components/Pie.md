@@ -13,6 +13,10 @@ See also: [PieChart](/docs/components/PieChart) for simplified examples
 
 :example{ name="basic" showCode }
 
+Each slice's size comes from the chart's `x`, or its own `value`, such as for small pies placed on a map:
+
+:example{ component="Cluster" name="donuts" }
+
 ## Isometric
 
 On an [isometric](/docs/guides/isometric) chart, `z` stands every slice up, for a 3D pie or donut. Give an `ArcLabel` the same `z` and its callouts keep clear of the slices' sides. Drag to turn it.

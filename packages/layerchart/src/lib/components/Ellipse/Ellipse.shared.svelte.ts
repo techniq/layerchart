@@ -201,6 +201,10 @@ export class EllipseState {
   staticStrokeWidth = $derived(
     typeof this.#props.strokeWidth === 'number' ? (this.#props.strokeWidth as number) : undefined
   );
+  get staticStrokeOpacity() {
+    const { strokeOpacity } = this.#props;
+    return typeof strokeOpacity === 'number' ? strokeOpacity : undefined;
+  }
   staticOpacity = $derived(
     typeof this.#props.opacity === 'number' ? (this.#props.opacity as number) : undefined
   );

@@ -4,6 +4,12 @@ import type { MouseEventHandler, PointerEventHandler, TouchEventHandler } from '
 import type { ComputedStylesOptions } from '$lib/utils/canvas.js';
 import type { ComponentNode } from '$lib/states/chart.svelte.js';
 
+export type CanvasPick = {
+  datum: any;
+  tooltip: boolean;
+  onclick?: (e: MouseEvent) => void;
+};
+
 export type ComponentRender<T extends Element = Element> = {
   render: (ctx: CanvasRenderingContext2D, styleOverrides?: ComputedStylesOptions) => any;
   events?: {
@@ -17,6 +23,13 @@ export type ComponentRender<T extends Element = Element> = {
     pointerdown?: PointerEventHandler<T> | null;
     touchmove?: TouchEventHandler<T> | null;
   };
+  /**
+   * What of it is at a point of the plot area, for another package's layer drawing it (see
+   * `MarkCanvas`) to show the tooltip for, or take clicks on
+   *
+   * @internal
+   */
+  pick?: (x: number, y: number) => CanvasPick | undefined;
   /**
    * Optional dependencies to track and invalidate the canvas context when they change.
    */

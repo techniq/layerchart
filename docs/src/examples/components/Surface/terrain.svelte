@@ -143,7 +143,7 @@
 	padding={24}
 	view={perspective({ rotate: -20, tilt: 50 })}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
-	geo={{ projection: geoMercator, fitGeojson: box }}
+	geo={{ projection: geoMercator, domain: box }}
 	cScale={scaleSequential(tints)}
 	zDomain={terrain?.range ?? [0, 1]}
 	zRange={({ width, height }) => [

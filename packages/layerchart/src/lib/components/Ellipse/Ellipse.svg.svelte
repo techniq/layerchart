@@ -49,6 +49,7 @@
     {@const resolvedOpacity = resolveStyleProp(rest.opacity, item.d)}
     {@const resolvedClass = resolveStyleProp(rest.class, item.d)}
     <ellipse
+      stroke-opacity={resolveStyleProp(rest.strokeOpacity, item.d)}
       {...attributes}
       cx={item.cx}
       cy={item.cy}
@@ -65,6 +66,7 @@
   {/each}
 {:else}
   <ellipse
+    stroke-opacity={c.staticStrokeOpacity}
     {...attributes}
     bind:this={ref}
     cx={c.motionCx}

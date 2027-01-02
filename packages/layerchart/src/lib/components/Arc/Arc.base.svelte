@@ -48,10 +48,10 @@
     data,
     tooltip,
     track = false,
-    onpointerenter = () => {},
-    onpointermove = () => {},
-    onpointerleave = () => {},
-    ontouchmove = () => {},
+    onpointerenter,
+    onpointermove,
+    onpointerleave,
+    ontouchmove,
     children,
     class: className,
     ...restProps
@@ -91,6 +91,7 @@
     trackRefProp = c.trackRef;
   });
 
+  // Attached only with something to do, or on canvas it'd take the pointer from what's beneath it
   const onPointerEnter: PointerEventHandler<SVGPathElement> = (e) => {
     onpointerenter?.(e);
     if (tooltip) c.ctx.tooltip.show(e, data);
@@ -104,6 +105,11 @@
   const onPointerLeave: PointerEventHandler<SVGPathElement> = (e) => {
     onpointerleave?.(e);
     if (tooltip) c.ctx.tooltip.hide();
+  };
+
+  const onTouchMove: TouchEventHandler<SVGPathElement> = (e) => {
+    ontouchmove?.(e);
+    if (tooltip) e.preventDefault();
   };
 </script>
 
@@ -123,15 +129,10 @@
   {stroke}
   {...restProps}
   class={clsx('lc-arc-line', className)}
-  onpointerenter={onPointerEnter}
-  onpointermove={onPointerMove}
-  onpointerleave={onPointerLeave}
-  ontouchmove={((e) => {
-    ontouchmove?.(e);
-    if (tooltip) {
-      e.preventDefault();
-    }
-  }) satisfies TouchEventHandler<SVGPathElement>}
+  onpointerenter={tooltip || onpointerenter ? onPointerEnter : undefined}
+  onpointermove={tooltip || onpointermove ? onPointerMove : undefined}
+  onpointerleave={tooltip || onpointerleave ? onPointerLeave : undefined}
+  ontouchmove={tooltip || ontouchmove ? onTouchMove : undefined}
 />
 
 {@render children?.({

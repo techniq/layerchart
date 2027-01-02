@@ -100,6 +100,71 @@ export function fitTransform(
   };
 }
 
+/** Which axes a `domain` transform's translate runs back along, from the plot's far edge */
+type Reversed = { x: boolean; y: boolean };
+
+/** A view's translate measured from the plot's other edge, along each of `axes` */
+function reverseView(
+  { scale, translate }: TransformView,
+  size: { width: number; height: number },
+  axes: Reversed | undefined
+): TransformView {
+  return {
+    scale,
+    translate: {
+      x: axes?.x ? size.width * (1 - scale) - translate.x : translate.x,
+      y: axes?.y ? size.height * (1 - scale) - translate.y : translate.y,
+    },
+  };
+}
+
+/**
+ * The view with `target` placed in a plot of `size`, as `fitTransform()`, `target` being where it's
+ * drawn at the view `from`.  Its center alone (no size) keeps the zoom at `scale`.
+ */
+export function fitView(
+  center: { x: number; y: number },
+  rect: { width: number; height: number } | undefined,
+  size: { width: number; height: number },
+  {
+    from,
+    scale,
+    scaleExtent,
+    reversed,
+    ...options
+  }: TransformFitOptions & {
+    from: TransformView;
+    scale: number;
+    scaleExtent?: [number, number];
+    reversed?: Reversed;
+  }
+): TransformView {
+  const drawn = reverseView(from, size, reversed);
+  const { width, height } = rect ?? { width: 0, height: 0 };
+  // What fits it goes on top of the view it's drawn at
+  const fitted = fitTransform(
+    { x: center.x - width / 2, y: center.y - height / 2, width, height },
+    size,
+    {
+      ...options,
+      maxScale: options.maxScale != null ? options.maxScale / drawn.scale : undefined,
+      scale: rect ? undefined : scale / drawn.scale,
+      scaleExtent: scaleExtent && [scaleExtent[0] / drawn.scale, scaleExtent[1] / drawn.scale],
+    }
+  );
+  return reverseView(
+    {
+      scale: fitted.scale * drawn.scale,
+      translate: {
+        x: fitted.translate.x + drawn.translate.x * fitted.scale,
+        y: fitted.translate.y + drawn.translate.y * fitted.scale,
+      },
+    },
+    size,
+    reversed
+  );
+}
+
 /**
  * The view `initial` opens at, in a plot of `size`, or `null` while there's no size to fit to (ex.
  * the chart is hidden) or it gives none
@@ -107,13 +172,15 @@ export function fitTransform(
 export function resolveInitialView(
   initial: (args: TransformInitialArgs) => Partial<TransformView> | null | undefined,
   size: { width: number; height: number },
-  scaleExtent?: [number, number]
+  scaleExtent?: [number, number],
+  reversed?: Reversed
 ): TransformView | null {
   if (!(size.width > 0 && size.height > 0)) return null;
   const view = initial({
     width: size.width,
     height: size.height,
-    fit: (rect, options) => fitTransform(rect, size, { ...options, scaleExtent }),
+    fit: (rect, options) =>
+      reverseView(fitTransform(rect, size, { ...options, scaleExtent }), size, reversed),
   });
   if (!view) return null;
   return { scale: view.scale ?? 1, translate: view.translate ?? { x: 0, y: 0 } };

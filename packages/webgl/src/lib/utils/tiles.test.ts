@@ -28,6 +28,28 @@ describe('tileCover', () => {
     expect(tiles[0]).toEqual([2, 2, 3]);
     expect(tiles.at(-1)).toEqual([5, 5, 3]);
   });
+
+  it("runs on past the world's edge on a map centered elsewhere than longitude 0", () => {
+    // Centered on 180°, longitude 0 half a world left of the middle
+    const world = 1024;
+    const tiles = tileCover({
+      scale: world / (2 * Math.PI),
+      center: [200 - world / 2, 150],
+      width: 400,
+      height: 300,
+      turn: 0.5,
+    });
+    expect([...new Set(tiles.map(([x]) => x))]).toEqual([3, 4]);
+    // One world of them, however wide the view
+    const wide = tileCover({
+      scale: world / (2 * Math.PI),
+      center: [2000 - world / 2, 150],
+      width: 4000,
+      height: 300,
+      turn: 0.5,
+    });
+    expect([...new Set(wide.map(([x]) => x))]).toEqual([2, 3, 4, 5]);
+  });
 });
 
 describe('tile math', () => {
@@ -48,6 +70,14 @@ describe('tile math', () => {
   it('samples elevation between pixels', () => {
     const tile = { width: 2, height: 1, data: new Float32Array([0, 100]) };
     expect(sampleElevation(tile, 0.5, 0.5)).toBeCloseTo(50);
-    expect(sampleElevation(tile, 0, 0.5)).toBeCloseTo(0);
+    expect(sampleElevation(tile, 0.25, 0.5)).toBeCloseTo(0);
+  });
+
+  it('meets the next tile at their edge, the slope carried on from the last pixels', () => {
+    // One slope, over two tiles
+    const west = { width: 2, height: 2, data: new Float32Array([0, 100, 0, 100]) };
+    const east = { width: 2, height: 2, data: new Float32Array([200, 300, 200, 300]) };
+    expect(sampleElevation(west, 1, 0.5)).toBeCloseTo(150);
+    expect(sampleElevation(east, 0, 0.5)).toBeCloseTo(150);
   });
 });

@@ -20,6 +20,7 @@ import { accessor, chartDataArray, type Accessor } from '$lib/utils/common.js';
 import { colorPropDataKey, resolveDataProp, type DataProp } from '$lib/utils/dataProp.js';
 import { filterObject } from '$lib/utils/filterObject.js';
 import { calcDomain, calcScaleExtents, createGetter, createChartScale } from '$lib/utils/chart.js';
+import { domainAxis, type DomainAxis } from '$lib/utils/domainAxis.js';
 import { printDebug } from '$lib/utils/debug.js';
 import {
   multiplyMatrix,
@@ -35,7 +36,13 @@ import { defaultSettings, type Settings } from './settings.svelte.js';
 import { GeoState } from './geo.svelte.js';
 import { FacetState, facetKey } from './facet.svelte.js';
 import type { TransformState } from './transform.svelte.js';
-import { fitTransform, resolveInitialView, type TransformView } from '$lib/utils/transformFit.js';
+import { SiblingOrder } from '$lib/utils/siblingOrder.svelte.js';
+import {
+  fitView,
+  resolveInitialView,
+  type TransformFitOptions,
+  type TransformView,
+} from '$lib/utils/transformFit.js';
 import type { TooltipState } from './tooltip.svelte.js';
 import type { BrushDomainType, BrushState } from './brush.svelte.js';
 import { SeriesState, type SeriesLayout, type StackLayout } from './series.svelte.js';
@@ -105,42 +112,6 @@ export interface ComponentNode {
   reordered?: boolean;
 }
 
-/**
- * Where a parent's children are declared, for a canvas to paint them in that order as the DOM
- * would, rather than in the order they mounted: a child mounted later (ex. inside an `{#if}` that
- * turned on) belongs where it's declared, not on top.  Each child reads `version` in an effect,
- * which Svelte runs in declaration order, so bumping it renumbers them all.  Only a child mounting
- * after its siblings bumps it.
- */
-class SiblingOrder {
-  version = $state(0);
-  /** Whether the first children have mounted, so any after them mounted late */
-  settled = false;
-  #pass = -1;
-  #next = 0;
-  #requested = false;
-
-  /** The next child's position in this pass */
-  position() {
-    if (this.#pass !== this.version) {
-      this.#pass = this.version;
-      this.#next = 0;
-    }
-    return this.#next++;
-  }
-
-  /** Renumber the children (once, after this tick's mounts), then have `onOrder` sort them */
-  request(onOrder: () => void) {
-    if (this.#requested) return;
-    this.#requested = true;
-    queueMicrotask(() => {
-      this.#requested = false;
-      this.version++;
-      onOrder();
-    });
-  }
-}
-
 const siblingOrders = new WeakMap<ComponentNode, SiblingOrder>();
 
 export interface RegisterComponentOptions<T extends Element = Element> {
@@ -190,52 +161,63 @@ function scaleFloorPadding(padding: PaddingArray | undefined, k: number) {
   return k === 1 || !padding ? padding : padding.map((p) => p * k);
 }
 
-/** One axis of {@link transformForBrush}, as a fraction of the base domain */
-function zoomForAxis(domain: any[], from: any, to: any) {
+/**
+ * One axis of {@link transformForBrush}: the scale bringing `from` to `to` into view, and the
+ * translate doing so at a given scale
+ */
+function zoomForAxis(domain: any[], axis: DomainAxis | null, size: number, from: any, to: any) {
   if (from == null || to == null) return undefined;
 
-  if (typeof domain[0] === 'string') {
+  if (!axis) {
     // Categorical: the selection is a run of the domain, measured in indices
-    const startIdx = (domain as string[]).indexOf(from as string);
-    const endIdx = (domain as string[]).indexOf(to as string) + 1;
-    const selected = endIdx - startIdx;
-    if (selected <= 0 || domain.length === 0) return undefined;
-    return { scale: domain.length / selected, offset: startIdx / domain.length };
+    const indexOf = (value: any) => domain.findIndex((d) => d === value || +d === +value);
+    const start = indexOf(from);
+    const selected = indexOf(to) + 1 - start;
+    if (start < 0 || selected <= 0) return undefined;
+    return {
+      scale: domain.length / selected,
+      translateAt: (scale: number) => (-start / domain.length) * size * scale,
+    };
   }
 
-  const baseMin = +domain[0];
-  const baseRange = +domain[1] - baseMin;
-  const selectedRange = +to - +from;
-  if (selectedRange <= 0 || baseRange <= 0) return undefined;
-  return { scale: baseRange / selectedRange, offset: (+from - baseMin) / baseRange };
+  const start = axis.position(from);
+  const selected = axis.position(to) - start;
+  if (!(selected > 0)) return undefined;
+  const scale = (axis.end - axis.start) / selected;
+  return {
+    // (Exactly 1 for the whole domain, which is what tells a chart that isn't zoomed)
+    scale: Math.abs(scale - 1) < 1e-9 ? 1 : scale,
+    translateAt: (scale: number) => axis.start - start * scale,
+  };
 }
 
+type BrushedAxis = { domain: any[]; axis: DomainAxis | null; size: number };
+
 /**
- * The scale/translate that brings `brush` into view, given the untransformed domains and plot size.
+ * The scale that brings `brush` into view, and the translate to go with it (at that scale, or the
+ * one it's held to), given each axis with its whole domain in view.
  *
  * Pure, so the same maths serves `zoomToBrush()` and the initial transform a chart renders with
  * before `TransformContext` has loaded.
  */
-export function transformForBrush(
+function transformForBrush(
   brush: { x: BrushDomainType; y: BrushDomainType },
   axis: 'x' | 'y' | 'both',
-  base: { xDomain: any[]; yDomain: any[]; width: number; height: number }
+  base: { x: BrushedAxis; y: BrushedAxis }
 ) {
   // Only an x (or both) selection sets the scale, as it always has
   if (axis !== 'x' && axis !== 'both') return undefined;
 
-  const x = zoomForAxis(base.xDomain, brush.x[0], brush.x[1]);
+  const x = zoomForAxis(base.x.domain, base.x.axis, base.x.size, brush.x[0], brush.x[1]);
   if (!x) return undefined;
-
-  let translateY = 0;
-  if (axis === 'both') {
-    const y = zoomForAxis(base.yDomain, brush.y[0], brush.y[1]);
-    if (y) translateY = -y.offset * base.height * x.scale;
-  }
+  const y =
+    axis === 'both'
+      ? zoomForAxis(base.y.domain, base.y.axis, base.y.size, brush.y[0], brush.y[1])
+      : undefined;
 
   return {
     scale: x.scale,
-    translate: { x: -x.offset * base.width * x.scale, y: translateY },
+    translateAt: (scale: number) => ({ x: x.translateAt(scale), y: y?.translateAt(scale) ?? 0 }),
   };
 }
 
@@ -289,6 +271,11 @@ export class ChartState<
    * mounted), painted meanwhile and taken up by `TransformContext` once it loads
    */
   #pendingTransform = $state.raw<Partial<TransformView> | null>(null);
+  /**
+   * Calls made on `transform` before `transformState` existed that only it can work out (ex.
+   * `zoomTo()` with GeoJSON), and any after them, to make in order once it does
+   */
+  #pendingCalls: ((transform: TransformState) => void)[] = [];
   /** Stands in for `transformState` on a chart with a `transform`, until it loads */
   #placeholderTransform: TransformState | undefined;
   tooltipState = $state<TooltipState>(null!);
@@ -414,13 +401,9 @@ export class ChartState<
     const canvasCtx = canvasRender ? getCanvasContext() : null;
 
     if (parent) {
-      let order = siblingOrders.get(parent);
-      if (!order) {
-        const created = (order = new SiblingOrder());
-        siblingOrders.set(parent, created);
-        queueMicrotask(() => (created.settled = true));
-      }
-      const siblings = order;
+      // For a canvas to paint them in the order declared, as the DOM would
+      const siblings = siblingOrders.get(parent) ?? new SiblingOrder();
+      siblingOrders.set(parent, siblings);
       $effect.pre(() => {
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         siblings.version;
@@ -1583,42 +1566,6 @@ export class ChartState<
   });
 
   /**
-   * Resolves the domain for a given axis based on props, series state, and data.
-   * Handles explicit domains, intervals, baselines, and series-specific calculations.
-   */
-  private _computeTransformDomain(
-    baseDomain: number[],
-    translate: number,
-    scale: number,
-    dimension: number
-  ): number[] {
-    if (baseDomain.length < 2 || dimension <= 0) {
-      return baseDomain;
-    }
-
-    // d3 scales treat Date as numeric, so runtime values may be Date despite number[] type
-    const d0 = baseDomain[0] as unknown;
-    const d1 = baseDomain[1] as unknown;
-
-    const isDate = d0 instanceof Date;
-    if (!isDate && typeof d0 !== 'number') return baseDomain;
-
-    const numMin = isDate ? (d0 as Date).getTime() : (d0 as number);
-    const numMax = isDate ? (d1 as Date).getTime() : (d1 as number);
-    const range = numMax - numMin;
-
-    if (!isFinite(range) || range === 0) return baseDomain;
-
-    const f0 = -translate / scale / dimension;
-    const f1 = (dimension - translate) / scale / dimension;
-
-    const newMin = numMin + f0 * range;
-    const newMax = numMin + f1 * range;
-
-    return (isDate ? [new Date(newMin), new Date(newMax)] : [newMin, newMax]) as number[];
-  }
-
-  /**
    * Auto-derive baseline for an axis based on valueAxis.
    * The value axis gets baseline=0 (unless time scale), the category axis gets none.
    */
@@ -1674,6 +1621,10 @@ export class ChartState<
   #xSeriesValues: any[] = $derived(this.#getAxisSeriesValues('x'));
   #ySeriesValues: any[] = $derived(this.#getAxisSeriesValues('y'));
 
+  /**
+   * Resolves the domain for a given axis based on props, series state, and data.
+   * Handles explicit domains, intervals, baselines, and series-specific calculations.
+   */
   private resolveDomain(axis: 'x' | 'y'): DomainType | undefined {
     // `null` is a meaningful value for these props — "take the extent from the data, without a
     // baseline" — so it has to survive the fallback to a chart group's shared domain, which `??`
@@ -1826,7 +1777,8 @@ export class ChartState<
         resolveInitialView(
           initial,
           { width: this.width, height: this.height },
-          this._transformScaleExtent
+          this._transformScaleExtent,
+          this.props.transform?.mode === 'domain' ? this._domainReversed : undefined
         ) ?? undefined
       );
     }
@@ -1844,12 +1796,8 @@ export class ChartState<
         : undefined);
     if (!zoom) return undefined;
 
-    return transformForBrush(zoom.brush, zoom.axis, {
-      xDomain: this._baseXDomain,
-      yDomain: this._baseYDomain,
-      width: this.width,
-      height: this.height,
-    });
+    const fitted = transformForBrush(zoom.brush, zoom.axis, this.#brushedAxes());
+    return fitted && { scale: fitted.scale, translate: fitted.translateAt(fitted.scale) };
   });
 
   /**
@@ -1884,23 +1832,53 @@ export class ChartState<
    */
   #transformDomain(axis: 'x' | 'y', at: 'current' | 'target') {
     const base = axis === 'x' ? this._baseXDomain : this._baseYDomain;
+    if (!this.#zoomsDomain(axis)) return base;
 
-    const transform = this.#transform;
-    if (transform?.mode !== 'domain') return base;
-    if (transform.axis !== axis && transform.axis !== 'both') return base;
-
-    // Read the plot size only once a domain transform applies — it depends on `padding`, which may
-    // itself be derived from this domain (e.g. sized to fit the axis labels)
-    const size = axis === 'x' ? this.width : this.height;
-    if (!(size > 0)) return base;
+    const along = axis === 'x' ? this._domainAxisX : this._domainAxisY;
+    // (A band scale's range is zoomed instead)
+    if (!along || base.length < 2) return base;
 
     // `targetScale` / `targetTranslate` live on `TransformState`; the fallback has neither, and
     // isn't animating either, so its current position is also where it is heading
+    const transform = this.#transform;
     const target = at === 'target' && this.transformState ? this.transformState : null;
-    const scale = target ? target.targetScale : transform.scale;
-    const translate = target ? target.targetTranslate : transform.translate;
+    const scale = (target ? target.targetScale : transform?.scale) ?? 1;
+    const translate = (target ? target.targetTranslate : transform?.translate)?.[axis] ?? 0;
 
-    return this._computeTransformDomain(base, translate[axis], scale, size);
+    // Not zoomed: exactly as given, unless `xNice` / `yNice` rounds it
+    const nice = axis === 'x' ? this.xNice : this.yNice;
+    if (scale === 1 && translate === 0 && !nice) return base;
+
+    const domain = [along.start, along.end].map((at) => along.valueAt((at - translate) / scale));
+    return domain.every((value) => Number.isFinite(+value)) ? domain : base;
+  }
+
+  /**
+   * `xNice` / `yNice`, unless the domain is zoomed: that's rounded once, with all of it in view, or
+   * it would jump from one round number to the next
+   */
+  #niceNow(axis: 'x' | 'y') {
+    const along = axis === 'x' ? this._domainAxisX : this._domainAxisY;
+    if (this.#zoomsDomain(axis) && along) return false;
+    return axis === 'x' ? this.xNice : this.yNice;
+  }
+
+  /** Whether a `domain` transform pans and zooms an axis, however far it has */
+  #zoomsDomain(axis: 'x' | 'y') {
+    const mode = this.#transform?.mode ?? this.props.transform?.mode;
+    if (mode !== 'domain') return false;
+    const zoomed = this.#transform?.axis ?? this.props.transform?.axis ?? 'both';
+    if (zoomed !== axis && zoomed !== 'both') return false;
+    // Read the plot size only once a domain transform applies — it depends on `padding`, which may
+    // itself be derived from this domain (e.g. sized to fit the axis labels)
+    return (axis === 'x' ? this.width : this.height) > 0;
+  }
+
+  #brushedAxes() {
+    return {
+      x: { domain: this._baseXDomain, axis: this._domainAxisX, size: this.width },
+      y: { domain: this._baseYDomain, axis: this._domainAxisY, size: this.height },
+    };
   }
 
   /** What `xDomain` / `yDomain` animate toward */
@@ -2067,7 +2045,7 @@ export class ChartState<
       scale: this._xScaleProp,
       domain: this.xDomain,
       padding: this.#xPadding,
-      nice: this.xNice,
+      nice: this.#niceNow('x'),
       reverse: this.props.xReverse ?? false,
       percentRange: this.props.percentRange ?? false,
       range: this._xScaleRange,
@@ -2084,7 +2062,7 @@ export class ChartState<
       scale: this._yScaleProp,
       domain: this.yDomain,
       padding: this.#yPadding,
-      nice: this.yNice,
+      nice: this.#niceNow('y'),
       reverse: this.yReverse,
       percentRange: this.props.percentRange ?? false,
       range: this._yScaleRange,
@@ -2126,6 +2104,25 @@ export class ChartState<
       extents: this.filteredExtents,
     })
   );
+
+  /**
+   * Each axis with its whole domain in view, `xPadding` and `xNice` and all: what a `domain`
+   * transform pans and zooms, so everything drawn moves with the pointer.  `null` for a band scale.
+   */
+  _domainAxisX = $derived(domainAxis(this.baseXScale, this.width, this.#xPadding));
+  _domainAxisY = $derived(domainAxis(this.baseYScale, this.height, this.#yPadding));
+
+  /**
+   * Whether each axis runs back from the plot's far edge (as `y` does, up from the bottom), which a
+   * `domain` transform's translate then does too
+   */
+  _domainReversed = $derived.by(() => {
+    const reversed = (scale: AnyScale) => {
+      const range = getRange(scale);
+      return Number(range[0]) > Number(range[range.length - 1]);
+    };
+    return { x: reversed(this.baseXScale), y: reversed(this.baseYScale) };
+  });
 
   zScale = $derived(
     createChartScale('z', {
@@ -2404,6 +2401,10 @@ export class ChartState<
     zoomTo: () => {},
     scaleTo: () => {},
     translateCenter: () => {},
+    jumpTo: () => {},
+    rotation: null,
+    setRotation: () => {},
+    resetRotation: () => {},
   };
 
   static readonly #fallbackSeries = {
@@ -2455,65 +2456,98 @@ export class ChartState<
    * `transform` while `TransformContext` loads: where the chart opens (see `_initialTransform`),
    * with pan and zoom set on it meanwhile held for it to take up, rather than dropped.  Reports
    * `mode: 'none'` until there's a view to show other than the default.
-   *
-   * Only a `canvas` or `domain` transform holds them: they start unzoomed, at a scale of 1 and no
-   * translate, as these are worked out from; a `projection`'s starts at the projection's own.
    */
   #createPlaceholderTransform(): TransformState {
     const chart = this;
-    const view = () => chart.#transform;
+    const mode = () => chart.props.transform?.mode ?? 'none';
+    const view = (): TransformView => {
+      const pending = chart.#pendingTransform;
+      const start = mode() === 'projection' ? chart.#projectionStart() : chart.#transform;
+      return {
+        scale: pending?.scale ?? start?.scale ?? 1,
+        translate: pending?.translate ?? start?.translate ?? { x: 0, y: 0 },
+      };
+    };
+    const call = (made: (transform: TransformState) => void) => {
+      if (mode() !== 'none') chart.#pendingCalls.push(made);
+    };
     const hold = (next: Partial<TransformView>) => {
-      const mode = chart.props.transform?.mode;
-      if (mode !== 'canvas' && mode !== 'domain') return;
-      chart.#pendingTransform = { ...chart.#pendingTransform, ...next };
+      if (mode() === 'none') return;
+      // (After any calls still to be made)
+      if (chart.#pendingCalls.length) return call((transform) => transform.jumpTo(next));
+      // (Not followed by an effect holding it, which would run again for what it set)
+      chart.#pendingTransform = { ...untrack(() => chart.#pendingTransform), ...next };
     };
     return {
       ...ChartState.#fallbackTransform,
       get mode() {
-        return view()?.mode ?? 'none';
+        return chart.#transform?.mode ?? 'none';
       },
       get scale() {
-        return view()?.scale ?? 1;
+        return view().scale;
       },
       get translate() {
-        return view()?.translate ?? { x: 0, y: 0 };
+        return view().translate;
       },
       get targetScale() {
-        return view()?.scale ?? 1;
+        return view().scale;
       },
       get targetTranslate() {
-        return view()?.translate ?? { x: 0, y: 0 };
+        return view().translate;
       },
       setScale: (scale: number) => hold({ scale }),
       setTranslate: (translate: { x: number; y: number }) => hold({ translate }),
-      zoomTo: (
-        center: { x: number; y: number },
-        rect?: { width: number; height: number },
-        options?: Parameters<TransformState['zoomTo']>[2]
-      ) => {
-        const scale = view()?.scale ?? 1;
-        const fitted = fitTransform(
-          rect
-            ? {
-                x: center.x - rect.width / 2,
-                y: center.y - rect.height / 2,
-                width: rect.width,
-                height: rect.height,
-              }
-            : { ...center, width: 0, height: 0 },
-          { width: chart.width, height: chart.height },
-          {
-            ...options,
-            scale: rect ? undefined : scale,
-            scaleExtent: chart._transformScaleExtent,
-          }
+      jumpTo: hold,
+      zoomTo: (...args: [any, any?, TransformFitOptions?]) => {
+        const [center, rect, options] = args;
+        // (A map is only measured, and a projection only moved, by the loaded transform)
+        if (!('x' in center) || mode() === 'projection' || chart.#pendingCalls.length) {
+          return call((transform) => transform.zoomTo(...args));
+        }
+        const domain = mode() === 'domain';
+        const { scale, translate } = untrack(view);
+        hold(
+          fitView(
+            center,
+            rect,
+            { width: chart.width, height: chart.height },
+            {
+              ...options,
+              // (A `canvas` zoom enlarges what's drawn, where it was)
+              from: domain ? { scale, translate } : { scale: 1, translate: { x: 0, y: 0 } },
+              scale,
+              scaleExtent: chart._transformScaleExtent,
+              reversed: domain ? chart._domainReversed : undefined,
+            }
+          )
         );
-        hold(fitted);
+      },
+      setRotation: (rotation: { x: number; y: number }) =>
+        call((transform) => transform.setRotation(rotation)),
+      resetRotation: () => {
+        // (Only those calls could have turned it yet)
+        if (chart.#pendingCalls.length) call((transform) => transform.resetRotation());
       },
       reset: () => {
         chart.#pendingTransform = null;
+        chart.#pendingCalls = [];
       },
     } as unknown as TransformState;
+  }
+
+  /** Where a `projection` transform starts: as the projection's props place it, in its own units */
+  #projectionStart(): Partial<TransformView> | undefined {
+    const { untransformedProjection: projection, transformApply: apply, props } = this.geoState;
+    if (!projection) return undefined;
+    const [x, y] = projection.translate();
+    return {
+      scale: apply.scale ? projection.scale() : undefined,
+      translate: apply.translate
+        ? { x, y }
+        : apply.rotation && props.rotate
+          ? { x: props.rotate.yaw, y: props.rotate.pitch }
+          : undefined,
+    };
   }
 
   /**
@@ -2527,6 +2561,14 @@ export class ChartState<
     if (this.#initialZoom && this.props.transform?.initial) return this._initialTransform ?? null;
     return null;
   }
+
+  /** Calls made before `TransformContext` loaded, for it to make (once) */
+  _takePendingCalls() {
+    const calls = this.#pendingCalls;
+    this.#pendingCalls = [];
+    return calls;
+  }
+
   get series() {
     return this.seriesState ?? (ChartState.#fallbackSeries as unknown as SeriesState<TData, any>);
   }
@@ -2544,26 +2586,16 @@ export class ChartState<
       return;
     }
 
-    const transform = transformForBrush(brush, axis, {
-      xDomain: this._baseXDomain,
-      yDomain: this._baseYDomain,
-      width: this.width,
-      height: this.height,
-    });
+    const transform = transformForBrush(brush, axis, this.#brushedAxes());
     if (!transform) return;
 
     this.transform.setScale(transform.scale);
 
-    // `setScale` clamps to `scaleExtent`, and the translate was computed for the scale we asked
-    // for — it has to follow the one we got.  Both are proportional to the scale for a given left
-    // edge, so a translate left over from a larger scale pushes the view past where it belongs.
-    const applied = this.transform.targetScale ?? transform.scale;
-    const ratio = transform.scale === 0 ? 1 : applied / transform.scale;
-
-    this.transform.setTranslate({
-      x: transform.translate.x * ratio,
-      y: transform.translate.y * ratio,
-    });
+    // `setScale` clamps to `scaleExtent`, so the translate follows the scale we got rather than the
+    // one we asked for, or it would push the view past where it belongs
+    this.transform.setTranslate(
+      transform.translateAt(this.transform.targetScale ?? transform.scale)
+    );
   }
 
   get config() {

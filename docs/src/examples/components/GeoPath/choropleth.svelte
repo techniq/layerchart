@@ -61,7 +61,7 @@
 	cRange={schemeBlues[9]}
 	geo={{
 		projection,
-		fitGeojson: states
+		domain: states
 	}}
 	transform={{
 		mode: 'canvas',

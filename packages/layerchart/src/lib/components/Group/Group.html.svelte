@@ -82,7 +82,7 @@
       class={['lc-group-div', className]}
       ontouchmove={handleTouchMove}
     >
-      {@render children?.()}
+      {@render children?.({ data: item.d })}
     </div>
   {/each}
 {:else}
@@ -95,7 +95,7 @@
     class={['lc-group-div', className]}
     ontouchmove={handleTouchMove}
   >
-    {@render children?.()}
+    {@render children?.({ data: undefined })}
   </div>
 {/if}
 

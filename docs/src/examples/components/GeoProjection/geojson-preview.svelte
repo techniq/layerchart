@@ -15,7 +15,7 @@
 	import { schemeCategory10 } from 'd3-scale-chromatic';
 	import { color } from 'd3-color';
 
-	import { Chart, Layer, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import {
@@ -61,6 +61,7 @@
 	];
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>();
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 	let zoomDelta = $state(0);
 
 	const colorScale = scaleOrdinal<string>().range(
@@ -81,7 +82,7 @@
 			clearable={false}
 		/>
 
-		<TilesetField bind:serviceUrl />
+		<TilesetField bind:serviceUrl bind:attribution />
 		<RangeField label="Zoom delta" bind:value={zoomDelta} min={-5} max={5} />
 	</div>
 
@@ -90,7 +91,7 @@
 			<Chart
 				geo={{
 					projection,
-					fitGeojson: geojson
+					domain: geojson
 				}}
 				transform={{
 					mode: 'projection',
@@ -102,10 +103,10 @@
 				{#if projection === geoMercator && serviceUrl}
 					<Layer>
 						<!-- technique: https://observablehq.com/@d3/seamless-zoomable-map-tiles -->
-						<GeoTile url={serviceUrl} zoomDelta={-100} />
-						<GeoTile url={serviceUrl} zoomDelta={-4} />
-						<GeoTile url={serviceUrl} zoomDelta={-1} />
-						<GeoTile url={serviceUrl} {zoomDelta} />
+						<GeoTile url={serviceUrl} {attribution} zoomDelta={-100} />
+						<GeoTile url={serviceUrl} {attribution} zoomDelta={-4} />
+						<GeoTile url={serviceUrl} {attribution} zoomDelta={-1} />
+						<GeoTile url={serviceUrl} {attribution} {zoomDelta} />
 					</Layer>
 				{/if}
 
@@ -124,6 +125,7 @@
 					{/if}
 				</Layer>
 
+				<Attribution />
 				<Tooltip.Root>
 					{#snippet children({ data })}
 						<Tooltip.List>

@@ -38,6 +38,8 @@ export { default as Raster } from './components/Raster/Raster.webgl.svelte';
 export type { RasterProps } from './components/Raster/Raster.svelte';
 export { default as Contour } from './components/Contour/Contour.webgl.svelte';
 export type { ContourProps } from './components/Contour/Contour.svelte';
+export { default as Camera } from './components/Camera/Camera.svelte';
+export type { CameraProps, CameraView } from './components/Camera/Camera.svelte';
 export { default as Light } from './components/Light/Light.svelte';
 export type { LightProps } from './components/Light/Light.svelte';
 export { default as GeoPath } from './components/GeoPath/GeoPath.webgl.svelte';
@@ -71,6 +73,10 @@ export { default as Vector } from './components/Vector/Vector.webgl.svelte';
 export type { VectorProps } from './components/Vector/Vector.svelte';
 export { default as GeoTile } from './components/GeoTile/GeoTile.webgl.svelte';
 export type { GeoTileElevation, GeoTileProps } from './components/GeoTile/GeoTile.svelte';
+export { default as GeoTileLayer } from './components/GeoTileLayer/GeoTileLayer.webgl.svelte';
+export type { GeoTileLayerProps } from './components/GeoTileLayer/GeoTileLayer.svelte';
+export { default as GeoTileLabels } from './components/GeoTileLabels/GeoTileLabels.webgl.svelte';
+export type { GeoTileLabelsProps } from './components/GeoTileLabels/GeoTileLabels.svelte';
 export { default as GeoRaster } from './components/GeoRaster/GeoRaster.webgl.svelte';
 export type { GeoRasterProps } from './components/GeoRaster/GeoRaster.svelte';
 
@@ -132,7 +138,7 @@ export { default as ChartClipPath } from './components/ChartClipPath/ChartClipPa
 export type { ChartClipPathProps } from './components/ChartClipPath/ChartClipPath.svelte';
 
 // LayerChart's contexts and layouts (drawing nothing themselves), and its legends beside the scene
-export { Bounds, ChartGroup, CircleLegend, Dodge, Point } from 'layerchart';
+export { Attribution, Bounds, ChartGroup, CircleLegend, Cluster, Dodge, Point } from 'layerchart';
 export { Chord, Dagre, Sankey } from 'layerchart/graph';
 export { Bracket, Pack, Partition, Tree, Treemap } from 'layerchart/hierarchy';
 export { GeoLegend, GeoProjection, GeoVisible } from 'layerchart/geo';

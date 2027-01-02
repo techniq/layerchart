@@ -1,56 +1,62 @@
 <script lang="ts" module>
-  import type { Tile } from '../../utils/tiles.js';
   import type { GeoTileProps } from './GeoTile.shared.svelte.js';
 </script>
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import {
-    BufferGeometry,
-    DoubleSide,
-    Float32BufferAttribute,
-    Box3,
-    Frustum,
-    Group,
-    LinearFilter,
-    LinearMipmapLinearFilter,
-    LineBasicMaterial,
-    LineSegments,
-    MathUtils,
-    Matrix4,
-    Mesh,
-    MeshBasicMaterial,
-    MeshLambertMaterial,
-    OrthographicCamera,
-    PerspectiveCamera,
-    SRGBColorSpace,
-    Texture,
-    Vector3,
-  } from 'three';
-  import { getChartContext, isScaleLinear } from 'layerchart';
+  import { Group, LineBasicMaterial, MathUtils, Mesh, type BufferGeometry } from 'three';
+  import type { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+  import { getChartContext } from 'layerchart';
+  import { GeoTileStyle, geoTileLook } from 'layerchart/base';
+  import { TileSource, tileLoadUrl, wrapTileColumn } from 'layerchart/utils/tile.svelte';
+  import { attributionSources } from 'layerchart/utils/attribution.svelte';
+  import { loadError, watchIdle } from 'layerchart/utils/tileIdle.svelte';
+  import type { VectorTileFeature } from 'layerchart/utils/vectorTile';
+  import type { LabelCollisions } from 'layerchart/utils/labelCollisions.svelte';
+  import { SiblingOrder } from 'layerchart/utils/siblingOrder.svelte';
 
   import { getSceneContext, groupOpacity, type SceneLabel } from '../../contexts/scene.svelte.js';
-  import { getSphere } from '../../utils/globe.js';
   import { rankLayer } from '../../utils/layering.js';
-  import { placer } from '../../utils/marks.js';
+  import { TurnDropped } from '../../utils/frameBudget.js';
   import {
     ancestor,
-    loadElevationTile,
     loadTileImage,
-    peekElevationTile,
     peekTileImage,
     sampleElevation,
-    tileCover,
     tileLatitude,
     tileLongitude,
-    type ElevationTile,
+    type Tile,
   } from '../../utils/tiles.js';
+  import type { GeoTileLayerProps } from '../GeoTileLayer/GeoTileLayer.shared.svelte.js';
+  import { setGeoTileLayers } from './GeoTileLayers.js';
+  import { TileDrapes } from './tiles/TileDrapes.js';
+  import { TileElevation } from './tiles/TileElevation.svelte.js';
+  import { TileGround } from './tiles/TileGround.svelte.js';
+  import { TileMap } from './tiles/TileMap.svelte.js';
+  import { TileMaterials, TileTextures } from './tiles/TileMaterials.js';
+  import { TilePicker } from './tiles/TilePicker.svelte.js';
+  import { TileTerrain } from './tiles/TileTerrain.js';
+  import type { VectorTiles } from './tiles/VectorTiles.svelte.js';
+  import {
+    blankEntry,
+    elevationRange,
+    overlaps,
+    type AncestorPart,
+    type Entry,
+  } from './tiles/entry.js';
+  import { tileGeometry, tileOutline } from './tiles/geometry.js';
 
   let {
-    url,
+    url: urlProp,
+    load,
+    style,
+    format: formatProp,
+    background: backgroundProp,
     zoomDelta = 0,
-    tileSize = 256,
-    maxZoom = Infinity,
+    ahead,
+    tileSize: tileSizeProp,
+    maxZoom: maxZoomProp,
+    attribution,
     elevation: elevationProp,
     segments,
     disableCache = false,
@@ -58,6 +64,7 @@
     debug = false,
     tooltip = false,
     onTilesChange,
+    onIdle,
     children,
   }: Omit<GeoTileProps, 'group'> = $props();
 
@@ -65,254 +72,220 @@
   const inGroup = groupOpacity();
   const opacity = $derived(opacityProp * inGroup());
 
-  /** The elevation tiles' URLs, encoding, and deepest zoom, when there are any */
-  const elevation = $derived(elevationProp?.url);
-  const elevationEncoding = $derived(elevationProp?.encoding ?? 'terrarium');
-  const elevationMaxZoom = $derived(elevationProp?.maxZoom ?? Infinity);
-  /**
-   * How many zooms up from a tile its elevation comes from: an elevation tile's 256 pixels across
-   * cover as many tiles as leaves a pixel for each of a tile's `segments` (two zooms up for 64).
-   * Its own would be sampled every few pixels, and 16 times as many to load, decode and keep
-   */
-  const elevationLevels = $derived(Math.max(0, Math.round(Math.log2(256 / (segments ?? 64)))));
-  /**
-   * The deepest zoom a tile's elevation comes from: `elevationLevels` up, though no coarser than
-   * zoom 11 unless the tile is itself.  Services' coarser elevation tiles are resampled with
-   * artifacts (ex. AWS's, spikes 2km above a lake), which tiles drawn up close would show.
-   */
-  const elevationZoom = (tile: Tile) =>
-    Math.max(
-      0,
-      Math.min(elevationMaxZoom, Math.max(tile[2] - elevationLevels, Math.min(tile[2], 11)))
-    );
+  /** A style's vector tiles by default */
+  const format = $derived(formatProp ?? (style ? 'mvt' : 'image'));
+  const tileSize = $derived(tileSizeProp ?? (style ? 512 : 256));
+
+  /** Its `style`, loaded */
+  const mapStyle = new GeoTileStyle(() => style);
+  const styled = $derived(mapStyle.current);
+
+  /** A tile's image URL, from a template or as the function given (or the style's source's) */
+  const source = new TileSource(() => urlProp ?? styled?.url);
+  /** Until a TileJSON `url`'s document arrives, no tiles are drawn (see `tiles`) */
+  const url = $derived((load ? tileLoadUrl(load) : source.url) ?? (() => ''));
+  /** As deep as the image tiles go: as `maxZoom` says, else their style's source or TileJSON */
+  const maxZoom = $derived(maxZoomProp ?? styled?.maxZoom ?? source.maxZoom ?? Infinity);
+  /** Vector tiles, drawn onto each tile's image (see `vectorTiles`) */
+  const vector = $derived(format !== 'image');
+
+  /** Where its terrain comes from, if it has any */
+  const elevation = new TileElevation(
+    () => elevationProp,
+    () => segments
+  );
 
   const ctx = getChartContext();
   const scene = getSceneContext();
+
+  // Credited by the chart's `Attribution`, if it has one: its tiles, then its terrain's
+  $effect(() =>
+    attributionSources(ctx).add(() => attribution ?? source.attribution ?? styled?.attribution)
+  );
+  $effect(() => attributionSources(ctx).add(() => elevation.attribution));
+
   /** Its objects, stacked with other marks' in the order they're declared */
   const layer = scene.layer();
-  const sphere = $derived(getSphere(ctx));
+  /** How the chart places its tiles */
+  const map = new TileMap(ctx, scene);
 
-  /** The tiles covering the chart (padding included), as the core `GeoTile` picks them */
-  const coverTiles = $derived.by(() => {
-    const projection = ctx.geo.projection;
-    if (!projection) return [];
-    const center = projection([0, 0]) ?? [0, 0];
-    return tileCover({
-      scale: projection.scale(),
-      center: [center[0] + ctx.padding.left, center[1] + ctx.padding.top],
-      width: ctx.containerWidth,
-      height: ctx.containerHeight,
-      tileSize,
-      zoomDelta,
+  /** The map's zoom: where a tile would be `tileSize` pixels across (as the core `GeoTile`'s) */
+  const zoom = $derived(
+    ctx.geo.projection ? Math.log2((ctx.geo.projection.scale() * 2 * Math.PI) / tileSize) : 0
+  );
+
+  /** What draws its vector tiles, loaded only by charts with any */
+  let vectorTiles = $state.raw<VectorTiles>();
+  $effect(() => {
+    if (!vector || untrack(() => vectorTiles)) return;
+    let current = true;
+    import('./tiles/VectorTiles.svelte.js').then(({ VectorTiles }) => {
+      if (!current) return;
+      vectorTiles = new VectorTiles(map, picker, {
+        get url() {
+          return url;
+        },
+        get format() {
+          return format === 'image' ? 'mvt' : format;
+        },
+        get maxZoom() {
+          return maxZoom;
+        },
+        get tileSize() {
+          return tileSize;
+        },
+        get zoomDelta() {
+          return zoomDelta;
+        },
+        get opacity() {
+          return opacity;
+        },
+        get background() {
+          return backgroundProp;
+        },
+        get styled() {
+          return styled;
+        },
+        get sprite() {
+          return mapStyle.sprite;
+        },
+        get unstyled() {
+          return !!style && !styled;
+        },
+        get layers() {
+          return layerProps.map((props) => props());
+        },
+        get standing() {
+          return standing;
+        },
+        get terrain() {
+          return !!elevationProp;
+        },
+        get tiles() {
+          return tiles;
+        },
+        get wantsData() {
+          return dataWanters > 0;
+        },
+        get kept() {
+          return entries.size + aheadWanted.size;
+        },
+      });
     });
+    return () => {
+      current = false;
+    };
   });
+  $effect(() => (vector ? vectorTiles?.loadData() : undefined));
+  $effect(() => vectorTiles?.followLines(entries.values()));
 
-  /**
-   * Coarse tiles under the map: the chart's own cover three zooms up (in a 3D view, with their
-   * neighbors, as the camera can look past the map's edge); on a globe, the whole world.  A 3D
-   * view picks its tiles starting from these, and they're drawn beneath the tiles wanted as a
-   * backdrop, so a tile still loading never leaves a hole
-   */
-  const rootTiles = $derived.by((): Tile[] => {
-    const roots = new Map<string, Tile>();
-    if (sphere) {
-      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) roots.set(`${x}/${y}`, [x, y, 2]);
-      return [...roots.values()];
-    }
-    const z0 = Math.max(0, (coverTiles[0]?.[2] ?? 0) - 3);
-    const spread = ctx.view ? 1 : 0;
-    for (const [x, y, z] of coverTiles) {
-      const n = 1 << (z - z0);
-      for (let dy = -spread; dy <= spread; dy++) {
-        for (let dx = -spread; dx <= spread; dx++) {
-          const tile: Tile = [Math.floor(x / n) + dx, Math.floor(y / n) + dy, z0];
-          if (tile[0] >= 0 && tile[1] >= 0 && tile[0] < 1 << z0 && tile[1] < 1 << z0)
-            roots.set(tile.join('/'), tile);
-        }
+  /** With a vector `format`, its `GeoTileLayer` children's props, in order */
+  let addedLayers = $state.raw<{ props: () => GeoTileLayerProps; order: () => number }[]>([]);
+  const layerProps = $derived(
+    [...addedLayers].sort((a, b) => a.order() - b.order()).map(({ props }) => props)
+  );
+  setGeoTileLayers({
+    get layers() {
+      return layerProps;
+    },
+    // (Not following the layers already there: a layer's effect adds it)
+    add(props, order) {
+      const added = { props, order };
+      addedLayers = [...untrack(() => addedLayers), added];
+      return () => (addedLayers = untrack(() => addedLayers).filter((l) => l !== added));
+    },
+    order: new SiblingOrder(),
+    get data() {
+      return vectorTiles?.standData ?? [];
+    },
+    get labelData() {
+      return vectorTiles?.labelData ?? [];
+    },
+    get tileSize() {
+      return tileSize;
+    },
+    get zoom() {
+      return picker.styleZoom;
+    },
+    // (Called from an effect, which mustn't come to depend on the count)
+    want() {
+      untrack(() => dataWanters++);
+      return () => untrack(() => dataWanters--);
+    },
+    ground: (longitude, latitude) => ground.height(longitude, latitude),
+    hidden: (x, y, z) => ground.hidden(x, y, z),
+    collisions(make) {
+      if (!collisions && !makingCollisions) {
+        makingCollisions = true;
+        // Made outside the label asking, so it outlives it (what a component makes goes with it)
+        queueMicrotask(() => (collisions = make()));
       }
-    }
-    return [...roots.values()];
+      return collisions;
+    },
   });
+  /** No source layers (the same each time, for a style's names off at the zoom) */
+  const none: string[] = [];
+  /** Its labels' collisions, once one asks (see `GeoTileLayers.collisions`) */
+  let collisions = $state.raw<LabelCollisions>();
+  let makingCollisions = false;
+  /** How many want the vector tiles' data (ex. `GeoTileLabels`), besides layers standing up */
+  let dataWanters = $state(0);
+
+  /** Whether a `GeoTileLayer` stands its areas up (by `z`), from the vector tiles' data */
+  const standing = $derived(vector && layerProps.some((props) => props().z != null));
+
+  /** Whether its tiles are lit, taking shadows (see `draw`), so the floor beneath needn't */
+  const shaded = $derived(!!ctx.view && !!(elevation.url || map.sphere || standing));
+  $effect(() => (shaded ? scene.coverFloor() : undefined));
+
+  /** A tile's image's URL, or what `vectorTiles` draws it by */
+  const imageUrl = $derived.by(() => {
+    const drawn = vector && vectorTiles;
+    return drawn
+      ? (x: number, y: number, z: number) => drawn.keyOf(wrapTileColumn(x, z), y, z)
+      : url;
+  });
+  /** As deep as tiles' images go: vector tiles' are drawn for any tile */
+  const imageMaxZoom = $derived(vector ? Infinity : maxZoom);
+
+  const peekImage = (key: string) =>
+    vector ? vectorTiles?.peek(key) : (peekTileImage(key) ?? undefined);
 
   /** How deep the tiles go: as deep as the deepest service, else to street level */
   const deepest = $derived(
     Math.min(
       22,
-      Number.isFinite(Math.max(maxZoom, elevationMaxZoom))
-        ? Math.max(maxZoom, elevationMaxZoom)
+      Number.isFinite(Math.max(imageMaxZoom, elevation.maxZoom))
+        ? Math.max(imageMaxZoom, elevation.maxZoom)
         : 19
     )
   );
 
-  /**
-   * Bumped as the camera moves, at most every 100ms and once more as it stops: picking tiles
-   * every frame of a drag only to load and drop them as it passes costs more than it shows
-   */
-  let looked = $state(0);
-  let lookTimer: ReturnType<typeof setTimeout> | undefined;
-  let lastLook = 0;
-  $effect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    scene.cameraVersion;
-    const now = performance.now();
-    clearTimeout(lookTimer);
-    if (now - lastLook > 100) {
-      lastLook = now;
-      untrack(() => looked++);
-    }
-    lookTimer = setTimeout(() => {
-      lastLook = performance.now();
-      looked++;
-    }, 100);
+  const picker = new TilePicker(map, {
+    get tileSize() {
+      return tileSize;
+    },
+    get zoomDelta() {
+      return zoomDelta;
+    },
+    get deepest() {
+      return deepest;
+    },
+    get ahead() {
+      return ahead ? [...scene.ahead, ...[ahead].flat()] : scene.ahead;
+    },
+    get landing() {
+      return scene.landing;
+    },
+    get terrain() {
+      return !!elevation.url;
+    },
+    rangeOf: (tile) => elevation.knownRange(tile),
   });
-
-  /**
-   * In a 3D view, the tiles the camera sees, each as deep as it needs to be to look about
-   * `tileSize` pixels across on screen (with `zoomDelta`, sharper or coarser): sharp up close and
-   * coarse in the distance, refined as the camera moves in.  Starting from coarse tiles around
-   * the map, each splits in four while it looks larger than that, and is left out off screen.
-   */
-  const viewTiles = $derived.by((): Tile[] | null => {
-    const projection = ctx.geo.projection;
-    const camera = scene.camera;
-    if (!ctx.view || !projection || !camera || !scene.fitted) return null;
-    // Follows the camera as it moves, a few times a second (see `looked`)
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    looked;
-    camera.updateMatrixWorld();
-    const frustum = new Frustum().setFromProjectionMatrix(
-      new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    );
-    const origin = scene.root.position;
-    const place = placer(ctx, sphere);
-    const globeCenter = sphere ? new Vector3(...sphere.center).add(origin) : null;
-    // On a globe, a tile is curved: its corners alone don't bound it, and it faces away from the
-    // camera on the far side.  Up close only a small cap of it is above the horizon, so a coarse
-    // tile is sampled finely enough that some of its points land in that cap
-    const horizon =
-      sphere && globeCenter
-        ? Math.acos(Math.min(1, sphere.radius / camera.position.distanceTo(globeCenter)))
-        : 0;
-    const grids = new Map<number, number[][]>();
-    const samplesAt = (z: number) => {
-      if (!sphere) {
-        return [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ];
-      }
-      let grid = grids.get(z);
-      if (!grid) {
-        // A sample at least every half the horizon's reach across the tile, 3 × 3 at the least
-        const across = (2 * Math.PI) / 2 ** z;
-        const n = Math.min(32, Math.max(2, Math.ceil(across / Math.max(horizon / 2, 1e-3))));
-        const steps = Array.from({ length: n + 1 }, (_, k) => k / n);
-        grid = steps.flatMap((v) => steps.map((u) => [u, v]));
-        grids.set(z, grid);
-      }
-      return grid;
-    };
-    const facing = new Vector3();
-    const toCamera = new Vector3();
-    // The tallest terrain, read without following it: tiles loading widen the `z` domain, and
-    // picking tiles again for it would load more, without end
-    const lift = untrack(() => Number(ctx.zScale(ctx.zDomain?.[1] ?? 0)) || 0);
-    const target = tileSize / 2 ** zoomDelta;
-    // Screen pixels a scene pixel spans a unit away (perspective), or anywhere (orthographic): the
-    // camera frames the plot area, `ctx.box.height` pixels tall
-    const area = untrack(() => ctx.box.height) || scene.height;
-    const perspective = camera instanceof PerspectiveCamera;
-    const focal = perspective ? area / 2 / Math.tan(MathUtils.degToRad(camera.fov) / 2) : 0;
-    const orthoScale = perspective
-      ? 0
-      : (area * (camera as OrthographicCamera).zoom) /
-        ((camera as OrthographicCamera).top - (camera as OrthographicCamera).bottom);
-
-    const box = new Box3();
-    const corner = new Vector3();
-    const nearest = new Vector3();
-    /** Whether a tile is in view, and about how many screen pixels across it looks */
-    const measure = ([x, y, z]: Tile) => {
-      box.makeEmpty();
-      let faces = !globeCenter;
-      for (const [i, j] of samplesAt(z)) {
-        const lon = tileLongitude(x + i, z);
-        const lat = tileLatitude(y + j, z);
-        // From the ground to the tallest terrain, so a peak beside the view still counts
-        for (const height of [0, lift]) {
-          const [px, up, py] = place(lon, lat, height);
-          if (!Number.isFinite(px) || !Number.isFinite(py)) return { visible: false, size: 0 };
-          box.expandByPoint(corner.set(px, up, py).add(origin));
-          if (globeCenter && !faces && height === 0) {
-            facing.copy(corner).sub(globeCenter);
-            faces = facing.dot(toCamera.copy(camera.position).sub(corner)) > 0;
-          }
-        }
-      }
-      if (!faces || !frustum.intersectsBox(box)) return { visible: false, size: 0 };
-      const across = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-      if (!perspective) return { visible: true, size: across * orthoScale };
-      const distance = box.clampPoint(camera.position, nearest).distanceTo(camera.position);
-      return { visible: true, size: (across * focal) / Math.max(distance, across * 0.25) };
-    };
-
-    const result: Tile[] = [];
-    const visit = (tile: Tile) => {
-      const { visible, size } = measure(tile);
-      if (!visible) return;
-      const [x, y, z] = tile;
-      if (size > target && z < deepest && result.length < 256) {
-        for (const [dx, dy] of [
-          [0, 0],
-          [1, 0],
-          [0, 1],
-          [1, 1],
-        ])
-          visit([x * 2 + dx, y * 2 + dy, z + 1]);
-      } else result.push(tile);
-    };
-    for (const root of rootTiles) visit(root);
-    return result;
-  });
-
-  /** The tiles drawn: those the camera sees in a 3D view, else those covering the chart */
-  const tiles = $derived(viewTiles ?? coverTiles);
-
+  /** The tiles drawn, once there's somewhere to load them from */
+  const tiles = $derived(load || source.url ? picker.tiles : []);
   $effect(() => onTilesChange?.(tiles));
 
-  /** A tile once loaded: its mesh, and the image and elevation it's made from */
-  type Entry = {
-    tile: Tile;
-    image: HTMLImageElement | null;
-    imageKey: string;
-    /** The ancestor its image comes from, and where in it this tile is */
-    imagePart: ReturnType<typeof ancestor>;
-    elevation: {
-      data: ElevationTile;
-      part: ReturnType<typeof ancestor>;
-      range: [number, number];
-    } | null;
-    mesh: Mesh<BufferGeometry, MeshBasicMaterial | MeshLambertMaterial> | null;
-    outline: LineSegments | null;
-    /** Stops the pointer picking it for the tooltip */
-    unpick: (() => void) | null;
-    /**
-     * Its image (and elevation) has arrived, or failed to.  Drawn before then, it's a stand-in:
-     * drawn from an ancestor's while its own load
-     */
-    loaded: boolean;
-    /** No longer wanted, but shown until the tiles taking its place are drawn */
-    stale: boolean;
-    /**
-     * One of the coarse tiles beneath the map (see `rootTiles`), a little beneath the terrain, and
-     * shown only while a tile over it has yet to be drawn
-     */
-    backdrop: boolean;
-    /** When it began fading in, while it is */
-    fading: number | null;
-  };
   /** Every tile wanted, loaded or loading, by its images' URLs */
   const entries = new Map<string, Entry>();
   const group = new Group();
@@ -321,168 +294,28 @@
   /** Bumped as tiles load or go, for what depends on all of them (ex. the elevation's range) */
   let version = $state(0);
 
-  /** Textures shared by tiles showing parts of one image, until none does */
-  const textures = new Map<string, { texture: Texture; users: number }>();
-  function takeTexture(key: string, image: HTMLImageElement) {
-    let entry = textures.get(key);
-    if (!entry) {
-      const texture = new Texture(image);
-      texture.colorSpace = SRGBColorSpace;
-      texture.magFilter = LinearFilter;
-      texture.minFilter = LinearMipmapLinearFilter;
-      texture.anisotropy = 4;
-      texture.needsUpdate = true;
-      entry = { texture, users: 0 };
-      textures.set(key, entry);
-    }
-    entry.users++;
-    return entry.texture;
-  }
-  function releaseTexture(key: string) {
-    const entry = textures.get(key);
-    if (!entry || --entry.users > 0) return;
-    entry.texture.dispose();
-    textures.delete(key);
-  }
+  const textures = new TileTextures();
+  const materials = new TileMaterials();
+  let outlineMaterial: LineBasicMaterial | undefined;
 
-  /** The grid of points across a tile, placed through the projection (or on the globe) */
-  function geometryOf(entry: Entry) {
-    const [x, y, z] = entry.tile;
-    const n = segments ?? (entry.elevation ? 64 : 16);
-    const place = placer(ctx, sphere);
-    const height = heights(entry);
-    const heightOf = (i: number, j: number) => height(i / n, j / n);
+  /** Those with terrain, for how high the ground is */
+  const ground = new TileGround(map, () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    version;
+    return elevation.url ? entries.values() : [];
+  });
+  const terrain = new TileTerrain(map, entries, textures);
 
-    // The grid, then (with elevation) a skirt hanging below each edge, so neighbors' slightly
-    // different edge heights don't open cracks between them
-    // In the mesh's height units: meters (a twentieth of the tile's rise, and some), or pixels
-    const skirt = !entry.elevation
-      ? 0
-      : inMeters
-        ? (entry.elevation.range[1] - entry.elevation.range[0]) * 0.05 + 10
-        : 4 * scene.unit + 2;
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const valid: boolean[] = [];
-    const vertex = (i: number, j: number, drop = 0) => {
-      const [px, up, py] = place(
-        tileLongitude(x + i / n, z),
-        tileLatitude(y + j / n, z),
-        heightOf(i, j) - drop
-      );
-      positions.push(px, up, py);
-      const { u0, v0, size } = entry.imagePart;
-      uvs.push(u0 + (i / n) * size, 1 - (v0 + (j / n) * size));
-      valid.push(Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up));
-      return valid.length - 1;
+  /** Whether its terrain takes marks laid onto it: in a 3D view of a flat Web Mercator map */
+  const draped = $derived(!!elevationProp && !!ctx.view && map.wholeTiles);
+  $effect(() => {
+    if (!draped) return;
+    const drapes = new TileDrapes(map, entries, () => tileSize / 2 ** zoomDelta);
+    const stop = scene.drapeOnto(drapes.draw);
+    return () => {
+      stop();
+      drapes.dispose();
     };
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) vertex(i, j);
-    const index: number[] = [];
-    const quad = (a: number, b: number, c: number, d: number) => {
-      if (valid[a] && valid[b] && valid[c] && valid[d]) index.push(a, c, b, b, c, d);
-    };
-    for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) {
-        const a = j * (n + 1) + i;
-        quad(a, a + 1, a + n + 1, a + n + 2);
-      }
-    }
-
-    // On a globe, the tiles along the top and bottom of the world reach on to the poles: Web
-    // Mercator stops short of them (at about 85°), which would leave a hole at each.  The tile's
-    // edge row of pixels is drawn on out to the pole, and its edge's heights level off to their
-    // middle there.
-    const north = !!sphere && y === 0;
-    const south = !!sphere && y === (1 << z) - 1;
-    const cap = (edge: number, pole: number) => {
-      const edgeLatitude = tileLatitude(y + edge / n, z);
-      const rows = Math.max(2, Math.ceil(n / 8));
-      const edgeHeights = Array.from({ length: n + 1 }, (_, i) => heightOf(i, edge));
-      const middle = edgeHeights.reduce((sum, h) => sum + h, 0) / (n + 1);
-      const { u0, v0, size } = entry.imagePart;
-      const v = 1 - (v0 + (edge / n) * size);
-      const start = valid.length;
-      for (let r = 0; r <= rows; r++) {
-        const t = r / rows;
-        const latitude = edgeLatitude + (pole - edgeLatitude) * t;
-        for (let i = 0; i <= n; i++) {
-          const [px, up, py] = place(
-            tileLongitude(x + i / n, z),
-            latitude,
-            edgeHeights[i] * (1 - t) + middle * t
-          );
-          positions.push(px, up, py);
-          uvs.push(u0 + (i / n) * size, v);
-          valid.push(Number.isFinite(px) && Number.isFinite(py) && Number.isFinite(up));
-        }
-      }
-      // Row by row from the edge, wound as the grid is (its northern row first)
-      const at = (r: number, i: number) => start + r * (n + 1) + i;
-      for (let r = 0; r < rows; r++) {
-        const [above, below] = pole > 0 ? [r + 1, r] : [r, r + 1];
-        for (let i = 0; i < n; i++)
-          quad(at(above, i), at(above, i + 1), at(below, i), at(below, i + 1));
-      }
-    };
-    if (north) cap(0, 90);
-    if (south) cap(n, -90);
-
-    if (skirt) {
-      const edge = (points: [number, number][]) => {
-        for (let k = 0; k < points.length - 1; k++) {
-          const [i0, j0] = points[k];
-          const [i1, j1] = points[k + 1];
-          // Its own copies of the edge's points, so lighting the edge doesn't take in the skirt
-          quad(vertex(i0, j0), vertex(i1, j1), vertex(i0, j0, skirt), vertex(i1, j1, skirt));
-        }
-      };
-      const side = (f: (k: number) => [number, number]) =>
-        edge(Array.from({ length: n + 1 }, (_, k) => f(k)));
-      // (Not along an edge reaching on to a pole)
-      if (!north) side((k) => [k, 0]);
-      side((k) => [n, k]);
-      if (!south) side((k) => [n - k, n]);
-      side((k) => [0, n - k]);
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
-    geometry.setIndex(index);
-    if (entry.elevation || sphere) geometry.computeVertexNormals();
-    return geometry;
-  }
-
-  /**
-   * A tile's height (in pixels, out from the globe on one) at `u` / `v`, shares of it across and
-   * down: its elevation through the `z` scale, else flat
-   */
-  function heights(entry: Entry) {
-    const zScale = ctx.zScale;
-    const zero = sphere ? Number(zScale(0)) : 0;
-    const raw = inMeters;
-    // The backdrop sunk a little, so its coarse terrain doesn't show through finer tiles over it
-    // (higher in a valley, as it smooths it)
-    const sink = entry.backdrop ? backdropSink : 0;
-    return (u: number, v: number) => {
-      if (!entry.elevation) return 0;
-      const { data, part } = entry.elevation;
-      const meters = sampleElevation(data, part.u0 + u * part.size, part.v0 + v * part.size) - sink;
-      return raw ? meters : Number(zScale(meters)) - zero;
-    };
-  }
-
-  /**
-   * On a flat map with a linear `z` scale, tiles are built with their heights in meters, and the
-   * scale applied as each mesh's own height scale and offset: so a new `z` scale (as tiles load,
-   * or an exaggeration changes) only rescales them, rather than building every tile again
-   */
-  const inMeters = $derived(!sphere && isScaleLinear(ctx.zScale));
-  /** The `z` scale as a scale and offset, `meters × k + b` pixels */
-  const heightScale = $derived.by(() => {
-    const zero = Number(ctx.zScale(0)) || 0;
-    const k = (Number(ctx.zScale(1)) || 0) - zero;
-    // Flattened to nothing would leave nothing to pick (it can't be inverted)
-    return { k: Math.abs(k) > 1e-9 ? k : 1e-9, b: zero };
   });
 
   /**
@@ -490,8 +323,12 @@
    * overlap (ex. tiles left behind under those taking their place, stand-ins, and the backdrop),
    * the sharpest shows, and tiles drawn from their own image over all.  Not by depth: a coarser
    * tile's terrain smooths a canyon over, hundreds of meters above the river a sharper one shows.
+   * With terrain, by leaving out of each the ground another shows (see `TileTerrain`), so which is in
+   * front elsewhere is still by depth.  Without:
    * Each draws, sharpest first, only where none sharper has (marking the stencil with its rank),
-   * so a coarser one fills just what they leave; one fading in draws over them all, last.
+   * so a coarser one fills just what they leave; one fading in draws over them all, last.  Their
+   * skirts come after all but the backdrop, showing only in the cracks left between them: ranked
+   * with its tile, a sharp one's skirt would stand as a wall over the coarser ground before it.
    */
   function fit(entry: Entry) {
     const mesh = entry.mesh;
@@ -499,61 +336,92 @@
     const back = entry.stale || !entry.loaded || entry.backdrop;
     // Its own image over all; else by its image's zoom, those left behind over a stand-in from the
     // same zoom
-    const rank = back ? 1 + 2 * entry.imagePart.tile[2] + (entry.stale ? 1 : 0) : 255;
+    const from = 2 * entry.imageZoom + (entry.stale ? 1 : 0);
+    const onTerrain = !!entry.elevation && !entry.backdrop;
+    const rank = !back || onTerrain ? 255 : (entry.backdrop ? backdropRank : skirtRank) + 1 + from;
+    if (onTerrain) terrain.arrange();
     rankLayer(mesh, rank, entry.fading != null);
-    if (inMeters) {
-      mesh.scale.set(1, heightScale.k, 1);
-      mesh.position.set(0, heightScale.b, 0);
+    if (entry.skirt) entry.skirt.renderOrder = -(entry.backdrop ? backdropRank : skirtRank);
+    // Its lines only where it's drawn, over all ranked so (not where a sharper tile hides it)
+    vectorTiles?.rankLines(entry, rank);
+    if (map.inMeters) {
+      mesh.scale.set(1, map.heightScale.k, 1);
+      mesh.position.set(0, map.heightScale.b, 0);
     } else {
       mesh.scale.set(1, 1, 1);
       mesh.position.set(0, 0, 0);
     }
   }
 
-  /** The tile's edge, following its terrain a little above it, for `debug` */
-  function outlineOf(entry: Entry) {
-    const [x, y, z] = entry.tile;
-    const place = placer(ctx, sphere);
-    const height = heights(entry);
-    // A little above it, in the mesh's height units
-    const lift = (2 * scene.unit) / (inMeters ? heightScale.k : 1);
-    const steps = 16;
-    // Around the edge: along the top, down the right, back along the bottom, up the left
-    const edge: [number, number][] = [];
-    for (let k = 0; k < steps; k++) edge.push([k / steps, 0]);
-    for (let k = 0; k < steps; k++) edge.push([1, k / steps]);
-    for (let k = 0; k < steps; k++) edge.push([1 - k / steps, 1]);
-    for (let k = 0; k <= steps; k++) edge.push([0, 1 - k / steps]);
-    const points: number[] = [];
-    for (let k = 0; k < edge.length - 1; k++) {
-      for (const [u, v] of [edge[k], edge[k + 1]]) {
-        points.push(...place(tileLongitude(x + u, z), tileLatitude(y + v, z), height(u, v) + lift));
-      }
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
-    return new LineSegments(geometry, outlineMaterial);
+  /** The backdrop's skirts' rank, its tiles above it, and the rest's skirts above those (see `fit`) */
+  const backdropRank = 1;
+  const skirtRank = 100;
+
+  /**
+   * The skirt below a tile's edges, drawn with its mesh's own material (so its image, light, and
+   * the marks laid onto it) but for its rank, as it's drawn
+   */
+  function skirtOf(entry: Entry, geometry: BufferGeometry) {
+    const mesh = entry.mesh!;
+    const skirt = new Mesh(geometry, mesh.material);
+    skirt.receiveShadow = mesh.receiveShadow;
+    let ranked = 0;
+    skirt.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
+      ranked = material.stencilRef;
+      material.stencilRef = entry.backdrop ? backdropRank : skirtRank;
+    };
+    skirt.onAfterRender = (_renderer, _scene, _camera, _geometry, material) => {
+      material.stencilRef = ranked;
+    };
+    // (Not for the pointer: only its tile's ground is)
+    skirt.raycast = () => {};
+    mesh.add(skirt);
+    return skirt;
   }
-  const outlineMaterial = new LineBasicMaterial({ color: 0xff3366 });
 
   /** Draw a loaded tile (again, after something it's placed by changed) */
   function draw(entry: Entry, fade = true) {
     if (!entry.image) return;
-    const geometry = geometryOf(entry);
+    const { geometry, skirt, ground } = tileGeometry(map, entry, {
+      segments,
+      lit: standing,
+      sink: backdropSink,
+    });
+    entry.ground = ground;
+    entry.fresh = true;
     if (entry.mesh) {
       entry.mesh.geometry.dispose();
       entry.mesh.geometry = geometry;
     } else {
-      const lit = !!(ctx.view && (entry.elevation || sphere));
-      const options = { side: DoubleSide, transparent: true, opacity };
-      const material = lit ? new MeshLambertMaterial(options) : new MeshBasicMaterial(options);
-      material.map = takeTexture(entry.imageKey, entry.image);
+      // Lit over terrain or the globe, or beneath areas standing up (taking their shadows)
+      const lit = !!(ctx.view && (entry.elevation || map.sphere || standing));
+      const material = materials.take(lit, !!entry.elevation, opacity);
+      material.map = textures.take(entry.imageKey, entry.image);
       entry.mesh = new Mesh(geometry, material);
-      entry.mesh.castShadow = entry.mesh.receiveShadow = lit;
+      entry.mesh.receiveShadow = lit;
+      // (Flat ground has none to cast: casting, it'd shadow itself in stripes that crawl as the
+      // view turns)
+      entry.mesh.castShadow = lit && !!(entry.elevation || map.sphere);
       group.add(entry.mesh);
       entry.mesh.userData.backdrop = entry.backdrop;
-      if (untrack(() => tooltip) && !entry.backdrop) entry.unpick = pick(entry);
-      if (fade) fadeIn(entry);
+      if (untrack(() => pickable) && !entry.backdrop) entry.unpick = pick(entry);
+      // Over terrain, swapped in at once: fading in over ground of another shape (finer or coarser
+      // than what's beneath) shows its peaks through it, translucent.  And a vector tile's image
+      // without a background: what it takes the place of, as see-through, would show through it
+      // as it fades in, its areas twice as dark until it's gone
+      if (fade && !entry.elevation && !vectorTiles?.isSeeThrough(entry.image)) fadeIn(entry);
+    }
+    entry.skirt?.removeFromParent();
+    entry.skirt?.geometry.dispose();
+    entry.skirt = skirt && skirtOf(entry, skirt);
+    // (Not the backdrop's: it shows only where a tile is yet to be, its lines over theirs)
+    if (vectorTiles?.drawsLines && !entry.backdrop) {
+      // On the mesh, so it's scaled with it
+      entry.lines ??= vectorTiles.linesOf(entry);
+      if (entry.lines) {
+        entry.mesh.add(entry.lines);
+        vectorTiles.placeLines(entry);
+      }
     }
     if (entry.outline) {
       entry.outline.removeFromParent();
@@ -562,7 +430,11 @@
     }
     if (debug && !entry.backdrop) {
       // On the mesh, so it's scaled with it
-      entry.outline = outlineOf(entry);
+      entry.outline = tileOutline(
+        map,
+        entry,
+        (outlineMaterial ??= new LineBasicMaterial({ color: 0xff3366 }))
+      );
       entry.mesh.add(entry.outline);
     }
     fit(entry);
@@ -572,31 +444,44 @@
   function remove(key: string, entry: Entry) {
     entries.delete(key);
     entry.unpick?.();
+    terrain.endMorph(entry);
+    if (entry.elevation && !entry.backdrop) terrain.arrange();
     if (entry.mesh) {
       group.remove(entry.mesh);
       entry.mesh.geometry.dispose();
-      entry.mesh.material.dispose();
-      releaseTexture(entry.imageKey);
+      entry.skirt?.geometry.dispose();
+      materials.release(entry.mesh.material);
+      textures.release(entry.imageKey);
     }
+    entry.drape?.dispose();
+    entry.drape = null;
+    entry.drapeGround?.texture.dispose();
+    entry.drapeGround = null;
     if (entry.outline) {
       entry.outline.removeFromParent();
       entry.outline.geometry.dispose();
+    }
+    for (const object of entry.lines?.children ?? []) {
+      const lines = object as LineSegments2;
+      lines.geometry.dispose();
+      lines.material.dispose();
     }
   }
 
   // The tiles wanted: load those new to the view, and let go of those it's left
   $effect(() => {
+    // (As it is, until what draws its vector tiles loads)
+    if (vector && !vectorTiles) return;
     const wanted = new Map<
       string,
       { tile: Tile; imageKey: string; elevationKey: string | null; backdrop: boolean }
     >();
-    // With `children`, they draw in place of the tiles, so none load
-    for (const tile of children ? [] : tiles) {
-      const imagePart = ancestor(tile, maxZoom);
-      const imageKey = url(...imagePart.tile);
-      const elevationKey = elevation
-        ? elevation(...ancestor(tile, elevationZoom(tile)).tile)
-        : null;
+    // With `children` (and image tiles), they draw in place of the tiles, so none load
+    const none = !!children && !vector;
+    for (const tile of none ? [] : tiles) {
+      const imagePart = ancestor(tile, imageMaxZoom);
+      const imageKey = imageUrl(...imagePart.tile);
+      const elevationKey = elevation.keyOf(tile);
       wanted.set(`${tile.join('/')} ${imageKey} ${elevationKey}`, {
         tile,
         imageKey,
@@ -606,12 +491,10 @@
     }
     // The backdrop, none of it already wanted for itself
     const ownTiles = new Set(tiles.map((tile) => tile.join('/')));
-    for (const tile of children ? [] : rootTiles) {
+    for (const tile of none ? [] : picker.backdrop) {
       if (ownTiles.has(tile.join('/'))) continue;
-      const imageKey = url(...ancestor(tile, maxZoom).tile);
-      const elevationKey = elevation
-        ? elevation(...ancestor(tile, elevationZoom(tile)).tile)
-        : null;
+      const imageKey = imageUrl(...ancestor(tile, imageMaxZoom).tile);
+      const elevationKey = elevation.keyOf(tile);
       wanted.set(`backdrop ${tile.join('/')} ${imageKey} ${elevationKey}`, {
         tile,
         imageKey,
@@ -624,15 +507,17 @@
       // are drawn: so moving the camera never opens a hole while tiles load
       for (const [key, entry] of entries) {
         if (wanted.has(key)) {
-          if (entry.stale) setStale(entry, false);
+          // Its own image left undrawn as the view left it: made again (below), from scratch
+          if (entry.dropped) remove(key, entry);
+          else if (entry.stale) setStale(entry, false);
         } else if (!entry.mesh) remove(key, entry);
         else if (!entry.stale) setStale(entry, true);
       }
       for (const [key, { tile, imageKey, elevationKey, backdrop }] of wanted) {
         if (entries.has(key)) continue;
-        const imagePart = ancestor(tile, maxZoom);
-        const part = ancestor(tile, elevationZoom(tile));
-        const entry = blank(tile, imageKey, imagePart);
+        const imagePart = ancestor(tile, imageMaxZoom);
+        const part = elevation.partOf(tile);
+        const entry = blankEntry(tile, imageKey, imagePart);
         entry.backdrop = backdrop;
         entries.set(key, entry);
         // Drawn at once from what's loaded of an ancestor (ex. the tile it's zoomed in from),
@@ -645,24 +530,32 @@
           const own =
             early.imageKey === imageKey &&
             (early.elevation
-              ? elevation!(...early.elevation.part.tile) === elevationKey
+              ? elevation.url!(...early.elevation.part.tile) === elevationKey
               : !elevationKey);
           Object.assign(entry, early);
           draw(entry, !own);
         }
+        const heights = elevationKey ? elevation.load(elevationKey).catch(() => null) : null;
+        // Its stand-in shaped by its own elevation as soon as that's here (usually well before its
+        // image), rather than a coarser ancestor's: standing higher or lower than the tiles
+        // beside it, its skirts would show as walls between them meanwhile
+        heights?.then((data) => {
+          if (!data || entries.get(key) !== entry || entry.loaded || !entry.mesh) return;
+          if (entry.elevation?.data === data) return;
+          entry.elevation = { data, part, range: elevationRange(data, part) };
+          draw(entry);
+        });
         Promise.all([
-          loadImage(tile),
-          elevationKey
-            ? loadElevationTile(elevationKey, elevationEncoding).catch(() => null)
-            : null,
+          loadImage(tile, () => entries.get(key) === entry && !entry.stale),
+          heights,
         ]).then(
           ([loaded, data]) => {
             // Gone from the view while loading
             if (entries.get(key) !== entry) return;
-            const own = blank(tile, loaded.imageKey, loaded.imagePart);
+            const own = blankEntry(tile, loaded.imageKey, loaded.imagePart);
             own.backdrop = backdrop;
             own.image = loaded.image;
-            if (data) own.elevation = { data, part, range: rangeOf(data, part) };
+            if (data) own.elevation = { data, part, range: elevationRange(data, part) };
             own.loaded = true;
             if (entry.mesh) {
               if (
@@ -685,8 +578,9 @@
             version++;
           },
           // With none of its ancestors' images either, it's left out, or left as its stand-in
-          () => {
+          (error) => {
             entry.loaded = true;
+            if (error instanceof TurnDropped) entry.dropped = true;
             sweep();
           }
         );
@@ -701,63 +595,98 @@
 
   let standIns = 0;
 
-  /** Images a service doesn't have (ex. open ocean past the zoom it stops at there) */
-  const missing = new Set<string>();
+  /** Whether names are to be drawn, once what draws them is loaded (and asks for their data) */
+  const named = $derived(
+    vector &&
+      (style
+        ? !!vectorTiles?.styleLayers.some((layer) => layer.kind === 'labels')
+        : !children && !layerProps.length)
+  );
+  watchIdle(
+    () => onIdle,
+    () => [version, tiles, zoom, scene.cameraVersion, ctx.containerWidth, ctx.containerHeight],
+    {
+      get busy() {
+        if (!ctx.containerWidth || !ctx.containerHeight || ctx.transform.moving) return true;
+        if (!scene.camera || (ctx.view && !scene.fitted) || picker.busy) return true;
+        if (mapStyle.busy || source.busy || elevation.busy) return true;
+        if (!load && !source.url) return false;
+        if (vector && (!vectorTiles || vectorTiles.busy || (named && !dataWanters))) return true;
+        if (collisions?.busy) return true;
+        for (const entry of entries.values()) {
+          if (entry.fading != null || entry.morph) return true;
+          if (!entry.loaded && !entry.stale && !entry.backdrop) return true;
+        }
+        return false;
+      },
+      get errors() {
+        const images = tiles.flatMap(
+          (tile) => missing.get(imageUrl(...ancestor(tile, imageMaxZoom).tile)) ?? []
+        );
+        return [
+          ...mapStyle.errors,
+          ...source.errors,
+          ...images,
+          ...(vectorTiles?.errors ?? []),
+          ...elevation.errorsOf(tiles),
+        ];
+      },
+    }
+  );
+
+  /**
+   * The tiles `ahead` loaded (images and elevation, not drawn) while they're still ahead, so the
+   * view finds them there as it gets to them (see `standIn`): each once at a time
+   */
+  let aheadWanted = new Set<string>();
+  const aheadLoading = new Set<string>();
+  $effect(() => {
+    if (vector && !vectorTiles) return;
+    const none = !!children && !vector;
+    const wanted = new Map<string, Tile>();
+    for (const tile of none ? [] : picker.ahead) wanted.set(tile.join('/'), tile);
+    untrack(() => {
+      aheadWanted = new Set(wanted.keys());
+      for (const [key, tile] of wanted) {
+        if (aheadLoading.has(key)) continue;
+        aheadLoading.add(key);
+        const still = () => aheadWanted.has(key);
+        const elevationKey = elevation.keyOf(tile);
+        Promise.allSettled([
+          loadImage(tile, still, true),
+          elevationKey ? elevation.load(elevationKey) : null,
+        ]).then(() => aheadLoading.delete(key));
+      }
+    });
+  });
+
+  /** Images a service doesn't have (ex. open ocean past the zoom it stops at there), and why */
+  const missing = new Map<string, Error>();
 
   /**
    * A tile's image, or where the service has none for it (ex. satellite imagery that stops at
    * zoom 8 over open ocean), the nearest of its ancestors' (up to 8 zooms up) to show part of,
    * enlarged
    */
-  async function loadImage(tile: Tile) {
-    const top = Math.min(tile[2], maxZoom);
+  async function loadImage(tile: Tile, wanted?: () => boolean, later = false) {
+    const top = Math.min(tile[2], imageMaxZoom);
     for (let z = top; z >= Math.max(0, top - 8); z--) {
       const imagePart = ancestor(tile, z);
-      const imageKey = url(...imagePart.tile);
+      const imageKey = imageUrl(...imagePart.tile);
       if (missing.has(imageKey)) continue;
+      if (wanted && !wanted()) throw new TurnDropped();
       try {
-        const image = await loadTileImage(imageKey, { cache: !disableCache });
+        const image = await (vectorTiles && vector
+          ? vectorTiles.load(imageKey, wanted, later)
+          : loadTileImage(imageKey, { cache: !disableCache }));
         return { image, imageKey, imagePart };
-      } catch {
-        missing.add(imageKey);
+      } catch (error) {
+        // (Left out as no longer wanted, rather than missing)
+        if (error instanceof TurnDropped) throw error;
+        missing.set(imageKey, loadError(error, `tile ${imageKey}`));
       }
     }
     throw new Error(`No image for tile ${tile.join('/')}`);
-  }
-
-  function blank(tile: Tile, imageKey: string, imagePart: Entry['imagePart']): Entry {
-    return {
-      tile,
-      image: null,
-      imageKey,
-      imagePart,
-      elevation: null,
-      mesh: null,
-      outline: null,
-      unpick: null,
-      loaded: false,
-      stale: false,
-      backdrop: false,
-      fading: null,
-    };
-  }
-
-  /** The lowest and highest elevation in the part of an elevation tile a tile shows */
-  function rangeOf(data: ElevationTile, part: Entry['imagePart']): [number, number] {
-    let min = Infinity;
-    let max = -Infinity;
-    for (let j = 0; j <= 16; j++) {
-      for (let i = 0; i <= 16; i++) {
-        const m = sampleElevation(
-          data,
-          part.u0 + (i / 16) * part.size,
-          part.v0 + (j / 16) * part.size
-        );
-        if (m < min) min = m;
-        if (m > max) max = m;
-      }
-    }
-    return [min, max];
   }
 
   /**
@@ -766,37 +695,44 @@
    */
   function standIn(tile: Tile, withElevation: boolean) {
     if (disableCache) return null;
-    const found = <T,>(deepest: number, peek: (part: Entry['imagePart']) => T | undefined) => {
+    const found = <T,>(deepest: number, peek: (part: AncestorPart) => T | undefined, reach = 6) => {
       const top = Math.min(tile[2], deepest);
-      for (let z = top; z >= Math.max(0, top - 6); z--) {
+      for (let z = top; z >= Math.max(0, top - reach); z--) {
         const part = ancestor(tile, z);
         const value = peek(part);
         if (value) return { part, value };
       }
       return null;
     };
-    const image = found(maxZoom, (part) => peekTileImage(url(...part.tile)));
+    // Over terrain, from any ancestor's image (at the least, the backdrop's): blurry for a moment,
+    // but at its own height, rather than leaving the backdrop sunk beneath its neighbors to show
+    const image = found(
+      imageMaxZoom,
+      (part) => peekImage(imageUrl(...part.tile)),
+      withElevation ? Infinity : 6
+    );
     if (!image) return null;
     const terrain = withElevation
-      ? found(elevationZoom(tile), (part) =>
-          peekElevationTile(elevation!(...part.tile), elevationEncoding)
-        )
+      ? found(elevation.zoomOf(tile), (part) => elevation.peek(part.tile))
       : null;
     if (withElevation && !terrain) return null;
+    const from = image.part.tile;
+    const imageKey = imageUrl(...from);
+    // A vector tile's drawn again for its part of it, rather than its lines enlarged with it
+    const drawn = vector && from[2] < tile[2] ? vectorTiles?.standIn(tile, from) : null;
     return {
-      image: image.value,
-      imageKey: url(...image.part.tile),
-      imagePart: image.part,
+      image: drawn ?? image.value,
+      imageKey: drawn ? `${imageKey} for ${tile.join('/')}` : imageKey,
+      imagePart: drawn ? ancestor(tile, tile[2]) : image.part,
+      imageZoom: from[2],
       elevation: terrain
-        ? { data: terrain.value, part: terrain.part, range: rangeOf(terrain.value, terrain.part) }
+        ? {
+            data: terrain.value,
+            part: terrain.part,
+            range: elevationRange(terrain.value, terrain.part),
+          }
         : null,
     };
-  }
-
-  /** Whether `a` and `b` share any ground (one is the other, or within it) */
-  function overlaps(a: Tile, b: Tile) {
-    const z = Math.min(a[2], b[2]);
-    return a[0] >> (a[2] - z) === b[0] >> (b[2] - z) && a[1] >> (a[2] - z) === b[1] >> (b[2] - z);
   }
 
   let sweepTimer: ReturnType<typeof setTimeout> | undefined;
@@ -810,9 +746,9 @@
     const wanted = [...entries.values()].filter((e) => !e.stale && !e.backdrop);
     for (const [key, entry] of [...entries]) {
       if (!entry.stale) continue;
-      const from = entry.imagePart.tile[2];
+      const from = entry.imageZoom;
       const covered = (e: Entry) =>
-        e.fading == null && (e.loaded || (!!e.mesh && e.imagePart.tile[2] >= from));
+        e.fading == null && (e.loaded || (!!e.mesh && e.imageZoom >= from));
       if (now || wanted.every((e) => !overlaps(e.tile, entry.tile) || covered(e)))
         remove(key, entry);
     }
@@ -862,18 +798,13 @@
     scene.invalidate();
   }
 
-  /** What the projection does, rather than which object it is (one can be made again the same) */
-  const projectionKey = $derived.by(() => {
-    const p = ctx.geo.projection as any;
-    if (!p) return '';
-    return JSON.stringify([p.scale?.(), p.translate?.(), p.rotate?.(), p.center?.()]);
-  });
-
   // Built again when what places them changes: the projection, the globe, and (when heights
   // aren't in meters) the `z` scale
   $effect(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    [projectionKey, sphere, segments, ctx.view, debug, inMeters, inMeters ? null : ctx.zScale];
+    [map.projectionKey, map.sphere, segments, ctx.view, debug, map.inMeters];
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    map.inMeters || ctx.zScale;
     untrack(() => {
       for (const entry of entries.values()) if (entry.mesh) draw(entry);
     });
@@ -882,7 +813,7 @@
   // In meters, a new `z` scale only rescales them
   $effect(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    heightScale;
+    map.heightScale;
     untrack(() => {
       for (const entry of entries.values()) fit(entry);
     });
@@ -905,7 +836,7 @@
   const zExtent = $derived.by((): [number, number] | null => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     version;
-    const key = `${projectionKey} ${elevation ? untrack(() => elevation!(0, 0, 0)) : ''}`;
+    const key = `${map.projectionKey} ${elevation.url ? untrack(() => elevation.url!(0, 0, 0)) : ''}`;
     if (key !== widestFor) [widest, widestFor] = [null, key];
     let min = widest?.[0] ?? Infinity;
     let max = widest?.[1] ?? -Infinity;
@@ -922,7 +853,7 @@
   /** How far (in meters) the backdrop's terrain sinks beneath the tiles': a twentieth of its rise */
   const backdropSink = $derived.by(() => {
     const [low, high] = (ctx.zDomain ?? [0, 0]).map(Number);
-    return elevation && high > low ? (high - low) / 20 : 0;
+    return elevation.url && high > low ? (high - low) / 20 : 0;
   });
   $effect(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
@@ -937,7 +868,7 @@
     kind: 'mark',
     // Something from the start (a chart only follows marks with something to say when they
     // mount), with elevation to load
-    markInfo: () => ({ zExtent: elevation ? (zExtent ?? [0, 0]) : undefined }),
+    markInfo: () => ({ zExtent: elevation.url ? (zExtent ?? [0, 0]) : undefined }),
   });
 
   // Each tile labeled with its zoom / column / row, for `debug`
@@ -945,7 +876,7 @@
     if (!debug) return;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     version;
-    const place = placer(ctx, sphere);
+    const place = map.placer();
     const labels: SceneLabel[] = tiles.map(([x, y, z]) => {
       const [px, up, py] = place(tileLongitude(x + 0.5, z), tileLatitude(y + 0.5, z), 2);
       return {
@@ -960,16 +891,43 @@
     return scene.addLabels(labels);
   });
 
-  /** Let the pointer pick a tile for the tooltip: the longitude / latitude under it, and its elevation */
+  /** Its `GeoTileLayer`s showing the tooltip for, or clicked on, the feature under the pointer */
+  const pointedLayers = $derived(
+    vector ? layerProps.map((p) => p()).filter((p) => (p.tooltip || p.onclick) && p.z == null) : []
+  );
+  /** Whether the pointer picks the tiles: for `tooltip`, or a layer's features */
+  const pickable = $derived(tooltip || pointedLayers.length > 0);
+  /** Each feature picked, and the layer it was picked from */
+  const pickedFrom = new WeakMap<VectorTileFeature, GeoTileLayerProps>();
+
+  /**
+   * Let the pointer pick a tile: for the tooltip, the longitude / latitude under it, and its
+   * elevation, or a `GeoTileLayer`'s feature there
+   */
   function pick(entry: Entry) {
     return scene.addPickable({
       object: entry.mesh!,
+      tooltip: () => tooltip || pointedLayers.some((props) => props.tooltip),
+      events: () =>
+        pointedLayers.length
+          ? {
+              onclick: (e, { data }) => pickedFrom.get(data)?.onclick?.(e, data),
+            }
+          : undefined,
       datum: (hit) => {
         const point = scene.toChart(hit.point);
-        const [longitude, latitude] = sphere
-          ? sphere.fromScene([point.x, point.z, point.y])
+        const [longitude, latitude] = map.sphere
+          ? map.sphere.fromScene([point.x, point.z, point.y])
           : (ctx.geo.projection?.invert?.([point.x, point.y]) ?? [NaN, NaN]);
         if (!Number.isFinite(longitude)) return undefined;
+        const found = pointedLayers.length
+          ? vectorTiles?.featureAt(entry.tile, longitude, latitude, pointedLayers)
+          : undefined;
+        if (found) {
+          pickedFrom.set(found.feature, found.props);
+          return found.feature;
+        }
+        if (!tooltip) return undefined;
         let meters: number | undefined;
         if (entry.elevation && hit.uv) {
           // Where in the tile it hit, from its image coordinates
@@ -979,14 +937,15 @@
           const { data, part } = entry.elevation;
           meters = sampleElevation(data, part.u0 + u * part.size, part.v0 + v * part.size);
         }
-        return { longitude, latitude, elevation: meters, tile: entry.tile };
+        const [x, y, z] = entry.tile;
+        return { longitude, latitude, elevation: meters, tile: [wrapTileColumn(x, z), y, z] };
       },
     });
   }
 
-  // Tiles drawn before `tooltip` was turned on (or off)
+  // Tiles drawn before `tooltip` (or a layer's) was turned on (or off)
   $effect(() => {
-    const on = tooltip;
+    const on = pickable;
     untrack(() => {
       for (const entry of entries.values()) {
         entry.unpick?.();
@@ -997,15 +956,42 @@
 
   $effect(() => () => {
     clearTimeout(sweepTimer);
-    clearTimeout(lookTimer);
     cancelAnimationFrame(fadeFrame);
+    // (Nor are those still loading, or ahead, drawn for no one)
+    aheadWanted = new Set();
     for (const [key, entry] of [...entries]) remove(key, entry);
+    terrain.dispose();
+    materials.dispose();
     layer.remove(group);
-    outlineMaterial.dispose();
+    outlineMaterial?.dispose();
     scene.invalidate();
   });
 </script>
 
+{#if styled && vectorTiles}
+  <!-- The style's names, and areas standing up: loaded with the vector tiles' code -->
+  {#await Promise.all( [import('../GeoTileLabels/GeoTileLabels.webgl.svelte'), import('../GeoTileLayer/GeoTileLayer.webgl.svelte'), import('./GeoTileLabelsZooms.svelte')] ) then [{ default: GeoTileLabels }, { default: GeoTileLayer }, { default: GeoTileLabelsZooms }]}
+    {#each vectorTiles.standingLayers as standingLayer (standingLayer.id)}
+      <GeoTileLayer {...standingLayer.props} />
+    {/each}
+    {#each vectorTiles.styleLayers as styleLayer (styleLayer.id)}
+      {#if styleLayer.kind === 'labels'}
+        <!-- (Those off at the zoom kept in their place, labeling nothing, so their order holds) -->
+        <GeoTileLabelsZooms minzoom={styleLayer.minzoom} maxzoom={styleLayer.maxzoom}>
+          <GeoTileLabels
+            {...styleLayer.props}
+            layer={styleLayer.drawn ? styleLayer.props.layer : none}
+          />
+        </GeoTileLabelsZooms>
+      {/if}
+    {/each}
+  {/await}
+{/if}
 {#if children}
-  {@render children({ tiles })}
+  {@render children({ tiles, zoom })}
+{:else if vector && !style}
+  <!-- Places' and streets' names over all, as the core `GeoTile`'s look: loaded with the vector tiles' code -->
+  {#await import('../GeoTileLabels/GeoTileLabels.webgl.svelte') then { default: GeoTileLabels }}
+    <GeoTileLabels {...geoTileLook.labels} />
+  {/await}
 {/if}

@@ -17,11 +17,15 @@ export * from 'layerchart/force';
 export { Legend, Tooltip, orthographic, perspective } from 'layerchart';
 // LayerChart's contexts and layouts, which draw nothing themselves but hand their children data
 // (for the marks here to draw), and its legends drawn beside the layer
-export { Bounds, ChartGroup, CircleLegend, Dodge, Point } from 'layerchart';
+export { Attribution, Bounds, ChartGroup, CircleLegend, Cluster, Dodge, Point } from 'layerchart';
 export type {
+  AttributionCredit,
+  AttributionCredits,
+  AttributionProps,
   BoundsProps,
   ChartGroupProps,
   CircleLegendProps,
+  ClusterProps,
   DodgeProps,
   PointProps,
 } from 'layerchart';
@@ -91,6 +95,8 @@ export { default as Raster } from './components/Raster/Raster.svelte';
 export type { RasterProps } from './components/Raster/Raster.svelte';
 export { default as Contour } from './components/Contour/Contour.svelte';
 export type { ContourProps } from './components/Contour/Contour.svelte';
+export { default as Camera } from './components/Camera/Camera.svelte';
+export type { CameraProps, CameraView } from './components/Camera/Camera.svelte';
 export { default as Light } from './components/Light/Light.svelte';
 export type { LightProps } from './components/Light/Light.svelte';
 export { default as GeoPath } from './components/GeoPath/GeoPath.svelte';
@@ -128,6 +134,10 @@ export { default as Vector } from './components/Vector/Vector.svelte';
 export type { VectorProps } from './components/Vector/Vector.svelte';
 export { default as GeoTile } from './components/GeoTile/GeoTile.svelte';
 export type { GeoTileElevation, GeoTileProps } from './components/GeoTile/GeoTile.svelte';
+export { default as GeoTileLayer } from './components/GeoTileLayer/GeoTileLayer.svelte';
+export type { GeoTileLayerProps } from './components/GeoTileLayer/GeoTileLayer.svelte';
+export { default as GeoTileLabels } from './components/GeoTileLabels/GeoTileLabels.svelte';
+export type { GeoTileLabelsProps } from './components/GeoTileLabels/GeoTileLabels.svelte';
 export { default as GeoRaster } from './components/GeoRaster/GeoRaster.svelte';
 export type { GeoRasterProps } from './components/GeoRaster/GeoRaster.svelte';
 

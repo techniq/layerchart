@@ -89,6 +89,10 @@ function exampleLayers(
 ): string[] {
 	const key = `${slug}/${example.name}`;
 	if (nativeWebGLExamples.has(key)) return ['webgl'];
-	const layers = intersectExampleLayers(example.components ?? [], componentLayers[component] ?? []);
+	const layers = intersectExampleLayers(
+		example.components ?? [],
+		componentLayers[component] ?? [],
+		component
+	);
 	return key in webglExamples ? [...layers, 'webgl'] : layers;
 }

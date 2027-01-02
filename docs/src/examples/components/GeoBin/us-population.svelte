@@ -42,7 +42,7 @@
 	y={(d) => d[1]}
 	cScale={scaleSequentialLog((t) => interpolateViridis(1 - t))}
 	cDomain={[100, max(cells, (d) => d[2])!]}
-	geo={{ projection: geoAlbers, fitGeojson: states }}
+	geo={{ projection: geoAlbers, domain: states }}
 	padding={{ top: 56 }}
 	height={560}
 >

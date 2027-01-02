@@ -67,13 +67,6 @@
       "line": "<WebGL>"
     },
     {
-      "example": "globe-tiles-3d",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles-3d",
-      "lineNumber": 100,
-      "line": "<WebGL>"
-    },
-    {
       "example": "planets-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/planets-3d",
@@ -92,13 +85,6 @@
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/terrain-3d",
       "lineNumber": 200,
-      "line": "<WebGL>"
-    },
-    {
-      "example": "globe-3d",
-      "component": "GeoTile",
-      "path": "/docs/components/GeoTile/globe-3d",
-      "lineNumber": 30,
       "line": "<WebGL>"
     },
     {

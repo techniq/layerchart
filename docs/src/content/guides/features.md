@@ -24,7 +24,7 @@ Each chart can use multiple layers which can be of different types, allowing you
 - Radial/polar charts ([Arc](/docs/components/ArcChart), [Area](/docs/components/AreaChart/radial), [Bar](/docs/examples?filter=radial&category=BarChart), [Line](/docs/components/LineChart/large-radial-series), [Radar](/docs/examples?filter=radar), [Pie](/docs/components/PieChart))
 - Hierarchical ([Pack](/docs/components/Pack), [Partition](/docs/components/Partition), [Tree](/docs/components/Tree), [Treemap](/docs/components/Treemap))
 - Graph ([Dagre](/docs/components/Dagre), [Force](/docs/components/ForceSimulation), [Sankey](/docs/components/Sankey))
-- Geo ([Choropleth](/docs/components/GeoPath/choropleth), [Spike](/docs/components/GeoPath/spike-map), [Bubble](/docs/components/GeoPath/bubble-map), [Point](/docs/components/GeoPoint), [Globe](/docs/examples?filter=globe))
+- Geo ([Choropleth](/docs/components/GeoPath/choropleth), [Spike](/docs/components/GeoPath/spike-map), [Bubble](/docs/components/GeoPath/bubble-map), [Point](/docs/components/Circle/us-airports), [Globe](/docs/examples?filter=globe))
 - [Calendar](/docs/components/Calendar)
 - see [examples](/docs/examples) for more
 

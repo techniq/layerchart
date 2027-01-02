@@ -88,7 +88,7 @@
 	{data}
 	x="longitude"
 	y="latitude"
-	geo={{ projection, fitGeojson: { type: 'Sphere' } }}
+	geo={{ projection, domain: { type: 'Sphere' } }}
 	height={500}
 >
 	<Layer>

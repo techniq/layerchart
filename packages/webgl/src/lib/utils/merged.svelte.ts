@@ -29,6 +29,7 @@ import {
   shadeTriangles,
   useLineAlphas,
 } from './paint.svelte.js';
+import { shadowLines } from './lines.js';
 
 /** One shape of a mark drawn as a single merged mesh: its geometry, outlines, and colors */
 export type MergedItem = {
@@ -38,7 +39,7 @@ export type MergedItem = {
   fill: string | null;
   /** An already resolved fill (linear RGB and alpha), in place of `fill` (ex. while easing) */
   fillColor?: [r: number, g: number, b: number, a: number];
-  /** Outline polylines, in the scene's axes, drawn in `stroke` */
+  /** Outline polylines, in the scene's axes, drawn in `stroke` (not with none, or `'none'`) */
   lines?: number[][];
   stroke?: string | null;
 };
@@ -65,6 +66,11 @@ type MergedOptions = {
    * trail's overlapping pieces, translucent): for a mark whose shapes are one path's
    */
   once?: boolean;
+  /**
+   * Whether it's laid onto the ground (ex. a `GeoTile`'s terrain) rather than drawn in the scene,
+   * while there's ground: for flat shapes without heights of their own, in a 3D view
+   */
+  drape?: () => boolean;
 };
 
 const highlight = new Color(0xffffff);
@@ -89,6 +95,7 @@ export function createMerged({
   behind,
   dash,
   once,
+  drape,
 }: MergedOptions) {
   const ctx = getChartContext();
   const scene = getSceneContext();
@@ -96,6 +103,7 @@ export function createMerged({
   const inGroup = groupOpacity();
   /** Its objects, stacked with other marks' in the order they're declared */
   const layer = scene.layer();
+  if (drape) scene.drape(layer, drape);
 
   const material = new MeshLambertMaterial({
     vertexColors: true,
@@ -207,8 +215,9 @@ export function createMerged({
       if (!shaded) for (let v = 0; v < count; v++) colors.push(...color);
       spans.push({ d: item.d, start, count, color, shaded });
 
-      const strokePaint = item.lines?.length ? paintOf(scene, item.stroke) : null;
-      const stroke = item.stroke && !strokePaint ? scene.color(item.stroke) : null;
+      const outlined = item.lines?.length && item.stroke && item.stroke !== 'none';
+      const strokePaint = outlined ? paintOf(scene, item.stroke) : null;
+      const stroke = outlined && !strokePaint ? scene.color(item.stroke!) : null;
       if (stroke && item.lines) {
         strokeAlpha ??= stroke.opacity;
         runs.push({ start: linePositions.length / 6, alpha: stroke.opacity });
@@ -268,6 +277,7 @@ export function createMerged({
     lines.geometry.dispose();
     lines.geometry = lineGeometry;
     lines.visible = linePositions.length > 0;
+    untrack(shadeLines);
     // Along each outline, for its dashes
     if (lineMaterial.dashed && linePositions.length) lines.computeLineDistances();
     lineMaterial.opacity = (strokeAlpha ?? 1) * (lineOpacity?.() ?? 1) * inGroup();
@@ -294,6 +304,18 @@ export function createMerged({
     lineMaterial.linewidth = strokeWidth();
     scene.invalidate();
   });
+
+  /**
+   * In a `Light`'s shadows, as dark as the faces they outline (none without a fill): made ready
+   * only once it casts any
+   */
+  function shadeLines() {
+    if (!scene.shadows || !lines.visible) return;
+    lines.receiveShadow = mesh.geometry.getAttribute('position')?.count > 0;
+    if (lines.receiveShadow) shadowLines(lineMaterial);
+    scene.invalidate();
+  }
+  $effect(shadeLines);
 
   // Dashes, as an SVG `stroke-dasharray` (the first dash and gap), the same on screen at any depth
   if (dash) {

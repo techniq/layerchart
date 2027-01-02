@@ -70,7 +70,7 @@
 		// Round the globe to the south pole; a flat map stops edge on
 		tiltExtent: [0, selected === 'globe' ? 180 : 90]
 	}}
-	geo={projection ? { projection, fitGeojson: { type: 'Sphere' } } : undefined}
+	geo={projection ? { projection, domain: { type: 'Sphere' } } : undefined}
 	cScale={tints}
 	cDomain={domain}
 	zDomain={[-11000, 9000]}

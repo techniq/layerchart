@@ -73,7 +73,7 @@
 
 <!-- Each county's pin stands as tall as its population.  Drag to rotate, and hold shift to zoom. -->
 <Chart
-	geo={{ projection: geoIdentity as unknown as () => GeoProjection, fitGeojson: states }}
+	geo={{ projection: geoIdentity as unknown as () => GeoProjection, domain: states }}
 	zDomain={[0, largest.population]}
 	zRange={[0, 120]}
 	view={view === 'perspective' ? perspective(angles) : isometric(angles)}

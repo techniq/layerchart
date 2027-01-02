@@ -1,0 +1,48 @@
+<script lang="ts">
+	import { geoMercator } from 'd3-geo';
+	import { Attribution, Chart, Layer } from 'layerchart';
+	import { GeoTile, GeoTileLabels, GeoTileLayer, type VectorTileFeature } from 'layerchart/geo';
+	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
+
+	// OpenMapTiles' points of interest of these classes, by how each is shown
+	const fills: Record<string, string> = {
+		park: '#15803d',
+		garden: '#15803d',
+		museum: '#7c3aed',
+		attraction: '#c2410c',
+		stadium: '#c2410c'
+	};
+	const fillOf = (f: VectorTileFeature) => fills[f.properties.class as string];
+</script>
+
+<!-- OpenFreeMap's vector tiles (free, no key), from its TileJSON -->
+<Chart
+	geo={{
+		projection: geoMercator,
+		domain: [
+			[-122.478, 37.765],
+			[-122.452, 37.775]
+		]
+	}}
+	transform={{ mode: 'projection', scrollMode: 'scale' }}
+	clip
+	height={600}
+>
+	<TransformControls />
+	<Attribution />
+	<Layer>
+		<GeoTile url="https://tiles.openfreemap.org/planet" format="mvt" tileSize={512}>
+			<GeoTileLayer layer={['landcover', 'park']} class="fill-green-500/15" />
+			<GeoTileLayer layer="water" filter={(f) => f.type === 'Polygon'} class="fill-sky-400/40" />
+			<GeoTileLayer layer="transportation" class="stroke-surface-content/20" />
+			<!-- Places over the points of interest: a lower `rank` first in each -->
+			<GeoTileLabels
+				layer={['place', 'poi']}
+				filter={(f) => !!f.properties.name && (f.layer === 'place' || !!fillOf(f))}
+				priority={(f) => (f.layer === 'place' ? 1000 : 0) - Number(f.properties.rank ?? 0)}
+				fill={(f) => (f.layer === 'poi' ? fillOf(f) : undefined)}
+				fontSize={11}
+			/>
+		</GeoTile>
+	</Layer>
+</Chart>

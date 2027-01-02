@@ -55,8 +55,14 @@
   import { getChartContext } from 'layerchart';
   import { elementAttributes } from 'layerchart/utils/attributes';
 
-  import { SceneState, setSceneContext, type SceneMarker } from '../../contexts/scene.svelte.js';
+  import {
+    SceneState,
+    setSceneContext,
+    type SceneLabel,
+    type SceneMarker,
+  } from '../../contexts/scene.svelte.js';
   import { ColorResolver } from '../../utils/color.js';
+  import PathLabel from './PathLabel.svelte';
   import WebGLSetup from './WebGLSetup.svelte';
 
   /**
@@ -84,6 +90,15 @@
   }: WebGLProps = $props();
 
   const sceneState = setSceneContext(new SceneState());
+
+  const along = (label: SceneLabel) => label.path != null;
+  /** Its labels' sets, those along a path apart (a set without any as it is) */
+  const pathLabels = $derived(
+    sceneState.labelSets.filter((set) => set.some(along)).map((set) => set.filter(along))
+  );
+  const pointLabels = $derived(
+    sceneState.labelSets.map((set) => (set.some(along) ? set.filter((l) => !along(l)) : set))
+  );
 
   /** `color` at `opacity` (a label's letters or halo), as it is without one */
   function alpha(color: string, opacity: number | undefined) {
@@ -238,11 +253,21 @@
     {/each}
   </svg>
 
+  {#if pathLabels.length}
+    <svg class="lc-webgl-path-labels">
+      {#each pathLabels as labels}
+        {#each labels as label (label.key)}
+          <PathLabel {label} />
+        {/each}
+      {/each}
+    </svg>
+  {/if}
+
   <div class="lc-webgl-labels">
-    {#each sceneState.labelSets as labels}
+    {#each pointLabels as labels}
       {#each labels as label (label.key)}
-        {@const point = sceneState.project(label.x, label.y, label.z)}
-        {#if point && !(label.clip && sceneState.clipped(label.x, label.y))}
+        {@const point = label.screen ?? sceneState.project(label.x, label.y, label.z)}
+        {#if point && (label.screen || !(label.clip && sceneState.clipped(label.x, label.y)))}
           {@const anchors = { start: 0, middle: -50, end: -100 }}
           {@const shift = sceneState.outwardShift(label) ?? {
             x: anchors[label.textAnchor ?? 'middle'],
@@ -250,15 +275,21 @@
             dx: 0,
             dy: 0,
           }}
-          {@const scale = label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1}
+          {@const scale =
+            (label.zooms ? sceneState.labelScale(label.x, label.y, label.z) : 1) *
+            (label.scale ?? 1)}
           <!-- Grown about its point, offsets and all, as an `Svg` layer's text is -->
           <div
             class={['lc-webgl-label', label.class]}
+            style={label.style}
             style:transform="translate({point.x}px, {point.y}px){scale === 1
               ? ''
-              : ` scale(${scale})`} translate({(label.dx ?? 0) + shift.dx}px, {(label.dy ?? 0) +
-              shift.dy}px) translate({shift.x}%, {shift.y}%)"
+              : ` scale(${scale})`}{label.rotate ? ` rotate(${label.rotate}deg)` : ''} translate({(label.dx ??
+              0) + shift.dx}px, {(label.dy ?? 0) + shift.dy}px) translate({shift.x}%, {shift.y}%)"
             style:max-width={label.width ? `${label.width}px` : undefined}
+            style:font-size={typeof label.fontSize === 'number'
+              ? `${label.fontSize}px`
+              : label.fontSize}
             style:color={label.color}
             style:-webkit-text-stroke={label.stroke
               ? `${label.strokeWidth ?? 1}px ${alpha(label.stroke, label.strokeOpacity)}`
@@ -268,9 +299,22 @@
               : alpha('currentColor', label.fillOpacity)}
             style:opacity={label.opacity}
             style:paint-order={label.stroke ? 'stroke fill' : undefined}
-            style:white-space={label.width ? 'normal' : undefined}
+            style:white-space={label.width
+              ? 'normal'
+              : label.text.includes('\n')
+                ? 'pre'
+                : undefined}
           >
-            {label.text}
+            {#if label.image}
+              <img
+                src={label.image.href}
+                width={label.image.width}
+                height={label.image.height}
+                alt=""
+              />
+            {:else}
+              {label.text}
+            {/if}
           </div>
         {/if}
       {/each}
@@ -311,6 +355,24 @@
       inset: 0;
       overflow: hidden;
       pointer-events: none;
+    }
+
+    :where(.lc-webgl-path-labels) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      /* Halos behind the letters, which are the color of the scene's other labels */
+      fill: currentColor;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+
+    :where(.lc-webgl-label img) {
+      display: block;
+      max-width: none;
     }
 
     :where(.lc-webgl-label) {

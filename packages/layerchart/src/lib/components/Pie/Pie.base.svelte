@@ -15,6 +15,7 @@
   let {
     Arc,
     data,
+    value,
     range,
     startAngle,
     endAngle,
@@ -34,6 +35,7 @@
     () =>
       ({
         data,
+        value,
         range,
         startAngle,
         endAngle,

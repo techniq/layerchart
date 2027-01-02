@@ -1,6 +1,8 @@
 import type { SVGAttributes } from 'svelte/elements';
 import { SvelteMap } from 'svelte/reactivity';
 import type { Without } from '$lib/utils/types.js';
+import { tileImageSrc } from '$lib/utils/tile.svelte.js';
+import { loadError } from '$lib/utils/tileIdle.svelte.js';
 
 /** A tile's image: to draw on canvas, and as a data URI for SVG (kept with the chart's markup) */
 export type LoadedTile = { image: HTMLImageElement; href: string };
@@ -17,6 +19,31 @@ export const tileCache = new Map<string, Promise<LoadedTile>>();
  */
 export const loadedTiles = new SvelteMap<string, LoadedTile>();
 
+/** Tiles that couldn't be loaded last they were tried, by URL, and why */
+const failedTiles = new Map<string, Error>();
+function failTile(url: string, error: unknown) {
+  failedTiles.set(url, loadError(error, `tile ${url}`));
+  if (failedTiles.size > cacheSize) failedTiles.delete(failedTiles.keys().next().value!);
+}
+
+/** Images loading each time they're drawn (with `disableCache`), by URL */
+const uncachedTiles = new Set<string>();
+
+/** Note an image loading for a tile with `disableCache`, or that it's `loaded`, or `failed` to */
+export function trackUncachedTile(url: string, state: 'loading' | 'loaded' | 'failed') {
+  failedTiles.delete(url);
+  if (state === 'loading') uncachedTiles.add(url);
+  else uncachedTiles.delete(url);
+  if (state === 'failed') failTile(url, null);
+}
+
+/** Whether a tile's image is on its way */
+export const tileLoading = (url: string) =>
+  uncachedTiles.has(url) || (tileCache.has(url) && !loadedTiles.has(url));
+
+/** Why a tile's image couldn't be loaded, if it couldn't */
+export const tileError = (url: string) => failedTiles.get(url);
+
 /** A tile's image, from those loaded before when it can be */
 export function loadTile(url: string): Promise<LoadedTile> {
   let promise = tileCache.get(url);
@@ -26,6 +53,7 @@ export function loadTile(url: string): Promise<LoadedTile> {
     tileCache.set(url, promise);
     return promise;
   }
+  failedTiles.delete(url);
   promise = new Promise<LoadedTile>((resolve, reject) => {
     const image = new Image();
     image.crossOrigin = 'anonymous';
@@ -39,12 +67,18 @@ export function loadTile(url: string): Promise<LoadedTile> {
       if (tileCache.get(url) === promise) loadedTiles.set(url, tile);
       resolve(tile);
     };
-    image.onerror = (error) => {
+    const failed = (error: unknown) => {
       // Forgotten, so it's tried again later
       if (tileCache.get(url) === promise) tileCache.delete(url);
+      failTile(url, error);
       reject(error);
     };
-    image.src = url;
+    image.onerror = failed;
+    // Its URL, or its `load`ed bytes
+    tileImageSrc(url).then(({ src, revoke }) => {
+      if (revoke) image.addEventListener('load', revoke, { once: true });
+      image.src = src;
+    }, failed);
   });
   tileCache.set(url, promise);
   while (tileCache.size > cacheSize) {

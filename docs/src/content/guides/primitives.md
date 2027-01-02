@@ -278,7 +278,7 @@ When a primitive is placed inside a `Chart` with the `geo` prop, positional x/y 
 	rRange={[2, 20]}
 	c="region"
 	cRange={['steelblue', 'coral']}
-	geo={{ projection: geoNaturalEarth1, fitGeojson: geojson }}
+	geo={{ projection: geoNaturalEarth1, domain: geojson }}
 >
 	<Svg>
 		<GeoPath {geojson} class="fill-surface-200 stroke-surface-content/20" />
@@ -304,7 +304,7 @@ When a primitive is placed inside a `Chart` with the `geo` prop, positional x/y 
 ### Example: Airports on a Globe
 
 ```svelte
-<Chart data={airports} geo={{ projection: geoOrthographic, fitGeojson: geojson }}>
+<Chart data={airports} geo={{ projection: geoOrthographic, domain: geojson }}>
 	<Svg>
 		<GeoPath {geojson} class="fill-surface-200 stroke-surface-content/20" />
 		<Circle cx="longitude" cy="latitude" r={2} class="fill-primary" />
@@ -323,7 +323,7 @@ Each airport's `longitude` and `latitude` properties are projected through the g
 	data={voyageData}
 	x="longitude"
 	y="latitude"
-	geo={{ projection: geoNaturalEarth1, fitGeojson: geojson }}
+	geo={{ projection: geoNaturalEarth1, domain: geojson }}
 >
 	<Svg>
 		<GeoPath {geojson} class="fill-surface-200 stroke-surface-content/20" />

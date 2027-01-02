@@ -143,10 +143,11 @@ export const getTectonicPlates = prerender(async () => {
 	return data;
 });
 
-export const getEarthquakes = prerender(async () => {
+/** The USGS's earthquakes in a feed (ex. `2.5_week`: magnitude 2.5 and up, the last 7 days) */
+async function fetchEarthquakes(feed: string) {
 	const { fetch } = getRequestEvent();
 	const data = await fetch(
-		'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson'
+		`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/${feed}.geojson`
 	)
 		.then((r) => r.json())
 		.then((d: GeoJSON.FeatureCollection<null, { place: string; mag: number }>) =>
@@ -161,7 +162,11 @@ export const getEarthquakes = prerender(async () => {
 			})
 		);
 	return data;
-});
+}
+
+export const getEarthquakes = prerender(() => fetchEarthquakes('2.5_week'));
+
+export const getMonthEarthquakes = prerender(() => fetchEarthquakes('2.5_month'));
 
 export const getTimezones = prerender(async () => {
 	const { fetch } = getRequestEvent();
@@ -448,5 +453,19 @@ export const getLowerManhattanBuildings = prerender(async () => {
 		import('geojson').Polygon,
 		{ height: number | null; name: string | null }
 	>;
+	return data;
+});
+
+/**
+ * A drive across Amsterdam, from De Pijp to the Jordaan, as `[longitude, latitude]` along its streets.
+ *
+ * From OpenStreetMap (© OpenStreetMap contributors, ODbL), routed by OSRM's demo server.
+ */
+export const getDeliveryRoute = prerender(async () => {
+	const { fetch } = getRequestEvent();
+	const data = (await fetch('/data/examples/geo/delivery-route.json').then((r) => r.json())) as [
+		longitude: number,
+		latitude: number
+	][];
 	return data;
 });

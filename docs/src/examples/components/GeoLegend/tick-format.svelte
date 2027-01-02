@@ -14,7 +14,7 @@
 <Chart
 	geo={{
 		projection: geoNaturalEarth1,
-		fitGeojson: countries
+		domain: countries
 	}}
 	transform={{
 		mode: 'projection',

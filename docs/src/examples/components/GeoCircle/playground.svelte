@@ -58,7 +58,7 @@
 <Chart
 	geo={{
 		projection: config.projection,
-		fitGeojson: geojson
+		domain: geojson
 	}}
 	padding={defaultChartPadding({ left: 10, right: 10 })}
 	height={600}

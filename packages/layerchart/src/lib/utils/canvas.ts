@@ -33,7 +33,7 @@ const CANVAS_STYLES_ELEMENT_ID = '__layerchart_canvas_styles_id';
  * Parse an inline CSS style string into a StyleOptions object.
  * Converts kebab-case properties to camelCase (e.g., 'stroke-dasharray' -> 'strokeDasharray')
  */
-function parseStyleString(styleString: string | null | undefined): StyleOptions {
+export function parseStyleString(styleString: string | null | undefined): StyleOptions {
   if (!styleString) return {};
 
   const styles: Record<string, string> = {};
@@ -83,9 +83,11 @@ const supportedStyles = [
   'strokeWidth',
   'strokeDasharray',
   'opacity',
+  'fontStyle',
   'fontWeight',
   'fontSize',
   'fontFamily',
+  'letterSpacing',
   'textAnchor',
   'textAlign',
   'paintOrder',
@@ -167,6 +169,36 @@ export const getComputedStyles = memoize(_getComputedStyles, {
   },
 });
 
+/** Set the font (and letter spacing) text is drawn, and measured, in */
+export function setTextFont(
+  ctx: CanvasRenderingContext2D,
+  {
+    fontStyle,
+    fontWeight,
+    fontSize,
+    fontFamily,
+    letterSpacing,
+  }: Pick<
+    StyleOptions,
+    'fontStyle' | 'fontWeight' | 'fontSize' | 'fontFamily' | 'letterSpacing'
+  > = {}
+) {
+  // Built rather than using `computedStyles.font`, to fix/workaround `tabular-nums` returning `null`
+  ctx.font = [
+    fontStyle === 'normal' ? '' : fontStyle,
+    fontWeight,
+    fontSize || '10px',
+    fontFamily || 'sans-serif',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  // (After the font, as an `em` is its size.  Not in every browser, nor on the server)
+  if ('letterSpacing' in ctx) {
+    const spacing = !letterSpacing || letterSpacing === 'normal' ? '0px' : letterSpacing;
+    if (ctx.letterSpacing !== spacing) ctx.letterSpacing = spacing;
+  }
+}
+
 /** Render onto canvas context.  Supports CSS variables and classes by tranferring to hidden `<svg>` element before retrieval) */
 function render(
   ctx: CanvasRenderingContext2D,
@@ -234,17 +266,16 @@ function render(
   const paintOrder =
     resolvedStyles?.paintOrder === 'stroke' ? ['stroke', 'fill'] : ['fill', 'stroke'];
 
-  if (resolvedStyles?.opacity) {
-    ctx.globalAlpha *= Number(resolvedStyles?.opacity);
+  // (`0` too, ex. a label about to fade in, but not an empty one: a class's that sets none)
+  const opacity = resolvedStyles?.opacity;
+  if (opacity != null && String(opacity) !== '') {
+    ctx.globalAlpha *= Number(opacity);
   }
 
   // font/text properties can be expensive to set (not sure why), so only apply if needed (renderText())
   if (applyText) {
     // Text properties — use defaults for server-side rendering where computed styles aren't available
-    const fontSize = resolvedStyles.fontSize || '10px';
-    const fontFamily = resolvedStyles.fontFamily || 'sans-serif';
-    const fontWeight = resolvedStyles.fontWeight || '';
-    ctx.font = `${fontWeight} ${fontSize} ${fontFamily}`.trim(); // build string instead of using `computedStyles.font` to fix/workaround `tabular-nums` returning `null`
+    setTextFont(ctx, resolvedStyles);
 
     if (resolvedStyles.textAnchor === 'middle') {
       ctx.textAlign = 'center';
@@ -322,7 +353,6 @@ function render(
         const currentGlobalAlpha = ctx.globalAlpha;
 
         const strokeOpacity = Number(resolvedStyles?.strokeOpacity);
-        const opacity = Number(resolvedStyles?.opacity);
         if (!isNaN(strokeOpacity) && strokeOpacity !== 1) {
           ctx.globalAlpha *= strokeOpacity;
         }
@@ -351,18 +381,54 @@ export function renderPathData(
   pathData: string | null | undefined,
   styleOptions: ComputedStylesOptions = {}
 ) {
-  const path = new Path2D(pathData ?? '');
+  renderPath2D(ctx, new Path2D(pathData ?? ''), styleOptions, () => pathBox(pathData));
+}
 
+/**
+ * Render a `Path2D` onto canvas context, styled as `renderPathData()` does.  `box` is its bounding
+ * box, for gradient paints (else the canvas's).  `transform` places the path's own units (ex. a
+ * tile's) on the context, without copying the path, its lines' widths and dashes not scaled by it.
+ */
+export function renderPath2D(
+  ctx: CanvasRenderingContext2D,
+  path: Path2D,
+  styleOptions: ComputedStylesOptions = {},
+  box?: () => DOMMatrix | null,
+  transform?: DOMMatrix
+) {
+  // Through `transform`, with its lines as wide (and dashed) as they'd be without it
+  const placed = (draw: (ctx: CanvasRenderingContext2D) => void) =>
+    transform
+      ? (ctx: CanvasRenderingContext2D) => {
+          const scale = Math.sqrt(Math.abs(transform.a * transform.d - transform.b * transform.c));
+          ctx.save();
+          ctx.transform(
+            transform.a,
+            transform.b,
+            transform.c,
+            transform.d,
+            transform.e,
+            transform.f
+          );
+          if (scale > 0) {
+            ctx.lineWidth /= scale;
+            ctx.setLineDash(ctx.getLineDash().map((length) => length / scale));
+            ctx.lineDashOffset /= scale;
+          }
+          draw(ctx);
+          ctx.restore();
+        }
+      : draw;
   render(
     ctx,
     {
-      fill: (ctx) => ctx.fill(path),
-      stroke: (ctx) => ctx.stroke(path),
-      box: () => pathBox(pathData),
+      fill: placed((ctx) => ctx.fill(path)),
+      stroke: placed((ctx) => ctx.stroke(path)),
+      box,
       fillBox: (ctx, box) => {
         // The path drawn back where it was through the box's matrix
         const inBox = new Path2D();
-        inBox.addPath(path, box.inverse());
+        inBox.addPath(path, transform ? box.inverse().multiply(transform) : box.inverse());
         ctx.save();
         ctx.transform(box.a, box.b, box.c, box.d, box.e, box.f);
         ctx.fill(inBox);
@@ -399,6 +465,43 @@ export function renderText(
       { applyText: true }
     );
   }
+}
+
+/** A letter of text laid along a path: where its middle is, and the way it's turned (radians) */
+export type TextGlyph = { text: string; x: number; y: number; angle: number };
+
+/**
+ * Text laid letter by letter along a path (as an SVG `textPath`): each centered at its point and
+ * turned, on `baseline`.  Every letter's halo (stroke) is drawn before any letter, so one doesn't
+ * cut into the next.
+ */
+export function renderTextAlong(
+  ctx: CanvasRenderingContext2D,
+  glyphs: TextGlyph[],
+  baseline: CanvasTextBaseline,
+  styleOptions: ComputedStylesOptions = {}
+) {
+  if (!glyphs.length) return;
+  const each = (draw: (text: string) => void) => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = baseline;
+    for (const glyph of glyphs) {
+      ctx.save();
+      ctx.translate(glyph.x, glyph.y);
+      ctx.rotate(glyph.angle);
+      draw(glyph.text);
+      ctx.restore();
+    }
+  };
+  render(
+    ctx,
+    {
+      fill: (ctx) => each((text) => ctx.fillText(text, 0, 0)),
+      stroke: (ctx) => each((text) => ctx.strokeText(text, 0, 0)),
+    },
+    styleOptions,
+    { applyText: true }
+  );
 }
 
 export function renderRect(

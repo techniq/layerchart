@@ -1,3 +1,5 @@
+import { layerImages } from './layerImage.js';
+
 /**
  * SVG presentation and style properties that need to be inlined
  * to ensure correct rendering when the SVG is exported as an image
@@ -116,7 +118,10 @@ function drawSvgToCanvas(
   return new Promise<void>((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
+      ctx.save();
+      ctx.resetTransform();
       ctx.drawImage(img, 0, 0, pixelWidth, pixelHeight);
+      ctx.restore();
       URL.revokeObjectURL(url);
       resolve();
     };
@@ -160,12 +165,15 @@ export type ChartImageOptions = {
 };
 
 /**
- * Composite all SVG and Canvas layers within a chart container element into
- * an offscreen canvas and return the result as a `Blob`.
+ * Composite all SVG, Canvas, and WebGL layers within a chart container element
+ * into an offscreen canvas and return the result as a `Blob`.
  *
  * Layers are drawn in ascending z-index order (DOM order used as tiebreaker).
  * SVG layer styles (CSS variables, class-based colours, etc.) are inlined
  * before serialisation so the image renders correctly outside the DOM.
+ *
+ * A WebGL layer is only drawn while it's on screen, or nearly, so scroll it
+ * into view first.
  */
 export async function getChartImageBlob(
   container: HTMLElement,
@@ -176,11 +184,11 @@ export async function getChartImageBlob(
   // `pixelRatio: window.devicePixelRatio` (or higher) for retina-sharp output.
   const dpr = options.pixelRatio ?? 1;
 
-  // Find all SVG and Canvas layers within the container, sorted by z-index.
+  // Find all SVG, Canvas, and WebGL layers within the container, sorted by z-index.
   // The class-name selector implicitly excludes `.lc-hit-canvas`.
   const layers = Array.from(
-    container.querySelectorAll<SVGSVGElement | HTMLCanvasElement>(
-      '.lc-layout-svg, .lc-layout-canvas'
+    container.querySelectorAll<SVGSVGElement | HTMLCanvasElement | HTMLDivElement>(
+      '.lc-layout-svg, .lc-layout-canvas, .lc-layout-webgl'
     )
   ).sort((a, b) => {
     const aZ = parseFloat(window.getComputedStyle(a).zIndex) || 0;
@@ -209,21 +217,30 @@ export async function getChartImageBlob(
     ctx.fillRect(0, 0, pixelWidth, pixelHeight);
   }
 
+  const drawSvg = (svg: SVGSVGElement) =>
+    drawSvgToCanvas(svg, ctx, pixelWidth, pixelHeight, cssWidth, cssHeight);
+
   for (const layer of layers) {
     if (layer instanceof SVGElement) {
-      await drawSvgToCanvas(
-        layer as SVGSVGElement,
-        ctx,
-        pixelWidth,
-        pixelHeight,
-        cssWidth,
-        cssHeight
-      );
+      await drawSvg(layer as SVGSVGElement);
     } else if (layer instanceof HTMLCanvasElement) {
       // Canvas bitmaps are sized to `cssSize × window.devicePixelRatio`
       // (set by `scaleCanvas`). Map them to the requested output size so
       // the result matches `pixelRatio`.
       ctx.drawImage(layer, 0, 0, pixelWidth, pixelHeight);
+    } else {
+      const drawLayer = layerImages.get(layer);
+      if (!drawLayer) {
+        console.warn("getChartImageBlob: a `WebGL` layer isn't drawn while it's off screen");
+        continue;
+      }
+      ctx.save();
+      ctx.scale(pixelWidth / cssWidth, pixelHeight / cssHeight);
+      try {
+        await drawLayer({ ctx, drawSvg });
+      } finally {
+        ctx.restore();
+      }
     }
   }
 

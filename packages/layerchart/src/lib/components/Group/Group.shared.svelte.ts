@@ -86,7 +86,8 @@ export type GroupPropsWithoutHTML<In extends Transition = Transition> = {
   /** The opacity of the element. (0 to 1) */
   opacity?: number;
 
-  children?: Snippet;
+  /** What the group holds, given its row of data in data mode */
+  children?: Snippet<[{ data: any }]>;
 
   /**
    * A reference to the rendered DOM element, which could be

@@ -246,6 +246,11 @@ export type {
 } from './components/geo/GeoEdgeFade/GeoEdgeFade.shared.svelte.js';
 export { default as GeoTile } from './components/geo/GeoTile/GeoTile.canvas.svelte';
 export type { GeoTilePropsWithoutHTML } from './components/geo/GeoTile/GeoTile.shared.svelte.js';
+export { default as GeoTileLayer } from './components/geo/GeoTileLayer/GeoTileLayer.canvas.svelte';
+export type {
+  GeoTileLayerPropsWithoutHTML,
+  VectorTileFeature,
+} from './components/geo/GeoTileLayer/GeoTileLayer.shared.svelte.js';
 export { default as TileImage } from './components/geo/TileImage/TileImage.canvas.svelte';
 export type {
   TileImageProps,
@@ -276,6 +281,8 @@ export { default as Bounds } from './components/Bounds.svelte';
 export * from './components/Bounds.svelte';
 export { default as BrushContext } from './components/BrushContext.svelte';
 export * from './components/BrushContext.svelte';
+export { default as Attribution } from './components/Attribution/Attribution.svelte';
+export * from './components/Attribution/Attribution.svelte';
 export { default as CircleLegend } from './components/CircleLegend.svelte';
 export * from './components/CircleLegend.svelte';
 export { default as ColorRamp } from './components/ColorRamp.svelte';
@@ -316,6 +323,8 @@ export { default as Sankey } from './components/graph/Sankey.svelte';
 export * from './components/graph/Sankey.svelte';
 export { default as ForceSimulation } from './components/force/ForceSimulation.svelte';
 export * from './components/force/ForceSimulation.svelte';
+export { default as Cluster } from './components/Cluster/Cluster.svelte';
+export * from './components/Cluster/Cluster.svelte';
 export { default as Dodge } from './components/Dodge/Dodge.svelte';
 export * from './components/Dodge/Dodge.svelte';
 export { default as Waffle } from './components/Waffle/Waffle.svelte';

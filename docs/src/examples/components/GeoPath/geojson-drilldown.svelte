@@ -22,7 +22,7 @@
 	import type { GeometryCollection } from 'topojson-specification';
 	import { Breadcrumb, Button, CopyButton, Field, ToggleGroup, ToggleOption } from 'svelte-ux';
 
-	import { Chart, Layer, Tooltip } from 'layerchart';
+	import { Chart, Layer, Tooltip, type GeoDomain } from 'layerchart';
 	import { GeoPath, Graticule } from 'layerchart/geo';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import GeoPathProjectionControls from '$lib/components/controls/GeoPathProjectionControls.svelte';
@@ -159,28 +159,18 @@
 
 	/**
 	 * What to fit to zoom to `target` (or the world): itself on a globe, which turns to face it, else
-	 * points along its bounds
+	 * its bounds
 	 */
-	function fitTarget(target: Area | undefined): GeoPermissibleObjects {
+	function fitTarget(target: Area | undefined): GeoDomain {
 		if (globe) return target ?? { type: 'Sphere' };
 		const [[left, bottom], [right, top]] = geoBounds(
 			target ?? { type: 'FeatureCollection', features: groupings[grouping] }
 		);
 		const [south, north] = [Math.max(bottom, -maxLatitude), Math.min(top, maxLatitude)];
-		// Along each edge, as a projection can curve them
-		const steps = Array.from({ length: 21 }, (_, i) => i / 20);
-		return {
-			type: 'MultiPoint',
-			coordinates: steps.flatMap((t) => {
-				const [longitude, latitude] = [left + (right - left) * t, south + (north - south) * t];
-				return [
-					[longitude, south],
-					[longitude, north],
-					[left, latitude],
-					[right, latitude]
-				];
-			})
-		};
+		return [
+			[left, south],
+			[right, north]
+		];
 	}
 
 	/** Show what is inside the last of `areas`, once loaded — which the chart then zooms to */
@@ -256,7 +246,7 @@
 		projection: globe ? () => geoOrthographic().rotate([-longitude, -latitude]) : projection,
 		rotate: globe ? { yaw: -longitude, pitch: -latitude, roll: 0 } : undefined,
 		// Fitting to (or turning to face) something else zooms there, with the transform's `motion`
-		fitGeojson: fit
+		domain: fit
 	}}
 	transform={{
 		mode: 'projection',

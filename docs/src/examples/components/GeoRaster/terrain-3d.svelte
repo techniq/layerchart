@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Chart, GeoRaster, Light, Tooltip, WebGL, perspective } from '@layerchart/webgl';
+	import {
+		Attribution,
+		Chart,
+		GeoRaster,
+		Light,
+		Tooltip,
+		WebGL,
+		perspective
+	} from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import { RangeField, SelectField } from 'svelte-ux';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
@@ -181,7 +189,7 @@
 	padding={24}
 	view={perspective({ rotate: -20, tilt: 60, fov: 40 })}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
-	geo={{ projection: geoMercator, fitGeojson: area }}
+	geo={{ projection: geoMercator, domain: area }}
 	zDomain={terrain ? [terrain.low, terrain.high] : [0, 1]}
 	zRange={({ width, height }) => {
 		if (!terrain) return [0, 0];
@@ -211,6 +219,13 @@
 		{/if}
 	</WebGL>
 	<TransformContextControls />
+	<Attribution
+		credits={[
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' },
+			{ label: 'VersaTiles', href: 'https://versatiles.org' },
+			{ label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }
+		]}
+	/>
 
 	<Tooltip.Root>
 		{#snippet children({ data })}
@@ -222,14 +237,3 @@
 		{/snippet}
 	</Tooltip.Root>
 </Chart>
-
-<div class="text-xs text-surface-content/60 mt-1">
-	Elevation: <a href="https://registry.opendata.aws/terrain-tiles/" class="underline"
-		>AWS Terrain Tiles</a
-	>
-	· Imagery:
-	<a href="https://versatiles.org" class="underline">VersaTiles</a>,
-	<a href="https://www.openstreetmap.org/copyright" class="underline"
-		>© OpenStreetMap contributors</a
-	>
-</div>

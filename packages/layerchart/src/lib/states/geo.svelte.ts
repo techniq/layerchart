@@ -1,4 +1,5 @@
 import type { GeoProjection, GeoPermissibleObjects } from 'd3-geo';
+import { geoDomainObject, type GeoDomain } from '$lib/utils/geoDomain.js';
 import type { TransformState } from './transform.svelte.js';
 
 export type GeoStateProps = {
@@ -7,6 +8,12 @@ export type GeoStateProps = {
    * `projection={geoAlbersUsa}`.
    */
   projection?: () => GeoProjection;
+  /**
+   * The part of the world to fit the map to, as `xDomain` is the part of the data: its corners
+   * (`[[west, south], [east, north]]`), a `center` and `radius` in degrees, or GeoJSON.
+   */
+  domain?: GeoDomain;
+  /** GeoJSON to fit the map to, as `domain` also takes (and which is used over it) */
   fitGeojson?: GeoPermissibleObjects;
   /**
    * By default, the map fills to fit the $width and $height. If instead you want a
@@ -59,6 +66,11 @@ export class GeoState {
    */
   untransformedProjection: GeoProjection | undefined = $derived.by(() => this.#build(false));
 
+  /** What the map is fitted to: `domain` as GeoJSON, else `fitGeojson` */
+  fitted: GeoPermissibleObjects | undefined = $derived(
+    this.props.domain ? geoDomainObject(this.props.domain) : this.props.fitGeojson
+  );
+
   /** The projection from its props, and with `transformed` the `projection` transform on top */
   #build(transformed: boolean) {
     if (!this.props.projection) return undefined;
@@ -66,9 +78,9 @@ export class GeoState {
 
     const _projection = this.props.projection();
 
-    // Apply fitSize if fitGeojson is provided
-    if (this.props.fitGeojson && 'fitSize' in _projection) {
-      _projection.fitSize(this.fitSizeRange, this.props.fitGeojson);
+    // Apply fitSize if there's something to fit to
+    if (this.fitted && 'fitSize' in _projection) {
+      _projection.fitSize(this.fitSizeRange, this.fitted);
     }
 
     // Apply scale
@@ -106,9 +118,9 @@ export class GeoState {
     if ('translate' in _projection) {
       if (this.props.translate) {
         _projection.translate(this.props.translate);
-      } else if (!this.props.fitGeojson) {
+      } else if (!this.fitted) {
         // Default translate to container center when not explicitly set
-        // and not already positioned via fitSize/fitGeojson
+        // and not already positioned via fitSize
         _projection.translate([
           (this._dimensionsGetter?.().width ?? this.chartWidth) / 2,
           (this._dimensionsGetter?.().height ?? this.chartHeight) / 2,

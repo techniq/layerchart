@@ -1,6 +1,14 @@
 <script lang="ts">
 	import type { ChartState } from 'layerchart';
-	import { Chart, GeoTile, Light, Tooltip, WebGL, perspective } from '@layerchart/webgl';
+	import {
+		Attribution,
+		Chart,
+		GeoTile,
+		Light,
+		Tooltip,
+		WebGL,
+		perspective
+	} from '@layerchart/webgl';
 	import { geoMercator } from 'd3-geo';
 	import { RangeField, SelectField, Switch, Field } from 'svelte-ux';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
@@ -57,20 +65,25 @@
 	// orthophotos); the elevation tiles go to 15
 	const surfaces = {
 		Satellite: {
-			url: (x: number, y: number, z: number) =>
-				`https://tiles.versatiles.org/tiles/satellite-raster/${z}/${x}/${y}`,
+			url: 'https://tiles.versatiles.org/tiles/satellite-raster/tiles.json',
 			maxZoom: 12
 		},
 		'Street map': {
 			url: (x: number, y: number, z: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
-			maxZoom: 19
+			maxZoom: 19,
+			attribution: [
+				{ label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }
+			]
 		}
 	};
 	// AWS's open terrain tiles (Terrarium encoded, the default)
 	const elevation = {
 		url: (x: number, y: number, z: number) =>
 			`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-		maxZoom: 15
+		maxZoom: 15,
+		attribution: [
+			{ label: 'AWS Terrain Tiles', href: 'https://registry.opendata.aws/terrain-tiles/' }
+		]
 	};
 
 	let placeLabel = $state('Mt. St Helens');
@@ -79,26 +92,6 @@
 	let debug = $state(false);
 
 	const place = $derived(places.find((p) => p.label === placeLabel)!);
-	/** The area as a polygon (its ring clockwise, as d3-geo reads an outside ring) */
-	const area = $derived.by(() => {
-		const [[west, south], [east, north]] = place.bounds;
-		return {
-			type: 'Feature' as const,
-			properties: {},
-			geometry: {
-				type: 'Polygon' as const,
-				coordinates: [
-					[
-						[west, south],
-						[west, north],
-						[east, north],
-						[east, south],
-						[west, south]
-					]
-				]
-			}
-		};
-	});
 
 	// The tiles' elevations set the `z` domain (lowest to highest meters loaded); the range turns
 	// that span into pixels at the map's own scale, so heights are true (times the exaggeration)
@@ -149,8 +142,14 @@
 	bind:context
 	padding={24}
 	view={perspective({ rotate: -20, tilt: 60, fov: 40 })}
-	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}
-	geo={{ projection: geoMercator, fitGeojson: area }}
+	transform={{
+		mode: 'canvas',
+		drag: 'rotate',
+		tiltExtent: [0, 60],
+		scrollMode: 'scale',
+		scrollActivationKey: 'shift'
+	}}
+	geo={{ projection: geoMercator, domain: place.bounds }}
 	{zRange}
 	tooltipContext
 	height={600}
@@ -159,15 +158,10 @@
 	<WebGL>
 		<Light azimuth={300} altitude={35} intensity={1.2} />
 		<Light type="ambient" intensity={0.6} />
-		<GeoTile
-			url={surfaces[surface].url}
-			maxZoom={surfaces[surface].maxZoom}
-			{elevation}
-			{debug}
-			tooltip
-		/>
+		<GeoTile {...surfaces[surface]} {elevation} {debug} tooltip />
 	</WebGL>
 	<TransformContextControls />
+	<Attribution />
 
 	<Tooltip.Root>
 		{#snippet children({ data })}
@@ -179,13 +173,3 @@
 		{/snippet}
 	</Tooltip.Root>
 </Chart>
-
-<div class="text-xs text-surface-content/60 mt-1">
-	Elevation: <a href="https://registry.opendata.aws/terrain-tiles/" class="underline"
-		>AWS Terrain Tiles</a
-	>
-	· Imagery: <a href="https://versatiles.org" class="underline">VersaTiles</a>,
-	<a href="https://www.openstreetmap.org/copyright" class="underline"
-		>© OpenStreetMap contributors</a
-	>
-</div>

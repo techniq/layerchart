@@ -106,7 +106,7 @@
 	export { data };
 </script>
 
-<Chart geo={{ projection: geoNaturalEarth1, fitGeojson: countries }} height={500}>
+<Chart geo={{ projection: geoNaturalEarth1, domain: countries }} height={500}>
 	<Layer>
 		{#each countries.features as f, i (i)}
 			<GeoPath geojson={f} class="fill-surface-content/10 stroke-surface-100" />

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-25T03:42:44.152Z",
-  "totalComponents": 86,
+  "totalComponents": 85,
   "totalExamples": 1076,
   "components": [
     {
@@ -3069,6 +3069,18 @@
           "path": "/example/Circle/styling-using-css-variables",
           "checksum": "35dc62747c575c2e2593dccbf5ddd9c7",
           "height": 300
+        },
+        {
+          "name": "us-airports",
+          "path": "/example/Circle/us-airports",
+          "checksum": "b8165561452410b1f4dff29ef9b46a0e",
+          "height": 664
+        },
+        {
+          "name": "world-airports",
+          "path": "/example/Circle/world-airports",
+          "checksum": "f6c46619fe7feabe48799ee2f00fdd04",
+          "height": 664
         }
       ]
     },
@@ -3754,41 +3766,6 @@
       ]
     },
     {
-      "component": "GeoPoint",
-      "examples": [
-        {
-          "name": "icons",
-          "path": "/example/GeoPoint/icons",
-          "checksum": "c7d652113b51658da56467802f169872",
-          "height": 600
-        },
-        {
-          "name": "us-airports",
-          "path": "/example/GeoPoint/us-airports",
-          "checksum": "b8165561452410b1f4dff29ef9b46a0e",
-          "height": 664
-        },
-        {
-          "name": "us-state-capitals",
-          "path": "/example/GeoPoint/us-state-capitals",
-          "checksum": "d78e651ee7caa83fdcb31897586091c9",
-          "height": 600
-        },
-        {
-          "name": "world-airports",
-          "path": "/example/GeoPoint/world-airports",
-          "checksum": "f6c46619fe7feabe48799ee2f00fdd04",
-          "height": 664
-        },
-        {
-          "name": "world-capitals",
-          "path": "/example/GeoPoint/world-capitals",
-          "checksum": "cd1fd2129b56c6e802248b69dc65fbcb",
-          "height": 664
-        }
-      ]
-    },
-    {
       "component": "GeoProjection",
       "examples": [
         {
@@ -3857,12 +3834,6 @@
           "height": 570
         },
         {
-          "name": "globe-tiles-3d",
-          "path": "/example/GeoRaster/globe-tiles-3d",
-          "checksum": "e568d620748691df542cbfc818776f00",
-          "height": 570
-        },
-        {
           "name": "planets",
           "path": "/example/GeoRaster/planets",
           "checksum": "ce27cb902e0321c8ee72dd98101a0795",
@@ -3897,12 +3868,6 @@
           "path": "/example/GeoRaster/textures",
           "checksum": "1ab0bfdd3c5ed8c2093901ba45be4526",
           "height": 570
-        },
-        {
-          "name": "tiles-globe",
-          "path": "/example/GeoRaster/tiles-globe",
-          "checksum": "8b40e0a3d333bcf8ebc6d4c39bdd8628",
-          "height": 562
         }
       ]
     },
@@ -3939,10 +3904,10 @@
           "height": 654
         },
         {
-          "name": "globe-3d",
-          "path": "/example/GeoTile/globe-3d",
-          "checksum": "04831f2eb06361d118cf8f0a09d275b0",
-          "height": 600
+          "name": "globe",
+          "path": "/example/GeoTile/globe",
+          "checksum": "8b40e0a3d333bcf8ebc6d4c39bdd8628",
+          "height": 562
         },
         {
           "name": "terrain-3d",
@@ -4086,10 +4051,28 @@
           "height": 300
         },
         {
+          "name": "icons",
+          "path": "/example/Group/icons",
+          "checksum": "c7d652113b51658da56467802f169872",
+          "height": 600
+        },
+        {
           "name": "series-state",
           "path": "/example/Group/series-state",
           "checksum": "21a81c2eb7cccbc49c1a670fd2b6ec0e",
           "height": 300
+        },
+        {
+          "name": "us-state-capitals",
+          "path": "/example/Group/us-state-capitals",
+          "checksum": "d78e651ee7caa83fdcb31897586091c9",
+          "height": 600
+        },
+        {
+          "name": "world-capitals",
+          "path": "/example/Group/world-capitals",
+          "checksum": "cd1fd2129b56c6e802248b69dc65fbcb",
+          "height": 664
         }
       ]
     },

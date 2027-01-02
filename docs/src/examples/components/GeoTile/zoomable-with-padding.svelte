@@ -8,7 +8,7 @@
 	import { geoMercator } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer, Tooltip, geoFitObjectTransform, getSettings } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip, getSettings } from 'layerchart';
 	import { GeoPath, GeoTile } from 'layerchart/geo';
 	import TransformControls from '$lib/components/controls/TransformContextControls.svelte';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
@@ -26,20 +26,20 @@
 	});
 
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(null!);
-	let zoomDelta = $state(0);
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 
 	const data = { geojson, states, filteredStates };
 
 	export { data };
 </script>
 
-<GeoTileControls bind:serviceUrl bind:doubleScale={zoomDelta} class="mb-4" />
+<GeoTileControls bind:serviceUrl bind:attribution class="mb-4" />
 
 {#if serviceUrl}
 	<Chart
 		geo={{
 			projection: geoMercator,
-			fitGeojson: filteredStates
+			domain: filteredStates
 		}}
 		transform={{
 			mode: 'projection',
@@ -64,27 +64,19 @@
 			<TransformControls />
 
 			<Layer>
-				<GeoTile url={serviceUrl} {zoomDelta} debug={settings.debug} />
+				<GeoTile url={serviceUrl} {attribution} debug={settings.debug} />
 
 				{#each filteredStates.features as feature}
 					<GeoPath
 						geojson={feature}
 						class="stroke-none"
 						tooltip
-						onclick={() => {
-							if (!context.geo.projection) return;
-							const featureTransform = geoFitObjectTransform(
-								context.geo.projection,
-								[context.width, context.height],
-								feature
-							);
-							context.transform.setTranslate(featureTransform.translate);
-							context.transform.setScale(featureTransform.scale);
-						}}
+						onclick={() => context.transform.zoomTo(feature)}
 					/>
 				{/each}
 			</Layer>
 
+			<Attribution />
 			<Tooltip.Root>
 				{#snippet children({ data })}
 					{@const [longitude, latitude] =

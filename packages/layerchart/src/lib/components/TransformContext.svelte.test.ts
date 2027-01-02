@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { tick } from 'svelte';
+import { tick, untrack } from 'svelte';
 
-import TransformTestHarness from '$lib/tests/TransformTestHarness.svelte';
 import { isometric } from '$lib/views/isometric.js';
-import { geoMercator, geoOrthographic } from 'd3-geo';
+import TransformTestHarness from '$lib/tests/TransformTestHarness.svelte';
+import { geoAlbers, geoAlbersUsa, geoCircle, geoMercator, geoOrthographic, geoPath } from 'd3-geo';
 
 describe('TransformContext', () => {
   describe('reactive prop syncing', () => {
@@ -111,7 +111,8 @@ describe('TransformContext', () => {
 
       await vi.waitFor(() => expect(chartContext).toBeDefined());
 
-      // TransformContext is lazy-loaded, so wait for fitSize to apply
+      // TransformContext is lazy-loaded, so wait for it, and for fitSize to apply
+      await vi.waitFor(() => expect(chartContext.transformState).toBeTruthy());
       await vi.waitFor(() => expect(chartContext.transform.scale).toBeGreaterThan(1));
       const initialScale = chartContext.transform.scale;
 
@@ -331,6 +332,34 @@ describe('TransformContext', () => {
       // (chart coordinates are relative to padding)
       expect(transform.translate.x).toBeCloseTo((200 - padding.left) * (1 - 1.5), 5);
       expect(transform.translate.y).toBeCloseTo((200 - padding.top) * (1 - 1.5), 5);
+    });
+
+    it('should keep dragging from where a wheel zooms mid-drag', async () => {
+      const { transform, dispatch } = await setup({ mode: 'canvas', scrollMode: 'scale' });
+      const element = document.querySelector<HTMLElement>('.lc-transform-context')!;
+      const rect = element.getBoundingClientRect();
+
+      dispatch('pointerdown', 1, 100, 100);
+      dispatch('pointermove', 1, 150, 100);
+      expect(transform.translate.x).toBe(50);
+
+      // A scroll mid-drag (ex. a trackpad touched while dragging), zooming in about the pointer
+      element.dispatchEvent(
+        new WheelEvent('wheel', {
+          deltaY: -100,
+          clientX: rect.left + 150,
+          clientY: rect.top + 100,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      expect(transform.scale).toBeGreaterThan(1);
+      const zoomed = transform.translate.x;
+
+      // Moving on drags from the zoomed view, not from the translate before the zoom
+      dispatch('pointermove', 1, 160, 100);
+      expect(transform.translate.x).toBeCloseTo(zoomed + 10, 5);
+      dispatch('pointerup', 1, 160, 100);
     });
 
     it('should pan when both pointers move together', async () => {
@@ -662,19 +691,63 @@ describe('TransformContext', () => {
       expect(chart.xDomain[1]).toBeCloseTo(75);
     });
 
-    it('should not hold pan and zoom set before a `projection` transform loaded', async () => {
-      let early: number | undefined;
+    it('should jump, and turn back, before the transform loaded', async () => {
       const { transform } = await setup(
-        { width: 400, height: 300, transform: { mode: 'projection' } },
+        { width: 400, height: 300, transform: { mode: 'canvas' } },
         (ctx) => {
-          ctx.transform.setScale(5);
-          early = ctx.transform.scale;
+          expect(ctx.transformState).toBeFalsy();
+          ctx.transform.resetRotation({ instant: true });
+          ctx.transform.jumpTo({ scale: 2, translate: { x: 10, y: 20 } });
+          // Painted meanwhile
+          expect(ctx.transform.scale).toBe(2);
         }
       );
+      expect(transform.scale).toBe(2);
+      expect(transform.translate).toEqual({ x: 10, y: 20 });
+    });
 
-      // In the projection's own units, which a scale worked out from 1 would be wrong in
-      expect(early).not.toBe(5);
-      expect(transform.scale).not.toBe(5);
+    it('should not follow what it holds, called in an effect before the transform loaded', async () => {
+      const runs = { setScale: 0, jumpTo: 0, zoomTo: 0 };
+      const calls: Record<keyof typeof runs, (transform: any) => void> = {
+        setScale: (transform) => transform.setScale(2),
+        jumpTo: (transform) => transform.jumpTo({ scale: 2 }),
+        zoomTo: (transform) => transform.zoomTo({ x: 10, y: 10 }, { width: 20, height: 20 }),
+      };
+      const stops: (() => void)[] = [];
+      await setup({ width: 400, height: 300, transform: { mode: 'canvas' } }, (ctx) => {
+        for (const name of ['setScale', 'jumpTo', 'zoomTo'] as const) {
+          stops.push(
+            $effect.root(() => {
+              $effect(() => {
+                // (Enough to tell, short of Svelte giving up on it)
+                if (++runs[name] < 20) calls[name](untrack(() => ctx.transform));
+              });
+            })
+          );
+        }
+      });
+      stops.forEach((stop) => stop());
+      expect(runs).toEqual({ setScale: 1, jumpTo: 1, zoomTo: 1 });
+    });
+
+    it('should take up a turn from before the transform loaded', async () => {
+      const chartProps = {
+        width: 400,
+        height: 300,
+        view: isometric({ rotate: -30, tilt: 50 }),
+        transform: { mode: 'canvas' as const },
+      };
+      const { transform } = await setup(chartProps, (ctx) =>
+        ctx.transform.setRotation({ x: 10, y: 30 })
+      );
+      await vi.waitFor(() => expect(transform.rotation).toEqual({ x: 10, y: 30 }));
+
+      const { transform: back } = await setup(chartProps, (ctx) => {
+        ctx.transform.setRotation({ x: 10, y: 30 });
+        ctx.transform.resetRotation();
+      });
+      await tick();
+      expect(back.rotation).toEqual(back.initialRotation);
     });
 
     it('should zoom to a rect with padding, alignment and a cap', async () => {
@@ -697,6 +770,368 @@ describe('TransformContext', () => {
       transform.zoomTo({ x: 100, y: 75 });
       await vi.waitFor(() => expect(transform.translate).toEqual({ x: 0, y: 0 }));
       expect(transform.scale).toBe(2);
+    });
+  });
+
+  describe('zoomTo() on a map', () => {
+    const box = (west: number, south: number, east: number, north: number) => ({
+      type: 'MultiPoint' as const,
+      coordinates: [
+        [west, south],
+        [east, north],
+      ],
+    });
+    const everywhere = box(-130, 20, -60, 55);
+    /** Wider than the plot, and taller */
+    const wide = box(-110, 38, -90, 42);
+    const tall = box(-100, 30, -98, 45);
+
+    async function setup(
+      mode: 'projection' | 'canvas',
+      projection: () => any = geoMercator,
+      transform = {},
+      onearly?: (chart: any) => void
+    ) {
+      let chart: any;
+      render(TransformTestHarness, {
+        chartProps: {
+          width: 400,
+          height: 300,
+          padding: 0,
+          geo: {
+            projection,
+            // (`geoAlbersUsa` draws nothing outside of the US)
+            fitGeojson: projection === geoAlbersUsa ? box(-115, 33, -85, 45) : everywhere,
+          },
+          transform: { mode, motion: { type: 'tween', duration: 0 }, ...transform },
+        },
+        oncontext: (ctx: any) => {
+          if (!chart) onearly?.(ctx);
+          chart = ctx;
+        },
+      });
+      await vi.waitFor(() => expect(chart?.transformState).toBeTruthy());
+      await vi.waitFor(() => expect(chart.geo.projection.scale()).toBeGreaterThan(1));
+      return chart;
+    }
+
+    /** Where `geojson` is on screen: `[left, top, right, bottom]` */
+    function onScreen(chart: any, geojson: any) {
+      const { scale, translate } = chart.transform;
+      return geoPath(chart.geo.projection)
+        .bounds(geojson)
+        .flatMap(([x, y]) =>
+          chart.transform.mode === 'canvas'
+            ? [x * scale + translate.x, y * scale + translate.y]
+            : [x, y]
+        );
+    }
+    async function expectOnScreen(chart: any, geojson: any, expected: (number | null)[]) {
+      await vi.waitFor(() => {
+        const at = onScreen(chart, geojson);
+        expected.forEach((value, i) => value != null && expect(at[i]).toBeCloseTo(value, 1));
+      });
+      const [left, top, right, bottom] = onScreen(chart, geojson);
+      return { x: (left + right) / 2, y: (top + bottom) / 2 };
+    }
+
+    for (const mode of ['projection', 'canvas'] as const) {
+      it(`should bring GeoJSON into view in \`${mode}\` mode, from wherever it is`, async () => {
+        const chart = await setup(mode);
+
+        chart.transform.zoomTo(wide);
+        expect(await expectOnScreen(chart, wide, [0, null, 400, null])).toMatchObject({
+          x: expect.closeTo(200, 1),
+          y: expect.closeTo(150, 1),
+        });
+
+        chart.transform.zoomTo(tall, { padding: { top: 50, right: 100 } });
+        expect(await expectOnScreen(chart, tall, [null, 50, null, 300])).toMatchObject({
+          x: expect.closeTo(150, 1),
+        });
+      });
+
+      it(`should pan to a \`Point\` in \`${mode}\` mode, keeping the zoom`, async () => {
+        const chart = await setup(mode);
+        chart.transform.zoomTo(wide);
+        await expectOnScreen(chart, wide, [0, null, 400, null]);
+
+        const scale = chart.transform.scale;
+        const point = { type: 'Point', coordinates: [-80, 30] };
+        chart.transform.zoomTo({ type: 'Feature', geometry: point, properties: {} });
+        await expectOnScreen(chart, point, [200, 150]);
+        expect(chart.transform.scale).toBeCloseTo(scale);
+      });
+
+      it(`should cap the zoom from where it opens in \`${mode}\` mode`, async () => {
+        const chart = await setup(mode, geoMercator, { scaleExtent: [1, 3] });
+        const opened = chart.transform.scale;
+        const small = box(-100, 40, -99.9, 40.1);
+
+        chart.transform.zoomTo(small, { maxScale: 2 });
+        await vi.waitFor(() => expect(chart.transform.scale / opened).toBeCloseTo(2));
+        expect(await expectOnScreen(chart, small, [])).toMatchObject({
+          x: expect.closeTo(200, 1),
+          y: expect.closeTo(150, 1),
+        });
+
+        // As zooming does, up to the `scaleExtent`
+        chart.transform.zoomTo(small);
+        await vi.waitFor(() => expect(chart.transform.scale / opened).toBeCloseTo(3));
+        expect(await expectOnScreen(chart, small, [])).toMatchObject({
+          x: expect.closeTo(200, 1),
+          y: expect.closeTo(150, 1),
+        });
+      });
+    }
+
+    for (const [name, projection] of [
+      ['geoMercator', geoMercator],
+      ['geoAlbers', geoAlbers],
+    ] as const) {
+      for (const radius of [0.01, 5]) {
+        it(`should zoom to ${radius}° around a point, with \`${name}\``, async () => {
+          const chart = await setup('projection', projection);
+          const center: [number, number] = [-75, 42];
+          chart.transform.zoomTo({ center, radius });
+          await vi.waitFor(() => {
+            const [left, top, right, bottom] = onScreen(
+              chart,
+              geoCircle().center(center).radius(radius).precision(1)()
+            );
+            // As tall as the plot (the shorter side), and in the middle of it
+            expect(Math.abs(top)).toBeLessThan(1);
+            expect(Math.abs(bottom - 300)).toBeLessThan(1);
+            expect(Math.abs((left + right) / 2 - 200)).toBeLessThan(1);
+          });
+        });
+      }
+    }
+
+    const place = [-80, 30];
+    for (const [name, one] of [
+      [
+        'a collection of one point',
+        {
+          type: 'FeatureCollection',
+          features: [
+            { type: 'Feature', geometry: { type: 'Point', coordinates: place }, properties: {} },
+          ],
+        },
+      ],
+      ['a `MultiPoint` of one', { type: 'MultiPoint', coordinates: [place] }],
+      ['points all in one place', { type: 'MultiPoint', coordinates: [place, place, place] }],
+      ['a line without length', { type: 'LineString', coordinates: [place, place] }],
+      ['two corners in one place', [place, place]],
+      ['a radius of 0', { center: place, radius: 0 }],
+    ] as const) {
+      for (const mode of ['projection', 'canvas'] as const) {
+        it(`should pan to ${name} in \`${mode}\` mode, as to a \`Point\``, async () => {
+          const chart = await setup(mode);
+          chart.transform.zoomTo(wide);
+          await expectOnScreen(chart, wide, [0, null, 400, null]);
+
+          const scale = chart.transform.scale;
+          chart.transform.zoomTo(one);
+          await expectOnScreen(chart, { type: 'Point', coordinates: place }, [200, 150]);
+          expect(chart.transform.scale).toBeCloseTo(scale);
+        });
+      }
+    }
+
+    it('should stay put for GeoJSON without anything drawn', async () => {
+      const chart = await setup('canvas', geoAlbersUsa);
+      const { scale, translate } = chart.transform;
+      for (const nothing of [
+        { type: 'FeatureCollection', features: [] },
+        { type: 'Feature', geometry: null, properties: {} },
+        // (Outside of the US)
+        { type: 'MultiPoint', coordinates: [[0, 51]] },
+      ]) {
+        chart.transform.zoomTo(nothing);
+        await tick();
+        expect(chart.transform.scale).toBe(scale);
+        expect(chart.transform.translate).toEqual(translate);
+      }
+    });
+
+    describe('before the transform loaded', () => {
+      /** Slow to ease, so anything there in time was there at once */
+      const slow = { motion: { type: 'tween', duration: 60_000 } };
+      const early = (make: (transform: any, chart: any) => void) => (chart: any) => {
+        expect(chart.transformState).toBeFalsy();
+        make(chart.transform, chart);
+      };
+
+      for (const mode of ['projection', 'canvas'] as const) {
+        for (const [name, target] of [
+          ['GeoJSON', wide],
+          [
+            'corners',
+            [
+              [-110, 38],
+              [-90, 42],
+            ],
+          ],
+        ] as const) {
+          it(`should zoom to ${name} at once in \`${mode}\` mode`, async () => {
+            const chart = await setup(
+              mode,
+              geoMercator,
+              slow,
+              early((transform) => transform.zoomTo(target))
+            );
+            await expectOnScreen(chart, wide, [0, null, 400, null]);
+          });
+        }
+
+        it(`should make calls in order in \`${mode}\` mode`, async () => {
+          const point = { type: 'Point', coordinates: [-80, 30] };
+          let zoomed: any = await setup(mode);
+          zoomed.transform.zoomTo(wide);
+          await expectOnScreen(zoomed, wide, [0, null, 400, null]);
+
+          const chart = await setup(
+            mode,
+            geoMercator,
+            slow,
+            early((transform) => {
+              transform.zoomTo(tall);
+              transform.zoomTo(wide);
+              transform.zoomTo(point);
+            })
+          );
+          await expectOnScreen(chart, point, [200, 150]);
+          expect(chart.transform.scale).toBeCloseTo(zoomed.transform.scale);
+
+          const view = { scale: chart.transform.scale * 2, translate: { x: 7, y: 8 } };
+          const jumped = await setup(
+            mode,
+            geoMercator,
+            slow,
+            early((transform) => {
+              transform.zoomTo(wide);
+              transform.setScale(view.scale);
+              transform.setTranslate(view.translate);
+            })
+          );
+          await vi.waitFor(() => expect(jumped.transform).toMatchObject(view));
+        });
+
+        it(`should forget calls once reset in \`${mode}\` mode`, async () => {
+          const opened = (await setup(mode)).transform;
+          const chart = await setup(
+            mode,
+            geoMercator,
+            slow,
+            early((transform) => {
+              transform.setScale(9);
+              transform.zoomTo(wide);
+              transform.reset();
+            })
+          );
+          await tick();
+          expect(chart.transform.scale).toBeCloseTo(opened.scale);
+          expect(chart.transform.translate.x).toBeCloseTo(opened.translate.x);
+        });
+      }
+
+      it('should zoom to a rect where a `projection` has it drawn', async () => {
+        const chart = await setup(
+          'projection',
+          geoMercator,
+          slow,
+          early((transform, chart) => {
+            const [[left, top], [right, bottom]] = geoPath(chart.geo.projection).bounds(wide);
+            transform.zoomTo(
+              { x: (left + right) / 2, y: (top + bottom) / 2 },
+              { width: right - left, height: bottom - top }
+            );
+          })
+        );
+        await expectOnScreen(chart, wide, [0, null, 400, null]);
+      });
+
+      it("should pan and zoom a `projection` in its own units, from where it's drawn", async () => {
+        const opened = (await setup('projection')).transform;
+        const chart = await setup(
+          'projection',
+          geoMercator,
+          slow,
+          early((transform) => {
+            expect(transform.scale).toBeCloseTo(opened.scale);
+            expect(transform.translate.x).toBeCloseTo(opened.translate.x);
+            transform.setScale(transform.scale * 2);
+          })
+        );
+        await vi.waitFor(() => expect(chart.geo.projection.scale()).toBeCloseTo(opened.scale * 2));
+        expect(chart.transform.translate.x).toBeCloseTo(opened.translate.x);
+      });
+
+      it('should wait for the chart to have a size', async () => {
+        const chartProps = $state({
+          width: 0,
+          height: 300,
+          padding: 0,
+          geo: { projection: geoMercator, fitGeojson: everywhere },
+          transform: { mode: 'projection' as const, ...slow },
+        });
+        let chart: any;
+        render(TransformTestHarness, {
+          chartProps,
+          oncontext: (ctx: any) => {
+            if (!chart) ctx.transform.zoomTo(wide);
+            chart = ctx;
+          },
+        });
+        await vi.waitFor(() => expect(chart?.transformState).toBeTruthy());
+        chartProps.width = 400;
+        await expectOnScreen(chart, wide, [0, null, 400, null]);
+      });
+    });
+
+    it('should zoom to what is between two corners', async () => {
+      const chart = await setup('projection');
+      chart.transform.zoomTo([
+        [-110, 38],
+        [-90, 42],
+      ]);
+      expect(await expectOnScreen(chart, wide, [0, null, 400, null])).toMatchObject({
+        y: expect.closeTo(150, 1),
+      });
+    });
+
+    it('should zoom to a rect where a `projection` has it drawn', async () => {
+      const chart = await setup('projection');
+      for (const target of [wide, tall]) {
+        const [left, top, right, bottom] = onScreen(chart, target);
+        chart.transform.zoomTo(
+          { x: (left + right) / 2, y: (top + bottom) / 2 },
+          { width: right - left, height: bottom - top }
+        );
+        await expectOnScreen(
+          chart,
+          target,
+          target === wide ? [0, null, 400] : [null, 0, null, 300]
+        );
+      }
+    });
+
+    it('should leave the projection as it was while measuring', async () => {
+      const chart = await setup('canvas', geoAlbersUsa);
+      const before = [chart.geo.projection.scale(), chart.geo.projection.translate()];
+      chart.transform.zoomTo(wide);
+      expect([chart.geo.projection.scale(), chart.geo.projection.translate()]).toEqual(before);
+      await expectOnScreen(chart, wide, [0, null, 400, null]);
+    });
+
+    it('should leave a globe, which turns rather than pans', async () => {
+      const chart = await setup('projection', geoOrthographic);
+      const { scale, translate } = chart.transform;
+      chart.transform.zoomTo(wide);
+      await tick();
+      expect(chart.transform.scale).toBe(scale);
+      expect(chart.transform.translate).toEqual(translate);
     });
   });
 
@@ -804,6 +1239,53 @@ describe('TransformContext', () => {
       dblclick(100, 100);
 
       await vi.waitFor(() => expect(transform.scale).toBeCloseTo(2));
+    });
+
+    it("should pan an isometric map along its floor, keeping what's grabbed under the pointer", async () => {
+      let ctx: any;
+      render(TransformTestHarness, {
+        chartProps: {
+          height: 300,
+          geo: {
+            projection: geoMercator,
+            fitGeojson: { type: 'Sphere' } as unknown as GeoJSON.GeoJsonObject,
+          },
+          view: isometric,
+          transform: { mode: 'projection', inertia: false },
+        },
+        oncontext: (c: any) => (ctx = c),
+      });
+      const element = await vi.waitFor(() => {
+        const el = document.querySelector<HTMLElement>('.lc-transform-context');
+        expect(el).not.toBeNull();
+        expect(ctx?.isometricMatrix).toBeTruthy();
+        return el!;
+      });
+      const rect = element.getBoundingClientRect();
+      const from = { ...ctx.transform.translate };
+      for (const [type, x] of [
+        ['pointerdown', 100],
+        ['pointermove', 150],
+        ['pointerup', 150],
+      ] as const) {
+        element.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            pointerType: 'mouse',
+            clientX: rect.left + x,
+            clientY: rect.top + 100,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      }
+
+      // Moved across the floor by what lays 50px across the screen
+      const { a, b, c, d } = ctx.isometricMatrix;
+      const x = ctx.transform.translate.x - from.x;
+      const y = ctx.transform.translate.y - from.y;
+      expect(a * x + c * y).toBeCloseTo(50);
+      expect(b * x + d * y).toBeCloseTo(0);
     });
 
     it('should not zoom on a double click on a link', async () => {

@@ -26,6 +26,7 @@ export type { Facet, FacetOptions } from './facet.svelte.js';
 
 export { GeoState } from './geo.svelte.js';
 export type { GeoStateProps } from './geo.svelte.js';
+export type { GeoDomain } from '../utils/geoDomain.js';
 
 export { ChartGroupState } from './group.svelte.js';
 export type {

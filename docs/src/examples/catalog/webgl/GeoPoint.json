@@ -1,187 +1,6 @@
 {
   "component": "GeoPoint",
-  "examples": [
-    {
-      "name": "icons",
-      "title": "icons",
-      "path": "/docs/components/GeoPoint/icons",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 21,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 29,
-          "line": "<Layer>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 31,
-          "line": "<GeoPath"
-        },
-        {
-          "component": "GeoPoint",
-          "lineNumber": 38,
-          "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 41,
-          "line": "<Text"
-        },
-        {
-          "component": "Circle",
-          "lineNumber": 47,
-          "line": "<Circle"
-        }
-      ],
-      "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
-      "height": 600
-    },
-    {
-      "name": "us-airports",
-      "title": "us airports",
-      "path": "/docs/components/GeoPoint/us-airports",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 27,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 39,
-          "line": "<Layer>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 41,
-          "line": "<GeoPath"
-        },
-        {
-          "component": "Circle",
-          "lineNumber": 47,
-          "line": "<Circle cx=\"longitude\" cy=\"latitude\" r={1} class=\"fill-primary pointer-events-none\" />"
-        }
-      ],
-      "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
-      "height": 664
-    },
-    {
-      "name": "us-state-capitals",
-      "title": "us state capitals",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 19,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 26,
-          "line": "<Layer>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 28,
-          "line": "<GeoPath"
-        },
-        {
-          "component": "GeoPoint",
-          "lineNumber": 38,
-          "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
-        },
-        {
-          "component": "Circle",
-          "lineNumber": 39,
-          "line": "<Circle r={2} class=\"fill-white stroke-danger\" />"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 40,
-          "line": "<Text"
-        }
-      ],
-      "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z",
-      "height": 600
-    },
-    {
-      "name": "world-airports",
-      "title": "world airports",
-      "path": "/docs/components/GeoPoint/world-airports",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 27,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 39,
-          "line": "<Layer>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 41,
-          "line": "<GeoPath geojson={feature} class=\"fill-surface-content/10 stroke-surface-100\" />"
-        },
-        {
-          "component": "Circle",
-          "lineNumber": 44,
-          "line": "<Circle cx=\"longitude\" cy=\"latitude\" r={1} class=\"fill-primary pointer-events-none\" />"
-        }
-      ],
-      "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
-      "height": 664
-    },
-    {
-      "name": "world-capitals",
-      "title": "world capitals",
-      "path": "/docs/components/GeoPoint/world-capitals",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 27,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 39,
-          "line": "<Layer>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 41,
-          "line": "<GeoPath"
-        },
-        {
-          "component": "GeoPoint",
-          "lineNumber": 48,
-          "line": "<GeoPoint"
-        },
-        {
-          "component": "Circle",
-          "lineNumber": 67,
-          "line": "<Circle r={4} class=\"stroke-primary/50 fill-none\" />"
-        },
-        {
-          "component": "Text",
-          "lineNumber": 68,
-          "line": "<Text"
-        }
-      ],
-      "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
-      "height": 664
-    }
-  ],
+  "examples": [],
   "usage": [
     {
       "example": "submarine-cables-globe",
@@ -192,43 +11,43 @@
     },
     {
       "example": "icons",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
       "lineNumber": 38,
       "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
     },
     {
       "example": "us-state-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
       "lineNumber": 38,
       "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
     },
     {
       "example": "us-state-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
       "lineNumber": 48,
       "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 48,
       "line": "<GeoPoint"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 62,
       "line": "<GeoPoint"
     },
     {
       "example": "world-capitals",
-      "component": "GeoPoint",
-      "path": "/docs/components/GeoPoint/world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
       "lineNumber": 76,
       "line": "<GeoPoint"
     },

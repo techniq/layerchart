@@ -5,7 +5,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { BoxGeometry, Color } from 'three';
-  import { getSceneContext } from '../../contexts/scene.svelte.js';
+  import { getSceneContext, rowEvents } from '../../contexts/scene.svelte.js';
   import { getChartContext, isDataProp, resolveDataProp } from 'layerchart';
   import { getMarkData, rectMarkInfo } from 'layerchart/base';
 
@@ -210,21 +210,19 @@
   );
 
   /** Its pointer handlers, called with the box's row (none in pixel mode) */
-  const events = () => {
-    const row =
-      <E extends Event>(handler: ((e: E, detail: { data: any }) => void) | null | undefined) =>
-      (e: E, { data }: { data: any }) =>
-        handler?.(e, { data: data === PIXEL_ROW ? undefined : data });
-    return {
-      onclick: onclick && row(onclick),
-      ondblclick: ondblclick && row(ondblclick),
-      onpointerenter: onpointerenter && row(onpointerenter),
-      onpointermove: onpointermove && row(onpointermove),
-      onpointerleave: onpointerleave && row(onpointerleave),
-      onpointerover: onpointerover && row(onpointerover),
-      onpointerout: onpointerout && row(onpointerout),
-    };
-  };
+  const events = () =>
+    rowEvents(
+      {
+        onclick,
+        ondblclick,
+        onpointerenter,
+        onpointermove,
+        onpointerleave,
+        onpointerover,
+        onpointerout,
+      },
+      PIXEL_ROW
+    );
   /** A row's outline color (a pixel-mode box has none of its own to color it by) */
   const strokeOf = (d: any) =>
     rowColor(

@@ -21,7 +21,7 @@
 	cDomain={[0, 2.5]}
 	geo={{
 		projection: geoAlbersUsa,
-		fitGeojson: states
+		domain: states
 	}}
 	padding={{ top: 56 }}
 	height={500}

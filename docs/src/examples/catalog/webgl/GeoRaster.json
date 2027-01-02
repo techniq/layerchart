@@ -92,36 +92,6 @@
       "height": 570
     },
     {
-      "name": "globe-tiles-3d",
-      "title": "globe tiles 3d",
-      "path": "/docs/components/GeoRaster/globe-tiles-3d",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 84,
-          "line": "<Chart"
-        },
-        {
-          "component": "WebGL",
-          "lineNumber": 100,
-          "line": "<WebGL>"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 102,
-          "line": "<GeoPath geojson={{ type: 'Sphere' }} stroke={null} fill=\"var(--color-surface-200)\" />"
-        },
-        {
-          "component": "GeoRaster",
-          "lineNumber": 104,
-          "line": "<GeoRaster {image} />"
-        }
-      ],
-      "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-06T05:43:18.000Z",
-      "height": 570
-    },
-    {
       "name": "planets",
       "title": "planets",
       "path": "/docs/components/GeoRaster/planets",
@@ -315,41 +285,6 @@
       "createdAt": "2026-04-07T16:43:26.000Z",
       "updatedAt": "2026-04-27T16:10:53.000Z",
       "height": 570
-    },
-    {
-      "name": "tiles-globe",
-      "title": "tiles globe",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "components": [
-        {
-          "component": "Chart",
-          "lineNumber": 88,
-          "line": "<Chart"
-        },
-        {
-          "component": "Layer",
-          "lineNumber": 106,
-          "line": "<Layer type=\"canvas\">"
-        },
-        {
-          "component": "GeoRaster",
-          "lineNumber": 108,
-          "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
-        },
-        {
-          "component": "GeoPath",
-          "lineNumber": 112,
-          "line": "<GeoPath geojson={{ type: 'Sphere' }} class=\"fill-none stroke-surface-content/40\" />"
-        },
-        {
-          "component": "Graticule",
-          "lineNumber": 113,
-          "line": "<Graticule class=\"stroke-surface-content/15\" />"
-        }
-      ],
-      "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
-      "height": 562
     }
   ],
   "usage": [
@@ -373,13 +308,6 @@
       "path": "/docs/components/GeoRaster/globe-textures-3d",
       "lineNumber": 164,
       "line": "<GeoRaster image={texture} />"
-    },
-    {
-      "example": "globe-tiles-3d",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/globe-tiles-3d",
-      "lineNumber": 104,
-      "line": "<GeoRaster {image} />"
     },
     {
       "example": "planets",
@@ -422,13 +350,6 @@
       "path": "/docs/components/GeoRaster/textures",
       "lineNumber": 168,
       "line": "<GeoRaster image={texture} interpolate=\"bilinear\" />"
-    },
-    {
-      "example": "tiles-globe",
-      "component": "GeoRaster",
-      "path": "/docs/components/GeoRaster/tiles-globe",
-      "lineNumber": 108,
-      "line": "<GeoRaster image={mosaic} {sourceProjection} interpolate=\"bilinear\" />"
     }
   ],
   "updatedAt": "2026-12-06T05:44:48.098Z"

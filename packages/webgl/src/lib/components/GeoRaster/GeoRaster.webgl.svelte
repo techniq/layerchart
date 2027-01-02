@@ -21,6 +21,7 @@
   import { gridExtent } from '../../utils/grid.js';
   import { sphereMesh, sphereSegments, sphereValues } from '../../utils/sphere-surface.js';
   import { loadTexture } from '../../utils/texture.js';
+  import { mapGrid } from './mapGrid.js';
 
   let {
     image,
@@ -75,27 +76,13 @@
     const width = ctx.width;
     const height = ctx.height;
     if (!projection?.invert || !width || !height) return null;
-    const columns = Math.ceil(width / pixelSize) + 1;
-    const rows = Math.ceil(height / pixelSize) + 1;
-    const lonLat = new Float64Array(columns * rows * 2).fill(NaN);
-    const values = new Float64Array(columns * rows).fill(NaN);
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < columns; i++) {
-        const px = Math.min(width, i * pixelSize);
-        const py = Math.min(height, j * pixelSize);
-        const point = projection.invert([px, py]);
-        // Past some projections' edges (ex. Natural Earth's), the inverse still answers, off the globe
-        if (!point || Math.abs(point[0]) > 180 || Math.abs(point[1]) > 90) continue;
-        // Off the projection's clip (ex. beyond an Albers USA inset), it doesn't map back here
-        const back = projection(point);
-        if (!back || Math.hypot(back[0] - px, back[1] - py) > pixelSize) continue;
-        const k = j * columns + i;
-        lonLat[k * 2] = point[0];
-        lonLat[k * 2 + 1] = point[1];
-        values[k] = elevation ? elevation(point[0], point[1]) : 0;
-      }
-    }
-    return { columns, rows, lonLat, values, width, height };
+    const grid = mapGrid({ projection, uvOf, width, height, pixelSize });
+    const values = Float64Array.from({ length: grid.columns * grid.rows }, (_, k) => {
+      const longitude = grid.lonLat[k * 2];
+      if (Number.isNaN(longitude)) return NaN;
+      return elevation ? elevation(longitude, grid.lonLat[k * 2 + 1]) : 0;
+    });
+    return { ...grid, values };
   });
 
   const extent = $derived(elevation ? gridExtent((sphereSamples ?? samples)?.values ?? []) : null);
@@ -126,45 +113,41 @@
         return elevation ? Number(ctx.zScale(value)) - zero : 0;
       });
     } else if (s) {
-      const { columns, rows, lonLat, values } = s;
-      const positions = new Float32Array(columns * rows * 3);
-      const uvs = new Float32Array(columns * rows * 2);
-      for (let j = 0; j < rows; j++) {
-        for (let i = 0; i < columns; i++) {
-          const k = j * columns + i;
-          const z = elevation && Number.isFinite(values[k]) ? Number(ctx.zScale(values[k])) : 0;
-          positions.set(
-            [Math.min(s.width, i * pixelSize), z, Math.min(s.height, j * pixelSize)],
-            k * 3
-          );
-          uvs.set(uvOf(lonLat[k * 2], lonLat[k * 2 + 1]), k * 2);
-        }
+      const { columns, rows, points, values } = s;
+      const positions: number[] = [];
+      const uvs = [...s.uvs];
+      for (let k = 0; k < columns * rows; k++) {
+        const z = elevation && Number.isFinite(values[k]) ? Number(ctx.zScale(values[k])) : 0;
+        positions.push(points[k * 2], z, points[k * 2 + 1]);
       }
-      // Two triangles a cell, where every corner is on the map (and on the image, and has an
-      // elevation, when given them) and none wraps the antimeridian
+      // An image of the whole globe goes on from its right edge to its left, as the map does at the
+      // antimeridian: a point past it again, where it would be if the image repeated
+      const around = Math.abs(uvOf(180, 0)[0] - uvOf(-180, 0)[0] - 1) < 0.01;
+      const repeats = new Map<number, number>();
+      const repeat = (k: number) => {
+        let r = repeats.get(k);
+        if (r === undefined) {
+          r = positions.length / 3;
+          positions.push(...positions.slice(k * 3, k * 3 + 3));
+          uvs.push(uvs[k * 2] + 1, uvs[k * 2 + 1]);
+          repeats.set(k, r);
+        }
+        return r;
+      };
+      // Two triangles a cell, where every corner is on the map (and has an elevation, when given one)
       const index: number[] = [];
-      const u = (k: number) => uvs[k * 2];
-      const onImage = (k: number) =>
-        !sourceProjection ||
-        (uvs[k * 2] >= 0 && uvs[k * 2] <= 1 && uvs[k * 2 + 1] >= 0 && uvs[k * 2 + 1] <= 1);
-      const raised = (k: number) => !elevation || Number.isFinite(values[k]);
       for (let j = 0; j < rows - 1; j++) {
         for (let i = 0; i < columns - 1; i++) {
-          const a = j * columns + i;
-          const corners = [a, a + 1, a + columns, a + columns + 1];
-          if (
-            !corners.every(
-              (k) =>
-                Number.isFinite(lonLat[k * 2]) &&
-                Number.isFinite(uvs[k * 2]) &&
-                onImage(k) &&
-                raised(k)
-            )
-          )
-            continue;
-          const us = corners.map(u);
-          if (Math.max(...us) - Math.min(...us) > 0.5) continue;
-          index.push(a, a + columns, a + 1, a + 1, a + columns, a + columns + 1);
+          const k = j * columns + i;
+          let corners = [k, k + 1, k + columns, k + columns + 1];
+          if (!corners.every((k) => Number.isFinite(values[k]))) continue;
+          const us = corners.map((k) => uvs[k * 2]);
+          if (Math.max(...us) - Math.min(...us) > 0.5) {
+            if (!around) continue;
+            corners = corners.map((k) => (uvs[k * 2] < 0.5 ? repeat(k) : k));
+          }
+          const [a, b, c, d] = corners;
+          index.push(a, c, b, b, c, d);
         }
       }
       geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));

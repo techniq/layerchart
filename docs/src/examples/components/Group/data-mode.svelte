@@ -23,8 +23,10 @@
 		<Axis placement="bottom" rule />
 		<Axis placement="left" rule />
 		<Group x="date" y="value">
-			<Circle r={4} class="fill-primary" />
-			<Text value="label" textAnchor="middle" dy={-8} class="text-xs fill-surface-content" />
+			{#snippet children({ data })}
+				<Circle r={4} class="fill-primary" />
+				<Text value={data.label} textAnchor="middle" dy={-8} class="text-xs fill-surface-content" />
+			{/snippet}
 		</Group>
 	</Layer>
 </Chart>

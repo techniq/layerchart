@@ -53,7 +53,7 @@
 	rRange={[0, 1]}
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: countries
+		domain: countries
 	}}
 	transform={{ mode: 'projection' }}
 	ondragstart={timer.stop}

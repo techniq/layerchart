@@ -9,8 +9,13 @@ export type DensityPropsWithoutHTML = {
   weight?: Accessor;
   /** @default 20 */
   bandwidth?: number;
-  /** @default 20 */
-  thresholds?: number;
+  /**
+   * How many contours to draw, evenly spaced up to the greatest density, or each one's density
+   * (points, or their `weight`, per square pixel), ex. to keep colors as they are while the map pans
+   * and zooms.
+   * @default 20
+   */
+  thresholds?: number | number[];
 } & CommonStyleProps;
 
 export type DensityProps = DensityPropsWithoutHTML &

@@ -21,7 +21,8 @@
     itemFillOpacity?: number | undefined,
     itemStrokeWidth?: number | undefined,
     itemOpacity?: number | undefined,
-    itemClass?: string | undefined
+    itemClass?: string | undefined,
+    itemStrokeOpacity?: number | undefined
   ) {
     return styleOverrides
       ? merge(
@@ -37,6 +38,7 @@
             fill: itemFill ?? (rest.fill as any),
             fillOpacity: itemFillOpacity ?? c.staticFillOpacity,
             stroke: itemStroke ?? (rest.stroke as any),
+            strokeOpacity: itemStrokeOpacity ?? c.staticStrokeOpacity,
             strokeWidth: itemStrokeWidth ?? c.staticStrokeWidth,
             opacity: itemOpacity ?? c.staticOpacity,
           },
@@ -70,7 +72,8 @@
           resolvedFillOpacity,
           resolvedStrokeWidth,
           resolvedOpacity,
-          resolvedClass
+          resolvedClass,
+          resolveStyleProp(rest.strokeOpacity, item.d)
         );
         const pathData = `M ${item.x1},${item.y1} L ${item.x2},${item.y2}`;
         renderPathData(ctx, pathData, styleOpts);
@@ -106,6 +109,7 @@
         c.motionY2,
         fillKey.current,
         strokeKey.current,
+        rest.strokeOpacity,
         rest.strokeWidth,
         rest.opacity,
         rest.class,

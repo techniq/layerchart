@@ -1,4 +1,4 @@
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector3, type OrthographicCamera, type PerspectiveCamera } from 'three';
 
 /**
  * The direction from the plot's center to the camera for `rotate` / `tilt`, as `isometric` reads
@@ -139,4 +139,56 @@ export function frameOrthographic(min: Vector3, max: Vector3, direction: Vector3
     .addScaledVector(right, (left + rightmost) / 2)
     .addScaledVector(up, (bottom + top) / 2);
   return { target, halfWidth, halfHeight };
+}
+
+/** A `canvas` pan and zoom: a point `p` from the plot's corner lands at `(x, y) + scale * p` */
+export type PanZoom = { scale: number; x: number; y: number };
+
+/** The pan putting `target` (in the scene) in the middle of a plot area, zoomed by `scale` */
+export function panTo(
+  target: Vector3,
+  scale: number,
+  area: { width: number; height: number }
+): PanZoom {
+  return {
+    scale,
+    x: ((1 - scale) * area.width) / 2 - scale * target.x,
+    y: ((1 - scale) * area.height) / 2 - scale * target.z,
+  };
+}
+
+/**
+ * Have a flat layer's camera draw the part of its view a pan and zoom brings into the layer, zoomed
+ * by `scale` or by each axis' own (`kx` and `ky`)
+ */
+export function panZoomCamera(
+  camera: PerspectiveCamera | OrthographicCamera,
+  { scale, x, y, kx = scale, ky = scale }: PanZoom & { kx?: number; ky?: number },
+  layer: { width: number; height: number },
+  { left, top }: { left: number; top: number }
+) {
+  if (kx === 1 && ky === 1 && x === 0 && y === 0) {
+    camera.clearViewOffset();
+  } else {
+    camera.setViewOffset(
+      layer.width,
+      layer.height,
+      left - (left + x) / kx,
+      top - (top + y) / ky,
+      layer.width / kx,
+      layer.height / ky
+    );
+  }
+  camera.updateProjectionMatrix();
+}
+
+/** The pan and zoom a camera draws by `panZoomCamera` */
+export function cameraPanZoom(
+  camera: OrthographicCamera,
+  { left, top }: { left: number; top: number }
+): PanZoom {
+  const { view } = camera;
+  if (!view?.enabled) return { scale: 1, x: 0, y: 0 };
+  const k = view.fullWidth / view.width;
+  return { scale: k, x: k * (left - view.offsetX) - left, y: k * (top - view.offsetY) - top };
 }

@@ -2,7 +2,13 @@
   import type { GeoPointProps } from './GeoPoint.shared.svelte.js';
 </script>
 
-<!-- LayerChart's `GeoPoint`, drawn with these marks -->
+<!--
+  @component
+  LayerChart's `GeoPoint`, drawn with these marks.
+
+  @deprecated Use `Circle` for points, ex. `<Circle data={cities} cx="longitude" cy="latitude" r={4} />`,
+  or `Group` for markers of your own, ex. `<Group data={cities} x="longitude" y="latitude">`.
+-->
 <script lang="ts">
   import { getChartContext } from 'layerchart';
   import Circle from '../Circle/Circle.webgl.svelte';

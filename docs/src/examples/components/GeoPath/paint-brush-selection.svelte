@@ -385,7 +385,7 @@
 				bind:context={chartContext}
 				geo={{
 					projection,
-					fitGeojson: states
+					domain: states
 				}}
 				transform={{
 					mode: 'canvas',

@@ -19,10 +19,18 @@
     Vector3,
   } from 'three';
   import { getChartContext } from 'layerchart';
+  import { layerImages } from 'layerchart/utils/layerImage';
   import { createControlledMotion } from 'layerchart/utils/motion.svelte';
 
   import { getSceneContext, type Pickable } from '../../contexts/scene.svelte.js';
-  import { frameOrthographic, framePerspective, viewDirection } from '../../utils/camera.js';
+  import {
+    frameOrthographic,
+    framePerspective,
+    panTo,
+    panZoomCamera,
+    viewAngles,
+    viewDirection,
+  } from '../../utils/camera.js';
   import { geoPath } from 'd3-geo';
   import { getSphere } from '../../utils/globe.js';
   import { clipKeeps, clipMaterial, type ClipChain, type SceneClip } from '../../utils/clip.js';
@@ -49,6 +57,20 @@
       renderer.dispose();
       (renderer as { forceContextLoss?: () => void }).forceContextLoss?.();
     };
+  });
+
+  // For `getChartImageBlob`, once there's something fitted to draw
+  $effect(() => {
+    const layer = renderer.domElement.closest('.lc-layout-webgl');
+    if (!layer || !sceneState.fitted) return;
+    layerImages.set(layer, async (target) => {
+      const { drawLayerImage } = await import('../../utils/layerImage.js');
+      await drawLayerImage(layer, target, () => {
+        if (sceneState.camera) renderer.render(scene, sceneState.camera);
+        return renderer.domElement;
+      });
+    });
+    return () => layerImages.delete(layer);
   });
 
   // Clipped to the plot box's sides (as `Svg` clips to the plot), each a half pixel out so what's
@@ -87,9 +109,11 @@
     }
     for (const child of object.children) clip(child, plot, chain, camera);
   }
-  scene.onBeforeRender = (_renderer, _scene, camera) => {
+  scene.onBeforeRender = (renderer, _scene, camera) => {
     clipFrame++;
     clip(sceneState.root, sceneState.clip, null, camera);
+    // (Marks laid onto the ground, drawn into it)
+    sceneState.beforeRender(renderer);
   };
 
   // Even light all round, plus a key light from above and to the left of the camera (it moves
@@ -198,7 +222,7 @@
 
   /**
    * The part of the floor that's drawn on, `[[x0, y0], [x1, y1]]` in chart pixels: a map's
-   * `fitGeojson` as projected, else what the `x` and `y` scales cover (ex. a square in the middle
+   * `domain` as projected, else what the `x` and `y` scales cover (ex. a square in the middle
    * of a wide plot, for `xRange` / `yRange` keeping it round), else the whole plot
    */
   function floorBounds(): [[number, number], [number, number]] {
@@ -210,9 +234,9 @@
       [x0, y0, x1, y1].every(Number.isFinite) && x1 > x0 && y1 > y0;
 
     const projection = ctx.geo.projection;
-    const fitted = (ctx.props.geo as { fitGeojson?: unknown } | undefined)?.fitGeojson;
+    const { fitted } = ctx.geo;
     if (projection && fitted) {
-      const bounds = geoPath(projection).bounds(fitted as any);
+      const bounds = geoPath(projection).bounds(fitted);
       if (valid(bounds)) return clamp(bounds);
     }
     if (!projection) {
@@ -235,7 +259,9 @@
     zoomingAt = null;
     turningAbout = null;
     zoomedTo = null;
-    grip = null;
+    // (Refit as it's dragged, ex. by taller terrain loading, the drag goes on from where it started)
+    if (!ctx.transform.dragging) grip = raised = null;
+    homing = null;
     turnedFrom = { ...angles };
     const { width, height } = size.current;
     if (!width || !height) return;
@@ -371,6 +397,7 @@
     const cam = camera;
     const { scale } = panZoomState();
     const target = lookingAt();
+    sceneState.target.copy(target);
     let distance = fitDistance;
     if (cam instanceof PerspectiveCamera) {
       // Zooming in on a globe brings the camera down towards its surface, its height above it
@@ -387,11 +414,48 @@
     sceneState.zoom = scale;
     sceneState.targetDistance = distance;
     cam.position.copy(direction).multiplyScalar(distance).add(target);
+    if (cam instanceof PerspectiveCamera && !fitRadius) lift(cam.position, distance);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
     cam.updateProjectionMatrix();
     keyLight.position.set(-0.5, 1, 0).multiplyScalar(fitDistance);
     moved();
+  }
+
+  /**
+   * How far `place` last raised the camera (see `lift`), where, and the ground there: for it to come
+   * down gradually from.  Forgotten as the view's fitted, or put somewhere else.
+   */
+  let raised: {
+    x: number;
+    y: number;
+    distance: number;
+    ground: number | null;
+    by: number;
+  } | null = null;
+
+  /**
+   * Raise a perspective camera at `position` above the ground under it, by a twentieth of its
+   * `distance` from what it looks at (ex. tilted low over terrain, which would otherwise rise
+   * through it): so it looks down a little more steeply instead.
+   *
+   * It comes down again only as fast as it moves on, rather than bobbing over every ridge, or
+   * dropping where the ground isn't known yet (ex. a map's tile still loading there); or as far as
+   * the ground itself has (ex. sharper terrain).
+   */
+  function lift(position: Vector3, distance: number) {
+    const groundAt = (x: number, y: number) => untrack(() => sceneState.groundAt(x, y));
+    const { x, y, z } = sceneState.toChart(position);
+    const ground = groundAt(x, y);
+    let by = ground == null ? 0 : Math.max(0, ground + distance / 20 - z);
+    if (raised) {
+      const moved = Math.hypot(x - raised.x, y - raised.y) + Math.abs(distance - raised.distance);
+      const there = groundAt(raised.x, raised.y);
+      const fell = raised.ground == null || there == null ? 0 : Math.max(0, raised.ground - there);
+      by = Math.max(by, raised.by - moved / 5 - fell);
+    }
+    raised = { x, y, distance, ground, by };
+    position.y += by;
   }
 
   /**
@@ -460,16 +524,16 @@
   const zoomPointer = new Vector2();
   const floor = new Plane(new Vector3(0, 1, 0), 0);
 
-  /** The camera's ray through a point of the plot area on screen (in `zoomRaycaster`) */
-  function rayAt(x: number, y: number) {
+  /** The ray through a point of the plot area on screen, `from` the camera (in `zoomRaycaster`) */
+  function rayAt(x: number, y: number, from = camera) {
     const { width, height } = size.current;
     if (!width || !height) return null;
     zoomPointer.set(
       ((x + ctx.padding.left) / width) * 2 - 1,
       -((y + ctx.padding.top) / height) * 2 + 1
     );
-    camera.updateMatrixWorld();
-    zoomRaycaster.setFromCamera(zoomPointer, camera);
+    from.updateMatrixWorld();
+    zoomRaycaster.setFromCamera(zoomPointer, from);
     return zoomRaycaster.ray;
   }
 
@@ -477,14 +541,56 @@
    * What a drag grabbed (what was under the pointer as it started), and where the drag started:
    * kept under the pointer as it pans on (and as it coasts on after, with `inertia`)
    */
-  let grip: { x: number; y: number; tx: number; ty: number; point: Vector3 } | null = null;
-  const gripPlane = new Plane();
+  let grip: {
+    x: number;
+    y: number;
+    tx: number;
+    ty: number;
+    /** The pan as it started */
+    pan: Vector3;
+    /** Where the ground's grabbed, across it from the camera, by the pointer's place on screen */
+    reach: (x: number, y: number) => Vector3 | null;
+  } | null = null;
+
+  /**
+   * The least angle below level a drag slides the ground at: nearer the horizon, a pixel would
+   * slide it further and further, without end
+   */
+  const shallowest = MathUtils.degToRad(15);
+
+  /**
+   * How a drag slides the ground, having grabbed `point`: as seen by the camera as it is now, so
+   * dragging back brings it back, wherever it's raised over the ground on the way (see `lift`)
+   */
+  function gripAt(point: Vector3) {
+    const eye = camera.clone();
+    const seen = point.clone().sub(eye.position);
+    const angle = Math.asin(MathUtils.clamp(-seen.y / seen.length(), -1, 1));
+    // What's nearer level (ex. a mountain's top, even above the camera) slides as what's as far off
+    // but at that angle would
+    const turned = Math.max(0, shallowest - angle);
+    const height = seen.length() * Math.sin(angle + turned);
+    const ahead = new Vector3();
+    return (x: number, y: number) => {
+      const ray = rayAt(x, y, eye);
+      if (!ray) return null;
+      const { direction } = ray;
+      const down = Math.asin(MathUtils.clamp(-direction.y, -1, 1)) + turned;
+      const away =
+        down >= shallowest
+          ? height / Math.tan(down)
+          : height / Math.tan(shallowest) +
+            ((shallowest - down) * height) / Math.sin(shallowest) ** 2;
+      return ahead.set(direction.x, 0, direction.z).normalize().multiplyScalar(away).clone();
+    };
+  }
 
   /**
    * A perspective view panned by a drag moves over the ground as a map's does: what it grabbed
-   * stays under the pointer, at any zoom and however far off it is, and the camera stays as high.
-   * (Panning by as much at every depth, things farther than what the camera looks at lag behind
-   * the pointer.)  Whether it did: not for a pan that isn't a drag, or past the horizon.
+   * stays under the pointer, at any zoom and however far off it is (but for near the horizon, see
+   * `shallowest`), and the camera stays as high.  (Panning by as much at every depth, things farther
+   * than what the camera looks at lag behind the pointer.)  Whether it did: not for a pan that isn't
+   * a drag, or one of the sky.
    */
   function dragGround(next: { scale: number; x: number; y: number }) {
     if (!(camera instanceof PerspectiveCamera) || fitRadius || next.scale !== applied.scale) {
@@ -501,16 +607,19 @@
     ) {
       // Only a drag grabs, as it starts: the camera is still where it started
       const point = dragging ? surfaceAt(start.x - left, start.y - top) : null;
-      grip = point ? { x: start.x, y: start.y, tx: from.x, ty: from.y, point } : null;
+      grip = point && {
+        ...{ x: start.x, y: start.y, tx: from.x, ty: from.y },
+        pan: pan.clone(),
+        reach: gripAt(point),
+      };
       if (!grip) return false;
     }
-    // Where the pointer is now (or would be, coasting on), and the ground there at the height of
-    // what was grabbed
-    const ray = rayAt(start.x - left + next.x - grip.tx, start.y - top + next.y - grip.ty);
-    gripPlane.set(new Vector3(0, 1, 0), -grip.point.y);
-    const under = ray?.intersectPlane(gripPlane, new Vector3());
-    if (!under) return false;
-    pan.add(grip.point.clone().sub(under));
+    // Where the pointer was, and is now (or would be, coasting on)
+    const [x, y] = [start.x - left, start.y - top];
+    const grabbed = grip.reach(x, y);
+    const under = grip.reach(x + next.x - grip.tx, y + next.y - grip.ty);
+    if (!grabbed || !under) return false;
+    pan.copy(grip.pan).add(grabbed).sub(under);
     return true;
   }
 
@@ -572,6 +681,8 @@
     const from = turnedFrom;
     if (!from || (from.rotate === to.rotate && from.tilt === to.tilt)) return;
     if (!(camera instanceof PerspectiveCamera) || fitRadius || panZoomState().scale === 1) return;
+    // (Easing back where it started, the pan eases back on its own: see `applyPanZoom`)
+    if (homing) return;
     turningAbout ??= zoomedTo?.clone() ?? middleSurface();
     if (!turningAbout) return;
     // The camera, what it looks at, and what it's framed about, all turned about it, together
@@ -594,6 +705,9 @@
     return zoomingAt?.point.clone() ?? null;
   }
 
+  /** Easing back where it started: the pan, and the pan / zoom, it started back from */
+  let homing: { pan: Vector3; from: { scale: number; x: number; y: number } } | null = null;
+
   /**
    * Fold a new pan / zoom into `pan`: the change, along the camera's axes as it's turned now, so
    * an earlier pan stays where it was in the scene however the view has turned since.
@@ -610,13 +724,44 @@
     // where the pointer is, for the wheel
     const r = next.scale / applied.scale;
     const reset = next.scale === 1 && next.x === 0 && next.y === 0;
+    const transform = ctx.transform;
+    const homeward =
+      !reset &&
+      !ignoreTransform &&
+      !transform.dragging &&
+      transform.targetScale === 1 &&
+      transform.targetTranslate.x === 0 &&
+      transform.targetTranslate.y === 0;
+    if (!homeward) homing = null;
     const toward =
-      !reset && camera instanceof PerspectiveCamera && !fitRadius && Math.abs(1 - r) > 1e-6
+      !reset &&
+      !homeward &&
+      camera instanceof PerspectiveCamera &&
+      !fitRadius &&
+      Math.abs(1 - r) > 1e-6
         ? zoomPoint((next.x - r * applied.x) / (1 - r), (next.y - r * applied.y) / (1 - r))
         : null;
     if (reset) {
       // Back where it started (ex. `reset()`)
       pan.set(0, 0, 0);
+      raised = null;
+      zoomedTo = null;
+      grip = null;
+    } else if (homeward) {
+      // Easing back where it started (ex. `reset()`): the pan eased back with it, as much of the
+      // way as the zoom (or the pan, unzoomed) has come, rather than undone along the camera's
+      // axes, which needn't undo a drag over the ground (and would jump the rest at the end)
+      homing ??= { pan: pan.clone(), from: applied };
+      const { from } = homing;
+      const zoomed = Math.abs(from.scale - 1) > 1e-6;
+      const [now, start] = zoomed
+        ? // (Each step of a zoom towards a point moves the pan `1 - 1/r` of its way there)
+          [1 - 1 / next.scale, 1 - 1 / from.scale]
+        : Math.abs(from.x) >= Math.abs(from.y)
+          ? [next.x, from.x]
+          : [next.y, from.y];
+      pan.copy(homing.pan).multiplyScalar(start ? now / start : 0);
+      zoomingAt = null;
       zoomedTo = null;
       grip = null;
     } else if (toward) {
@@ -642,53 +787,104 @@
     applied = next;
   }
 
+  // The camera moved from outside: the transform, and what it's folded into, worked back from it
+  let warned = false;
+  sceneState.lookAt = ({ target, rotate, tilt, scale }) =>
+    untrack(() => {
+      const { transform } = ctx;
+      if (fitRadius || !(view ? fitDistance : sceneState.fitted)) return;
+      if (ignoreTransform || (view && !ctx.viewTransform) || transform.mode !== 'canvas') {
+        if (!warned)
+          console.warn("LayerChart: a `Camera` needs the chart's `transform` in `canvas` mode");
+        warned = true;
+        return;
+      }
+      // At once, whichever its motion
+      const now = { instant: true, duration: 0 };
+      // Exactly `1` as near as it was fitted, for it to be back where it started
+      transform.setScale(Math.abs(scale - 1) < 1e-6 ? 1 : scale, now);
+      const tidy = (value: number) => (Math.abs(value) < 1e-3 ? 0 : value);
+      /** Pan as a flat map does to have `at` in the middle */
+      const panFlat = (at: Vector3) => {
+        const { x, y } = panTo(at, panZoomState().scale, ctx.box);
+        transform.setTranslate({ x: tidy(x), y: tidy(y) }, now);
+      };
+      // Flat, it's only panned and zoomed
+      if (!view) {
+        panFlat(target);
+        panZoomFlat();
+        moved();
+        return;
+      }
+      // The nearest turn to the view's own, for a reset to turn back the short way
+      const turns = Math.round((framedAngles.rotate - rotate) / 360);
+      transform.setRotation({ x: rotate + turns * 360, y: tilt }, now);
+      pan.set(0, 0, 0);
+      const from = lookingAt();
+      pan.copy(target).sub(from);
+      panFlat(pan);
+      // Taken up already, for the effects below to find nothing to turn or pan
+      applied = panZoomState();
+      turnedFrom = { ...angles };
+      turningAbout = zoomedTo = zoomingAt = grip = homing = raised = null;
+      viewDirection(angles.rotate, angles.tilt, direction);
+      place();
+    });
+
   /**
    * Flat, the chart's `canvas` pan and zoom over the scene as drawn, exactly as over a flat layer:
    * the camera draws the part of its view the transform brings into the layer
    */
   function panZoomFlat() {
-    const cam = camera;
-    const { width, height } = size.current;
-    const { kx, ky, x, y } = panZoomFlatState();
-    // Labels grow with the zoom, but not with a zoom along one axis only
-    sceneState.zoom = kx === ky ? kx : 1;
+    const panZoom = panZoomFlatState();
+    const { scale, kx, ky, x, y } = panZoom;
+    sceneState.zoom = scale;
+    // (Along one axis only, map tiles are picked for the whole chart)
+    sceneState.pan = kx === ky ? { x, y } : { x: 0, y: 0 };
     sceneState.targetDistance = 0;
-    if (kx === 1 && ky === 1 && x === 0 && y === 0) {
-      cam.clearViewOffset();
-    } else {
-      // A flat layer's point `p` (from the plot's corner) lands at `t + k * p`
-      const { left, top } = ctx.padding;
-      cam.setViewOffset(
-        width,
-        height,
-        left - (left + x) / kx,
-        top - (top + y) / ky,
-        width / kx,
-        height / ky
-      );
-    }
-    cam.updateProjectionMatrix();
+    // The middle of the plot area, on the floor
+    const { width, height } = ctx.box;
+    sceneState.target.set((width / 2 - x) / kx - width / 2, 0, (height / 2 - y) / ky - height / 2);
+    panZoomCamera(camera, panZoom, size.current, ctx.padding);
   }
 
   /**
    * Flat, the chart's `canvas` pan and zoom along each axis: along one only for a layer pinned
-   * along the other (`ignoreTransform` of `'x'` or `'y'`), as the core layers draw it
+   * along the other (`ignoreTransform` of `'x'` or `'y'`), as the core layers draw it.  Labels grow
+   * with `scale`, so not with a zoom along one axis only.
    */
   function panZoomFlatState() {
     const transform = ctx.transform;
     if (ignoreTransform === true || transform.mode !== 'canvas') {
-      return { kx: 1, ky: 1, x: 0, y: 0 };
+      return { scale: 1, kx: 1, ky: 1, x: 0, y: 0 };
     }
     const k = transform.scale;
     const { x, y } = transform.translate;
-    if (ignoreTransform === 'x') return { kx: 1, ky: k, x: 0, y };
-    if (ignoreTransform === 'y') return { kx: k, ky: 1, x, y: 0 };
-    return { kx: k, ky: k, x, y };
+    if (ignoreTransform === 'x') return { scale: 1, kx: 1, ky: k, x: 0, y };
+    if (ignoreTransform === 'y') return { scale: 1, kx: k, ky: 1, x, y: 0 };
+    return { scale: k, kx: k, ky: k, x, y };
   }
 
-  /** Let labels re-project and walls / axes move to the sides away from the camera */
+  /** What was seen as last said to have moved: the camera, and the pan and zoom that go with it */
+  let seen: { camera: Camera; at: number[] } | null = null;
+
+  /**
+   * Let labels re-project and walls / axes move to the sides away from the camera.  Placed where it
+   * was, it hasn't moved: the ground said again (ex. a map's tiles picked again, as they are once the
+   * camera moves) places it again, and would go on doing so without end.
+   */
   function moved() {
     camera.updateMatrixWorld();
+    const { root, zoom, pan, target, targetDistance } = sceneState;
+    const at = [
+      ...camera.matrixWorld.elements,
+      ...camera.projectionMatrix.elements,
+      ...root.position,
+      ...target,
+      ...[zoom, pan.x, pan.y, targetDistance],
+    ];
+    if (seen?.camera === camera && at.every((value, i) => value === seen!.at[i])) return;
+    seen = { camera, at };
     const local = camera.position.clone().sub(sceneState.root.position);
     // Flat, the camera is over the middle: the far sides are the top and right, as on a flat chart
     const far = view
@@ -729,6 +925,18 @@
         place();
       }
       turnedFrom = { rotate, tilt };
+    });
+  });
+
+  // Kept above the ground as it changes beneath the camera (ex. terrain loading as it comes down)
+  $effect.pre(() => {
+    const cam = camera;
+    if (!view || !(cam instanceof PerspectiveCamera) || fitRadius) return;
+    const { x, z } = untrack(() => cam.position.clone().sub(sceneState.root.position));
+    sceneState.groundAt(x, z);
+    untrack(() => {
+      if (!sceneState.width) return;
+      place();
     });
   });
 

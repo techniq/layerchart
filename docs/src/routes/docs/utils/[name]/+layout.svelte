@@ -2,6 +2,7 @@
 	import { LoadingPlaceholder } from '@layerstack/docs/components';
 	import { examples } from '@layerstack/docs/context';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import PageLayers from '$lib/components/PageLayers.svelte';
 	import { page } from '$app/state';
 
 	import LucideParentheses from '~icons/lucide/parentheses';
@@ -33,10 +34,12 @@
 	{metadata}
 />
 
-<svelte:boundary>
-	{#snippet pending()}
-		<LoadingPlaceholder />
-	{/snippet}
+<PageLayers layers={data.layers}>
+	<svelte:boundary>
+		{#snippet pending()}
+			<LoadingPlaceholder />
+		{/snippet}
 
-	{@render children()}
-</svelte:boundary>
+		{@render children()}
+	</svelte:boundary>
+</PageLayers>

@@ -13,6 +13,8 @@ export { default as ArcLabel } from './ArcLabel/ArcLabel.svelte';
 export * from './ArcLabel/ArcLabel.svelte';
 export { default as Area } from './Area/Area.svelte';
 export * from './Area/Area.svelte';
+export { default as Attribution } from './Attribution/Attribution.svelte';
+export * from './Attribution/Attribution.svelte';
 export { default as Axis } from './Axis/Axis.svelte';
 export * from './Axis/Axis.svelte';
 export { default as Bar } from './Bar/Bar.svelte';
@@ -50,6 +52,8 @@ export { default as CircleClipPath } from './CircleClipPath/CircleClipPath.svelt
 export * from './CircleClipPath/CircleClipPath.svelte';
 export { default as ClipPath } from './ClipPath/ClipPath.svelte';
 export * from './ClipPath/ClipPath.svelte';
+export { default as Cluster } from './Cluster/Cluster.svelte';
+export * from './Cluster/Cluster.svelte';
 export { default as ColorRamp } from './ColorRamp.svelte';
 export * from './ColorRamp.svelte';
 export { default as Contour } from './Contour/Contour.svelte';

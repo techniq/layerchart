@@ -9,7 +9,7 @@ export * from './hierarchy.js';
 export * from './labelPlacement.js';
 export * from './lineage.js';
 export * from './math.js';
-export * from './occlusion.js';
+export { occlude, type OcclusionOptions, type OcclusionRect } from './occlusion.js';
 export * from './path.js';
 export * from './pivot.js';
 export * from './shapeLabel.js';

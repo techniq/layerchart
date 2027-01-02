@@ -40,7 +40,7 @@
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: countries
+		domain: countries
 	}}
 	transform={{ mode: 'projection' }}
 	ondragstart={timer.stop}
@@ -56,7 +56,7 @@
 			<!-- Back -->
 			<GeoProjection
 				projection={geoOrthographic}
-				fitGeojson={countries}
+				domain={countries}
 				rotate={{ yaw: yaw + 180, pitch: -pitch, roll: -roll }}
 				reflectX
 			>

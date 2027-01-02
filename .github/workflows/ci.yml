@@ -76,6 +76,25 @@ jobs:
         env:
           CI: true
 
+  # Drawn in software (Chromium's SwiftShader), as the runners have no GPU
+  test-webgl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Its tests import the built `layerchart`
+      - run: pnpm --filter layerchart package
+      - run: pnpm --filter @layerchart/webgl exec playwright install chromium
+      - name: Run WebGL tests
+        run: pnpm --filter @layerchart/webgl test:unit
+        env:
+          CI: true
+
   # test-docs-server-ssr:
   #   runs-on: ubuntu-latest
   #   steps:

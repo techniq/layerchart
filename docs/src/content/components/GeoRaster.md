@@ -16,6 +16,8 @@ See the [Geo guide](/docs/guides/geo) for a full walkthrough of projections, fit
 
 Rendering is pure Canvas 2D (no WebGL). The image must be CORS-readable so its pixels can be sampled via `getImageData`.
 
+For map tiles, use [GeoTile](/docs/components/GeoTile#globes-and-other-projections), which draws them on any projection too, and loads sharper ones as you zoom in.
+
 ## Usage
 
 :example{ name="globe" showCode }
@@ -43,7 +45,7 @@ The `globe` projection lays the map on a real sphere you can orbit. Fit it as an
 	import { Chart, GeoPath, GeoRaster, WebGL, globe, perspective } from '@layerchart/webgl';
 </script>
 
-<Chart geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }} view={perspective}>
+<Chart geo={{ projection: globe, domain: { type: 'Sphere' } }} view={perspective}>
 	<WebGL>
 		<GeoRaster image="/images/blue-marble.jpg" tooltip />
 		<GeoPath geojson={countries} stroke="white" />
@@ -57,4 +59,4 @@ The `globe` projection lays the map on a real sphere you can orbit. Fit it as an
 
 :example{ name="globe-textures-3d" }
 
-:example{ name="globe-tiles-3d" }
+For map tiles, use [GeoTile](/docs/components/GeoTile#detail-that-follows-the-camera), which wraps them around the globe and loads sharper ones as the camera comes close.

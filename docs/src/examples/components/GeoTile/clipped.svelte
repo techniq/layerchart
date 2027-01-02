@@ -8,7 +8,7 @@
 	import { geoMercator } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer, Tooltip } from 'layerchart';
+	import { Attribution, Chart, Layer, Tooltip } from 'layerchart';
 	import { GeoClipPath, GeoPath, GeoTile } from 'layerchart/geo';
 	import GeoTileControls from '$lib/components/controls/GeoTileControls.svelte';
 	const states = feature(topology, topology.objects.states);
@@ -27,23 +27,22 @@
 	let serviceUrl = $state<ComponentProps<typeof GeoTile>['url']>(
 		(x: number, y: number, z: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
 	);
-
-	let zoomDelta = $state(0);
+	let attribution = $state<ComponentProps<typeof GeoTile>['attribution']>();
 </script>
 
-<GeoTileControls bind:serviceUrl bind:doubleScale={zoomDelta} />
+<GeoTileControls bind:serviceUrl bind:attribution />
 
 <Chart
 	geo={{
 		projection: geoMercator,
-		fitGeojson: selectedFeature
+		domain: selectedFeature
 	}}
 	height={600}
 >
 	{#snippet children({ context })}
 		<Layer>
 			<GeoClipPath geojson={selectedFeature}>
-				<GeoTile url={serviceUrl} {zoomDelta} />
+				<GeoTile url={serviceUrl} {attribution} />
 			</GeoClipPath>
 			{#each filteredStates.features as feature}
 				<GeoPath
@@ -55,6 +54,7 @@
 			{/each}
 		</Layer>
 
+		<Attribution />
 		<Tooltip.Root>
 			{#snippet children({ data })}
 				{@const [longitude, latitude] =

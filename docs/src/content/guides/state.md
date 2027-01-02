@@ -89,7 +89,7 @@ See the [Scales guide](/docs/guides/scales) for scale types, domain overrides, a
   x="date"
   y="value"
   brush
-  geo={{ projection: geoMercator, fitGeojson }}
+  geo={{ projection: geoMercator, domain }}
   series={[{ key: 'apples' }, { key: 'bananas' }]}
   tooltip={{ mode: 'bisect-x' }}
   transform={{ mode: 'domain', axis: 'x' }}
@@ -110,7 +110,7 @@ Synchronize state between multiple charts — hovering one shows the tooltip and
 
 ### [Geo (Maps & Projections)](/docs/guides/geo)
 
-Geographic rendering with d3 projections, auto-fitting, and a suite of geo components (`GeoPath`, `GeoPoint`, `GeoTile`, `GeoCircle`, `GeoSpline`).
+Geographic rendering with d3 projections, auto-fitting, and a suite of geo components (`GeoPath`, `GeoTile`, `GeoCircle`, `GeoSpline`).
 
 `context.geo` — `projection`, `fitSizeRange`, `chartWidth`, `chartHeight`
 

@@ -118,7 +118,7 @@
 			<Chart
 				geo={{
 					projection,
-					fitGeojson: geojson
+					domain: geojson
 				}}
 			>
 				<Layer>

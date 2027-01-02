@@ -152,6 +152,8 @@ In the playground below, the controls and dragging set the same view.
 
 :example{ component="WebGL" name="playground" }
 
+To move the view yourself (ex. to a selected spot, or along a route), add a [`Camera`](/docs/components/Camera) to the layer.
+
 There are two ways to zoom. `mode: 'domain'` zooms the chart's `x` / `y` domains, as on a flat chart: the camera stays, so the axes keep their place and re-tick, and marks are clipped to the plot box (the `WebGL` layer's `clip`). `mode: 'canvas'` dollies the camera in and out instead, moving up to what's drawn (ex. a globe or a terrain). On a `globe`, zooming in brings the camera down towards the surface (its height above it divided by the zoom), so it comes close to the ground without ever passing inside. The transform's [constraints](/docs/guides/transform#constraints) limit how far the view goes: ex. `scaleExtent: [0.5, 3]` stops short of where an image starts to blur. A drag tips the view no further than edge on unless `tiltExtent` lets it: `tiltExtent: [0, 180]` turns on round to look from beneath (ex. a globe's south pole).
 
 `Svg`, `Canvas`, and `Html` layers can't draw through a 3D view, and warn when they're given one. A layer with `ignoreTransform` draws over the scene as usual (ex. a title).
@@ -197,7 +199,7 @@ Set a projection on the chart as for a flat map (see the [Geo guide](/docs/guide
 The `globe` projection lays the map on a real sphere you can orbit, and the same marks draw on it.
 
 ```svelte
-<Chart geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }} view={perspective}>
+<Chart geo={{ projection: globe, domain: { type: 'Sphere' } }} view={perspective}>
 	<WebGL>
 		<GeoRaster image="/images/blue-marble.jpg" />
 		<GeoPath geojson={countries} stroke="white" />

@@ -100,6 +100,8 @@
   const scene = getSceneContext();
   /** Its objects, stacked with other marks' in the order they're declared */
   const layer = scene.layer();
+  // Laid onto terrain in a 3D view when it has no heights
+  scene.drape(layer, () => !!ctx.view && ctx.config.z == null && z == null);
   /**
    * Whether `class` or `opacity` is a function of the rows: a line then splits into a piece per
    * run of rows it gives the same, as the core `Spline`'s

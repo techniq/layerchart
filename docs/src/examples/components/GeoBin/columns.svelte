@@ -23,7 +23,7 @@
 	zRange={[0, 80]}
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: { type: 'Sphere' },
+		domain: { type: 'Sphere' },
 		rotate: { yaw: 90, pitch: -30, roll: 0 }
 	}}
 	transform={{ mode: 'projection' }}

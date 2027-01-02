@@ -103,7 +103,7 @@
 	data={population.cells}
 	x={(d: Cell) => d[0]}
 	y={(d: Cell) => d[1]}
-	geo={{ projection, fitGeojson: outline }}
+	geo={{ projection, domain: outline }}
 	zScale={scaleSqrt()}
 	cScale={scaleSequentialLog(interpolator)}
 	zRange={({ height }) => [0, height * 0.25]}

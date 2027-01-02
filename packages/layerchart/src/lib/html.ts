@@ -92,6 +92,12 @@ export type {
   PointsPropsWithoutHTML,
   Point as PointDatum,
 } from './components/Points/Points.shared.svelte.js';
+export { default as GeoPoint } from './components/geo/GeoPoint/GeoPoint.html.svelte';
+export type {
+  GeoPointProps,
+  GeoPointPropsWithoutHTML,
+} from './components/geo/GeoPoint/GeoPoint.shared.svelte.js';
+
 export { default as Labels } from './components/Labels/Labels.html.svelte';
 export type {
   LabelsProps,
@@ -152,6 +158,8 @@ export { default as Bounds } from './components/Bounds.svelte';
 export * from './components/Bounds.svelte';
 export { default as BrushContext } from './components/BrushContext.svelte';
 export * from './components/BrushContext.svelte';
+export { default as Attribution } from './components/Attribution/Attribution.svelte';
+export * from './components/Attribution/Attribution.svelte';
 export { default as CircleLegend } from './components/CircleLegend.svelte';
 export * from './components/CircleLegend.svelte';
 export { default as ColorRamp } from './components/ColorRamp.svelte';
@@ -192,6 +200,8 @@ export { default as Sankey } from './components/graph/Sankey.svelte';
 export * from './components/graph/Sankey.svelte';
 export { default as ForceSimulation } from './components/force/ForceSimulation.svelte';
 export * from './components/force/ForceSimulation.svelte';
+export { default as Cluster } from './components/Cluster/Cluster.svelte';
+export * from './components/Cluster/Cluster.svelte';
 export { default as Dodge } from './components/Dodge/Dodge.svelte';
 export * from './components/Dodge/Dodge.svelte';
 export { default as Waffle } from './components/Waffle/Waffle.svelte';

@@ -65,7 +65,7 @@
 
 <Chart
 	padding={24}
-	geo={{ projection: globe, fitGeojson: { type: 'Sphere' } }}
+	geo={{ projection: globe, domain: { type: 'Sphere' } }}
 	view={perspective({ rotate, tilt })}
 	transform={{
 		mode: 'canvas',

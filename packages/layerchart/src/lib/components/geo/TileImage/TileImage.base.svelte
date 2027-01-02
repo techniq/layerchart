@@ -12,7 +12,12 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { extractLayerProps } from '$lib/utils/attributes.js';
-  import { loadedAncestor, loadedTiles, loadTileWithAncestor } from './TileImage.shared.svelte.js';
+  import {
+    loadedAncestor,
+    loadedTiles,
+    loadTileWithAncestor,
+    trackUncachedTile,
+  } from './TileImage.shared.svelte.js';
 
   let {
     Text,
@@ -38,7 +43,12 @@
   });
 
   $effect(() => {
-    if (disableCache) return;
+    if (disableCache) {
+      // (The browser loads it, as its `<image>` is drawn)
+      const key = url(x, y, z);
+      trackUncachedTile(key, 'loading');
+      return () => trackUncachedTile(key, 'loaded');
+    }
     const [col, row, zoom, tileUrl] = [x, y, z, url];
     let current = true;
     // (Letting older tiles go writes to the cache, which this shouldn't follow)
@@ -73,6 +83,8 @@
       y={(y + ty) * scale}
       width={scale}
       height={scale}
+      onload={disableCache ? () => trackUncachedTile(href, 'loaded') : undefined}
+      onerror={disableCache ? () => trackUncachedTile(href, 'failed') : undefined}
       {...extractLayerProps(restProps, 'lc-tile-image')}
     />
   {/key}

@@ -136,7 +136,7 @@ describe('Bars, as the core `Bars`', () => {
       mark: 'bars',
       chart: columns,
       // Slow enough to see where it starts
-      bars: { motion: { type: 'tween', duration: 60_000 }, initialY: 10, initialHeight: 20 },
+      bars: { motion: { type: 'tween', duration: 600_000 }, initialY: 10, initialHeight: 20 },
     });
     await expect.poll(() => drawn(scene)?.count).toBe(2);
     const { position, size } = box(drawn(scene)!, 1);
@@ -196,6 +196,67 @@ describe('Bar, as the core `Bar`', () => {
       bars: { onpointerenter: () => {} } as any,
     });
     await expect.poll(() => scene.pickables.size).toBe(1);
+  });
+});
+
+describe('Circle, as the core `Circle`', () => {
+  const data = [
+    { x: 20, y: 50 },
+    { x: 80, y: 50 },
+  ];
+  const chartProps = { data, xDomain: [0, 100], yDomain: [0, 100] };
+  const log = (into: any[]) => (_e: Event, detail: { data: any }) => into.push(detail);
+
+  it('calls `onclick` with the row of the circle clicked', async () => {
+    const clicked: any[] = [];
+    const scene = await renderMarks({
+      mark: 'circle',
+      chart: chartProps,
+      circle: { cx: 'x', cy: 'y', r: 10, onclick: log(clicked) },
+    });
+    await expect.poll(() => drawn(scene)?.count).toBe(2);
+    await clickAt(scene, chart!.xScale(80), chart!.yScale(50), () => clicked.length > 0);
+    expect(clicked[0].data).toBe(data[1]);
+  });
+
+  it('calls a pixel-mode circle’s handlers without a row, on its ring but not past it', async () => {
+    const clicked: any[] = [];
+    const scene = await renderMarks({
+      mark: 'circle',
+      chart: chartProps,
+      // Its ring from 15 to 25 pixels out
+      circle: { cx: 60, cy: 50, r: 20, stroke: 'red', strokeWidth: 10, onclick: log(clicked) },
+    });
+    await expect.poll(() => drawn(scene)?.count).toBe(1);
+    await clickAt(scene, 60, 50, () => clicked.length > 0);
+    expect(clicked[0].data).toBeUndefined();
+
+    clicked.length = 0;
+    await clickAt(scene, 60 + 23, 50, () => clicked.length > 0);
+    clicked.length = 0;
+    await clickAt(scene, 60 + 28, 50, () => true);
+    expect(clicked).toHaveLength(0);
+  });
+
+  it('takes the pointer on its ring alone without a fill', async () => {
+    const clicked: any[] = [];
+    const scene = await renderMarks({
+      mark: 'circle',
+      chart: chartProps,
+      circle: {
+        cx: 60,
+        cy: 50,
+        r: 20,
+        fill: 'none',
+        stroke: 'red',
+        strokeWidth: 6,
+        onclick: log(clicked),
+      },
+    });
+    await clickAt(scene, 60, 50 + 20, () => clicked.length > 0);
+    clicked.length = 0;
+    await clickAt(scene, 60, 50, () => true);
+    expect(clicked).toHaveLength(0);
   });
 });
 

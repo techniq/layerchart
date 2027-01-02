@@ -7,7 +7,13 @@
 	import { geoOrthographic } from 'd3-geo';
 	import { curveCatmullRomClosed } from 'd3-shape';
 	import { feature } from 'topojson-client';
-	import { presimplify, simplify } from 'topojson-simplify';
+	import {
+		filter,
+		filterWeight,
+		presimplify,
+		simplify,
+		sphericalRingArea
+	} from 'topojson-simplify';
 
 	import { Chart, Layer, type ChartState } from 'layerchart';
 	import { GeoPath, Graticule } from 'layerchart/geo';
@@ -19,8 +25,14 @@
 	let context = $state<ChartState>(null!);
 	let velocity = $state(1);
 
-	const simplifiedGeojson = $derived(simplify(presimplify(topology), Math.pow(10, 2 - minArea)));
-	const land = $derived(feature(simplifiedGeojson, topology.objects.land));
+	const land = $derived.by(() => {
+		const simplified = simplify(presimplify(topology), Math.pow(10, 2 - minArea));
+		// Without the islands simplified away to a line or a point, which can fill the whole globe
+		// (measured on the globe, as one along the 180° line looks as wide as the world on a flat map)
+		const area = (ring: [number, number][]) => sphericalRingArea(ring, false);
+		const cleaned = filter(simplified, filterWeight(simplified, 1e-9, area));
+		return feature(cleaned, cleaned.objects.land);
+	});
 
 	const timer = new TimerState({
 		delay: 1,
@@ -45,7 +57,7 @@
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: land
+		domain: land
 	}}
 	transform={{ mode: 'projection' }}
 	ondragstart={timer.stop}

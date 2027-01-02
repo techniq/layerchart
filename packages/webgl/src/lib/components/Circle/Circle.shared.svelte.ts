@@ -1,6 +1,8 @@
 import type { ColorProp, DataProp } from 'layerchart';
 import type { MotionProp } from 'layerchart/utils/motion.svelte';
 
+import type { MarkEvents } from '../../contexts/scene.svelte.js';
+
 /**
  * The core `Circle`'s props (in its order, as it describes them), then its style props, then
  * those of a `WebGL` layer's own (`tooltip`, `style`)
@@ -111,6 +113,20 @@ export type CircleProps = {
    * the fill, stroke, stroke width, and opacity they set, where its props don't say
    */
   class?: string;
+  /** Click event handler, called with the circle's row (`{ data }`, none in pixel mode) */
+  onclick?: MarkEvents['onclick'];
+  /** Double click event handler, called with the circle's row */
+  ondblclick?: MarkEvents['ondblclick'];
+  /** Pointer enter event handler, called with the circle's row */
+  onpointerenter?: MarkEvents['onpointerenter'];
+  /** Pointer move event handler, called with the circle's row */
+  onpointermove?: MarkEvents['onpointermove'];
+  /** Pointer leave event handler, called with the circle's row */
+  onpointerleave?: MarkEvents['onpointerleave'];
+  /** Pointer over event handler, called with the circle's row */
+  onpointerover?: MarkEvents['onpointerover'];
+  /** Pointer out event handler, called with the circle's row */
+  onpointerout?: MarkEvents['onpointerout'];
 
   /**
    * Show the tooltip for the row the pointer is over (with the chart's `tooltipContext`).

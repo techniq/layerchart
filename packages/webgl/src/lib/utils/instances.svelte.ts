@@ -15,6 +15,8 @@ import {
   Vector3,
   Vector4,
   type BufferAttribute,
+  type Intersection,
+  type Raycaster,
 } from 'three';
 import { getChartContext } from 'layerchart';
 
@@ -116,6 +118,36 @@ export function ringGeometry(segments = 32) {
   geometry.setAttribute('ringSide', new Float32BufferAttribute(sides, 1));
   geometry.setIndex(index);
   return geometry;
+}
+
+/**
+ * Where the pointer hits `mesh`'s rings, which only the shader gives their width: within `half` of
+ * their edge
+ */
+function raycastRings(
+  mesh: InstancedMesh,
+  half: number,
+  raycaster: Raycaster,
+  hits: Intersection[]
+) {
+  const ray = raycaster.ray.clone().applyMatrix4(mesh.matrixWorld.clone().invert());
+  if (!ray.direction.y) return;
+  const matrix = new Matrix4();
+  const center = new Vector3();
+  const size = new Vector3();
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, matrix);
+    matrix.decompose(center, new Quaternion(), size);
+    const along = (center.y - ray.origin.y) / ray.direction.y;
+    if (along < 0) continue;
+    const point = ray.at(along, new Vector3());
+    const out = Math.hypot(point.x - center.x, point.z - center.z) - size.x;
+    if (Math.abs(out) > half) continue;
+    point.applyMatrix4(mesh.matrixWorld);
+    const distance = raycaster.ray.origin.distanceTo(point);
+    if (distance < raycaster.near || distance > raycaster.far) continue;
+    hits.push({ distance, point, object: mesh, instanceId: i });
+  }
 }
 
 /** A `dashPattern` in pixels on screen as scene units (`scale` of them a pixel), for `dash` */
@@ -270,6 +302,7 @@ export function createInstances({
       capacity
     );
     next.count = 0;
+    if (ring) next.raycast = (raycaster, hits) => raycastRings(next, ring(), raycaster, hits);
     next.castShadow = next.receiveShadow = true;
     if (mesh) {
       layer.remove(mesh);

@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import type { GeoPermissibleObjects, GeoProjection } from 'd3-geo';
 import type { MotionProp } from '$lib/utils/motion.svelte.js';
 import {
   createControlledMotion,
@@ -6,10 +7,11 @@ import {
   parseMotionProp,
 } from '$lib/utils/motion.svelte.js';
 import { localPoint } from '@layerstack/utils';
+import { geoDomainObject, type GeoDomain } from '$lib/utils/geoDomain.js';
 import { applyMatrix, invertMatrix } from '$lib/utils/isometric.js';
 import type { ChartState } from './chart.svelte.js';
 import {
-  fitTransform,
+  fitView,
   resolveInitialView,
   type TransformFitOptions,
   type TransformInitialArgs,
@@ -182,6 +184,57 @@ export type TransformStateOptions = {
 /** What scrolling does in `mode` when `scrollMode` isn't set: zoom a domain, else nothing */
 export function defaultScrollMode(mode: TransformMode): TransformScrollMode {
   return mode === 'domain' ? 'scale' : 'none';
+}
+
+/** Where a projection draws the first of `geojson`'s coordinates that it does, or `null` */
+function projectedPlace(projection: GeoProjection, geojson: any): { x: number; y: number } | null {
+  if (typeof geojson?.[0] === 'number') {
+    const point = projection(geojson as [number, number]);
+    return point && { x: point[0], y: point[1] };
+  }
+  const parts = Array.isArray(geojson)
+    ? geojson
+    : (geojson?.features ?? geojson?.geometries ?? [geojson?.geometry ?? geojson?.coordinates]);
+  for (const part of parts) {
+    const place = part && projectedPlace(projection, part);
+    if (place) return place;
+  }
+  return null;
+}
+
+/**
+ * Where a projection draws `geojson`: the middle of its box, and its size (none for a `Point`, or
+ * anything else all in one place), or `null` where it isn't drawn.  Measured by fitting the
+ * projection to it, then put back as it was, rather than bringing in `geoPath` for charts without a
+ * map.
+ */
+function projectedBox(projection: GeoProjection, geojson: GeoPermissibleObjects) {
+  const placed = () => {
+    const center = projectedPlace(projection, geojson);
+    return center && { center, rect: undefined };
+  };
+  const geometry = 'geometry' in geojson ? geojson.geometry : geojson;
+  if (geometry?.type === 'Point') return placed();
+  if (!('fitSize' in projection)) return null;
+
+  const scale = projection.scale();
+  const translate = projection.translate();
+  const fitted = projection.fitSize([1, 1], geojson);
+  const k = fitted.scale() / scale;
+  const [x, y] = fitted.translate();
+  const width = scale / projection.fitWidth(1, geojson).scale();
+  const height = scale / projection.fitHeight(1, geojson).scale();
+  projection.scale(scale).translate(translate);
+
+  // All in one place, there's nothing to fit to (but for rounding, ex. a circle of no radius)
+  if (width >= 0 && height >= 0 && Math.max(width, height) < scale * 1e-12) return placed();
+
+  const center = {
+    x: translate[0] + (0.5 - x) / k,
+    y: translate[1] + (0.5 - y) / k,
+  };
+  if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) return null;
+  return { center, rect: { width, height } };
 }
 
 export class TransformState {
@@ -369,20 +422,21 @@ export class TransformState {
 
   private _applyTranslate(x: number, y: number, deltaX: number, deltaY: number) {
     if (this.processTranslate) return this.processTranslate(x, y, deltaX, deltaY);
+    // On an isometric floor, the movement across it
+    const inverse = this.#floorInverse();
+    if (inverse)
+      ({ x: deltaX, y: deltaY } = applyMatrix(
+        { ...inverse, e: 0, f: 0 },
+        { x: deltaX, y: deltaY }
+      ));
     if (this.mode === 'domain') {
-      // On an isometric floor, the movement across it
-      const inverse = this.#floorInverse();
-      if (inverse)
-        ({ x: deltaX, y: deltaY } = applyMatrix(
-          { ...inverse, e: 0, f: 0 },
-          { x: deltaX, y: deltaY }
-        ));
-      // Negate deltaY because screen Y (top→bottom) is inverted vs data Y (bottom→top).
-      // This works for both normal and reversed Y domains because _computeTransformDomain
-      // uses signed range, which naturally handles the reversal.
-      if (this.axis === 'x') return { x: x + deltaX, y: 0 };
-      if (this.axis === 'y') return { x: 0, y: y - deltaY };
-      return { x: x + deltaX, y: y - deltaY };
+      // An axis running back from the plot's far edge (as `y` does, up from the bottom) translates
+      // along it, against the screen
+      const reversed = this.ctx?._domainReversed;
+      return {
+        x: this.axis === 'y' ? 0 : x + (reversed?.x ? -deltaX : deltaX),
+        y: this.axis === 'x' ? 0 : y + (reversed?.y ? -deltaY : deltaY),
+      };
     }
     return { x: x + deltaX, y: y + deltaY };
   }
@@ -393,6 +447,11 @@ export class TransformState {
       value = Math.max(this.scaleExtent[0], Math.min(this.scaleExtent[1], value));
     }
     return value;
+  }
+
+  /** A scale within `scaleExtent`, and as far as `constrain` lets it (ex. a domain's `minRange`) */
+  private _constrainScale(value: number): number {
+    return this._applyConstraints(value, this._translate.current).scale;
   }
 
   private _clampTranslate(point: { x: number; y: number }): { x: number; y: number } {
@@ -454,30 +513,37 @@ export class TransformState {
   }
 
   /**
-   * On an isometric chart, the inverse of its view.  A domain is measured across the flat floor,
-   * so in domain mode the pointer is mapped back onto it.
+   * On an isometric chart, the inverse of its view.  A domain is measured, and a projection drawn,
+   * across the flat floor, so in those modes the pointer is mapped back onto it.  (A canvas zoom
+   * scales the drawing as seen.)
    */
   #floorInverse() {
     const m =
-      this.mode === 'domain' ? (this.ctx?.isometricMatrix ?? this.ctx?._viewFloorMatrix) : null;
+      this.mode === 'domain' || this.mode === 'projection'
+        ? (this.ctx?.isometricMatrix ?? this.ctx?._viewFloorMatrix)
+        : null;
     return m ? invertMatrix(m) : null;
   }
 
   /**
-   * In domain mode, a container point where the domain measures it: on the flat floor of an
-   * isometric chart, and with Y reflected, since screen Y is inverted vs data Y.  This ensures
-   * zooming targets the correct data position under the cursor/gesture.
+   * A container point where the transform measures it: on the flat floor of an isometric chart
+   * (domain and projection modes), and in domain mode along each axis from where it starts (up from
+   * the bottom, for a `y` that runs up it).  This ensures zooming targets the correct position under the cursor/gesture.
    */
   private _domainPoint(point: { x: number; y: number }) {
-    if (!this.ctx || this.mode !== 'domain') return point;
+    if (!this.ctx) return point;
     const { top, left } = this.ctx.padding;
     const inverse = this.#floorInverse();
     if (inverse) {
       const floor = applyMatrix(inverse, { x: point.x - left, y: point.y - top });
       point = { x: floor.x + left, y: floor.y + top };
     }
-    if (this.axis === 'x') return point;
-    return { x: point.x, y: top + this.ctx.height - (point.y - top) };
+    if (this.mode !== 'domain') return point;
+    const { width, height, _domainReversed: reversed } = this.ctx;
+    return {
+      x: reversed.x ? left + width - (point.x - left) : point.x,
+      y: reversed.y ? top + height - (point.y - top) : point.y,
+    };
   }
 
   // Derived state
@@ -549,7 +615,12 @@ export class TransformState {
     const ctx = this.ctx;
     if (!initial || !ctx) return null;
     const size = untrack(() => ({ width: ctx.width, height: ctx.height }));
-    return resolveInitialView(initial, size, this.scaleExtent);
+    return resolveInitialView(
+      initial,
+      size,
+      this.scaleExtent,
+      this.mode === 'domain' ? this.ctx?._domainReversed : undefined
+    );
   }
 
   /**
@@ -562,6 +633,15 @@ export class TransformState {
     );
     this._scale.set(scale, this._instantMotion(this._scale));
     this._translate.set(translate, this._instantMotion(this._translate));
+  }
+
+  /** Make `calls` held from before the transform had loaded, without easing */
+  _replay(calls: ((transform: TransformState) => void)[]) {
+    for (const call of calls) {
+      call(this);
+      this.jumpTo({ scale: this._scale.target, translate: this._translate.target });
+      this._rotation.set(this._rotation.target, this._instantMotion(this._rotation));
+    }
   }
 
   /**
@@ -628,21 +708,56 @@ export class TransformState {
   zoomTo(
     center: { x: number; y: number },
     rect?: { width: number; height: number },
+    options?: TransformFitOptions
+  ): void;
+  /**
+   * Bring part of a map into view: GeoJSON (ex. a feature), the area between two corners, or that
+   * `radius` degrees around a `center`.  A `Point` is panned to at the current zoom.  (Not on a globe,
+   * which turns rather than pans.)
+   */
+  zoomTo(domain: GeoDomain, options?: TransformFitOptions): void;
+  zoomTo(
+    target: { x: number; y: number } | GeoDomain,
+    rectOrOptions?: { width: number; height: number } | TransformFitOptions,
     options: TransformFitOptions = {}
   ) {
-    if (!this.ctx) return;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const projected = this.mode === 'projection';
+    if (projected && !ctx.geo.transformApply.translate) return;
 
-    const fitted = fitTransform(
-      rect
-        ? {
-            x: center.x - rect.width / 2,
-            y: center.y - rect.height / 2,
-            width: rect.width,
-            height: rect.height,
-          }
-        : { ...center, width: 0, height: 0 },
-      { width: this.ctx.width, height: this.ctx.height },
-      { ...options, scale: rect ? undefined : this._scale.target, scaleExtent: this.scaleExtent }
+    let center: { x: number; y: number };
+    let rect: { width: number; height: number } | undefined;
+    if (!('x' in target)) {
+      const { projection } = ctx.geo;
+      const box = projection && projectedBox(projection, geoDomainObject(target));
+      if (!box) return;
+      ({ center, rect } = box);
+      options = (rectOrOptions as TransformFitOptions | undefined) ?? {};
+    } else {
+      center = target;
+      rect = rectOrOptions as { width: number; height: number } | undefined;
+    }
+
+    // A projection's or a domain's marks are drawn where it has them panned and zoomed to now (a
+    // projection's `maxScale` being of the scale it opens at)
+    const domain = this.mode === 'domain';
+    const { maxScale } = options;
+    const fitted = fitView(
+      center,
+      rect,
+      { width: ctx.width, height: ctx.height },
+      {
+        ...options,
+        from:
+          projected || domain
+            ? { scale: this._scale.current, translate: this._translate.current }
+            : { scale: 1, translate: { x: 0, y: 0 } },
+        scale: this._scale.target,
+        scaleExtent: this.scaleExtent,
+        maxScale: maxScale != null && projected ? maxScale * this.initialScale : maxScale,
+        reversed: domain ? ctx._domainReversed : undefined,
+      }
     );
 
     const constrained = this._applyConstraints(fitted.scale, fitted.translate);
@@ -658,12 +773,13 @@ export class TransformState {
     point: { x: number; y: number },
     options?: Parameters<typeof this._translate.set>[1]
   ) {
-    const constrained = this._applyConstraints(this._scale.current, point);
+    // (By the scale it's easing to, which this goes with)
+    const constrained = this._applyConstraints(this._scale.target, point);
     this._translating.handle(this._translate.set(constrained.translate, options));
   }
 
   setScale(value: number, options?: Parameters<typeof this._scale.set>[1]) {
-    const clamped = this._clampScale(value);
+    const clamped = this._constrainScale(value);
     this._scaling.handle(this._scale.set(clamped, options));
   }
 
@@ -677,7 +793,7 @@ export class TransformState {
     point = this._domainPoint(point);
 
     const currentScale = this._scale.current;
-    const newScale = this._clampScale(this._scale.current * value);
+    const newScale = this._constrainScale(this._scale.current * value);
     this.setScale(newScale, options);
 
     // Translate towards point (ex. mouse cursor/center) while zooming in/out
@@ -771,7 +887,7 @@ export class TransformState {
       y: (points[0].y + points[1].y) / 2,
     };
 
-    const newScale = this._clampScale(pinchStart.scale * (distance / pinchStart.distance));
+    const newScale = this._constrainScale(pinchStart.scale * (distance / pinchStart.distance));
     this.setScale(newScale, this._instantMotion(this._scale));
 
     const translateMotion = this._instantMotion(this._translate);
@@ -1159,6 +1275,12 @@ export class TransformState {
         )
         .then(() => {})
         .catch(() => {});
+    }
+
+    // Scrolled mid-drag (ex. a trackpad or Magic Mouse touched while dragging): drag on from here,
+    // as zoomed now, or the next move would apply the translate from before the zoom (far off)
+    if (this.pointerDown && !this._pinchStart) {
+      this.startTranslate = this._translate.current;
     }
   }
 }

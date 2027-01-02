@@ -37,7 +37,7 @@
 	</Field>
 </div>
 
-<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500}>
+<Chart geo={{ projection: geoAlbersUsa, domain: states }} height={500}>
 	<Layer>
 		{#each states.features as feature (feature.id)}
 			<GeoPath geojson={feature} class="fill-surface-content/10 stroke-surface-100" />

@@ -49,7 +49,7 @@
 	data={walmarts}
 	x="longitude"
 	y="latitude"
-	geo={{ projection: geoAlbersUsa, fitGeojson: states }}
+	geo={{ projection: geoAlbersUsa, domain: states }}
 	zRange={({ height }) => [0, height * 0.3]}
 	view={view === 'perspective' ? perspective(angles) : isometric(angles)}
 	transform={{ mode: 'canvas', drag: 'rotate', scrollMode: 'scale', scrollActivationKey: 'shift' }}

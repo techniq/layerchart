@@ -199,19 +199,22 @@
             {/if}
           {/each}
         {:else}
+          {@const shown = occlude ? c.getUnoccluded(points) : null}
           {#each points as point, i (key(point.data, i))}
-            {@const baseProps = c.getTextProps(point, points, i)}
-            {@const textProps = extractLayerProps(baseProps, 'lc-labels-text')}
-            {#if childrenProp}
-              {@render childrenProp({ data: point, textProps })}
-            {:else}
-              <Text
-                data-placement={placement}
-                {...textProps}
-                {...restProps}
-                z={labelHeight(point)}
-                {...extractLayerProps(baseProps, 'lc-labels-text', className ?? '')}
-              />
+            {#if !shown || shown.has(i)}
+              {@const baseProps = c.getTextProps(point, points, i)}
+              {@const textProps = extractLayerProps(baseProps, 'lc-labels-text')}
+              {#if childrenProp}
+                {@render childrenProp({ data: point, textProps })}
+              {:else}
+                <Text
+                  data-placement={placement}
+                  {...textProps}
+                  {...restProps}
+                  z={labelHeight(point)}
+                  {...extractLayerProps(baseProps, 'lc-labels-text', className ?? '')}
+                />
+              {/if}
             {/if}
           {/each}
         {/if}

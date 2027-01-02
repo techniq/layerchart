@@ -22,7 +22,7 @@
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: { type: 'Sphere' }
+		domain: { type: 'Sphere' }
 	}}
 	transform={{
 		mode: 'projection',

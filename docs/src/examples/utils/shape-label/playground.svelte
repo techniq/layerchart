@@ -49,7 +49,7 @@
 </div>
 
 <Chart
-	geo={{ projection: geoIdentity as unknown as () => GeoProjection, fitGeojson: states }}
+	geo={{ projection: geoIdentity as unknown as () => GeoProjection, domain: states }}
 	height={500}
 >
 	{#snippet children({ context })}

@@ -9,7 +9,7 @@
 	import { geoAlbersUsa, geoAlbers, geoMercator } from 'd3-geo';
 	import { feature } from 'topojson-client';
 
-	import { Chart, Layer, Tooltip, geoFitObjectTransform, getSettings } from 'layerchart';
+	import { Chart, Layer, Tooltip, getSettings } from 'layerchart';
 	import { GeoPath } from 'layerchart/geo';
 	import TransformContextControls from '$lib/components/controls/TransformContextControls.svelte';
 	import GeoPathProjectionControls from '$lib/components/controls/GeoPathProjectionControls.svelte';
@@ -52,7 +52,7 @@
 <Chart
 	geo={{
 		projection,
-		fitGeojson: projection === geoMercator ? contiguousStates : states
+		domain: projection === geoMercator ? contiguousStates : states
 	}}
 	transform={{
 		mode: 'projection',
@@ -79,15 +79,7 @@
 							context.transform.reset();
 						} else {
 							selectedStateId = feature.id;
-							if (context.geo.projection) {
-								const featureTransform = geoFitObjectTransform(
-									context.geo.projection,
-									[context.width, context.height],
-									feature
-								);
-								context.transform.setTranslate(featureTransform.translate);
-								context.transform.setScale(featureTransform.scale);
-							}
+							context.transform.zoomTo(feature);
 						}
 					}}
 				/>

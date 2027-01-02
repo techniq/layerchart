@@ -1,5 +1,6 @@
 <script lang="ts" module>
   export type { GeoTilePropsWithoutHTML } from './GeoTile.shared.svelte.js';
+  export type { GeoTileIdle } from '$lib/utils/tileIdle.svelte.js';
 </script>
 
 <script lang="ts">

@@ -4,6 +4,7 @@ import {
   scaleCanvas,
   getPixelColor,
   renderPathData,
+  renderPath2D,
   renderText,
   renderRect,
   renderCircle,
@@ -455,6 +456,13 @@ describe('renderPathData', () => {
     expect(globalAlphaValues[0]).toBeCloseTo(0.3);
   });
 
+  for (const opacity of [0, '0']) {
+    it(`draws nothing at an opacity of ${typeof opacity} 0`, () => {
+      renderPathData(ctx, 'M0,0 L100,0 L100,100 L0,100 Z', { styles: { fill: 'red', opacity } });
+      expect(getPixelColor(ctx, 50, 50).a).toBe(0);
+    });
+  }
+
   it('restores globalAlpha after rendering with inherited alpha', () => {
     ctx.globalAlpha = 0.5;
 
@@ -579,7 +587,77 @@ describe('renderPathData', () => {
 // renderText
 // ---------------------------------------------------------------------------
 
+describe('renderPath2D', () => {
+  let canvas: HTMLCanvasElement;
+  let ctx: CanvasRenderingContext2D;
+
+  beforeEach(() => {
+    ({ canvas, ctx } = createCanvas());
+  });
+
+  afterEach(() => {
+    canvas.remove();
+  });
+
+  /** Red pixels' rows down column `x` */
+  const redRows = (x: number) => {
+    const { data } = ctx.getImageData(x, 0, 1, canvas.height);
+    const rows: number[] = [];
+    for (let y = 0; y < canvas.height; y++) {
+      if (data[y * 4] > 200 && data[y * 4 + 1] < 50 && data[y * 4 + 3] > 200) rows.push(y);
+    }
+    return rows;
+  };
+
+  it('places the path through `transform`, its lines as wide as without it', () => {
+    // A line across, in units 10 times smaller than the canvas's pixels
+    const path = new Path2D('M0,5 L20,5');
+    renderPath2D(
+      ctx,
+      path,
+      plainStroke('rgb(255, 0, 0)', '4'),
+      undefined,
+      new DOMMatrix([10, 0, 0, 10, 0, 0])
+    );
+
+    expect(redRows(100)).toEqual([48, 49, 50, 51]);
+    // (The context as it was)
+    expect(ctx.getTransform().a).toBe(1);
+  });
+
+  it('keeps its dashes as long as without it', () => {
+    const path = new Path2D('M0,5 L20,5');
+    renderPath2D(
+      ctx,
+      path,
+      { styles: { ...plainStroke('rgb(255, 0, 0)', '2').styles, strokeDasharray: '10 10' } },
+      undefined,
+      new DOMMatrix([10, 0, 0, 10, 0, 0])
+    );
+
+    const { data } = ctx.getImageData(0, 50, 200, 1);
+    const red = (x: number) => data[x * 4] > 200 && data[x * 4 + 3] > 200;
+    expect([2, 8, 22, 28].map(red)).toEqual([true, true, true, true]);
+    expect([12, 18, 32, 38].map(red)).toEqual([false, false, false, false]);
+  });
+});
+
 describe('renderText', () => {
+  it('draws italic and letter-spaced text, and as usual after', () => {
+    const { ctx } = createCanvas();
+    renderText(
+      ctx,
+      'Lake',
+      { x: 0, y: 20 },
+      { style: 'font-style: italic; letter-spacing: 0.2em' }
+    );
+    expect(ctx.font).toContain('italic');
+    expect(ctx.letterSpacing).toBe('0.2em');
+    renderText(ctx, 'Lake', { x: 0, y: 40 }, {});
+    expect(ctx.font).not.toContain('italic');
+    expect(ctx.letterSpacing).toBe('0px');
+  });
+
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
 

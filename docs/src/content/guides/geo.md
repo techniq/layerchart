@@ -3,7 +3,7 @@ title: Geo (Maps & Projections)
 category: state
 ---
 
-LayerChart provides a geographic system for rendering maps, globes, and spatial data. The `GeoState` manages a d3 projection and fits it to the chart dimensions, a `GeoContext` makes the projection available to descendant components, and a set of geo primitives (`GeoPath`, `GeoPoint`, `GeoTile`, `GeoCircle`, `GeoSpline`) render geographic features using that projection.
+LayerChart provides a geographic system for rendering maps, globes, and spatial data. The `GeoState` manages a d3 projection and fits it to the chart dimensions, a `GeoContext` makes the projection available to descendant components, and a set of geo primitives (`GeoPath`, `GeoTile`, `GeoCircle`, `GeoSpline`) render geographic features using that projection.
 
 ## Quick start
 
@@ -17,7 +17,7 @@ Add `geo` to any `Chart` to enable geographic rendering:
 	import { feature } from 'topojson-client';
 </script>
 
-<Chart geo={{ projection: geoAlbersUsa, fitGeojson: geojson }}>
+<Chart geo={{ projection: geoAlbersUsa, domain: geojson }}>
 	<Layer>
 		{#each geojson.features as feature}
 			<GeoPath geojson={feature} class="fill-surface-content/10 stroke-surface-content" />
@@ -35,7 +35,7 @@ The `geo` prop creates a `GeoState` internally, configures the projection, fits 
 The `projection` prop accepts an uncalled [d3 projection](https://d3js.org/d3-geo/projection). LayerChart calls it internally and configures scale, translate, rotation, and clipping based on the other geo props and the chart dimensions.
 
 ```svelte
-<Chart geo={{ projection: geoMercator, fitGeojson: countries }}>
+<Chart geo={{ projection: geoMercator, domain: countries }}>
 ```
 
 ### Common projections
@@ -58,20 +58,46 @@ Explore all available projections and their parameters interactively:
 
 ## Fitting to data
 
-The `fitGeojson` prop auto-scales and translates the projection to fit the provided GeoJSON within the chart dimensions:
+`domain` is the part of the world to show, as `xDomain` is the part of the data. The projection is scaled and translated to fit it within the chart. Pass GeoJSON to show all of it:
 
 ```svelte
-<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }}>
+<Chart geo={{ projection: geoAlbersUsa, domain: states }}>
 ```
 
-Without `fitGeojson`, you must manually configure `scale` and `translate` on the projection. With `fitGeojson`, the projection calls `fitSize([width, height], geojson)` automatically.
+Or an area, by its corners (`[[west, south], [east, north]]`) or around a point (with a `radius` in degrees, about 111 km each):
+
+```svelte
+<!-- The contiguous United States -->
+<Chart geo={{ projection: geoMercator, domain: [[-124.8, 24.5], [-66.9, 49.4]] }}>
+
+<!-- San Francisco -->
+<Chart geo={{ projection: geoMercator, domain: { center: [-122.44, 37.76], radius: 0.06 } }}>
+```
+
+Corners can cross the antimeridian, with `east` less than `west`. Rotate the projection to the middle of them, so the map doesn't end there:
+
+```svelte
+<!-- Kamchatka to the Americas -->
+<Chart
+	geo={{
+		projection: () => geoMercator().rotate([130, 0]),
+		domain: [[160, -5], [-55, 64]]
+	}}
+>
+```
+
+`transform.zoomTo()` takes the same to [zoom there](/docs/guides/transform#zoomto-for-feature-zoom). Without a `domain`, configure `scale` and `translate` yourself.
+
+(It's unrelated to the transform's `domain` mode, which zooms a chart by its `x` and `y` domains. A map zooms with the `projection` mode.)
+
+`fitGeojson` is the earlier name for this, and only takes GeoJSON.
 
 <!-- ### Fixed aspect ratio
 
 For server-side rendering or fixed-size maps, set `fixedAspectRatio` to use a constant size instead of the chart's responsive dimensions:
 
 ```svelte
-<Chart geo={{ projection: geoMercator, fitGeojson: countries, fixedAspectRatio: 2 }}>
+<Chart geo={{ projection: geoMercator, domain: countries, fixedAspectRatio: 2 }}>
 ``` -->
 
 ## Rendering components
@@ -84,7 +110,7 @@ When a primitive (`Circle`, `Rect`, `Line`, `Text`, etc.) is placed inside a geo
 
 ```svelte
 <Chart data={cities} r="population" rRange={[2, 20]}>
-	<GeoProjection projection={geoNaturalEarth1} fitGeojson={geojson}>
+	<GeoProjection projection={geoNaturalEarth1} domain={geojson}>
 		<Layer>
 			<GeoPath {geojson} class="fill-surface-200 stroke-surface-content/20" />
 			<Circle cx="longitude" cy="latitude" r="population" class="fill-primary" />
@@ -114,29 +140,46 @@ Renders GeoJSON features as SVG `<path>` elements (or canvas paths). This is the
 - **Custom curves** — pass a d3 `curve` factory for non-standard path rendering
 - **Geo transforms** — apply `geoTransform` for straight lines on projected maps
 
-### `GeoPoint` — locations
+#### Simplified shapes
 
-Plots a point at a geographic coordinate. Accepts `lat` and `long` props and projects them through the current projection:
+Simplifying a map (ex. with `topojson-simplify`) can squash small islands to a line or a point. They are kept as polygons with no area, and now and then one at the edge of a globe fills the rest of it. Drop them with `filterWeight` (`filter` alone keeps them), measuring with `sphericalRingArea`: by default it measures a flat map, where one squashed along the 180° line looks as wide as the world.
 
-```svelte
-{#each cities as city}
-	<GeoPoint lat={city.lat} long={city.long} r={4} class="fill-primary" />
-{/each}
+```ts
+import { feature } from 'topojson-client';
+import { filter, filterWeight, presimplify, simplify, sphericalRingArea } from 'topojson-simplify';
+
+const simplified = simplify(presimplify(topology), minWeight);
+const area = (ring) => sphericalRingArea(ring, false);
+const cleaned = filter(simplified, filterWeight(simplified, 1e-9, area));
+const land = feature(cleaned, cleaned.objects.land);
 ```
 
-:example{ component="GeoPoint" name="us-state-capitals" }
+:example{ component="GeoPath" name="sketchy-globe" }
 
-Use the `children` snippet for custom markers at each point:
+### `Circle` and `Group` — locations
+
+Plot points with a [Circle](/docs/components/Circle), its `cx` and `cy` each row's longitude and latitude ([geo mode](#primitives-in-geo-mode)):
 
 ```svelte
-<GeoPoint lat={city.lat} long={city.long}>
-	{#snippet children({ x, y })}
-		<text {x} {y}>{city.name}</text>
+<Circle data={cities} cx="longitude" cy="latitude" r={4} class="fill-primary" />
+```
+
+For custom markers, a [Group](/docs/components/Group) places its `children` at each location, given its row:
+
+```svelte
+<Group data={cities} x="longitude" y="latitude">
+	{#snippet children({ data: city })}
+		<Circle r={4} class="fill-primary" />
+		<Text value={city.name} dy={-8} textAnchor="middle" />
 	{/snippet}
-</GeoPoint>
+</Group>
 ```
 
-:example{ component="GeoPoint" name="icons" }
+In an [Html](/docs/components/Html) layer, a marker can be any markup (icons, buttons, popups):
+
+:example{ component="GeoTile" name="markers" }
+
+[GeoPoint](/docs/components/GeoPoint) also places a point or marker by its `lat` and `long`, but is deprecated.
 
 ### `GeoTile` — map tiles
 
@@ -147,6 +190,10 @@ Renders raster map tiles (OpenStreetMap, etc.) that sync with the projection's s
 ```
 
 :example{ component="GeoTile" name="basic" }
+
+Add an [Attribution](/docs/components/Attribution) to credit the tiles' service.
+
+Tiles are drawn for Web Mercator (`geoMercator`), and bent to any other projection, ex. around a [globe](/docs/components/GeoTile/globe).
 
 Tiles integrate with transform for zoomable maps:
 
@@ -182,7 +229,7 @@ Set initial rotation on the projection using the `rotate` prop with yaw (longitu
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: countries,
+		domain: countries,
 		rotate: { yaw: -100, pitch: -40, roll: 0 }
 	}}
 />
@@ -213,7 +260,7 @@ Restricts rendering to a rectangular pixel region:
 Pass `true` to clip to the chart dimensions (`[[0, 0], [width, height]]`) — e.g. to trim the `Sphere` overflow under `geoMercator`. Clips at the projection level, so it also applies to the canvas renderer and leaves non-projected marks (e.g. `Labels`) untouched:
 
 ```svelte
-<Chart geo={{ projection: geoMercator, fitGeojson: countries, clipExtent: true }}>
+<Chart geo={{ projection: geoMercator, domain: countries, clipExtent: true }}>
 ```
 
 ## Tooltips on maps
@@ -221,7 +268,7 @@ Pass `true` to clip to the chart dimensions (`[[0, 0], [width, height]]`) — e.
 Set `tooltip` on each `GeoPath` to wire up pointer events automatically. The default tooltipContext `manual` mode is used, where each shape calls `show`/`hide` on pointer enter/leave:
 
 ```svelte
-<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }}>
+<Chart geo={{ projection: geoAlbersUsa, domain: states }}>
 	<Layer>
 		{#each states.features as feature}
 			<GeoPath geojson={feature} tooltip />
@@ -249,7 +296,7 @@ The projection itself is updated on every transform change, keeping geographic c
 
 ```svelte
 <Chart
-	geo={{ projection: geoMercator, fitGeojson: states }}
+	geo={{ projection: geoMercator, domain: states }}
 	transform={{ mode: 'projection', scrollMode: 'scale' }}
 />
 ```
@@ -262,7 +309,7 @@ Applies a CSS/SVG transform to the rendered output without re-projecting. Faster
 
 ```svelte
 <Chart
-	geo={{ projection: geoAlbersUsa, fitGeojson: states }}
+	geo={{ projection: geoAlbersUsa, domain: states }}
 	transform={{ mode: 'canvas', scrollMode: 'scale' }}
 />
 ```
@@ -283,7 +330,7 @@ Globe projections auto-detect rotation mode — dragging rotates the globe inste
 
 ```svelte
 <Chart
-	geo={{ projection: geoOrthographic, fitGeojson: countries }}
+	geo={{ projection: geoOrthographic, domain: countries }}
 	transform={{ mode: 'projection' }}
 />
 ```
@@ -297,7 +344,7 @@ For full details on constraints, inertia, and programmatic zoom, see the [Transf
 The `geo` prop on `Chart` provides the primary projection context. Use the `GeoProjection` component to create a secondary projection scope for overlay effects like a translucent globe:
 
 ```svelte
-<Chart geo={{ projection: geoOrthographic, fitGeojson: countries }}>
+<Chart geo={{ projection: geoOrthographic, domain: countries }}>
 	<Layer>
 		<!-- Primary projection renders country outlines -->
 		{#each countries.features as feature}
@@ -306,7 +353,7 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 	</Layer>
 
 	<!-- Secondary projection with different clipAngle for back-face -->
-	<GeoProjection projection={geoOrthographic} fitGeojson={countries} clipAngle={180}>
+	<GeoProjection projection={geoOrthographic} domain={countries} clipAngle={180}>
 		<Layer>
 			{#each countries.features as feature}
 				<GeoPath geojson={feature} class="fill-surface-content/5" />
@@ -323,7 +370,7 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 ### Within a snippet
 
 ```svelte
-<Chart geo={{ projection: geoMercator, fitGeojson: countries }}>
+<Chart geo={{ projection: geoMercator, domain: countries }}>
 	{#snippet children({ context })}
 		<!-- context.geo.projection is the configured d3 projection -->
 	{/snippet}
@@ -350,7 +397,7 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 	// context.geo.projection available here
 </script>
 
-<Chart bind:context geo={{ projection: geoMercator, fitGeojson: countries }}>
+<Chart bind:context geo={{ projection: geoMercator, domain: countries }}>
 	<!-- ... -->
 </Chart>
 ```
@@ -366,31 +413,36 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 
 ### Configuration props (`GeoStateProps`)
 
-| Prop               | Type                                              | Description                                                   |
-| ------------------ | ------------------------------------------------- | ------------------------------------------------------------- |
-| `projection`       | `() => GeoProjection`                             | D3 projection factory (pass uncalled, e.g. `geoMercator`)     |
-| `fitGeojson`       | `GeoPermissibleObjects`                           | GeoJSON to fit the projection to                              |
-| `fixedAspectRatio` | `number`                                          | Fixed aspect ratio instead of responsive chart dimensions     |
-| `clipAngle`        | `number`                                          | Angular extent of visible hemisphere (degrees)                |
-| `clipExtent`       | `[[number, number], [number, number]] \| boolean` | Rectangular pixel clipping region (`true` = chart dimensions) |
-| `rotate`           | `{ yaw, pitch, roll }`                            | Initial rotation in degrees                                   |
-| `scale`            | `number`                                          | Manual projection scale (overrides fitGeojson scale)          |
-| `translate`        | `[number, number]`                                | Manual projection translate (overrides fitGeojson translate)  |
-| `center`           | `[number, number]`                                | Projection center `[longitude, latitude]`                     |
-| `reflectX`         | `boolean`                                         | Mirror the projection horizontally                            |
-| `reflectY`         | `boolean`                                         | Mirror the projection vertically                              |
+| Prop               | Type                                              | Description                                                                 |
+| ------------------ | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| `projection`       | `() => GeoProjection`                             | D3 projection factory (pass uncalled, e.g. `geoMercator`)                   |
+| `domain`           | `GeoDomain`                                       | What to fit the projection to: corners, a `center` and `radius`, or GeoJSON |
+| `fitGeojson`       | `GeoPermissibleObjects`                           | GeoJSON to fit to (`domain` is used over it)                                |
+| `fixedAspectRatio` | `number`                                          | Fixed aspect ratio instead of responsive chart dimensions                   |
+| `clipAngle`        | `number`                                          | Angular extent of visible hemisphere (degrees)                              |
+| `clipExtent`       | `[[number, number], [number, number]] \| boolean` | Rectangular pixel clipping region (`true` = chart dimensions)               |
+| `rotate`           | `{ yaw, pitch, roll }`                            | Initial rotation in degrees                                                 |
+| `scale`            | `number`                                          | Manual projection scale (overrides the fit scale)                           |
+| `translate`        | `[number, number]`                                | Manual projection translate (overrides the fit translate)                   |
+| `center`           | `[number, number]`                                | Projection center `[longitude, latitude]`                                   |
+| `reflectX`         | `boolean`                                         | Mirror the projection horizontally                                          |
+| `reflectY`         | `boolean`                                         | Mirror the projection vertically                                            |
 
 ## Quick reference
 
 | Use case               | Configuration                                             | Example                                                                           |
 | ---------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| US map                 | `geo={{ projection: geoAlbersUsa, fitGeojson }}`          | [us-country-map](/docs/components/GeoPath/us-country-map)                         |
+| US map                 | `geo={{ projection: geoAlbersUsa, domain }}`              | [us-country-map](/docs/components/GeoPath/us-country-map)                         |
 | Choropleth             | `GeoPath` + color scale                                   | [choropleth](/docs/components/GeoPath/choropleth)                                 |
-| World globe            | `geo={{ projection: geoOrthographic, fitGeojson }}`       | [translucent-globe](/docs/components/GeoPath/translucent-globe)                   |
+| World globe            | `geo={{ projection: geoOrthographic, domain }}`           | [translucent-globe](/docs/components/GeoPath/translucent-globe)                   |
 | Animated globe         | `rotate` + animation                                      | [animated-globe](/docs/components/GeoPath/animated-globe)                         |
-| Map with points        | `GeoPoint` with `lat`/`long`                              | [us-state-capitals](/docs/components/GeoPoint/us-state-capitals)                  |
+| Map with points        | `Circle` with `cx`/`cy` as longitude/latitude             | [clusters](/docs/components/GeoTile/clusters)                                     |
 | Map with tiles         | `GeoTile` with tile URL                                   | [basic](/docs/components/GeoTile/basic)                                           |
+| Globe with tiles       | `GeoTile` + `geoOrthographic`                             | [globe](/docs/components/GeoTile/globe)                                           |
 | Zoomable tile map      | `GeoTile` + `transform={{ mode: 'projection' }}`          | [zoomable-seamless-layers](/docs/components/GeoTile/zoomable-seamless-layers)     |
+| Markers over tiles     | `GeoTile` + `Group` in `<Layer type="html">`              | [markers](/docs/components/GeoTile/markers)                                       |
+| Clusters over tiles    | `GeoTile` + `Cluster`                                     | [earthquakes](/docs/components/Cluster/earthquakes)                               |
+| Heatmap over tiles     | `GeoTile` + `Density`                                     | [heatmap](/docs/components/GeoTile/heatmap)                                       |
 | Curved connections     | `GeoSpline` with `link`                                   | [world-map](/docs/components/GeoSpline/world-map)                                 |
 | Map tooltips           | `tooltipContext` + `GeoPath tooltip`                      | [tooltip](/docs/components/GeoPath/tooltip)                                       |
 | Pan/zoom (projection)  | `transform={{ mode: 'projection', scrollMode: 'scale' }}` | [transform-projection](/docs/components/GeoPath/transform-projection)             |
@@ -408,7 +460,8 @@ The `geo` prop on `Chart` provides the primary projection context. Use the `GeoP
 
 - [GeoProjection](/docs/components/GeoProjection) — projection context component (also available via `<Chart geo={...}>`, or as a secondary projection context)
 - [GeoPath](/docs/components/GeoPath) — geographic shape rendering
-- [GeoPoint](/docs/components/GeoPoint) — geographic point plotting
+- [GeoPoint](/docs/components/GeoPoint) — geographic point plotting (deprecated, use [Circle](/docs/components/Circle) or [Group](/docs/components/Group))
 - [GeoTile](/docs/components/GeoTile) — raster map tiles
+- [Attribution](/docs/components/Attribution) — credits for a map's tiles
 - [GeoCircle](/docs/components/GeoCircle) — circular geographic regions
 - [GeoSpline](/docs/components/GeoSpline) — curved geographic connections

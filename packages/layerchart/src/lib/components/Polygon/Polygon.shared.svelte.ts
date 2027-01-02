@@ -271,6 +271,10 @@ export class PolygonState {
       ? (this.#getProps().strokeWidth as number)
       : undefined
   );
+  get staticStrokeOpacity() {
+    const { strokeOpacity } = this.#getProps();
+    return typeof strokeOpacity === 'number' ? strokeOpacity : undefined;
+  }
   staticOpacity = $derived(
     typeof this.#getProps().opacity === 'number' ? (this.#getProps().opacity as number) : undefined
   );

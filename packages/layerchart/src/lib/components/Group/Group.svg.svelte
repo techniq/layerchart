@@ -83,7 +83,7 @@
       opacity={c.opacity}
       ontouchmove={handleTouchMove}
     >
-      {@render children?.()}
+      {@render children?.({ data: item.d })}
     </g>
   {/each}
 {:else}
@@ -96,6 +96,6 @@
     ontouchmove={handleTouchMove}
     bind:this={ref}
   >
-    {@render children?.()}
+    {@render children?.({ data: undefined })}
   </g>
 {/if}

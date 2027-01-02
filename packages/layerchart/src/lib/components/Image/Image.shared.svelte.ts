@@ -20,6 +20,9 @@ import { getGeoContext } from '$lib/contexts/geo.js';
 import type { ChartState } from '$lib/states/chart.svelte.js';
 import type { GeoState } from '$lib/states/geo.svelte.js';
 
+/** The URLs of images loading to draw on canvas */
+export const loadingImages = new Set<string>();
+
 export type ImagePropsWithoutHTML = {
   /**
    * Image URL. In data mode, resolved per item.

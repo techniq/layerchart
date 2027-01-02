@@ -26,7 +26,7 @@
 	y={(d) => d[1]}
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: { type: 'Sphere' },
+		domain: { type: 'Sphere' },
 		rotate: { yaw: -20, pitch: -30, roll: 0 }
 	}}
 	transform={{ mode: 'projection' }}

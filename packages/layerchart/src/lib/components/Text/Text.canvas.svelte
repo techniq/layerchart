@@ -5,7 +5,15 @@
 <script lang="ts">
   import { clsx } from 'clsx';
   import { merge } from '@layerstack/utils';
-  import { getComputedStyles, renderText, type ComputedStylesOptions } from '$lib/utils/canvas.js';
+  import {
+    getComputedStyles,
+    parseStyleString,
+    renderText,
+    renderTextAlong,
+    setTextFont,
+    type ComputedStylesOptions,
+  } from '$lib/utils/canvas.js';
+  import { glyphsAlongPath } from '$lib/utils/path.js';
   import { resolveColorProp, resolveStyleProp } from '$lib/utils/dataProp.js';
   import { createKey } from '$lib/utils/key.svelte.js';
   import { degreesToRadians } from '$lib/utils/math.js';
@@ -22,7 +30,8 @@
     itemFillOpacity?: number | undefined,
     itemStrokeWidth?: number | undefined,
     itemOpacity?: number | undefined,
-    itemClass?: string | undefined
+    itemClass?: string | undefined,
+    itemStrokeOpacity?: number | undefined
   ) {
     return styleOverrides
       ? merge(
@@ -38,6 +47,7 @@
             fill: itemFill ?? (rest.fill as any),
             fillOpacity: itemFillOpacity ?? c.staticFillOpacity,
             stroke: itemStroke ?? (rest.stroke as any),
+            strokeOpacity: itemStrokeOpacity ?? c.staticStrokeOpacity,
             strokeWidth: itemStrokeWidth ?? c.staticStrokeWidth,
             opacity: itemOpacity ?? c.staticOpacity,
             paintOrder: 'stroke',
@@ -61,6 +71,25 @@
     ctx.translate(x, y);
     ctx.transform(m.a, m.b, m.c, m.d, 0, 0);
     ctx.translate(-x, -y);
+  }
+
+  /** A canvas text baseline for an SVG `dominant-baseline` */
+  function canvasBaseline(baseline: TextProps['dominantBaseline']): CanvasTextBaseline {
+    switch (baseline) {
+      case 'middle':
+      case 'mathematical':
+        return 'middle';
+      case 'hanging':
+        return 'hanging';
+      case 'text-before-edge':
+        return 'top';
+      case 'text-after-edge':
+        return 'bottom';
+      case 'ideographic':
+        return 'ideographic';
+      default:
+        return 'alphabetic';
+    }
   }
 
   function render(
@@ -96,7 +125,8 @@
           resolvedFillOpacity,
           resolvedStrokeWidth,
           resolvedOpacity,
-          resolvedClass
+          resolvedClass,
+          resolveStyleProp(rest.strokeOpacity, item.d)
         );
         ctx.save();
         faceViewer(ctx, item.x + getPixelValue(dx), item.y + getPixelValue(dy));
@@ -114,6 +144,29 @@
         );
         ctx.restore();
       }
+    } else if (rest.path) {
+      // Letter by letter along the path, as an SVG layer's `textPath` lays it
+      const styles = getTextStyles(styleOverrides);
+      const computedStyles = getComputedStyles(ctx.canvas, {
+        ...styles,
+        // (Inline ones too, for measuring as it's drawn)
+        styles: { ...styles.styles, ...parseStyleString(styles.style) },
+      });
+      ctx.save();
+      setTextFont(ctx, computedStyles);
+      ctx.translate(getPixelValue(dx), getPixelValue(dy));
+      const glyphs = glyphsAlongPath(
+        rest.path,
+        c.wordsByLines.map((line) => line.words.join(' ')).join(' '),
+        {
+          offset: rest.startOffset,
+          anchor: textAnchor === 'inherit' ? 'start' : textAnchor,
+          dy: getPixelValue(dy),
+          measure: (text) => ctx.measureText(text).width,
+        }
+      );
+      renderTextAlong(ctx, glyphs, canvasBaseline(rest.dominantBaseline), styles);
+      ctx.restore();
     } else {
       const styles = getTextStyles(styleOverrides);
       const effectiveLineHeight = getPixelValue(lineHeight);
@@ -193,9 +246,11 @@
         c.motionY,
         fillKey.current,
         strokeKey.current,
+        rest.strokeOpacity,
         rest.strokeWidth,
         rest.opacity,
         rest.class,
+        (rest as any).style,
         c.truncateConfig,
         rest.rotate,
         c.viewportMatrix,
@@ -203,6 +258,9 @@
         rest.lineHeight,
         rest.textAnchor,
         rest.verticalAnchor,
+        rest.path,
+        rest.startOffset,
+        rest.dominantBaseline,
       ],
     },
   });

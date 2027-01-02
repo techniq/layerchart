@@ -7,7 +7,7 @@
   import { CircleGeometry, Color, SphereGeometry } from 'three';
   import { getChartContext, isDataProp, resolveDataProp } from 'layerchart';
   import { getMarkData, circleMarkInfo } from 'layerchart/base';
-  import { getSceneContext } from '../../contexts/scene.svelte.js';
+  import { getSceneContext, rowEvents } from '../../contexts/scene.svelte.js';
   import { createInstances, ringGeometry, scaledDash } from '../../utils/instances.svelte.js';
   import { dashPattern } from '../../utils/merged.svelte.js';
   import { markRows, positionOf, rowColor } from '../../utils/marks.js';
@@ -34,6 +34,13 @@
     tooltip = false,
     motion,
     key = (_d: any, i: number) => i,
+    onclick,
+    ondblclick,
+    onpointerenter,
+    onpointermove,
+    onpointerleave,
+    onpointerover,
+    onpointerout,
   }: CircleProps = $props();
 
   const ctx = getChartContext();
@@ -53,6 +60,22 @@
   );
 
   const highlight = new Color(0xffffff);
+  /** A pixel-mode circle's row, so the pointer picks it (its handlers are called without one) */
+  const PIXEL_ROW = {};
+  /** Its pointer handlers, called with the circle's row (none in pixel mode) */
+  const events = () =>
+    rowEvents(
+      {
+        onclick,
+        ondblclick,
+        onpointerenter,
+        onpointermove,
+        onpointerleave,
+        onpointerover,
+        onpointerout,
+      },
+      PIXEL_ROW
+    );
 
   /** With rows (`data`, or props reading the chart's), as the core `Circle` */
   const dataMode = $derived(data != null || [cx, cy, r].some((p) => isDataProp(p)));
@@ -65,6 +88,8 @@
 
   /** Raised by its `z`, or in data mode as the core `Circle`, by the chart's */
   const raised = $derived(z != null || (dataMode && ctx.config.z != null));
+  /** Without, standing on the ground in a 3D view (ex. a `GeoTile`'s terrain) where it is now */
+  const grounded = $derived(!raised && !!ctx.view && scene.hasGround);
 
   /** Each row's circle as asked: its center, radius, and height */
   const targets = $derived(
@@ -107,11 +132,10 @@
   }
 
   /** Each row's circle where it is now (a new one where it eases in from, until it starts) */
-  const circles = $derived(
-    motionMap
+  const circles = $derived.by(() => {
+    const now = motionMap
       ? targets.map((t) => {
-          const now = motionMap.get(t.key);
-          const from = now ?? initialOf();
+          const from = motionMap.get(t.key) ?? initialOf();
           return {
             ...t,
             x: from?.cx ?? t.x,
@@ -119,21 +143,24 @@
             radius: from?.r ?? t.radius,
           };
         })
-      : targets
-  );
+      : targets;
+    return grounded ? now.map((c) => ({ ...c, z: scene.standAt(c.x, c.y) })) : now;
+  });
 
   // Flat (no `view`, seen from directly above) a disc facing up; in a 3D view, a sphere
   const disc = new CircleGeometry(1, 32).rotateX(-Math.PI / 2);
   const ball = new SphereGeometry(1, 24, 16);
   createInstances({
-    tooltip: () => tooltip,
+    // Rows to show, in data mode
+    tooltip: () => tooltip && dataMode,
+    events,
     geometry: () => (ctx.view ? ball : disc),
     instances: () =>
       (filled ? circles : []).map((c) => {
         // Inside its ring, so the two don't overlap (and darken where they're translucent)
         const radius = ringed ? Math.max(0, c.radius - strokeWidth / 2) : c.radius;
         return {
-          d: c.d,
+          d: dataMode ? c.d : PIXEL_ROW,
           x: c.x,
           y: c.y,
           z: c.z,
@@ -156,13 +183,14 @@
 
   // Its ring, half its width either side of its edge, as an SVG circle's stroke
   createInstances({
+    events,
     geometry: ringGeometry(),
     ring: () => (strokeWidth / 2) * scene.unit,
     dash: () => scaledDash(dashPattern(dashArray), scene.unit),
     instances: () =>
       ringed
         ? circles.map((c) => ({
-            d: c.d,
+            d: dataMode ? c.d : PIXEL_ROW,
             x: c.x,
             y: c.y,
             // Over its circle, flat

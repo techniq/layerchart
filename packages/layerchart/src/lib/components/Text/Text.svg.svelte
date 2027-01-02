@@ -65,6 +65,7 @@
     {@const dataRotateTransform = rotate ? `rotate(${rotate}, ${item.x}, ${item.y})` : ''}
     <svg x={dx ?? 0} y={dy ?? 0} {...rest.svgProps} class={['lc-text-svg', rest.svgProps?.class]}>
       <text
+        stroke-opacity={resolveStyleProp(rest.strokeOpacity, item.d)}
         {...attributes}
         x={item.x}
         y={item.y}
@@ -105,6 +106,7 @@
         {/key}
       </defs>
       <text
+        stroke-opacity={c.staticStrokeOpacity}
         {...attributes}
         bind:this={ref}
         dy={dy ?? 0}
@@ -133,6 +135,7 @@
            inside positioned parents like `<Group>` or `<Arc>` even without
            explicit coordinates (matching `Text.canvas` / `Text.html`). -->
       <text
+        stroke-opacity={c.staticStrokeOpacity}
         {...attributes}
         bind:this={ref}
         x={c.motionX}

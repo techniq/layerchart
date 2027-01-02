@@ -16,8 +16,8 @@
 	import { cls } from '@layerstack/tailwind';
 	import { TimerState } from '@layerstack/svelte-state';
 
-	import { Chart, Layer, Tooltip, type ChartState } from 'layerchart';
-	import { GeoPath, GeoPoint, GeoVisible, Graticule } from 'layerchart/geo';
+	import { Chart, Circle, Layer, Tooltip, type ChartState } from 'layerchart';
+	import { GeoPath, GeoVisible, Graticule } from 'layerchart/geo';
 	import GeoPathSubmarineControls from '$lib/components/controls/GeoPathSubmarineControls.svelte';
 
 	const countries = feature(topology, topology.objects.countries);
@@ -49,7 +49,7 @@
 <Chart
 	geo={{
 		projection: geoOrthographic,
-		fitGeojson: countries
+		domain: countries
 	}}
 	transform={{ mode: 'projection' }}
 	ondragstart={timer.stop}
@@ -81,9 +81,10 @@
 			{#each landingPoints.features as feature}
 				{@const [long, lat] = feature.geometry.coordinates}
 				<GeoVisible {lat} {long}>
-					<GeoPoint
-						{lat}
-						{long}
+					<Circle
+						data={[{ lat, long }]}
+						cx="long"
+						cy="lat"
 						r={2}
 						class="fill-surface-content stroke-surface-100 stroke"
 						onpointermove={(e) => context.tooltip.show(e, feature.properties)}
