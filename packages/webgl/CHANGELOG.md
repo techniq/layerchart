@@ -1,5 +1,72 @@
 # @layerchart/webgl
 
+## 2.18.0
+
+### Minor Changes
+
+- feat(Attribution): Add `Attribution` to credit a map's tiles, as their TileJSON, `style`, or `GeoTile`'s new `attribution` says to, along with a chart's data or anything else with `credits` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Cluster): Add `Cluster` to merge points too near one another to tell apart, on maps and scatter charts, splitting them while zooming in or with `expand(cluster)`, eased with `motion` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: Add `geo.domain` to fit a map to part of the world, by its corners (`[[west, south], [east, north]]`), a `center` and `radius`, or GeoJSON (as `fitGeojson` takes) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoPoint): Deprecate in favor of `Circle` (points) and `Group` (markers), which take a longitude and latitude directly ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Follow `elevation` terrain with marks without `z` in a 3D view: `Spline`, `GeoPath`, and `GeoSpline` drape over it, and `Points`, `Circle`, and `Text` stand on it ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Add `onIdle`, called once everything in view is loaded and drawn (ex. to export the map), with any errors, and again as the view settles after changing ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: Add `GeoTileLabels` to label a `GeoTile`'s vector tile places, peaks, and streets, leaving out those that overlap ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Load each tile's bytes yourself with `load` (ex. from a PMTiles archive), in place of fetching `url`, and `elevation` tiles' with `elevation.load` in WebGL ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Draw tiles on any projection (ex. around a `geoOrthographic` globe), rather than only on Web Mercator ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Draw a MapLibre style's areas, lines, names, and icons with `style` (its URL or the style itself) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Ease terrain into its sharper shape and image as tiles load, rather than popping, leaving seams, or letting hills behind show through ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Accept an XYZ URL template or TileJSON URL for `url` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Draw vector tiles with `format="mvt"`, styled per source layer by the new `GeoTileLayer`, in Svg, Canvas, and WebGL (where buildings can stand up by `z`) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Group): Pass each row to `children` as `data` in data mode ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Camera): Add `Camera` to move a chart's view (3D, or flat) to a spot, fly between them, or follow something as it moves, with `ahead` loading a `GeoTile`'s tiles for where it's going ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Circle): Support pointer events (`onclick`, `onpointermove`, ...) in a `WebGL` layer, called with the circle's row ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+### Patch Changes
+
+- fix(GeoTile): Draw a 3D view of a Web Mercator map as far as the camera sees, rather than ending a little past the chart ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Keep a 3D view's tiles at their zoom as the camera turns ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Load a flat WebGL map's tiles and names for its `canvas` pan and zoom, so zooming out fills the chart and zooming in sharpens it ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Light): Keep a directional light's shadows sharp and steady as a 3D view moves, rather than flickering on maps ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- perf(GeoTile): Load terrain quicker and keep a moving 3D view smooth as it does, with fewer tiles close up and elevation decoded in a worker ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Carry tiles on across 180° on a map centered elsewhere (ex. `geoMercator().rotate([180, 0])`, on the Pacific), rather than ending there ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Keep a 3D view's camera above `elevation` terrain, tilted low or zoomed in ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(WebGL): Drag a `perspective` view steadily when grabbing something near the horizon or above the camera (ex. a mountain), rather than flinging it, and back to where it was when dragged back ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(getChartImageBlob): Include `WebGL` layers, with their labels, rather than leaving them blank (as `downloadImage` does too) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoRaster): Follow the map's edge smoothly on flat maps, instead of in steps, with no gap at 180° and nothing past the projection's `clipAngle` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- perf(WebGL): Keep labels' elements as they change, rather than making every mark's anew each time one of them changes ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(WebGL): Darken shapes' outlines in a `Light`'s shadows as the faces they're on, and draw none with a `stroke` of `none` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(WebGL): Ease a 3D view panned by dragging over the ground all the way back on reset, rather than jumping at the end ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- Updated dependencies [[`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`058290a`](https://github.com/techniq/layerchart/commit/058290a7d5cc0b198460b9138c43bc5bd5bb4c28), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`058290a`](https://github.com/techniq/layerchart/commit/058290a7d5cc0b198460b9138c43bc5bd5bb4c28), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`058290a`](https://github.com/techniq/layerchart/commit/058290a7d5cc0b198460b9138c43bc5bd5bb4c28), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`058290a`](https://github.com/techniq/layerchart/commit/058290a7d5cc0b198460b9138c43bc5bd5bb4c28), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26), [`c638ce8`](https://github.com/techniq/layerchart/commit/c638ce84cf0036b526e9a28ea43bfdb90cf83d26)]:
+  - layerchart@2.18.0
+
 ## 2.17.2
 
 ### Patch Changes

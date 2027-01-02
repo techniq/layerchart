@@ -1,5 +1,95 @@
 # LayerChart
 
+## 2.18.0
+
+### Minor Changes
+
+- feat(Attribution): Add `Attribution` to credit a map's tiles, as their TileJSON, `style`, or `GeoTile`'s new `attribution` says to, along with a chart's data or anything else with `credits` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Cluster): Add `Cluster` to merge points too near one another to tell apart, on maps and scatter charts, splitting them while zooming in or with `expand(cluster)`, eased with `motion` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Density): Accept an array of densities for `thresholds`, ex. to keep a map's colors steady as it pans and zooms ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: Add `geo.domain` to fit a map to part of the world, by its corners (`[[west, south], [east, north]]`), a `center` and `radius`, or GeoJSON (as `fitGeojson` takes) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoPoint): Deprecate in favor of `Circle` (points) and `Group` (markers), which take a longitude and latitude directly ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoPoint): Support `Html` layers, for markers with any markup ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Add `onIdle`, called once everything in view is loaded and drawn (ex. to export the map), with any errors, and again as the view settles after changing ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: Add `GeoTileLabels` to label a `GeoTile`'s vector tile places, peaks, and streets, leaving out those that overlap ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Load each tile's bytes yourself with `load` (ex. from a PMTiles archive), in place of fetching `url`, and `elevation` tiles' with `elevation.load` in WebGL ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Add `maxZoom` to enlarge a tile service's deepest tiles when zoomed in past them ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Draw tiles on any projection (ex. around a `geoOrthographic` globe), rather than only on Web Mercator ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Draw a MapLibre style's areas, lines, names, and icons with `style` (its URL or the style itself) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Accept an XYZ URL template or TileJSON URL for `url` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(GeoTile): Draw vector tiles with `format="mvt"`, styled per source layer by the new `GeoTileLayer`, in Svg, Canvas, and WebGL (where buildings can stand up by `z`) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: Export `globe` from `layerchart/geo` (as from `@layerchart/webgl`), a projection drawn as a sphere in a 3D layer and as `geoOrthographic` in others ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Group): Pass each row to `children` as `data` in data mode ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Labels): `occlude` works without `layout` (keeping labels at their `placement`), tries the other sides of a point before hiding its label with `layout="voronoi"`, and takes a `pointRadius` to keep labels clear of other points (ex. their markers) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: `occlude` takes several boxes per item (ex. a label curving along a line) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Pie): Add `value` to size slices by, instead of the chart's `x` (ex. for pies on a map) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat(Text): Lay text along `path` in a Canvas layer, as in an Svg layer ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- feat: `transform.zoomTo()` takes GeoJSON (ex. a clicked feature), corners, or a `center` and `radius`, to bring into view on a map, and works in `projection` mode ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+### Patch Changes
+
+- fix(Arc): Leave the pointer to what's beneath it on a `Canvas` layer, without a `tooltip` or pointer handlers of its own ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Canvas): Draw marks from `layerchart/canvas` with their default colors, rather than lines filled or missing ([#1072](https://github.com/techniq/layerchart/pull/1072))
+
+- fix(Canvas): Draw nothing at an `opacity` of `0`, rather than fully opaque ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoPoint): Apply `class`, which was dropped ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Place image tiles on a Canvas layer where the map is, rather than shifted by the chart's `padding` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Draw a new `url`'s tiles on `Canvas` as soon as it changes, rather than once the map moves ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(GeoTile): Carry tiles on across 180° on a map centered elsewhere (ex. `geoMercator().rotate([180, 0])`, on the Pacific), rather than ending there ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Group): Draw a group per row in Canvas layers, as Svg and Html layers do ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Circle, Ellipse, Line, Polygon, Text): Apply `strokeOpacity`, which was accepted but not drawn ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Spline, Area, Path, Link): Draw all of an animated curve when a gap appears in it, rather than only the part before the gap ([#1072](https://github.com/techniq/layerchart/pull/1072))
+
+- perf: Make charts smaller, bundling only the imported layer with `layerchart/svg`, `layerchart/canvas` and `layerchart/html`, and loading the brush, tooltip modes, map lines and `ChartGroup` syncing only where used ([#1072](https://github.com/techniq/layerchart/pull/1072))
+
+- fix(Text): Draw italic and letter-spaced text on `Canvas`, as `Svg` does ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Trail, Vector): Fill with the default color whichever order styles are bundled in, rather than drawing nothing ([#1072](https://github.com/techniq/layerchart/pull/1072))
+
+- fix(Chart): Stop zooming in at `domainExtent`'s `minRange` (or a scale returned by `constrain`), rather than shifting the view past it ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Chart): Drag and zoom the right way with a `domain` transform along a reversed `x`, or a band or time `y` ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Chart): Keep what's under the pointer in place while zooming a `domain` transform with `xPadding` / `yPadding`, `xNice` / `yNice`, or a log scale, and no longer snap to round domains while panning and zooming ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(Chart): `transform.zoomTo()` and `initial`'s `fit()` center what's drawn at a point with a `domain` transform, rather than measuring `y` from the bottom and ignoring the current zoom ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix: Calls on `context.transform` before transform support has loaded are held in `projection` mode too, `jumpTo()` and `resetRotation()` no longer throw, and an `$effect` making them no longer runs again without end ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(TransformContext): Pan and zoom a map in an isometric view along its floor, keeping what's under the pointer there ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(TransformContext): Keep dragging from where a scroll mid-drag zooms to, rather than jumping far away ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
+- fix(getChartImageBlob): Include `WebGL` layers, with their labels, rather than leaving them blank (as `downloadImage` does too) ([#1051](https://github.com/techniq/layerchart/pull/1051))
+
 ## 2.17.2
 
 ### Patch Changes
