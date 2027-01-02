@@ -1,0 +1,241 @@
+{
+  "component": "GeoTileLabels",
+  "examples": [
+    {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 13,
+          "line": "<Chart"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 26,
+          "line": "<Attribution />"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 27,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 28,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 29,
+          "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 39,
+          "line": "<GeoTileLabels"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    },
+    {
+      "name": "icons",
+      "title": "icons",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "components": [
+        {
+          "component": "Circle",
+          "lineNumber": 22,
+          "line": "const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"${color}\"/><path d=\"${path}\" transform=\"translate(5.5 5.5) scale(0.54)\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>`;"
+        },
+        {
+          "component": "Path",
+          "lineNumber": 22,
+          "line": "const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"${color}\"/><path d=\"${path}\" transform=\"translate(5.5 5.5) scale(0.54)\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>`;"
+        },
+        {
+          "component": "Svg",
+          "lineNumber": 22,
+          "line": "const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"${color}\"/><path d=\"${path}\" transform=\"translate(5.5 5.5) scale(0.54)\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>`;"
+        },
+        {
+          "component": "Chart",
+          "lineNumber": 38,
+          "line": "<Chart"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 51,
+          "line": "<Attribution credits={[{ label: 'Lucide', href: 'https://lucide.dev' }]} />"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 52,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 53,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 54,
+          "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 59,
+          "line": "<GeoTileLabels"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    },
+    {
+      "name": "points-of-interest",
+      "title": "points of interest",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 19,
+          "line": "<Chart"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 32,
+          "line": "<Attribution />"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 33,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 34,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 35,
+          "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 39,
+          "line": "<GeoTileLabels"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    }
+  ],
+  "usage": [
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 82,
+      "line": "<GeoTileLabels layer=\"place\" />"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 56,
+      "line": "<GeoTileLabels layer=\"place\" />"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 74,
+      "line": "<GeoTileLabels layer=\"place\" />"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 85,
+      "line": "<GeoTileLabels layer=\"place\" />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 345,
+      "line": "<GeoTileLabels"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 167,
+      "line": "<GeoTileLabels layer=\"place\" filter={isTown} occlude={{ padding: 24 }} />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 168,
+      "line": "<GeoTileLabels"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 39,
+      "line": "<GeoTileLabels"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 59,
+      "line": "<GeoTileLabels"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 39,
+      "line": "<GeoTileLabels"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 81,
+      "line": "<GeoTileLabels layer={['place', 'transportation_name']} />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 89,
+      "line": "<GeoTileLabels layer=\"poi\" class=\"fill-emerald-600\" fontSize={10} />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 92,
+      "line": "<GeoTileLabels layer=\"transportation_name\" />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 95,
+      "line": "<GeoTileLabels layer=\"place\" class=\"font-semibold\" />"
+    }
+  ],
+  "updatedAt": "2027-01-02T00:52:57.925Z"
+}

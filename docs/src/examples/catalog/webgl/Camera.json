@@ -1,0 +1,57 @@
+{
+  "component": "Camera",
+  "examples": [
+    {
+      "name": "fly-to",
+      "title": "fly to",
+      "path": "/docs/components/Camera/fly-to",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 76,
+          "line": "<Chart"
+        },
+        {
+          "component": "WebGL",
+          "lineNumber": 99,
+          "line": "<WebGL>"
+        },
+        {
+          "component": "Light",
+          "lineNumber": 100,
+          "line": "<Light azimuth={300} altitude={35} intensity={1.2} />"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 102,
+          "line": "<GeoTile"
+        },
+        {
+          "component": "Camera",
+          "lineNumber": 108,
+          "line": "<Camera {...camera} duration={2000} />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    }
+  ],
+  "usage": [
+    {
+      "example": "fly-to",
+      "component": "Camera",
+      "path": "/docs/components/Camera/fly-to",
+      "lineNumber": 108,
+      "line": "<Camera {...camera} duration={2000} />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 374,
+      "line": "<Camera {...camera} {ahead} duration={1600} />"
+    }
+  ],
+  "updatedAt": "2027-01-02T00:52:59.579Z"
+}

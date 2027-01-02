@@ -334,6 +334,13 @@
       "line": "<Legend placement=\"top-right\" />"
     },
     {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 133,
+      "line": "<Legend"
+    },
+    {
       "example": "us-population",
       "component": "GeoBin",
       "path": "/docs/components/GeoBin/us-population",
@@ -367,6 +374,20 @@
       "path": "/docs/components/GeoPath/eclipses-globe",
       "lineNumber": 72,
       "line": "<Legend scale={colorScale} title=\"Eclipse date\" tickFormat=\"year\" />"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 103,
+      "line": "<Legend"
+    },
+    {
+      "example": "college-football-upsets",
+      "component": "Image",
+      "path": "/docs/components/Image/college-football-upsets",
+      "lineNumber": 140,
+      "line": "<Legend"
     },
     {
       "example": "shape-area",
@@ -726,5 +747,5 @@
       "line": "<Legend variant=\"swatches\" placement=\"top-right\" orientation=\"horizontal\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.877Z"
+  "updatedAt": "2027-01-02T00:46:42.599Z"
 }

@@ -28,7 +28,7 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 778
     }
   ],
@@ -72,7 +72,7 @@
       "example": "geojson-drilldown",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/geojson-drilldown",
-      "lineNumber": 276,
+      "lineNumber": 266,
       "line": "<Graticule class=\"stroke-surface-content/20 pointer-events-none\" />"
     },
     {
@@ -86,7 +86,7 @@
       "example": "sketchy-globe",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/sketchy-globe",
-      "lineNumber": 58,
+      "lineNumber": 70,
       "line": "<Graticule class=\"stroke-surface-content/20\" />"
     },
     {
@@ -223,6 +223,13 @@
       "line": "<Graticule class=\"stroke-surface-content/20\" />"
     },
     {
+      "example": "globe",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/globe",
+      "lineNumber": 89,
+      "line": "<Graticule class=\"stroke-gray-400/25\" />"
+    },
+    {
       "example": "basic",
       "component": "Graticule",
       "path": "/docs/components/Graticule/basic",
@@ -237,5 +244,5 @@
       "line": "<Graticule class=\"stroke-surface-content/10\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:48.585Z"
+  "updatedAt": "2027-01-02T00:46:44.473Z"
 }

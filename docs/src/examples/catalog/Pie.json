@@ -794,6 +794,13 @@
   ],
   "usage": [
     {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 109,
+      "line": "<Pie"
+    },
+    {
       "example": "basic",
       "component": "Pie",
       "path": "/docs/components/Pie/basic",
@@ -990,5 +997,5 @@
       "line": "<Pie motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:46.127Z"
+  "updatedAt": "2027-01-02T00:46:42.789Z"
 }

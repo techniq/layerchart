@@ -43,6 +43,13 @@
       "line": "<Path"
     },
     {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 22,
+      "line": "const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"${color}\"/><path d=\"${path}\" transform=\"translate(5.5 5.5) scale(0.54)\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>`;"
+    },
+    {
       "example": "sports-territories",
       "component": "Image",
       "path": "/docs/components/Image/sports-territories",
@@ -85,5 +92,5 @@
       "line": "<ellipse cx=\"39\" cy=\"16.969\" fill=\"currentColor\" rx=\"2\" ry=\"3\" /><path"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:50.626Z"
+  "updatedAt": "2027-01-02T00:46:44.714Z"
 }

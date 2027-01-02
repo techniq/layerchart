@@ -203,7 +203,7 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 500
     },
     {
@@ -1487,6 +1487,13 @@
       "line": "<Spline"
     },
     {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 354,
+      "line": "<Spline {data} x=\"long\" y=\"lat\" stroke=\"#ef4444\" strokeWidth={4} />"
+    },
+    {
       "example": "shape-area",
       "component": "Labels",
       "path": "/docs/components/Labels/shape-area",
@@ -1998,5 +2005,5 @@
       "line": "<Spline curve={config.curve} motion=\"tween\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:46.329Z"
+  "updatedAt": "2027-01-02T00:46:42.939Z"
 }

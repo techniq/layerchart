@@ -53,6 +53,13 @@
       "line": "<WebGL>"
     },
     {
+      "example": "fly-to",
+      "component": "Camera",
+      "path": "/docs/components/Camera/fly-to",
+      "lineNumber": 99,
+      "line": "<WebGL>"
+    },
+    {
       "example": "globe-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/globe-3d",
@@ -84,14 +91,42 @@
       "example": "terrain-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/terrain-3d",
-      "lineNumber": 200,
+      "lineNumber": 208,
+      "line": "<WebGL>"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 295,
+      "line": "<WebGL>"
+    },
+    {
+      "example": "style-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style-3d",
+      "lineNumber": 36,
       "line": "<WebGL>"
     },
     {
       "example": "terrain-3d",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/terrain-3d",
-      "lineNumber": 159,
+      "lineNumber": 158,
+      "line": "<WebGL>"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 130,
+      "line": "<WebGL>"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 58,
       "line": "<WebGL>"
     },
     {
@@ -214,5 +249,5 @@
       "line": "<WebGL>"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:51.060Z"
+  "updatedAt": "2027-01-02T00:46:45.048Z"
 }

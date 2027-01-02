@@ -33,7 +33,7 @@
         }
       ],
       "createdAt": "2026-04-12T22:42:54.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 400
     }
   ],
@@ -56,7 +56,7 @@
       "example": "clipped",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/clipped",
-      "lineNumber": 45,
+      "lineNumber": 44,
       "line": "<GeoClipPath geojson={selectedFeature}>"
     },
     {
@@ -67,5 +67,5 @@
       "line": "<GeoClipPath geojson={nation}>"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.531Z"
+  "updatedAt": "2027-01-02T00:46:42.315Z"
 }

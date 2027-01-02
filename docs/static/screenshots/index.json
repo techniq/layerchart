@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T03:42:44.152Z",
-  "totalComponents": 85,
-  "totalExamples": 1076,
+  "generatedAt": "2027-01-02T00:52:56.335Z",
+  "totalComponents": 90,
+  "totalExamples": 1098,
   "components": [
     {
       "component": "AnnotationLine",
@@ -140,13 +140,13 @@
         {
           "name": "us-cities",
           "path": "/example/AnnotationPoint/us-cities",
-          "checksum": "cbc8017f292d18c7adf5600a2d0444a1",
+          "checksum": "6a39c9f413bfc5a582916774e21deba1",
           "height": 500
         },
         {
           "name": "world-landmarks",
           "path": "/example/AnnotationPoint/world-landmarks",
-          "checksum": "d6b0efb4681228625a28d5d55ba6ebb7",
+          "checksum": "3fee29371864bdacffc32d54efd71131",
           "height": 500
         }
       ]
@@ -875,6 +875,29 @@
           "path": "/example/AreaChart/tooltip-locking",
           "checksum": "6c0dd00b9d5694451df04de2c2eaedfd",
           "height": 300
+        }
+      ]
+    },
+    {
+      "component": "Attribution",
+      "examples": [
+        {
+          "name": "data-source",
+          "path": "/example/Attribution/data-source",
+          "checksum": "ca3bb42e7d27f598b0d7fc6534a3abd9",
+          "height": 360
+        },
+        {
+          "name": "map",
+          "path": "/example/Attribution/map",
+          "checksum": "e7d06140250a5333b591ff66f9aa065a",
+          "height": 500
+        },
+        {
+          "name": "placement",
+          "path": "/example/Attribution/placement",
+          "checksum": "af8244db673178f75451b9f66fdef8b8",
+          "height": 472
         }
       ]
     },
@@ -2327,7 +2350,7 @@
         {
           "name": "state-population-3d",
           "path": "/example/Bin/state-population-3d",
-          "checksum": "1510666b123597277eebb88f3a45cb6f",
+          "checksum": "82c6bfe9db9f2ad7d84418430927f37d",
           "height": 662
         },
         {
@@ -2339,13 +2362,13 @@
         {
           "name": "walmart",
           "path": "/example/Bin/walmart",
-          "checksum": "3ebbcfe87cf22bdf7187401c1c1986f3",
+          "checksum": "f76e9bfd78134d49a1d18bbd0459ae74",
           "height": 500
         },
         {
           "name": "walmart-3d",
           "path": "/example/Bin/walmart-3d",
-          "checksum": "02297251760c69dfb928478f4ac5d707",
+          "checksum": "4ebd04d549b6dffffde9afd14b6de6f1",
           "height": 622
         }
       ]
@@ -2660,6 +2683,17 @@
           "path": "/example/Calendar/rounded-cells",
           "checksum": "935d7bfc61eddd8214b49e118ccffded",
           "height": 140
+        }
+      ]
+    },
+    {
+      "component": "Camera",
+      "examples": [
+        {
+          "name": "fly-to",
+          "path": "/example/Camera/fly-to",
+          "checksum": "4e341eb80cf049349a78a046d1ce6e9c",
+          "height": 600
         }
       ]
     },
@@ -3073,13 +3107,13 @@
         {
           "name": "us-airports",
           "path": "/example/Circle/us-airports",
-          "checksum": "b8165561452410b1f4dff29ef9b46a0e",
+          "checksum": "488e55a56338f7a32f380ee17e5d5348",
           "height": 664
         },
         {
           "name": "world-airports",
           "path": "/example/Circle/world-airports",
-          "checksum": "f6c46619fe7feabe48799ee2f00fdd04",
+          "checksum": "9e51329efc5e306560aee3a6ecd9f5f5",
           "height": 664
         }
       ]
@@ -3133,6 +3167,29 @@
           "path": "/example/ClipPath/use-id",
           "checksum": "b59ac68f7794785ba19df1f91ff42e03",
           "height": 300
+        }
+      ]
+    },
+    {
+      "component": "Cluster",
+      "examples": [
+        {
+          "name": "donuts",
+          "path": "/example/Cluster/donuts",
+          "checksum": "83770b07c667def8ea931a9a8209ab55",
+          "height": 600
+        },
+        {
+          "name": "earthquakes",
+          "path": "/example/Cluster/earthquakes",
+          "checksum": "457358d439da36fc6d9ee7f4c311f2ce",
+          "height": 600
+        },
+        {
+          "name": "scatter",
+          "path": "/example/Cluster/scatter",
+          "checksum": "a3dd722c473d8b847451457b32f9090b",
+          "height": 500
         }
       ]
     },
@@ -3259,7 +3316,7 @@
         {
           "name": "walmart",
           "path": "/example/Density/walmart",
-          "checksum": "0c88fdf01fdc901a29ba0cecbe47fe89",
+          "checksum": "140092c9582015bb4702f9ba1d3262ea",
           "height": 500
         },
         {
@@ -3500,37 +3557,37 @@
         {
           "name": "columns",
           "path": "/example/GeoBin/columns",
-          "checksum": "8e13d8ee810b3240e3bfa48d2eb6ab38",
+          "checksum": "82712eab13a756e97566c004fc8c3004",
           "height": 650
         },
         {
           "name": "dot-globe",
           "path": "/example/GeoBin/dot-globe",
-          "checksum": "2ab0c4fa15271921e5321bd8c6468011",
+          "checksum": "b9e96d564b52029797a21bbf9bb5a8c5",
           "height": 666
         },
         {
           "name": "land",
           "path": "/example/GeoBin/land",
-          "checksum": "c27959540e5cba3d179a7b7f3b8226fc",
+          "checksum": "bbfa373887ff9fddebb63729f56248cb",
           "height": 680
         },
         {
           "name": "us-population",
           "path": "/example/GeoBin/us-population",
-          "checksum": "61989f8976d6e9a26e226f8ce768787a",
+          "checksum": "5f5ca82579356ab86315df7f2a4ff744",
           "height": 560
         },
         {
           "name": "world-airports",
           "path": "/example/GeoBin/world-airports",
-          "checksum": "2f9cc034c3a508bf388870ed7a0c2ef7",
+          "checksum": "d897d9bd070b051c8c9531f3701afa81",
           "height": 600
         },
         {
           "name": "world-population",
           "path": "/example/GeoBin/world-population",
-          "checksum": "eea9838b8bda3231021e637e92cb7df4",
+          "checksum": "03e69a3607d676da4a499b011d441ec7",
           "height": 700
         }
       ]
@@ -3541,13 +3598,13 @@
         {
           "name": "earthquake-globe",
           "path": "/example/GeoCircle/earthquake-globe",
-          "checksum": "17cf0da972f87f43c21281eb47894f63",
+          "checksum": "1dd5a59af63eb5bd028bcf169e885eb1",
           "height": 658
         },
         {
           "name": "playground",
           "path": "/example/GeoCircle/playground",
-          "checksum": "4571a093ccae55735fa2cf27e815c5c2",
+          "checksum": "31b57c504c51b675f712d7eb62742c9d",
           "height": 788
         }
       ]
@@ -3558,7 +3615,7 @@
         {
           "name": "basic",
           "path": "/example/GeoClipPath/basic",
-          "checksum": "0745bb4e56c3ce8bd744512e53de1b94",
+          "checksum": "4f90f65fa08f27183f58d681b11f4cf3",
           "height": 400
         }
       ]
@@ -3569,37 +3626,37 @@
         {
           "name": "basic",
           "path": "/example/GeoLegend/basic",
-          "checksum": "19a0d38c007f5bee214530c7302223c8",
+          "checksum": "e19bfbfafe1ddea58131842ed9f7c7ed",
           "height": 500
         },
         {
           "name": "canvas-mode",
           "path": "/example/GeoLegend/canvas-mode",
-          "checksum": "0f7b94f5b68e6dc064b580c74f36f713",
+          "checksum": "0e5f530c89d85005817a5e035e419aad",
           "height": 500
         },
         {
           "name": "stacked-units",
           "path": "/example/GeoLegend/stacked-units",
-          "checksum": "a6198d65e098496a9b5a810618b2ab0a",
+          "checksum": "e52e56d582c6927ae51611c24bdc60c9",
           "height": 500
         },
         {
           "name": "tick-format",
           "path": "/example/GeoLegend/tick-format",
-          "checksum": "9bff1fbe6913bd537185fab31930f391",
+          "checksum": "f62116db3d886c1934213f70635d83ea",
           "height": 500
         },
         {
           "name": "ticks",
           "path": "/example/GeoLegend/ticks",
-          "checksum": "8a935b9fefc9d9f45f042a0c3439195b",
+          "checksum": "6d97dfdaaf874818c2a52bbe9a7e234f",
           "height": 500
         },
         {
           "name": "variants",
           "path": "/example/GeoLegend/variants",
-          "checksum": "2267da6325cb3abd5e9c999a3cbaafb7",
+          "checksum": "4174950bec14aab2694b5cb36b5eef2c",
           "height": 672
         }
       ]
@@ -3610,37 +3667,37 @@
         {
           "name": "animated-globe",
           "path": "/example/GeoPath/animated-globe",
-          "checksum": "80372bfd69f0bc548fee36e69f80fa48",
+          "checksum": "b7b46e450e1796b7142b03c47d260c5f",
           "height": 600
         },
         {
           "name": "bubble-map",
           "path": "/example/GeoPath/bubble-map",
-          "checksum": "d48a67e3f5f84dc4d5e27f0a5a05787b",
+          "checksum": "b3e3ac202ad0cd8c52ebf9ef0638986e",
           "height": 600
         },
         {
           "name": "choropleth",
           "path": "/example/GeoPath/choropleth",
-          "checksum": "6c377dbaef500d557ad339483cb9943c",
+          "checksum": "3c217c45a8b6e67300cf132c97630c33",
           "height": 600
         },
         {
           "name": "eclipses-globe",
           "path": "/example/GeoPath/eclipses-globe",
-          "checksum": "c4c87a7c15b6a555cd469b57192d3eae",
+          "checksum": "4eefb799fd3fd7a9a96b7b7a6eebd5d6",
           "height": 658
         },
         {
           "name": "election-3d",
           "path": "/example/GeoPath/election-3d",
-          "checksum": "b8ecc004dbb6ec85d982feb31469c1bc",
+          "checksum": "40091e47456c64de613ba996577da620",
           "height": 622
         },
         {
           "name": "geojson-drilldown",
           "path": "/example/GeoPath/geojson-drilldown",
-          "checksum": "9ce86403f5008ba9ff8a5e47dcdadc45",
+          "checksum": "011fdeca9f645b662e420a96964a298d",
           "height": 706
         },
         {
@@ -3652,115 +3709,115 @@
         {
           "name": "paint-brush-selection",
           "path": "/example/GeoPath/paint-brush-selection",
-          "checksum": "b5af73505d7980e1401e976bac2d309a",
+          "checksum": "61f9a0fe16fd044209e3ec8372c42830",
           "height": 704
         },
         {
           "name": "pin-map-3d",
           "path": "/example/GeoPath/pin-map-3d",
-          "checksum": "003ee7d1733c1125bf7a1c9d6c785577",
+          "checksum": "db8e9e41501146380874e68cac4b926e",
           "height": 550
         },
         {
           "name": "sketchy-globe",
           "path": "/example/GeoPath/sketchy-globe",
-          "checksum": "ed1b1d6490736afcbc657b16ee0e9a6b",
+          "checksum": "e0e3717cfaca0f94cc0bbac57ca6a9fa",
           "height": 728
         },
         {
           "name": "spike-map",
           "path": "/example/GeoPath/spike-map",
-          "checksum": "771508f940243cb0b998ae76e91bb233",
+          "checksum": "d1f54c249cb7a49b5762fe25c9df47ba",
           "height": 600
         },
         {
           "name": "submarine-cables-globe",
           "path": "/example/GeoPath/submarine-cables-globe",
-          "checksum": "e24c57a7046a7470b09450785ebe839c",
+          "checksum": "d3bd54b422b7e53fe8dae87160236782",
           "height": 658
         },
         {
           "name": "timezones",
           "path": "/example/GeoPath/timezones",
-          "checksum": "c5bf84810c652460b9ad1910d2281dc4",
+          "checksum": "c3e273d999b83d1b6f74c7650ed65c6c",
           "height": 662
         },
         {
           "name": "tooltip",
           "path": "/example/GeoPath/tooltip",
-          "checksum": "421cb186af2f5680810b02d678e9262a",
+          "checksum": "94e8e25894db3dba9a9271bb7c7594b5",
           "height": 600
         },
         {
           "name": "transform-canvas",
           "path": "/example/GeoPath/transform-canvas",
-          "checksum": "df0c31ed6a2d9ce61395858d20335f40",
+          "checksum": "3684df276075386a7dfb40d71c549f8f",
           "height": 670
         },
         {
           "name": "transform-canvas-scale-extent",
           "path": "/example/GeoPath/transform-canvas-scale-extent",
-          "checksum": "0a11d564067e496da5000beb1f0d84d8",
+          "checksum": "ae6bc8baab33871a6cb2febba94dc7ac",
           "height": 400
         },
         {
           "name": "transform-globe-constrain",
           "path": "/example/GeoPath/transform-globe-constrain",
-          "checksum": "993e218c9147b9d00209d83708139c0e",
+          "checksum": "50d6f31059a148493f82dd3c2865def4",
           "height": 400
         },
         {
           "name": "transform-globe-inertia",
           "path": "/example/GeoPath/transform-globe-inertia",
-          "checksum": "5fecacd43d85a34ccc820d91bdc123b7",
+          "checksum": "73442bbe3ba184e1368293ed5a3ea3a7",
           "height": 462
         },
         {
           "name": "transform-projection",
           "path": "/example/GeoPath/transform-projection",
-          "checksum": "cdbb0d9cadbab3982cde5abe93e6efd6",
+          "checksum": "0c690e130ea889c38d644353f5f32ac1",
           "height": 670
         },
         {
           "name": "transform-world-canvas",
           "path": "/example/GeoPath/transform-world-canvas",
-          "checksum": "9e8aee50b4d979cd93ca8cc73ecf433d",
+          "checksum": "0d190f829bce896711284921ecd0df1e",
           "height": 686
         },
         {
           "name": "transform-world-projection",
           "path": "/example/GeoPath/transform-world-projection",
-          "checksum": "52b2848cd100d6bbd3449bbb90959123",
+          "checksum": "c71e248b1888e61e2d72640b69a09fd3",
           "height": 686
         },
         {
           "name": "translucent-globe",
           "path": "/example/GeoPath/translucent-globe",
-          "checksum": "8a43d73a9a0f53ed0680265ebd55aaf6",
+          "checksum": "fd34f543e60cc045dfd7949f69e90907",
           "height": 658
         },
         {
           "name": "us-country-map",
           "path": "/example/GeoPath/us-country-map",
-          "checksum": "073c23e416688f7492bcd8daf6d8b1b6",
+          "checksum": "bc878033696fabb850ac3c90753d50e2",
           "height": 600
         },
         {
           "name": "us-state",
           "path": "/example/GeoPath/us-state",
-          "checksum": "7e1218e4ceb903f23f8ffce1c2d63cf1",
+          "checksum": "7895707c33dd7cd3847cf49bbc880df6",
           "height": 670
         },
         {
           "name": "us-state-with-counties",
           "path": "/example/GeoPath/us-state-with-counties",
-          "checksum": "ab3269252bae9cc26394fb6a3c3a43d0",
+          "checksum": "d84a7c7cd0525922a569dcc67e2a7c2f",
           "height": 670
         },
         {
           "name": "us-state-with-surrounding-states",
           "path": "/example/GeoPath/us-state-with-surrounding-states",
-          "checksum": "bce63b36a7b322103d7ab0959c463f62",
+          "checksum": "80c1eedce8080e9130012aac1148cab3",
           "height": 670
         }
       ]
@@ -3771,13 +3828,13 @@
         {
           "name": "geojson-preview",
           "path": "/example/GeoProjection/geojson-preview",
-          "checksum": "09c9bc678a08a361bea0b849a8ec2b05",
+          "checksum": "fddf14958bd9b76b2bd090a1bcd4a89b",
           "height": 1152
         },
         {
           "name": "projection-playground",
           "path": "/example/GeoProjection/projection-playground",
-          "checksum": "fb7d586d9868f5bb66c001bf15506845",
+          "checksum": "47d3be23df2ddb813ed6fbcca5e46700",
           "height": 724
         },
         {
@@ -3789,25 +3846,25 @@
         {
           "name": "shapefile-preview",
           "path": "/example/GeoProjection/shapefile-preview",
-          "checksum": "45e4af8dd0b53425b9280585ef274a76",
+          "checksum": "35ae0218663912400f135c21cc637579",
           "height": 662
         },
         {
           "name": "topojson-preview",
           "path": "/example/GeoProjection/topojson-preview",
-          "checksum": "b38fd2e0a9efc8f8631a25fb4712a9d1",
+          "checksum": "203d04482638996f378dadb338e508d1",
           "height": 1152
         },
         {
           "name": "true-size",
           "path": "/example/GeoProjection/true-size",
-          "checksum": "49f328b2a7a9eb291fd0ad52d28ca215",
+          "checksum": "44ea243fe2167d99649fb6af3f48bc01",
           "height": 662
         },
         {
           "name": "true-size-globe",
           "path": "/example/GeoProjection/true-size-globe",
-          "checksum": "746799980991d5bf11af9cbee71cc854",
+          "checksum": "4534cd24858277af6051ad6f8796d919",
           "height": 530
         }
       ]
@@ -3818,55 +3875,55 @@
         {
           "name": "globe",
           "path": "/example/GeoRaster/globe",
-          "checksum": "d353f7e7b29cb94ac113cdb162c98b14",
+          "checksum": "df7de0100ad4f10cab2a62e67f4dafdc",
           "height": 500
         },
         {
           "name": "globe-3d",
           "path": "/example/GeoRaster/globe-3d",
-          "checksum": "e4064c012e0247febc978e63d4c3d3d6",
+          "checksum": "c97307729569298483c7ad18c1c13bec",
           "height": 500
         },
         {
           "name": "globe-textures-3d",
           "path": "/example/GeoRaster/globe-textures-3d",
-          "checksum": "5ac0cead4942988bfef7b3c802f08f5e",
+          "checksum": "bb5c86248a1ad96e6ce3f681ac697886",
           "height": 570
         },
         {
           "name": "planets",
           "path": "/example/GeoRaster/planets",
-          "checksum": "ce27cb902e0321c8ee72dd98101a0795",
+          "checksum": "788535afb213bbc2b3178e7df77ad8bc",
           "height": 570
         },
         {
           "name": "planets-3d",
           "path": "/example/GeoRaster/planets-3d",
-          "checksum": "17f6d86ea49ea94410f27b2319c610df",
+          "checksum": "ab643b7c98c1da0ab369169723064201",
           "height": 570
         },
         {
           "name": "projections",
           "path": "/example/GeoRaster/projections",
-          "checksum": "dd498ca54f27c9c32d534d941dd5dea3",
+          "checksum": "28c7b2879bdc2b48c0a5b92a80b1c2dc",
           "height": 570
         },
         {
           "name": "projections-3d",
           "path": "/example/GeoRaster/projections-3d",
-          "checksum": "8a3933086b35e7b71d2fe167e96be4e3",
+          "checksum": "d4a6abc9510be81cf415bd319bb526d3",
           "height": 570
         },
         {
           "name": "terrain-3d",
           "path": "/example/GeoRaster/terrain-3d",
-          "checksum": "02d4269d9d1b2df0a732d58ee9ab8449",
-          "height": 682
+          "checksum": "5250a83dd0271c177baa5fe84a932a72",
+          "height": 662
         },
         {
           "name": "textures",
           "path": "/example/GeoRaster/textures",
-          "checksum": "1ab0bfdd3c5ed8c2093901ba45be4526",
+          "checksum": "5691f90c9d5f91493a34e70d6cf9dfaa",
           "height": 570
         }
       ]
@@ -3877,13 +3934,13 @@
         {
           "name": "draggable-globe",
           "path": "/example/GeoSpline/draggable-globe",
-          "checksum": "360230a0313b9e3d945702fe7d27766e",
+          "checksum": "0a5fc38e3635388daab94d2cd0b76945",
           "height": 800
         },
         {
           "name": "world-map",
           "path": "/example/GeoSpline/world-map",
-          "checksum": "16d74457d105638c3357e68fedd777f6",
+          "checksum": "9272ec9389b1c444aaa49ffd55446ab7",
           "height": 600
         }
       ]
@@ -3894,44 +3951,153 @@
         {
           "name": "basic",
           "path": "/example/GeoTile/basic",
-          "checksum": "c08f8a933ae941d1d53e010e3d15351e",
+          "checksum": "19b7a3e2519c34e16e3cf0bbc275c79b",
           "height": 670
         },
         {
           "name": "clipped",
           "path": "/example/GeoTile/clipped",
-          "checksum": "edaed37822a404e867633ee284778622",
+          "checksum": "5d98fa8ffa0803d3cc4420dc1db369f4",
           "height": 654
+        },
+        {
+          "name": "clusters",
+          "path": "/example/GeoTile/clusters",
+          "checksum": "dc6c14c804949e8245fb5be00293d878",
+          "height": 600
+        },
+        {
+          "name": "delivery-tracker",
+          "path": "/example/GeoTile/delivery-tracker",
+          "checksum": "7c9268e0e7f8f1e757b51eacb6e0b8a0",
+          "height": 602
         },
         {
           "name": "globe",
           "path": "/example/GeoTile/globe",
-          "checksum": "8b40e0a3d333bcf8ebc6d4c39bdd8628",
-          "height": 562
+          "checksum": "11e545e475ccd90eb7b57703cc73c3bf",
+          "height": 664
+        },
+        {
+          "name": "heatmap",
+          "path": "/example/GeoTile/heatmap",
+          "checksum": "41d2fac839e31627ec87c58543dbee88",
+          "height": 600
+        },
+        {
+          "name": "markers",
+          "path": "/example/GeoTile/markers",
+          "checksum": "a58ee58cb4fea74381a59e30a9b7ea02",
+          "height": 672
+        },
+        {
+          "name": "route",
+          "path": "/example/GeoTile/route",
+          "checksum": ""
+        },
+        {
+          "name": "store-locator",
+          "path": "/example/GeoTile/store-locator",
+          "checksum": "b3fcda91e89b7c418a941b335f6368bc",
+          "height": 602
+        },
+        {
+          "name": "style",
+          "path": "/example/GeoTile/style",
+          "checksum": "82bd96c36911609de96c7290b1ce8f2e",
+          "height": 662
+        },
+        {
+          "name": "style-3d",
+          "path": "/example/GeoTile/style-3d",
+          "checksum": ""
         },
         {
           "name": "terrain-3d",
           "path": "/example/GeoTile/terrain-3d",
-          "checksum": "170c2d6c1071ff4418a3d94559bcb5fb",
-          "height": 686
+          "checksum": "c38c6eae2ea3a59365e8a5f8184f8c5e",
+          "height": 666
+        },
+        {
+          "name": "vector",
+          "path": "/example/GeoTile/vector",
+          "checksum": "d611942ca344df7c3927c32545962971",
+          "height": 662
+        },
+        {
+          "name": "vector-terrain-3d",
+          "path": "/example/GeoTile/vector-terrain-3d",
+          "checksum": "767b2730d67050cc0674492f10b69f3e",
+          "height": 662
         },
         {
           "name": "zoomable",
           "path": "/example/GeoTile/zoomable",
-          "checksum": "3b43630dc48485d39c9eded81a41d1e4",
+          "checksum": "35e570a0ef379202a21584aef527c89e",
           "height": 670
         },
         {
           "name": "zoomable-seamless-layers",
           "path": "/example/GeoTile/zoomable-seamless-layers",
-          "checksum": "7c4560b53210465b529f95e31455baed",
+          "checksum": "b63ee97b73eefe223aa6e7e9cbec25d0",
           "height": 670
         },
         {
           "name": "zoomable-with-padding",
           "path": "/example/GeoTile/zoomable-with-padding",
-          "checksum": "f5b08777ea7616aac5b9625111c80239",
+          "checksum": "1ce2b4b8344272a6aea41b8144f33506",
           "height": 670
+        }
+      ]
+    },
+    {
+      "component": "GeoTileLabels",
+      "examples": [
+        {
+          "name": "basic",
+          "path": "/example/GeoTileLabels/basic",
+          "checksum": "97b9b6ee074f467e32601d60adb161b4",
+          "height": 600
+        },
+        {
+          "name": "icons",
+          "path": "/example/GeoTileLabels/icons",
+          "checksum": "44d3119b073dded6ad78ddfd8cf94d74",
+          "height": 600
+        },
+        {
+          "name": "points-of-interest",
+          "path": "/example/GeoTileLabels/points-of-interest",
+          "checksum": "72a92a8a7beab175e7c4a2413d18e03f",
+          "height": 600
+        }
+      ]
+    },
+    {
+      "component": "GeoTileLayer",
+      "examples": [
+        {
+          "name": "basic",
+          "path": "/example/GeoTileLayer/basic",
+          "checksum": "237bcd90aa73ffaaf5cdcc81a81750df",
+          "height": 600
+        },
+        {
+          "name": "buildings-3d",
+          "path": "/example/GeoTileLayer/buildings-3d",
+          "checksum": ""
+        },
+        {
+          "name": "toggle",
+          "path": "/example/GeoTileLayer/toggle",
+          "checksum": "98beda9f55fdf1dd8dabc639cc2cf9c2",
+          "height": 662
+        },
+        {
+          "name": "tooltip",
+          "path": "/example/GeoTileLayer/tooltip",
+          "checksum": "27536f750b87e63bc1d42b03880ef786",
+          "height": 500
         }
       ]
     },
@@ -3941,7 +4107,7 @@
         {
           "name": "basic",
           "path": "/example/Graticule/basic",
-          "checksum": "2d4670ae3733aae1d223708ac6e0ca71",
+          "checksum": "08c9938b90e8f8c45e3b910e748e1838",
           "height": 778
         }
       ]
@@ -4047,13 +4213,13 @@
         {
           "name": "data-mode",
           "path": "/example/Group/data-mode",
-          "checksum": "a9aa025a951b95e558cefc62deaaef0c",
+          "checksum": "5ead387bb7c99815b93db49c16257789",
           "height": 300
         },
         {
           "name": "icons",
           "path": "/example/Group/icons",
-          "checksum": "c7d652113b51658da56467802f169872",
+          "checksum": "d8eab3c41d60d37f3535342e637759be",
           "height": 600
         },
         {
@@ -4065,13 +4231,13 @@
         {
           "name": "us-state-capitals",
           "path": "/example/Group/us-state-capitals",
-          "checksum": "d78e651ee7caa83fdcb31897586091c9",
+          "checksum": "50bf0b8ab80e31bfa03e892a880bdadd",
           "height": 600
         },
         {
           "name": "world-capitals",
           "path": "/example/Group/world-capitals",
-          "checksum": "cd1fd2129b56c6e802248b69dc65fbcb",
+          "checksum": "c6d27af851f2d1f22b6b9d393db23f6c",
           "height": 664
         }
       ]
@@ -4082,7 +4248,7 @@
         {
           "name": "geo",
           "path": "/example/Hull/geo",
-          "checksum": "1e9a93c96c605dc81d7cf922e12f00a7",
+          "checksum": "09cb61abe73c9c8f0d96ed6f39f56d06",
           "height": 654
         },
         {
@@ -4099,13 +4265,13 @@
         {
           "name": "college-football-map",
           "path": "/example/Image/college-football-map",
-          "checksum": "ee6c6e191817b5af5067ff946e854c90",
+          "checksum": "2a74e9304cea3aa0c86f9cc9d923da0d",
           "height": 662
         },
         {
           "name": "college-football-upsets",
           "path": "/example/Image/college-football-upsets",
-          "checksum": "0765e3d7a248b59f5bdd52a0c72f302d",
+          "checksum": "3f5bf927f1833472247653dd40f74508",
           "height": 760
         },
         {
@@ -4135,7 +4301,7 @@
         {
           "name": "sports-territories",
           "path": "/example/Image/sports-territories",
-          "checksum": "e5d38fe06df75b4030e3df05fcfd81dc",
+          "checksum": "082325453e4cbfbcb83303dc87620556",
           "height": 662
         },
         {
@@ -4164,7 +4330,7 @@
         {
           "name": "shape-geo",
           "path": "/example/Labels/shape-geo",
-          "checksum": "eaec098a48992382995effd11dcfaee6",
+          "checksum": "363cd71c7973ce2fbb198e8824c2e8db",
           "height": 572
         },
         {
@@ -4176,7 +4342,7 @@
         {
           "name": "voronoi-geo",
           "path": "/example/Labels/voronoi-geo",
-          "checksum": "941cee8fdbe660a54deb7367d20a7ac4",
+          "checksum": "4bdf3b651f8264d9b021eb6858e382fe",
           "height": 576
         }
       ]
@@ -4323,8 +4489,8 @@
         {
           "name": "buildings",
           "path": "/example/Light/buildings",
-          "checksum": "609825132a6dfbf30227840dbec26e12",
-          "height": 320
+          "checksum": "cc4c2741eab1c709ef0a1b4cc21d40da",
+          "height": 666
         }
       ]
     },
@@ -5715,7 +5881,7 @@
         {
           "name": "us-water-vapor",
           "path": "/example/Raster/us-water-vapor",
-          "checksum": "e47fb7df200f848720ffab60a9122e48",
+          "checksum": "f4cf8fcce2b1768c2e60e9ca8e05e94b",
           "height": 500
         },
         {
@@ -6100,7 +6266,7 @@
         {
           "name": "geo-routes",
           "path": "/example/Spline/geo-routes",
-          "checksum": "4aca8ca06a36021106195216e8115343",
+          "checksum": "bf24a0696c7e050a15370ce2bd5fd967",
           "height": 500
         },
         {
@@ -6303,13 +6469,13 @@
         {
           "name": "terrain",
           "path": "/example/Surface/terrain",
-          "checksum": "7de3059b110f09fc00a760eda7510123",
+          "checksum": "8559a13765ad5bcfc9e9ca382db12117",
           "height": 674
         },
         {
           "name": "us-elevation",
           "path": "/example/Surface/us-elevation",
-          "checksum": "8516f793b4882da92e201f86e67c2dc7",
+          "checksum": "eb1248ea2d952dd5d6979662d2b9df1a",
           "height": 616
         },
         {
@@ -6321,7 +6487,7 @@
         {
           "name": "world-elevation",
           "path": "/example/Surface/world-elevation",
-          "checksum": "3f7a65712c5cca2335eb1f693de37acf",
+          "checksum": "edb2c12d69eb4c855a133148b09c6b45",
           "height": 562
         }
       ]
@@ -6709,7 +6875,7 @@
         {
           "name": "election-wind-map",
           "path": "/example/Vector/election-wind-map",
-          "checksum": "843d5f417132b69a391e332e793171b0",
+          "checksum": "584e58f0c2b218f57eec85e24fcd8d24",
           "height": 600
         },
         {

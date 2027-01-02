@@ -395,6 +395,20 @@
       "line": "<Highlight area />"
     },
     {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 398,
+      "line": "<Highlight data={rider} points={{ class: 'fill-danger' }} lines />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 400,
+      "line": "<Highlight points={{ class: 'fill-danger' }} lines />"
+    },
+    {
       "example": "custom",
       "component": "LineChart",
       "path": "/docs/components/LineChart/custom",
@@ -717,5 +731,5 @@
       "line": "<Highlight lines axis=\"x\" />"
     }
   ],
-  "updatedAt": "2026-12-05T20:21:19.332Z"
+  "updatedAt": "2027-01-02T00:46:44.508Z"
 }

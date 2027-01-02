@@ -651,6 +651,27 @@
       "line": "<text"
     },
     {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 116,
+      "line": "<Text"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 84,
+      "line": "<Text"
+    },
+    {
+      "example": "scatter",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/scatter",
+      "lineNumber": 82,
+      "line": "<Text"
+    },
+    {
       "example": "basic",
       "component": "Dagre",
       "path": "/docs/components/Dagre/basic",
@@ -756,38 +777,10 @@
       "line": "<Text"
     },
     {
-      "example": "icons",
-      "component": "Group",
-      "path": "/docs/components/Group/icons",
-      "lineNumber": 41,
-      "line": "<Text"
-    },
-    {
-      "example": "us-state-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/us-state-capitals",
-      "lineNumber": 40,
-      "line": "<Text"
-    },
-    {
-      "example": "us-state-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/us-state-capitals",
-      "lineNumber": 51,
-      "line": "<Text"
-    },
-    {
-      "example": "world-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/world-capitals",
-      "lineNumber": 68,
-      "line": "<Text"
-    },
-    {
-      "example": "world-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/world-capitals",
-      "lineNumber": 83,
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 110,
       "line": "<Text"
     },
     {
@@ -801,8 +794,15 @@
       "example": "data-mode",
       "component": "Group",
       "path": "/docs/components/Group/data-mode",
-      "lineNumber": 27,
-      "line": "<Text value=\"label\" textAnchor=\"middle\" dy={-8} class=\"text-xs fill-surface-content\" />"
+      "lineNumber": 28,
+      "line": "<Text value={data.label} textAnchor=\"middle\" dy={-8} class=\"text-xs fill-surface-content\" />"
+    },
+    {
+      "example": "icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
+      "lineNumber": 41,
+      "line": "<Text"
     },
     {
       "example": "series-state",
@@ -812,10 +812,24 @@
       "line": "<Text value={s.key} dx={8} dy={4} class=\"text-xs fill-surface-content\" />"
     },
     {
+      "example": "us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
+      "lineNumber": 35,
+      "line": "<Text"
+    },
+    {
+      "example": "world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
+      "lineNumber": 68,
+      "line": "<Text"
+    },
+    {
       "example": "geo",
       "component": "Hull",
       "path": "/docs/components/Hull/geo",
-      "lineNumber": 49,
+      "lineNumber": 48,
       "line": "<Text"
     },
     {
@@ -1267,5 +1281,5 @@
       "line": "<Text"
     }
   ],
-  "updatedAt": "2026-12-14T04:19:16.670Z"
+  "updatedAt": "2027-01-02T00:46:44.980Z"
 }

@@ -173,7 +173,7 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 500
     },
     {
@@ -259,7 +259,14 @@
       "path": "/docs/components/Density/weighted",
       "lineNumber": 31,
       "line": "<Density"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 78,
+      "line": "<Density"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:47.792Z"
+  "updatedAt": "2027-01-02T00:46:44.195Z"
 }

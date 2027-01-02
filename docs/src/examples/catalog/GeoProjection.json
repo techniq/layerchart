@@ -8,32 +8,37 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 90,
+          "lineNumber": 91,
           "line": "<Chart"
         },
         {
           "component": "Layer",
-          "lineNumber": 103,
+          "lineNumber": 104,
           "line": "<Layer>"
         },
         {
           "component": "GeoTile",
-          "lineNumber": 105,
-          "line": "<GeoTile url={serviceUrl} zoomDelta={-100} />"
+          "lineNumber": 106,
+          "line": "<GeoTile url={serviceUrl} {attribution} zoomDelta={-100} />"
         },
         {
           "component": "GeoPath",
-          "lineNumber": 117,
+          "lineNumber": 118,
           "line": "<GeoPath"
         },
         {
+          "component": "Attribution",
+          "lineNumber": 128,
+          "line": "<Attribution />"
+        },
+        {
           "component": "Tooltip",
-          "lineNumber": 127,
+          "lineNumber": 129,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-07-01T13:37:08.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 1152
     },
     {
@@ -68,7 +73,7 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 724
     },
     {
@@ -123,7 +128,7 @@
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-06T14:51:07.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 662
     },
     {
@@ -133,32 +138,37 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 98,
+          "lineNumber": 99,
           "line": "<Chart"
         },
         {
           "component": "Layer",
-          "lineNumber": 110,
+          "lineNumber": 111,
           "line": "<Layer>"
         },
         {
           "component": "GeoTile",
-          "lineNumber": 112,
-          "line": "<GeoTile url={serviceUrl} zoomDelta={-100} />"
+          "lineNumber": 113,
+          "line": "<GeoTile url={serviceUrl} {attribution} zoomDelta={-100} />"
         },
         {
           "component": "GeoPath",
-          "lineNumber": 124,
+          "lineNumber": 125,
           "line": "<GeoPath"
         },
         {
+          "component": "Attribution",
+          "lineNumber": 135,
+          "line": "<Attribution />"
+        },
+        {
           "component": "Tooltip",
-          "lineNumber": 134,
+          "lineNumber": 136,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-07-01T13:37:08.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 1152
     },
     {
@@ -188,7 +198,7 @@
         }
       ],
       "createdAt": "2026-04-02T13:05:35.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 662
     },
     {
@@ -228,7 +238,7 @@
         }
       ],
       "createdAt": "2026-04-13T20:16:01.000Z",
-      "updatedAt": "2026-08-25T17:48:30.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 530
     }
   ],
@@ -255,5 +265,5 @@
       "line": "<GeoProjection"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.621Z"
+  "updatedAt": "2027-01-02T00:46:42.383Z"
 }

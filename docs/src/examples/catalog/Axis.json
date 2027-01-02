@@ -4314,6 +4314,20 @@
       "line": "<Axis placement=\"left\" />"
     },
     {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 394,
+      "line": "<Axis placement=\"left\" grid rule ticks={4} format={(v) => `${v} m`} />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 395,
+      "line": "<Axis placement=\"bottom\" rule format={(v) => `${v} km`} />"
+    },
+    {
       "example": "band-scale-between",
       "component": "Grid",
       "path": "/docs/components/Grid/band-scale-between",
@@ -4408,21 +4422,21 @@
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 158,
+      "lineNumber": 170,
       "line": "<Axis placement=\"top\" rule={false} />"
     },
     {
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 159,
+      "lineNumber": 171,
       "line": "<Axis placement=\"bottom\" rule={false} />"
     },
     {
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 160,
+      "lineNumber": 172,
       "line": "<Axis placement=\"left\" ticks={range(1, maxRank + 1)} format={(d) => `#${d}`} />"
     },
     {
@@ -6351,5 +6365,5 @@
       "line": "<Axis placement=\"back\" />"
     }
   ],
-  "updatedAt": "2026-12-14T04:19:11.403Z"
+  "updatedAt": "2027-01-02T00:46:41.800Z"
 }
