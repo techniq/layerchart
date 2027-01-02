@@ -68,17 +68,17 @@
         },
         {
           "component": "Circle",
-          "lineNumber": 26,
+          "lineNumber": 27,
           "line": "<Circle r={4} class=\"fill-primary\" />"
         },
         {
           "component": "Text",
-          "lineNumber": 27,
-          "line": "<Text value=\"label\" textAnchor=\"middle\" dy={-8} class=\"text-xs fill-surface-content\" />"
+          "lineNumber": 28,
+          "line": "<Text value={data.label} textAnchor=\"middle\" dy={-8} class=\"text-xs fill-surface-content\" />"
         }
       ],
       "createdAt": "2026-03-31T15:09:10.000Z",
-      "updatedAt": "2026-08-06T12:20:24.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 300
     },
     {
@@ -102,9 +102,9 @@
           "line": "<GeoPath"
         },
         {
-          "component": "GeoPoint",
-          "lineNumber": 38,
-          "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
+          "component": "Group",
+          "lineNumber": 37,
+          "line": "<Group data={data.us.capitals} x=\"longitude\" y=\"latitude\">"
         },
         {
           "component": "Text",
@@ -118,7 +118,7 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 600
     },
     {
@@ -158,37 +158,37 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 19,
+          "lineNumber": 17,
           "line": "<Chart"
         },
         {
           "component": "Layer",
-          "lineNumber": 26,
+          "lineNumber": 24,
           "line": "<Layer>"
         },
         {
           "component": "GeoPath",
-          "lineNumber": 28,
+          "lineNumber": 26,
           "line": "<GeoPath"
         },
         {
-          "component": "GeoPoint",
-          "lineNumber": 38,
-          "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
+          "component": "Group",
+          "lineNumber": 32,
+          "line": "<Group data={data.us.capitals} x=\"longitude\" y=\"latitude\" class=\"pointer-events-none\">"
         },
         {
           "component": "Circle",
-          "lineNumber": 39,
+          "lineNumber": 34,
           "line": "<Circle r={2} class=\"fill-white stroke-danger\" />"
         },
         {
           "component": "Text",
-          "lineNumber": 40,
+          "lineNumber": 35,
           "line": "<Text"
         }
       ],
-      "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 600
     },
     {
@@ -212,14 +212,14 @@
           "line": "<GeoPath"
         },
         {
-          "component": "GeoPoint",
-          "lineNumber": 48,
-          "line": "<GeoPoint"
+          "component": "Circle",
+          "lineNumber": 47,
+          "line": "<Circle"
         },
         {
-          "component": "Circle",
-          "lineNumber": 67,
-          "line": "<Circle r={4} class=\"stroke-primary/50 fill-none\" />"
+          "component": "Group",
+          "lineNumber": 59,
+          "line": "<Group"
         },
         {
           "component": "Text",
@@ -228,7 +228,7 @@
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 664
     }
   ],
@@ -374,6 +374,20 @@
       "line": "<Group y={140 * i}>"
     },
     {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 94,
+      "line": "<Group {x} {y}>"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 108,
+      "line": "<Group class=\"pointer-events-none\">"
+    },
+    {
       "example": "basic",
       "component": "Dagre",
       "path": "/docs/components/Dagre/basic",
@@ -409,6 +423,41 @@
       "line": "<Group center>"
     },
     {
+      "example": "delivery-tracker",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/delivery-tracker",
+      "lineNumber": 147,
+      "line": "<Group data={stops} x={(d) => d.at[0]} y={(d) => d.at[1]}>"
+    },
+    {
+      "example": "delivery-tracker",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/delivery-tracker",
+      "lineNumber": 159,
+      "line": "<Group data={[courier]} x={(d) => d[0]} y={(d) => d[1]}>"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 66,
+      "line": "<Group x=\"longitude\" y=\"latitude\">"
+    },
+    {
+      "example": "store-locator",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/store-locator",
+      "lineNumber": 129,
+      "line": "<Group data={found} x=\"long\" y=\"lat\" key={(d) => d.name}>"
+    },
+    {
+      "example": "store-locator",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/store-locator",
+      "lineNumber": 148,
+      "line": "<Group data={found.filter((d) => d === selected)} x=\"long\" y=\"lat\">"
+    },
+    {
       "example": "basic",
       "component": "Group",
       "path": "/docs/components/Group/basic",
@@ -430,6 +479,13 @@
       "line": "<Group x=\"date\" y=\"value\">"
     },
     {
+      "example": "icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
+      "lineNumber": 37,
+      "line": "<Group data={data.us.capitals} x=\"longitude\" y=\"latitude\">"
+    },
+    {
       "example": "series-state",
       "component": "Group",
       "path": "/docs/components/Group/series-state",
@@ -437,10 +493,31 @@
       "line": "<Group seriesKey={s.key} data={[lastPoint]} x=\"date\" y={s.key}>"
     },
     {
+      "example": "us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
+      "lineNumber": 32,
+      "line": "<Group data={data.us.capitals} x=\"longitude\" y=\"latitude\" class=\"pointer-events-none\">"
+    },
+    {
+      "example": "world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
+      "lineNumber": 59,
+      "line": "<Group"
+    },
+    {
+      "example": "geo",
+      "component": "Hull",
+      "path": "/docs/components/Hull/geo",
+      "lineNumber": 45,
+      "line": "<Group data={capitals} x=\"longitude\" y=\"latitude\">"
+    },
+    {
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 166,
+      "lineNumber": 178,
       "line": "<Group"
     },
     {
@@ -661,5 +738,5 @@
       "line": "<Group"
     }
   ],
-  "updatedAt": "2026-12-14T04:19:15.904Z"
+  "updatedAt": "2027-01-02T00:46:44.500Z"
 }

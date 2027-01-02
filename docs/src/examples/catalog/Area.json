@@ -1692,6 +1692,13 @@
       "line": "<Area"
     },
     {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 396,
+      "line": "<Area class=\"fill-danger/20\" line={{ class: 'stroke-danger stroke-2' }} />"
+    },
+    {
       "example": "shape-area",
       "component": "Labels",
       "path": "/docs/components/Labels/shape-area",
@@ -1867,5 +1874,5 @@
       "line": "<Area"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:44.820Z"
+  "updatedAt": "2027-01-02T00:46:41.731Z"
 }

@@ -27,23 +27,23 @@
           "line": "<Hull"
         },
         {
-          "component": "GeoPoint",
-          "lineNumber": 47,
-          "line": "<GeoPoint lat={capital.latitude} long={capital.longitude}>"
+          "component": "Group",
+          "lineNumber": 45,
+          "line": "<Group data={capitals} x=\"longitude\" y=\"latitude\">"
         },
         {
           "component": "Circle",
-          "lineNumber": 48,
+          "lineNumber": 47,
           "line": "<Circle r={2} class=\"fill-white stroke-danger\" />"
         },
         {
           "component": "Text",
-          "lineNumber": 49,
+          "lineNumber": 48,
           "line": "<Text"
         }
       ],
       "createdAt": "2026-02-18T13:27:36.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 654
     },
     {
@@ -98,5 +98,5 @@
       "line": "<Hull"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.794Z"
+  "updatedAt": "2027-01-02T00:46:42.537Z"
 }

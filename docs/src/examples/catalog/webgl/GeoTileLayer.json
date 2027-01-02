@@ -1,0 +1,653 @@
+{
+  "component": "GeoTileLayer",
+  "examples": [
+    {
+      "name": "basic",
+      "title": "basic",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 13,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 27,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 28,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 30,
+          "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    },
+    {
+      "name": "buildings-3d",
+      "title": "buildings 3d",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 45,
+          "line": "<Chart"
+        },
+        {
+          "component": "WebGL",
+          "lineNumber": 58,
+          "line": "<WebGL>"
+        },
+        {
+          "component": "Light",
+          "lineNumber": 59,
+          "line": "<Light {azimuth} {altitude} intensity={1.1} {shadow} />"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 61,
+          "line": "<GeoTile"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 67,
+          "line": "<GeoTileLayer layer=\"park\" class=\"fill-green-500/20\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 81,
+          "line": "<GeoTileLabels layer={['place', 'transportation_name']} />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z"
+    },
+    {
+      "name": "toggle",
+      "title": "toggle",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 39,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 51,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 53,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 55,
+          "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 89,
+          "line": "<GeoTileLabels layer=\"poi\" class=\"fill-emerald-600\" fontSize={10} />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 662
+    },
+    {
+      "name": "tooltip",
+      "title": "tooltip",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 16,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 32,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 33,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 34,
+          "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" tooltip />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 500
+    }
+  ],
+  "usage": [
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 75,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 76,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/15\" />"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 77,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 49,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 50,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/15\" />"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 51,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 69,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 70,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 71,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/15\" />"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 69,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 70,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/15\" />"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 71,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 44,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 45,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 46,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/15\" />"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 47,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 309,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 314,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 319,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 324,
+      "line": "<GeoTileLayer layer=\"landcover\" filter={ofClass('ice')} class=\"fill-sky-100/80\" />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 325,
+      "line": "<GeoTileLayer layer=\"park\" class=\"fill-green-600/12\" />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 326,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-500/50\" />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 327,
+      "line": "<GeoTileLayer layer=\"waterway\" class=\"stroke-sky-500/50\" />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 328,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/15\" />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 329,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 334,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 339,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 140,
+      "line": "<GeoTileLayer layer=\"landcover\" filter={landcover('wood')} class=\"fill-green-700/35\" />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 141,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 146,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 151,
+      "line": "<GeoTileLayer layer=\"landcover\" filter={landcover('ice')} class=\"fill-sky-100\" />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 152,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-500/70\" />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 153,
+      "line": "<GeoTileLayer layer=\"waterway\" class=\"stroke-sky-500/70\" />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 154,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/30\" />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 155,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 160,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 165,
+      "line": "<GeoTileLayer layer=\"transportation\" filter={isMajorRoad} stroke=\"#f59e0b\" strokeWidth={2} />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 29,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 30,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 31,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/10\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 32,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 37,
+      "line": "<GeoTileLayer layer=\"transportation\" filter={isMajorRoad} stroke=\"#f59e0b\" />"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 54,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 55,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 56,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/5\" />"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 57,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/20\" />"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 35,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 36,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 37,
+      "line": "<GeoTileLayer layer=\"transportation\" class=\"stroke-surface-content/20\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 30,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 31,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 32,
+      "line": "<GeoTileLayer layer=\"waterway\" class=\"stroke-sky-400/60\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 33,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/10\" />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 34,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 39,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 45,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 67,
+      "line": "<GeoTileLayer layer=\"park\" class=\"fill-green-500/20\" />"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 68,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 69,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 74,
+      "line": "<GeoTileLayer layer=\"transportation\" filter={isMajorRoad} stroke=\"#f59e0b\" strokeWidth={2} />"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 75,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 55,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 58,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 59,
+      "line": "<GeoTileLayer layer=\"waterway\" class=\"stroke-sky-400/60\" />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 62,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/10\" />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 65,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 70,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 78,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 34,
+      "line": "<GeoTileLayer layer={['landcover', 'park']} class=\"fill-green-500/15\" tooltip />"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 35,
+      "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 36,
+      "line": "<GeoTileLayer layer=\"building\" class=\"fill-surface-content/10\" />"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 38,
+      "line": "<GeoTileLayer"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 45,
+      "line": "<GeoTileLayer"
+    }
+  ],
+  "updatedAt": "2027-01-02T00:52:59.968Z"
+}

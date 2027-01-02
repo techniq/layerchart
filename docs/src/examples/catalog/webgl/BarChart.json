@@ -1889,6 +1889,13 @@
       "line": "<BarChart data={dateSeriesData} x=\"date\" y=\"value\" height={300}>"
     },
     {
+      "example": "data-source",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/data-source",
+      "lineNumber": 12,
+      "line": "<BarChart"
+    },
+    {
       "example": "barchart-tickspacing",
       "component": "Axis",
       "path": "/docs/components/Axis/barchart-tickspacing",
@@ -2722,5 +2729,5 @@
       "line": "<BarChart"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:47.435Z"
+  "updatedAt": "2027-01-02T00:46:43.920Z"
 }

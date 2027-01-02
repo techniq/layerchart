@@ -433,6 +433,13 @@
       "line": "<ScatterChart {data} x=\"x\" y=\"y\" xNice yNice view={isometric} padding={24} height={400} />"
     },
     {
+      "example": "scatter",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/scatter",
+      "lineNumber": 30,
+      "line": "<ScatterChart"
+    },
+    {
       "example": "basic",
       "component": "ScatterChart",
       "path": "/docs/components/ScatterChart/basic",
@@ -615,5 +622,5 @@
       "line": "<ScatterChart"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:50.842Z"
+  "updatedAt": "2027-01-02T00:46:44.876Z"
 }

@@ -69,7 +69,7 @@
         {
           "component": "Chart",
           "lineNumber": 40,
-          "line": "<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500}>"
+          "line": "<Chart geo={{ projection: geoAlbersUsa, domain: states }} height={500}>"
         },
         {
           "component": "Layer",
@@ -88,7 +88,7 @@
         }
       ],
       "createdAt": "2026-11-25T15:56:05.000Z",
-      "updatedAt": "2026-11-25T15:56:05.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 572
     },
     {
@@ -158,7 +158,7 @@
         }
       ],
       "createdAt": "2026-08-06T00:21:20.000Z",
-      "updatedAt": "2026-08-06T02:50:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 576
     }
   ],
@@ -220,6 +220,13 @@
       "line": "<Labels format=\"integer\" />"
     },
     {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 55,
+      "line": "<Labels"
+    },
+    {
       "example": "shape-area",
       "component": "Labels",
       "path": "/docs/components/Labels/shape-area",
@@ -276,5 +283,5 @@
       "line": "<Labels format=\"integer\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.849Z"
+  "updatedAt": "2027-01-02T00:46:42.577Z"
 }

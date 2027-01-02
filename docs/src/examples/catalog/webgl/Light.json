@@ -28,8 +28,8 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z",
-      "height": 320
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 666
     }
   ],
   "usage": [
@@ -46,6 +46,20 @@
       "path": "/docs/components/Bin/state-population-3d",
       "lineNumber": 134,
       "line": "<Light type=\"ambient\" intensity={0.65} />"
+    },
+    {
+      "example": "fly-to",
+      "component": "Camera",
+      "path": "/docs/components/Camera/fly-to",
+      "lineNumber": 100,
+      "line": "<Light azimuth={300} altitude={35} intensity={1.2} />"
+    },
+    {
+      "example": "fly-to",
+      "component": "Camera",
+      "path": "/docs/components/Camera/fly-to",
+      "lineNumber": 101,
+      "line": "<Light type=\"ambient\" intensity={0.6} />"
     },
     {
       "example": "planets-3d",
@@ -65,29 +79,85 @@
       "example": "terrain-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/terrain-3d",
-      "lineNumber": 201,
+      "lineNumber": 209,
       "line": "<Light azimuth={300} altitude={35} intensity={1.2} />"
     },
     {
       "example": "terrain-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/terrain-3d",
-      "lineNumber": 202,
+      "lineNumber": 210,
       "line": "<Light type=\"ambient\" intensity={0.6} />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 297,
+      "line": "<Light azimuth={300} altitude={35} intensity={0.8} />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 298,
+      "line": "<Light type=\"ambient\" intensity={0.55} />"
+    },
+    {
+      "example": "style-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style-3d",
+      "lineNumber": 37,
+      "line": "<Light azimuth={220} altitude={35} intensity={1.1} shadow />"
+    },
+    {
+      "example": "style-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style-3d",
+      "lineNumber": 38,
+      "line": "<Light type=\"ambient\" intensity={0.5} />"
     },
     {
       "example": "terrain-3d",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/terrain-3d",
-      "lineNumber": 160,
+      "lineNumber": 159,
       "line": "<Light azimuth={300} altitude={35} intensity={1.2} />"
     },
     {
       "example": "terrain-3d",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/terrain-3d",
-      "lineNumber": 161,
+      "lineNumber": 160,
       "line": "<Light type=\"ambient\" intensity={0.6} />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 131,
+      "line": "<Light azimuth={300} altitude={35} intensity={1.2} />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 132,
+      "line": "<Light type=\"ambient\" intensity={0.6} />"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 59,
+      "line": "<Light {azimuth} {altitude} intensity={1.1} {shadow} />"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 60,
+      "line": "<Light type=\"ambient\" intensity={0.5} />"
     },
     {
       "example": "buildings",
@@ -188,5 +258,5 @@
       "line": "<Light type=\"ambient\" intensity={0.45} />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:49.533Z"
+  "updatedAt": "2027-01-02T00:53:00.111Z"
 }

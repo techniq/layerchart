@@ -435,6 +435,20 @@
       "line": "<Layer type=\"html\">"
     },
     {
+      "example": "map",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/map",
+      "lineNumber": 16,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
+      "example": "placement",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/placement",
+      "lineNumber": 26,
+      "line": "<Layer type=\"svg\">"
+    },
+    {
       "example": "arrow-markers",
       "component": "Axis",
       "path": "/docs/components/Axis/arrow-markers",
@@ -2017,6 +2031,34 @@
       "line": "<Layer>"
     },
     {
+      "example": "us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
+      "lineNumber": 39,
+      "line": "<Layer>"
+    },
+    {
+      "example": "us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
+      "lineNumber": 51,
+      "line": "<Layer>"
+    },
+    {
+      "example": "world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
+      "lineNumber": 39,
+      "line": "<Layer>"
+    },
+    {
+      "example": "world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
+      "lineNumber": 48,
+      "line": "<Layer>"
+    },
+    {
       "example": "basic",
       "component": "ClipPath",
       "path": "/docs/components/ClipPath/basic",
@@ -2042,6 +2084,34 @@
       "component": "ClipPath",
       "path": "/docs/components/ClipPath/use-id",
       "lineNumber": 7,
+      "line": "<Layer>"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 73,
+      "line": "<Layer>"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 87,
+      "line": "<Layer>"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 47,
+      "line": "<Layer>"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 61,
       "line": "<Layer>"
     },
     {
@@ -2482,7 +2552,7 @@
       "example": "geojson-drilldown",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/geojson-drilldown",
-      "lineNumber": 273,
+      "lineNumber": 263,
       "line": "<Layer>"
     },
     {
@@ -2517,7 +2587,7 @@
       "example": "sketchy-globe",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/sketchy-globe",
-      "lineNumber": 56,
+      "lineNumber": 68,
       "line": "<Layer>"
     },
     {
@@ -2573,7 +2643,7 @@
       "example": "transform-canvas",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/transform-canvas",
-      "lineNumber": 116,
+      "lineNumber": 106,
       "line": "<Layer pointerEvents={false}>"
     },
     {
@@ -2608,7 +2678,7 @@
       "example": "transform-projection",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/transform-projection",
-      "lineNumber": 114,
+      "lineNumber": 106,
       "line": "<Layer pointerEvents={false}>"
     },
     {
@@ -2675,73 +2745,17 @@
       "line": "<Layer>"
     },
     {
-      "example": "icons",
-      "component": "Group",
-      "path": "/docs/components/Group/icons",
-      "lineNumber": 29,
-      "line": "<Layer>"
-    },
-    {
-      "example": "us-airports",
-      "component": "Circle",
-      "path": "/docs/components/Circle/us-airports",
-      "lineNumber": 39,
-      "line": "<Layer>"
-    },
-    {
-      "example": "us-airports",
-      "component": "Circle",
-      "path": "/docs/components/Circle/us-airports",
-      "lineNumber": 51,
-      "line": "<Layer>"
-    },
-    {
-      "example": "us-state-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/us-state-capitals",
-      "lineNumber": 26,
-      "line": "<Layer>"
-    },
-    {
-      "example": "world-airports",
-      "component": "Circle",
-      "path": "/docs/components/Circle/world-airports",
-      "lineNumber": 39,
-      "line": "<Layer>"
-    },
-    {
-      "example": "world-airports",
-      "component": "Circle",
-      "path": "/docs/components/Circle/world-airports",
-      "lineNumber": 48,
-      "line": "<Layer>"
-    },
-    {
-      "example": "world-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/world-capitals",
-      "lineNumber": 39,
-      "line": "<Layer>"
-    },
-    {
-      "example": "world-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/world-capitals",
-      "lineNumber": 59,
+      "example": "geojson-preview",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/geojson-preview",
+      "lineNumber": 104,
       "line": "<Layer>"
     },
     {
       "example": "geojson-preview",
       "component": "GeoProjection",
       "path": "/docs/components/GeoProjection/geojson-preview",
-      "lineNumber": 103,
-      "line": "<Layer>"
-    },
-    {
-      "example": "geojson-preview",
-      "component": "GeoProjection",
-      "path": "/docs/components/GeoProjection/geojson-preview",
-      "lineNumber": 114,
+      "lineNumber": 115,
       "line": "<Layer>"
     },
     {
@@ -2769,14 +2783,14 @@
       "example": "topojson-preview",
       "component": "GeoProjection",
       "path": "/docs/components/GeoProjection/topojson-preview",
-      "lineNumber": 110,
+      "lineNumber": 111,
       "line": "<Layer>"
     },
     {
       "example": "topojson-preview",
       "component": "GeoProjection",
       "path": "/docs/components/GeoProjection/topojson-preview",
-      "lineNumber": 121,
+      "lineNumber": 122,
       "line": "<Layer>"
     },
     {
@@ -2916,7 +2930,91 @@
       "example": "clipped",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/clipped",
-      "lineNumber": 44,
+      "lineNumber": 43,
+      "line": "<Layer>"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 67,
+      "line": "<Layer>"
+    },
+    {
+      "example": "delivery-tracker",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/delivery-tracker",
+      "lineNumber": 133,
+      "line": "<Layer>"
+    },
+    {
+      "example": "delivery-tracker",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/delivery-tracker",
+      "lineNumber": 146,
+      "line": "<Layer type=\"html\" pointerEvents={false}>"
+    },
+    {
+      "example": "globe",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/globe",
+      "lineNumber": 82,
+      "line": "<Layer>"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 67,
+      "line": "<Layer>"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 42,
+      "line": "<Layer>"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 65,
+      "line": "<Layer type=\"html\" pointerEvents={false}>"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 393,
+      "line": "<Layer>"
+    },
+    {
+      "example": "store-locator",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/store-locator",
+      "lineNumber": 124,
+      "line": "<Layer>"
+    },
+    {
+      "example": "store-locator",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/store-locator",
+      "lineNumber": 128,
+      "line": "<Layer type=\"html\" pointerEvents={false}>"
+    },
+    {
+      "example": "style",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style",
+      "lineNumber": 26,
+      "line": "<Layer>"
+    },
+    {
+      "example": "vector",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector",
+      "lineNumber": 64,
       "line": "<Layer>"
     },
     {
@@ -2938,6 +3036,48 @@
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/zoomable-with-padding",
       "lineNumber": 66,
+      "line": "<Layer>"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 27,
+      "line": "<Layer>"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 52,
+      "line": "<Layer>"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 33,
+      "line": "<Layer>"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 27,
+      "line": "<Layer>"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 51,
+      "line": "<Layer>"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 32,
       "line": "<Layer>"
     },
     {
@@ -3060,6 +3200,34 @@
       "line": "<Layer>"
     },
     {
+      "example": "icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
+      "lineNumber": 29,
+      "line": "<Layer>"
+    },
+    {
+      "example": "us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
+      "lineNumber": 24,
+      "line": "<Layer>"
+    },
+    {
+      "example": "world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
+      "lineNumber": 39,
+      "line": "<Layer>"
+    },
+    {
+      "example": "world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
+      "lineNumber": 57,
+      "line": "<Layer>"
+    },
+    {
       "example": "geo",
       "component": "Hull",
       "path": "/docs/components/Hull/geo",
@@ -3091,7 +3259,7 @@
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 157,
+      "lineNumber": 169,
       "line": "<Layer>"
     },
     {
@@ -4873,5 +5041,5 @@
       "line": "<Layer onpointermove={onPointerMove}>"
     }
   ],
-  "updatedAt": "2026-12-14T04:23:02.302Z"
+  "updatedAt": "2027-01-02T00:46:42.587Z"
 }

@@ -1,0 +1,319 @@
+{
+  "component": "Attribution",
+  "examples": [
+    {
+      "name": "data-source",
+      "title": "data source",
+      "path": "/docs/components/Attribution/data-source",
+      "components": [
+        {
+          "component": "BarChart",
+          "lineNumber": 12,
+          "line": "<BarChart"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 21,
+          "line": "<Attribution credits={'Data: <a href=\"https://earthquake.usgs.gov\">USGS</a>'} />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 360
+    },
+    {
+      "name": "map",
+      "title": "map",
+      "path": "/docs/components/Attribution/map",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 9,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 16,
+          "line": "<Layer type=\"svg\">"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 17,
+          "line": "<GeoTile style=\"https://tiles.openfreemap.org/styles/liberty\" />"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 19,
+          "line": "<Attribution />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 500
+    },
+    {
+      "name": "placement",
+      "title": "placement",
+      "path": "/docs/components/Attribution/placement",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 20,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 26,
+          "line": "<Layer type=\"svg\">"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 27,
+          "line": "<GeoTile style=\"https://tiles.openfreemap.org/styles/liberty\" />"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 29,
+          "line": "<Attribution {placement} />"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 472
+    }
+  ],
+  "usage": [
+    {
+      "example": "data-source",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/data-source",
+      "lineNumber": 21,
+      "line": "<Attribution credits={'Data: <a href=\"https://earthquake.usgs.gov\">USGS</a>'} />"
+    },
+    {
+      "example": "map",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/map",
+      "lineNumber": 19,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "placement",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/placement",
+      "lineNumber": 29,
+      "line": "<Attribution {placement} />"
+    },
+    {
+      "example": "fly-to",
+      "component": "Camera",
+      "path": "/docs/components/Camera/fly-to",
+      "lineNumber": 132,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 131,
+      "line": "<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 108,
+      "line": "<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />"
+    },
+    {
+      "example": "geojson-preview",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/geojson-preview",
+      "lineNumber": 128,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "topojson-preview",
+      "component": "GeoProjection",
+      "path": "/docs/components/GeoProjection/topojson-preview",
+      "lineNumber": 135,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "terrain-3d",
+      "component": "GeoRaster",
+      "path": "/docs/components/GeoRaster/terrain-3d",
+      "lineNumber": 222,
+      "line": "<Attribution"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/basic",
+      "lineNumber": 59,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "clipped",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clipped",
+      "lineNumber": 57,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 126,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "delivery-tracker",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/delivery-tracker",
+      "lineNumber": 174,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "globe",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/globe",
+      "lineNumber": 95,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 100,
+      "line": "<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 83,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 378,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "store-locator",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/store-locator",
+      "lineNumber": 169,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "style",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style",
+      "lineNumber": 29,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "style-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style-3d",
+      "lineNumber": 42,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/terrain-3d",
+      "lineNumber": 164,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "vector",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector",
+      "lineNumber": 73,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 177,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "zoomable",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/zoomable",
+      "lineNumber": 73,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "zoomable-seamless-layers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/zoomable-seamless-layers",
+      "lineNumber": 80,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "zoomable-with-padding",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/zoomable-with-padding",
+      "lineNumber": 79,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 26,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 51,
+      "line": "<Attribution credits={[{ label: 'Lucide', href: 'https://lucide.dev' }]} />"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 32,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 26,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 85,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 101,
+      "line": "<Attribution />"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 31,
+      "line": "<Attribution />"
+    }
+  ],
+  "updatedAt": "2027-01-02T00:52:57.248Z"
+}

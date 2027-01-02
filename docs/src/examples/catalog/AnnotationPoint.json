@@ -279,7 +279,7 @@
         {
           "component": "Chart",
           "lineNumber": 98,
-          "line": "<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500} padding={{ right: 40 }}>"
+          "line": "<Chart geo={{ projection: geoAlbersUsa, domain: states }} height={500} padding={{ right: 40 }}>"
         },
         {
           "component": "Layer",
@@ -298,7 +298,7 @@
         }
       ],
       "createdAt": "2026-04-21T11:18:12.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 500
     },
     {
@@ -309,7 +309,7 @@
         {
           "component": "Chart",
           "lineNumber": 109,
-          "line": "<Chart geo={{ projection: geoNaturalEarth1, fitGeojson: countries }} height={500}>"
+          "line": "<Chart geo={{ projection: geoNaturalEarth1, domain: countries }} height={500}>"
         },
         {
           "component": "Layer",
@@ -328,7 +328,7 @@
         }
       ],
       "createdAt": "2026-04-21T11:18:12.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 500
     }
   ],
@@ -432,5 +432,5 @@
       "line": "<AnnotationPoint"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:44.715Z"
+  "updatedAt": "2027-01-02T00:46:41.651Z"
 }

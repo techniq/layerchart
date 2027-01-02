@@ -33,7 +33,7 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 500
     },
     {
@@ -63,7 +63,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 500
     },
     {
@@ -83,7 +83,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-06T05:43:18.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 570
     },
     {
@@ -118,7 +118,7 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 570
     },
     {
@@ -138,7 +138,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 570
     },
     {
@@ -173,7 +173,7 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 570
     },
     {
@@ -198,7 +198,7 @@
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-01T18:05:28.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 570
     },
     {
@@ -208,23 +208,28 @@
       "components": [
         {
           "component": "Chart",
-          "lineNumber": 180,
+          "lineNumber": 188,
           "line": "<Chart"
         },
         {
           "component": "GeoRaster",
-          "lineNumber": 204,
+          "lineNumber": 212,
           "line": "<GeoRaster"
         },
         {
+          "component": "Attribution",
+          "lineNumber": 222,
+          "line": "<Attribution"
+        },
+        {
           "component": "Tooltip",
-          "lineNumber": 215,
+          "lineNumber": 230,
           "line": "<Tooltip.Root>"
         }
       ],
       "createdAt": "2026-11-17T05:51:36.000Z",
-      "updatedAt": "2026-12-06T05:43:18.000Z",
-      "height": 682
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 662
     },
     {
       "name": "textures",
@@ -258,7 +263,7 @@
         }
       ],
       "createdAt": "2026-04-07T16:43:26.000Z",
-      "updatedAt": "2026-04-27T16:10:53.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
       "height": 570
     }
   ],
@@ -316,7 +321,7 @@
       "example": "terrain-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/terrain-3d",
-      "lineNumber": 204,
+      "lineNumber": 212,
       "line": "<GeoRaster"
     },
     {
@@ -327,5 +332,5 @@
       "line": "<GeoRaster image={texture} interpolate=\"bilinear\" />"
     }
   ],
-  "updatedAt": "2026-12-06T05:44:45.639Z"
+  "updatedAt": "2027-01-02T00:52:57.885Z"
 }

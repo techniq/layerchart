@@ -397,7 +397,7 @@
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 170,
+      "lineNumber": 182,
       "line": "<Rect"
     },
     {
@@ -1108,5 +1108,5 @@
       "line": "<Rect"
     }
   ],
-  "updatedAt": "2026-12-14T04:19:13.044Z"
+  "updatedAt": "2027-01-02T00:46:42.865Z"
 }

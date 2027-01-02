@@ -1,0 +1,199 @@
+{
+  "component": "Cluster",
+  "examples": [
+    {
+      "name": "donuts",
+      "title": "donuts",
+      "path": "/docs/components/Cluster/donuts",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 48,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 73,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 74,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 75,
+          "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 82,
+          "line": "<GeoTileLabels layer=\"place\" />"
+        },
+        {
+          "component": "Cluster",
+          "lineNumber": 88,
+          "line": "<Cluster radius={60} motion={{ type: 'tween', duration: 300, easing: cubicOut }}>"
+        },
+        {
+          "component": "Group",
+          "lineNumber": 94,
+          "line": "<Group {x} {y}>"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 95,
+          "line": "<Circle"
+        },
+        {
+          "component": "Pie",
+          "lineNumber": 109,
+          "line": "<Pie"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 116,
+          "line": "<Text"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 131,
+          "line": "<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />"
+        },
+        {
+          "component": "Legend",
+          "lineNumber": 133,
+          "line": "<Legend"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 141,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    },
+    {
+      "name": "earthquakes",
+      "title": "earthquakes",
+      "path": "/docs/components/Cluster/earthquakes",
+      "components": [
+        {
+          "component": "Chart",
+          "lineNumber": 22,
+          "line": "<Chart"
+        },
+        {
+          "component": "Layer",
+          "lineNumber": 47,
+          "line": "<Layer>"
+        },
+        {
+          "component": "GeoTile",
+          "lineNumber": 48,
+          "line": "<GeoTile url=\"https://tiles.openfreemap.org/planet\" format=\"mvt\" tileSize={512}>"
+        },
+        {
+          "component": "GeoTileLayer",
+          "lineNumber": 49,
+          "line": "<GeoTileLayer layer=\"water\" filter={(f) => f.type === 'Polygon'} class=\"fill-sky-400/40\" />"
+        },
+        {
+          "component": "GeoTileLabels",
+          "lineNumber": 56,
+          "line": "<GeoTileLabels layer=\"place\" />"
+        },
+        {
+          "component": "Cluster",
+          "lineNumber": 62,
+          "line": "<Cluster radius={60} motion={{ type: 'tween', duration: 300, easing: cubicOut }}>"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 68,
+          "line": "<Circle"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 84,
+          "line": "<Text"
+        },
+        {
+          "component": "Attribution",
+          "lineNumber": 108,
+          "line": "<Attribution credits={[{ label: 'USGS', href: 'https://earthquake.usgs.gov' }]} />"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 110,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 600
+    },
+    {
+      "name": "scatter",
+      "title": "scatter",
+      "path": "/docs/components/Cluster/scatter",
+      "components": [
+        {
+          "component": "ScatterChart",
+          "lineNumber": 30,
+          "line": "<ScatterChart"
+        },
+        {
+          "component": "Cluster",
+          "lineNumber": 58,
+          "line": "<Cluster"
+        },
+        {
+          "component": "Circle",
+          "lineNumber": 67,
+          "line": "<Circle"
+        },
+        {
+          "component": "Text",
+          "lineNumber": 82,
+          "line": "<Text"
+        },
+        {
+          "component": "Tooltip",
+          "lineNumber": 97,
+          "line": "<Tooltip.Root>"
+        }
+      ],
+      "createdAt": "2027-01-02T00:33:11.000Z",
+      "updatedAt": "2027-01-02T00:33:11.000Z",
+      "height": 500
+    }
+  ],
+  "usage": [
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 88,
+      "line": "<Cluster radius={60} motion={{ type: 'tween', duration: 300, easing: cubicOut }}>"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 62,
+      "line": "<Cluster radius={60} motion={{ type: 'tween', duration: 300, easing: cubicOut }}>"
+    },
+    {
+      "example": "scatter",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/scatter",
+      "lineNumber": 58,
+      "line": "<Cluster"
+    }
+  ],
+  "updatedAt": "2027-01-02T00:52:57.638Z"
+}

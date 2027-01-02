@@ -948,14 +948,14 @@
       "component": "AnnotationPoint",
       "path": "/docs/components/AnnotationPoint/us-cities",
       "lineNumber": 98,
-      "line": "<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500} padding={{ right: 40 }}>"
+      "line": "<Chart geo={{ projection: geoAlbersUsa, domain: states }} height={500} padding={{ right: 40 }}>"
     },
     {
       "example": "world-landmarks",
       "component": "AnnotationPoint",
       "path": "/docs/components/AnnotationPoint/world-landmarks",
       "lineNumber": 109,
-      "line": "<Chart geo={{ projection: geoNaturalEarth1, fitGeojson: countries }} height={500}>"
+      "line": "<Chart geo={{ projection: geoNaturalEarth1, domain: countries }} height={500}>"
     },
     {
       "example": "clock",
@@ -1256,6 +1256,20 @@
       "component": "Area",
       "path": "/docs/components/Area/with-tooltip-and-highlight",
       "lineNumber": 10,
+      "line": "<Chart"
+    },
+    {
+      "example": "map",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/map",
+      "lineNumber": 9,
+      "line": "<Chart"
+    },
+    {
+      "example": "placement",
+      "component": "Attribution",
+      "path": "/docs/components/Attribution/placement",
+      "lineNumber": 20,
       "line": "<Chart"
     },
     {
@@ -2617,6 +2631,13 @@
       "line": "<Chart"
     },
     {
+      "example": "fly-to",
+      "component": "Camera",
+      "path": "/docs/components/Camera/fly-to",
+      "lineNumber": 76,
+      "line": "<Chart"
+    },
+    {
       "example": "basic",
       "component": "Cell",
       "path": "/docs/components/Cell/basic",
@@ -2974,6 +2995,20 @@
       "line": "<Chart"
     },
     {
+      "example": "us-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/us-airports",
+      "lineNumber": 27,
+      "line": "<Chart"
+    },
+    {
+      "example": "world-airports",
+      "component": "Circle",
+      "path": "/docs/components/Circle/world-airports",
+      "lineNumber": 27,
+      "line": "<Chart"
+    },
+    {
       "example": "basic",
       "component": "CircleLegend",
       "path": "/docs/components/CircleLegend/basic",
@@ -3007,6 +3042,20 @@
       "path": "/docs/components/ClipPath/use-id",
       "lineNumber": 5,
       "line": "<Chart height={300}>"
+    },
+    {
+      "example": "donuts",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/donuts",
+      "lineNumber": 48,
+      "line": "<Chart"
+    },
+    {
+      "example": "earthquakes",
+      "component": "Cluster",
+      "path": "/docs/components/Cluster/earthquakes",
+      "lineNumber": 22,
+      "line": "<Chart"
     },
     {
       "example": "sampled",
@@ -3502,7 +3551,7 @@
       "example": "geojson-drilldown",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/geojson-drilldown",
-      "lineNumber": 253,
+      "lineNumber": 243,
       "line": "<Chart"
     },
     {
@@ -3530,7 +3579,7 @@
       "example": "sketchy-globe",
       "component": "GeoPath",
       "path": "/docs/components/GeoPath/sketchy-globe",
-      "lineNumber": 45,
+      "lineNumber": 57,
       "line": "<Chart"
     },
     {
@@ -3646,45 +3695,10 @@
       "line": "<Chart"
     },
     {
-      "example": "icons",
-      "component": "Group",
-      "path": "/docs/components/Group/icons",
-      "lineNumber": 21,
-      "line": "<Chart"
-    },
-    {
-      "example": "us-airports",
-      "component": "Circle",
-      "path": "/docs/components/Circle/us-airports",
-      "lineNumber": 27,
-      "line": "<Chart"
-    },
-    {
-      "example": "us-state-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/us-state-capitals",
-      "lineNumber": 19,
-      "line": "<Chart"
-    },
-    {
-      "example": "world-airports",
-      "component": "Circle",
-      "path": "/docs/components/Circle/world-airports",
-      "lineNumber": 27,
-      "line": "<Chart"
-    },
-    {
-      "example": "world-capitals",
-      "component": "Group",
-      "path": "/docs/components/Group/world-capitals",
-      "lineNumber": 27,
-      "line": "<Chart"
-    },
-    {
       "example": "geojson-preview",
       "component": "GeoProjection",
       "path": "/docs/components/GeoProjection/geojson-preview",
-      "lineNumber": 90,
+      "lineNumber": 91,
       "line": "<Chart"
     },
     {
@@ -3712,7 +3726,7 @@
       "example": "topojson-preview",
       "component": "GeoProjection",
       "path": "/docs/components/GeoProjection/topojson-preview",
-      "lineNumber": 98,
+      "lineNumber": 99,
       "line": "<Chart"
     },
     {
@@ -3796,7 +3810,7 @@
       "example": "terrain-3d",
       "component": "GeoRaster",
       "path": "/docs/components/GeoRaster/terrain-3d",
-      "lineNumber": 180,
+      "lineNumber": 188,
       "line": "<Chart"
     },
     {
@@ -3831,14 +3845,98 @@
       "example": "clipped",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/clipped",
-      "lineNumber": 36,
+      "lineNumber": 35,
+      "line": "<Chart"
+    },
+    {
+      "example": "clusters",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/clusters",
+      "lineNumber": 50,
+      "line": "<Chart"
+    },
+    {
+      "example": "delivery-tracker",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/delivery-tracker",
+      "lineNumber": 127,
+      "line": "<Chart"
+    },
+    {
+      "example": "globe",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/globe",
+      "lineNumber": 81,
+      "line": "<Chart {...views[view]} padding={24} height={600}>"
+    },
+    {
+      "example": "heatmap",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/heatmap",
+      "lineNumber": 39,
+      "line": "<Chart"
+    },
+    {
+      "example": "markers",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/markers",
+      "lineNumber": 26,
+      "line": "<Chart"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 278,
+      "line": "<Chart"
+    },
+    {
+      "example": "route",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/route",
+      "lineNumber": 382,
+      "line": "<Chart"
+    },
+    {
+      "example": "store-locator",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/store-locator",
+      "lineNumber": 112,
+      "line": "<Chart"
+    },
+    {
+      "example": "style",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style",
+      "lineNumber": 13,
+      "line": "<Chart"
+    },
+    {
+      "example": "style-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/style-3d",
+      "lineNumber": 17,
       "line": "<Chart"
     },
     {
       "example": "terrain-3d",
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/terrain-3d",
-      "lineNumber": 148,
+      "lineNumber": 141,
+      "line": "<Chart"
+    },
+    {
+      "example": "vector",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector",
+      "lineNumber": 51,
+      "line": "<Chart"
+    },
+    {
+      "example": "vector-terrain-3d",
+      "component": "GeoTile",
+      "path": "/docs/components/GeoTile/vector-terrain-3d",
+      "lineNumber": 114,
       "line": "<Chart"
     },
     {
@@ -3860,6 +3958,55 @@
       "component": "GeoTile",
       "path": "/docs/components/GeoTile/zoomable-with-padding",
       "lineNumber": 39,
+      "line": "<Chart"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/basic",
+      "lineNumber": 13,
+      "line": "<Chart"
+    },
+    {
+      "example": "icons",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/icons",
+      "lineNumber": 38,
+      "line": "<Chart"
+    },
+    {
+      "example": "points-of-interest",
+      "component": "GeoTileLabels",
+      "path": "/docs/components/GeoTileLabels/points-of-interest",
+      "lineNumber": 19,
+      "line": "<Chart"
+    },
+    {
+      "example": "basic",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/basic",
+      "lineNumber": 13,
+      "line": "<Chart"
+    },
+    {
+      "example": "buildings-3d",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/buildings-3d",
+      "lineNumber": 45,
+      "line": "<Chart"
+    },
+    {
+      "example": "toggle",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/toggle",
+      "lineNumber": 39,
+      "line": "<Chart"
+    },
+    {
+      "example": "tooltip",
+      "component": "GeoTileLayer",
+      "path": "/docs/components/GeoTileLayer/tooltip",
+      "lineNumber": 16,
       "line": "<Chart"
     },
     {
@@ -3982,6 +4129,27 @@
       "line": "<Chart"
     },
     {
+      "example": "icons",
+      "component": "Group",
+      "path": "/docs/components/Group/icons",
+      "lineNumber": 21,
+      "line": "<Chart"
+    },
+    {
+      "example": "us-state-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/us-state-capitals",
+      "lineNumber": 17,
+      "line": "<Chart"
+    },
+    {
+      "example": "world-capitals",
+      "component": "Group",
+      "path": "/docs/components/Group/world-capitals",
+      "lineNumber": 27,
+      "line": "<Chart"
+    },
+    {
       "example": "geo",
       "component": "Hull",
       "path": "/docs/components/Hull/geo",
@@ -4006,7 +4174,7 @@
       "example": "college-football-upsets",
       "component": "Image",
       "path": "/docs/components/Image/college-football-upsets",
-      "lineNumber": 144,
+      "lineNumber": 156,
       "line": "<Chart"
     },
     {
@@ -4063,7 +4231,7 @@
       "component": "Labels",
       "path": "/docs/components/Labels/shape-geo",
       "lineNumber": 40,
-      "line": "<Chart geo={{ projection: geoAlbersUsa, fitGeojson: states }} height={500}>"
+      "line": "<Chart geo={{ projection: geoAlbersUsa, domain: states }} height={500}>"
     },
     {
       "example": "voronoi",
@@ -5984,5 +6152,5 @@
       "line": "<Chart"
     }
   ],
-  "updatedAt": "2026-12-14T04:19:15.393Z"
+  "updatedAt": "2027-01-02T00:46:44.093Z"
 }
