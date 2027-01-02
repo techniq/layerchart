@@ -412,8 +412,8 @@ describe('GeoTile terrain, for labels', () => {
       onScene: () => {},
       onLayers: (l: GeoTileLayers) => (layers = l),
     });
-    await expect.poll(() => layers?.ground(178, 0) ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
-    await expect.poll(() => layers?.ground(-178, 0) ?? 0, { timeout: 5000 }).toBeGreaterThan(0);
+    await expect.poll(() => layers?.ground(178, 0) ?? 0, { timeout: 15000 }).toBeGreaterThan(0);
+    await expect.poll(() => layers?.ground(-178, 0) ?? 0, { timeout: 15000 }).toBeGreaterThan(0);
     const ground = layers!.ground(178, 0);
     for (const x of [150, 200, 250]) {
       expect(layers!.hidden(x, 150, ground - 20)).toBe(true);

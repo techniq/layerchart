@@ -239,7 +239,7 @@
 {/if}
 
 <style>
-  @layer base {
+  @layer components {
     :global(:where(.lc-vector)) {
       stroke-linecap: round;
       stroke-linejoin: round;

@@ -115,6 +115,7 @@
 
 <script lang="ts">
   import Facet from '../Facet.svelte';
+  import Group from '../Group/Group.canvas.svelte';
   import { onMount, untrack, type Snippet } from 'svelte';
   import { Logger, localPoint } from '@layerstack/utils';
   import { MediaQueryPresets } from '@layerstack/svelte-state';
@@ -499,7 +500,7 @@
 <!-- Hit canvas used for hidden context -->
 <canvas bind:this={hitCanvasElement} class="lc-hit-canvas" class:debug></canvas>
 
-<Facet>
+<Facet {Group}>
   {#snippet children({ facet })}
     {@render childrenProp?.({ ref: ref!, canvasContext: context, facet })}
   {/snippet}

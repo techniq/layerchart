@@ -133,3 +133,21 @@
     },
   });
 </script>
+
+<!-- Also in the svg variant, which a chart drawing only to canvas doesn't bundle -->
+<style>
+  @layer base {
+    :global(:where(.lc-polygon)) {
+      --fill-color: var(--color-surface-content, currentColor);
+      --stroke-color: initial;
+    }
+
+    :global(:where(svg.lc-polygon):not([fill])) {
+      fill: var(--fill-color);
+    }
+
+    :global(:where(svg.lc-polygon):not([stroke])) {
+      stroke: var(--stroke-color);
+    }
+  }
+</style>

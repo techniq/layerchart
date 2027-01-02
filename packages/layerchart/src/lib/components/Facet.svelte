@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { Snippet } from 'svelte';
+  import type { Component, Snippet } from 'svelte';
   import type { Facet } from '$lib/states/facet.svelte.js';
 
   export type FacetProps = {
@@ -11,24 +11,26 @@
      * covering the whole plot area, and it renders inline with no wrapper.
      */
     children?: Snippet<[{ facet: Facet }]>;
+    /** The layer's `Group`, translating each panel into place */
+    Group: Component<any>;
   };
 </script>
 
 <script lang="ts">
-  import FacetPanel from './FacetPanel.svelte';
+  import FacetPanelBase from './FacetPanel.base.svelte';
   import { getChartContext } from '$lib/contexts/chart.js';
 
   // No `Axis` here on purpose — every layer renders a `<Facet>`, so importing it would put one of
   // the larger components in every chart's bundle.  The grid's headers are `<FacetAxis>`.
 
-  let { children }: FacetProps = $props();
+  let { children, Group }: FacetProps = $props();
 
   const ctx = getChartContext();
 </script>
 
 {#if ctx.facet.enabled}
   {#each ctx.facet.panels as facet (facet.key)}
-    <FacetPanel {facet} {children} />
+    <FacetPanelBase {facet} {children} {Group} />
   {/each}
 {:else}
   <!-- Unfaceted charts pay nothing — no group, no wrapper -->

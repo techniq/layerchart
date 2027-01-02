@@ -2,7 +2,7 @@ import { untrack, type ComponentProps } from 'svelte';
 import type { SVGAttributes } from 'svelte/elements';
 import { type Area as D3Area, area as d3Area, areaRadial, type CurveFactory } from 'd3-shape';
 import { group as d3Group } from 'd3-array';
-import { interpolatePath } from 'd3-interpolate-path';
+import { interpolatePath } from '$lib/utils/interpolatePath.js';
 
 import type { CommonStyleProps, Without } from '$lib/utils/types.js';
 import { accessor, type Accessor } from '$lib/utils/common.js';
@@ -61,7 +61,7 @@ export type AreaPropsWithoutHTML = {
   g?: Accessor;
   /** Series key to use for accessor. */
   seriesKey?: string;
-  /** Whether to tween the interpolated path data using d3-interpolate-path */
+  /** Whether to tween the interpolated path data */
   motion?: MotionProp;
   curve?: CurveFactory;
   defined?: Parameters<D3Area<any>['defined']>[0];

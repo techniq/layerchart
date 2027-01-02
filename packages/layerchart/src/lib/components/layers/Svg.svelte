@@ -82,6 +82,7 @@
 
 <script lang="ts">
   import Facet from '../Facet.svelte';
+  import Group from '../Group/Group.svg.svelte';
   import { getChartContext } from '$lib/contexts/chart.js';
   import { setLayerContext, setLayerStretch, stretchOf } from '$lib/contexts/layer.js';
   import { setLayerIsometric } from '$lib/contexts/isometric.js';
@@ -167,7 +168,7 @@
   >
     <!-- Always rendered, so turning a transform on or off doesn't remount everything inside -->
     <g transform={matrix ? matrixToString(matrix) : undefined} class="lc-layout-svg-g-transform">
-      <Facet>
+      <Facet {Group}>
         {#snippet children({ facet })}
           {@render childrenProp?.({ ref: ref!, facet })}
         {/snippet}

@@ -13,6 +13,8 @@
 <script lang="ts" generics="TData">
   import { onMount } from 'svelte';
 
+  import TooltipRects from '../../tooltip/TooltipRects.svelte';
+
   let {
     Chart,
     Bars,
@@ -96,6 +98,7 @@
     ? false
     : {
         mode: 'band',
+        Rects: TooltipRects,
         ...props.tooltip?.context,
         ...(typeof tooltipContext === 'object' ? tooltipContext : null),
       }}

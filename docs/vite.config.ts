@@ -28,7 +28,6 @@ export default defineConfig({
 			'layerchart > d3-quadtree',
 			'layerchart > d3-chord',
 			'd3-shape',
-			'layerchart > d3-interpolate-path',
 			// Its own dependencies, as the package itself isn't pre-bundled (below)
 			'@layerchart/webgl > three',
 			'@layerchart/webgl > @threlte/core',

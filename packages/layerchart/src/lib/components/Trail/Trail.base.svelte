@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import { max } from 'd3-array';
-  import { interpolatePath } from 'd3-interpolate-path';
+  import { interpolatePath } from '$lib/utils/interpolatePath.js';
   import { clsx } from 'clsx';
 
   import { isScaleBand } from '$lib/utils/scales.svelte.js';
@@ -152,7 +152,7 @@
 />
 
 <style>
-  @layer base {
+  @layer components {
     :global(:where(.lc-trail)) {
       --fill-color: var(--color-surface-content, currentColor);
     }

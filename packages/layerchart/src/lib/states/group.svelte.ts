@@ -340,6 +340,20 @@ export class ChartGroupState {
   #memberIds = new Set<string | symbol>();
 
   /**
+   * Keep a chart in sync with the group, for as long as the effect this is called in lives.
+   *
+   * A method, so the syncing is bundled where a group is created rather than with every chart.
+   *
+   * @internal
+   */
+  connect(
+    ctx: ChartState<any, any, any>,
+    getMemberOptions?: () => ChartGroupMemberOptions | undefined
+  ) {
+    return connectToChartGroup(ctx, () => this, getMemberOptions);
+  }
+
+  /**
    * Join a chart to the group, returning the leave callback.
    *
    * Every slice attributes changes by member id, and a subscriber skips what it published by
@@ -631,9 +645,9 @@ export function resolvePointerData(
  * Wire a chart to a group — publishing its pointer when interacted with, and applying the group's
  * pointer when another chart publishes one.
  *
- * Must be called during component initialization (it registers `$effect`s).
+ * Must be called within an effect (it registers `$effect`s).
  */
-export function connectToChartGroup(
+function connectToChartGroup(
   ctx: ChartState<any, any, any>,
   getGroup: () => ChartGroupState | undefined,
   getMemberOptions: () => ChartGroupMemberOptions | undefined = () => undefined

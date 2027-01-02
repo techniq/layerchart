@@ -33,6 +33,11 @@
     XScale extends AnyScale = AnyScale,
     YScale extends AnyScale = AnyScale,
   > = ChartChildrenProps<TData, XScale, YScale> & ChartChildrenBaseLayerComponents;
+
+  type ComponentModule = { default: Component<any> };
+
+  /** Imports a component only once a chart draws it */
+  type LoadComponent = () => ComponentModule | Promise<ComponentModule>;
 </script>
 
 <script
@@ -42,7 +47,6 @@
   import { getChartContext } from '$lib/contexts/chart.js';
   import { getSettings } from '$lib/contexts/settings.js';
   import type { Facet } from '$lib/states/facet.svelte.js';
-  import FacetAxisCore from '../FacetAxis.svelte';
   import { asAny } from '$lib/utils/types.js';
   import { getObjectOrNull } from '$lib/utils/common.js';
 
@@ -56,10 +60,10 @@
     Rule,
     Highlight,
     ChartClipPath,
-    Points: PointsProp,
-    Labels: LabelsProp,
-    ChartAnnotations: ChartAnnotationsProp,
-    FacetAxis = FacetAxisCore,
+    FacetAxis,
+    loadPoints,
+    loadLabels,
+    loadAnnotations,
     props = {},
     children: childrenProp,
     belowContext,
@@ -77,7 +81,15 @@
     tooltip,
     tooltipContext,
     annotations = [],
-  }: ChartChildrenBaseProps<TData, XScale, YScale> = $props();
+  }: Omit<
+    ChartChildrenBaseProps<TData, XScale, YScale>,
+    'Points' | 'Labels' | 'ChartAnnotations'
+  > & {
+    FacetAxis: Component<any>;
+    loadPoints: LoadComponent;
+    loadLabels: LoadComponent;
+    loadAnnotations: LoadComponent;
+  } = $props();
 
   let snippetProps = $derived({ context });
   let layer = $derived(settings.layer);
@@ -112,7 +124,7 @@
 
       <ChartClipPath disabled={!context.props.brush && context.transformState?.mode !== 'domain'}>
         {#if annotations.length > 0}
-          {#await ChartAnnotationsProp ?? import('../charts/ChartAnnotations.svelte').then((m) => m.default) then ChartAnnotations}
+          {#await loadAnnotations() then { default: ChartAnnotations }}
             <ChartAnnotations {annotations} layer="below" />
           {/await}
         {/if}
@@ -174,7 +186,7 @@
         {#if typeof points === 'function'}
           {@render points(layerProps)}
         {:else if points}
-          {#await PointsProp ?? import('../Points/Points.svelte').then((m) => m.default) then Points}
+          {#await loadPoints() then { default: Points }}
             {#each context.series.visibleSeries as s, i (s.key)}
               <Points
                 seriesKey={s.key}
@@ -189,7 +201,7 @@
         {#if typeof labels === 'function'}
           {@render labels(layerProps)}
         {:else if labels}
-          {#await LabelsProp ?? import('../Labels/Labels.svelte').then((m) => m.default) then Labels}
+          {#await loadLabels() then { default: Labels }}
             {@const labelSeriesKey = typeof labels === 'object' ? labels.seriesKey : undefined}
             {#each context.series.visibleSeries.filter((s) => !labelSeriesKey || s.key === labelSeriesKey) as s, i (s.key)}
               <Labels seriesKey={s.key} {...getObjectOrNull(labels)} {...props.labels} />
@@ -204,7 +216,7 @@
         {/if}
 
         {#if annotations.length > 0}
-          {#await ChartAnnotationsProp ?? import('../charts/ChartAnnotations.svelte').then((m) => m.default) then ChartAnnotations}
+          {#await loadAnnotations() then { default: ChartAnnotations }}
             <ChartAnnotations {annotations} layer="above" />
           {/await}
         {/if}

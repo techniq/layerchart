@@ -119,3 +119,16 @@
     },
   });
 </script>
+
+<!-- Also in the svg variant, which a chart drawing only to canvas doesn't bundle -->
+<style>
+  @layer base {
+    :global(:where(.lc-line)) {
+      --stroke-color: var(--color-surface-content, currentColor);
+    }
+
+    :global(:where(svg.lc-line):not([stroke])) {
+      stroke: var(--stroke-color);
+    }
+  }
+</style>

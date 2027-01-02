@@ -58,7 +58,6 @@ const config = defineConfig({
           // the stall delays other files' dynamic imports past their own teardown.
           include: [
             'd3-interpolate',
-            'd3-interpolate-path',
             'd3-quadtree',
             'd3-delaunay',
             'd3-geo',

@@ -66,6 +66,7 @@
 
 <script lang="ts">
   import Facet from '../Facet.svelte';
+  import Group from '../Group/Group.html.svelte';
   import { getChartContext } from '$lib/contexts/chart.js';
   import { setLayerContext, setLayerStretch, stretchOf } from '$lib/contexts/layer.js';
   import { setLayerIsometric } from '$lib/contexts/isometric.js';
@@ -156,7 +157,7 @@
   aria-describedby={describedBy}
   {...attributes}
 >
-  <Facet>
+  <Facet {Group}>
     {#snippet children({ facet })}
       {@render childrenProp?.({ ref: ref!, facet })}
     {/snippet}

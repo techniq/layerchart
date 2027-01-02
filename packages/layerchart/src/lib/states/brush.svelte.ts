@@ -7,23 +7,6 @@ import { isWithinSelection } from '../utils/brush.js';
 
 export type BrushDomainType = Array<number | Date | string | null>;
 
-/**
- * For band scales, expand a [first, last] brush selection into the full category subarray.
- * For continuous scales, returns the domain unchanged.
- */
-export function expandBandBrushDomain(
-  brushDomain: BrushDomainType,
-  baseDomain: any[]
-): BrushDomainType {
-  if (brushDomain[0] == null || brushDomain[1] == null || typeof brushDomain[0] !== 'string') {
-    return brushDomain;
-  }
-  const startIdx = baseDomain.indexOf(brushDomain[0]);
-  const endIdx = baseDomain.indexOf(brushDomain[1]);
-  if (startIdx === -1 || endIdx === -1) return brushDomain;
-  return baseDomain.slice(startIdx, endIdx + 1);
-}
-
 export type BrushRange = {
   x: number;
   y: number;

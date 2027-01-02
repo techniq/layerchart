@@ -13,6 +13,7 @@
   import Rule from '../Rule/Rule.svelte';
   import Highlight from '../Highlight/Highlight.svelte';
   import ChartClipPath from '../ChartClipPath/ChartClipPath.svelte';
+  import FacetAxis from '../FacetAxis.svelte';
 
   import type { AnyScale } from '$lib/utils/scales.svelte.js';
   import type { ChartChildrenProps } from './ChartChildren.shared.svelte.js';
@@ -20,4 +21,16 @@
   let props: ChartChildrenProps<TData, XScale, YScale> = $props();
 </script>
 
-<ChartChildrenBase {Layer} {Axis} {Grid} {Rule} {Highlight} {ChartClipPath} {...props} />
+<ChartChildrenBase
+  {Layer}
+  {Axis}
+  {Grid}
+  {Rule}
+  {Highlight}
+  {ChartClipPath}
+  {FacetAxis}
+  loadPoints={() => import('../Points/Points.svelte')}
+  loadLabels={() => import('../Labels/Labels.svelte')}
+  loadAnnotations={() => import('../charts/ChartAnnotations.svelte')}
+  {...props}
+/>

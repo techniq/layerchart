@@ -3,7 +3,7 @@
  *
  * Named exports rather than `export *`, unlike the component/context/util barrels — every state
  * module also holds helpers that are ours rather than yours (`facetKey`, `defaultSettings`,
- * `expandBandBrushDomain`, and so on), which stay unpublished.
+ * `connectToChartGroup`, and so on), which stay unpublished.
  */
 
 /**

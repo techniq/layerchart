@@ -254,7 +254,7 @@ export class ChartState<
    * own brush zoom wins (it is direct interaction), and so does an explicitly supplied
    * `props.xDomain` — a sibling chart must not silently override a domain the app controls.
    *
-   * Written by `connectToChartGroup`; not intended to be set directly.
+   * Written by `ChartGroupState`'s `connect`; not intended to be set directly.
    */
   groupXDomain = $state<BrushDomainType | undefined>();
   groupYDomain = $state<BrushDomainType | undefined>();

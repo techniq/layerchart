@@ -51,7 +51,7 @@ export { default as CellBase } from './components/Cell/Cell.base.svelte';
 export type { CellBaseLayerComponents, CellBaseProps } from './components/Cell/Cell.base.svelte';
 export { default as ChartBase } from './components/Chart/Chart.base.svelte';
 export type { ChartBaseProps } from './components/Chart/Chart.base.svelte';
-export { default as ChartChildrenBase } from './components/ChartChildren/ChartChildren.base.svelte';
+export { default as ChartChildrenBase } from './components/ChartChildren/ChartChildrenBase.svelte';
 export type {
   ChartChildrenBaseLayerComponents,
   ChartChildrenBaseProps,

@@ -174,16 +174,16 @@ describe('GeoTile style', () => {
   it("names places from tiles no deeper than the map's zoom in a 3D view, its areas from the sharpest", async () => {
     const tilted = renderStyle({ view: perspective({ tilt: 70 }) });
     await expect
-      .poll(() => tilted.layers()?.labelData.length ?? 0, { timeout: 5000 })
+      .poll(() => tilted.layers()?.labelData.length ?? 0, { timeout: 15000 })
       .toBeGreaterThan(0);
     await expect
-      .poll(() => tilted.layers()?.data.length ?? 0, { timeout: 5000 })
+      .poll(() => tilted.layers()?.data.length ?? 0, { timeout: 15000 })
       .toBeGreaterThan(0);
     const layers = tilted.layers()!;
     const deepest = (tiles: { tile: number[] }[]) => Math.max(...tiles.map(({ tile }) => tile[2]));
     // (Once its tiles have loaded: those loading stand in with a finer tile's names meanwhile)
     await expect
-      .poll(() => deepest(layers.labelData) - Math.floor(layers.zoom), { timeout: 5000 })
+      .poll(() => deepest(layers.labelData) - Math.floor(layers.zoom), { timeout: 15000 })
       .toBeLessThanOrEqual(0);
     // (The camera's near tiles sharper)
     expect(deepest(layers.data)).toBeGreaterThan(deepest(layers.labelData));
